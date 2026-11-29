@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 9,
+  "title": "Build 9",
+  "date": "29.11.2026",
+  "items": [
+   "OBS exportieren / importieren: alle Szenensammlungen mit Szenen und Quellen sind jetzt dabei (Bilder, Videos und Sounds bleiben an ihrem Pfad)",
+   "OBS exportieren: Overlay-Adressen mit Zugangsschlüssel (z. B. StreamElements in Browser-Quellen) gelten als Geheimnis und werden nur mit dem Schalter für Geheimnisse exportiert",
+   "OBS exportieren: Hotkeys in Szenen bleiben erhalten"
+  ]
+ },
+ {
   "build": 8,
   "title": "Build 8",
   "date": "29.11.2026",

@@ -953,7 +953,7 @@ const readT = async (path) => ((await inv('fs_exists', { path: path })) ? inv('f
 const userIniP = cfg + '\\user.ini'; const userTxt = await readT(userIniP); const userIni = this.ocfgIni(userTxt || '');
 const curProfDir = !toDir && userIni.Basic && userIni.Basic.ProfileDir ? userIni.Basic.ProfileDir : '';
 const profDir = curProfDir || (D.source && D.source.profileDir) || 'bl0kz'; const profName = (!toDir && userIni.Basic && userIni.Basic.Profile) || (D.source && D.source.profile) || profDir;
-const absOf = (t) => { if (t === 'global.ini' || t === 'user.ini') return cfg + '\\' + t; if (/^profile\//.test(t)) return cfg + '\\basic\\profiles\\' + profDir + '\\' + t.slice(8).replace(/\//g, '\\'); if (/^sceneCollection\//.test(t)) return cfg + '\\basic\\scenes\\' + t.slice(16).replace(/\//g, '\\'); return cfg + '\\' + t.replace(/\//g, '\\'); };
+const absOf = (t) => { if (t === 'global.ini' || t === 'user.ini') return cfg + '\\' + t; if (/^profile\//.test(t)) return cfg + '\\basic\\profiles\\' + profDir + '\\' + t.slice(8).replace(/\//g, '\\'); if (/^sceneCollection\//.test(t)) return cfg + '\\basic\\scenes\\' + t.slice(16).replace(/\//g, '\\'); if (/^scenes\//.test(t)) return cfg + '\\basic\\scenes\\' + t.slice(7).replace(/\//g, '\\'); return cfg + '\\' + t.replace(/\//g, '\\'); };
 const files = {}; const withSec = !!sel.secrets;
 Object.keys(D.tabs || {}).forEach((tab) => { if (!sel[tab]) return; (D.tabs[tab].entries || []).forEach((e) => { const k = e.target; const F = (files[k] = files[k] || { kind: e.kind, data: e.kind === 'ini' ? {} : {} }); if (e.kind === 'ini') Object.keys(e.data || {}).forEach((sec) => Object.keys(e.data[sec] || {}).forEach((key) => { if (!withSec && this.OCFG_SECRET.test(key)) return; (F.data[sec] = F.data[sec] || {})[key] = e.data[sec][key]; })); else Object.assign(F.data, withSec ? e.data : this.ocfgClean(e.data, false)); }); });
 if (toDir || !curProfDir) { const U = (files['user.ini'] = files['user.ini'] || { kind: 'ini', data: {} }); U.data.Basic = Object.assign({}, U.data.Basic || {}, { Profile: profName, ProfileDir: profDir }); }
@@ -961,10 +961,11 @@ const keys = Object.keys(files); let nW = 0, nSkip = 0;
 for (let i = 0; i < keys.length; i++) { const t = keys[i]; const F = files[t]; const abs = absOf(t); prog('Schreibe ' + t.replace(/^profile\//, 'Profil/') + ' …', 60 + 25 * i / Math.max(1, keys.length));
 const old = await readT(abs); let out;
 if (F.kind === 'ini') { const cur = this.ocfgIni(old || ''); Object.keys(F.data).forEach((sec) => { cur[sec] = Object.assign({}, cur[sec] || {}, F.data[sec]); }); out = Object.keys(cur).filter((sec) => sec !== '').map((sec) => '[' + sec + ']\r\n' + Object.keys(cur[sec]).map((k) => k + '=' + cur[sec][k]).join('\r\n')).join('\r\n\r\n') + '\r\n'; }
-else if (F.kind === 'sceneCollectionKeys') { if (old == null) { nSkip++; continue; } let J; try { J = JSON.parse(old); } catch (x) { nSkip++; continue; } Object.assign(J, F.data); out = JSON.stringify(J, null, 4); }
+else if (F.kind === 'sceneFile') { out = JSON.stringify(F.data, null, 4); }
+else if (F.kind === 'sceneCollectionKeys') { if (files['scenes/' + t.slice(16)]) continue; if (old == null) { nSkip++; continue; } let J; try { J = JSON.parse(old); } catch (x) { nSkip++; continue; } Object.assign(J, F.data); out = JSON.stringify(J, null, 4); }
 else { let J = {}; if (old != null) { try { J = JSON.parse(old) || {}; } catch (x) { J = {}; } } Object.assign(J, F.data); out = JSON.stringify(J, null, 4); }
 await inv('fs_write_text', { path: abs, content: out, backup: old != null ? bdir + '\\' + abs.slice(cfg.length + 1) : null }); nW++; }
-if (nSkip) notes.push(nSkip + ' Szenensammlung(en) übersprungen – die Szenen selbst sind nicht im Export');
+if (nSkip) notes.push(nSkip + ' Szenensammlungs-Optionen übersprungen – die Szenensammlung selbst war nicht ausgewählt'); const nScW = keys.filter((k) => /^scenes\//.test(k)).length; if (nScW) notes.push(nScW + ' Szenensammlung(en) mit allen Szenen und Quellen übernommen – Bilder, Videos und Sounds müssen am gleichen Pfad liegen');
 // 3) Plugins (nur eigener Ordner)
 let nP = 0, nPf = 0; const plugs = (D.plugins || []).filter((x) => x.repo && !x.dead);
 if (toDir && X0.obsPlug !== false && plugs.length && (await inv('fs_exists', { path: root + '\\obs-plugins' }))) {
@@ -1114,8 +1115,8 @@ const op = isImport ? Object.keys(sec.obsPass || {}) : (s.obsConns || []).filter
 return P; }
 xferPartsObs(src, isImport) { if (isImport) { const T = (src || {}).tabs || {}; const P = Object.keys(T).map((k) => ({ key: k, name: String(T[k].label || k).replace(' (ohne Key/Anmeldung)', ''), hint: (T[k].entries || []).length + ((T[k].entries || []).length === 1 ? ' Ziel-Datei' : ' Ziel-Dateien') })); if (src && src.secrets) P.push({ key: 'secrets', name: 'Stream-Key, Anmeldungen & Passwörter', hint: 'In der Datei enthalten – werden in die Einstellungen oben mit eingespielt', secret: true }); return P; }
 const C = this.state.obsCfg || {}; if (!C.profiles) return []; const B0 = this.ocfgBuild(false), B1 = this.ocfgBuild(true);
-const P = this.OCFG_TABS.filter((t) => B0.cnt[t[0]]).map((t) => ({ key: t[0], name: t[1].replace(' (ohne Key/Anmeldung)', ''), hint: B0.cnt[t[0]].toLocaleString('de-DE') + ' Einstellungen' }));
-const nSec = Object.keys(B1.cnt).reduce((a, k) => a + (B1.cnt[k] - (B0.cnt[k] || 0)), 0); if (nSec > 0) P.push({ key: 'secrets', name: 'Stream-Key, Anmeldungen & Passwörter', hint: nSec + ' geheime Einträge: Stream-Key, Konto-Anmeldungen in OBS, WebSocket-Passwort …', secret: true }); return P; }
+const scL = ((this.state.obsCfg || {}).scenes || []); const P = this.OCFG_TABS.filter((t) => B0.cnt[t[0]]).map((t) => ({ key: t[0], name: t[1].replace(' (ohne Key/Anmeldung)', ''), hint: t[0] === 'scenes' ? scL.map((x) => x.name + ' (' + x.nScn + ' Szenen, ' + x.nSrc + ' Quellen)').join(', ') + ' – Bilder, Videos und Sounds werden nicht mitkopiert, ihre Pfade bleiben gleich' : B0.cnt[t[0]].toLocaleString('de-DE') + ' Einstellungen' }));
+const nSec = Object.keys(B1.cnt).filter((k) => k !== 'scenes' && k !== 'scenesHidden').reduce((a, k) => a + (B1.cnt[k] - (B0.cnt[k] || 0)), 0) + (B0.cnt.scenesHidden || 0); if (nSec > 0) P.push({ key: 'secrets', name: 'Stream-Key, Anmeldungen & Passwörter', hint: nSec + ' geheime Einträge: Stream-Key, Konto-Anmeldungen in OBS, WebSocket-Passwort' + (B0.cnt.scenesHidden ? ', ' + B0.cnt.scenesHidden + ' Overlay-Adressen mit Zugangsschlüssel (z. B. StreamElements-Overlays in Browser-Quellen)' : '') + ' …', secret: true }); return P; }
 profPayload(sel) { const s = this.state; const pr = s.profiles.find((x) => x.id === s.activePid) || {}; const on = (k) => !!sel[k]; const pid = s.activePid;
 const data = { format: 'bl0kz-profile', version: 2, exportedAt: new Date().toISOString(), profile: on('profile') ? { name: pr.name, avatar: pr.avatar || '', favs: pr.favs || [], botChat: !!pr.botChat } : { name: pr.name } };
 if (on('decks')) data.decks = s.decks.filter((x) => sel['d:' + x.id]); if (data.decks && !data.decks.length) delete data.decks;
@@ -2406,7 +2407,7 @@ if (on('secrets')) data.secretsTemp = { note: 'VORÜBERGEHEND im Klartext – nu
 try { const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'bl0kz-' + (pr.name || 'Profil').replace(/[^\w\-äöüÄÖÜß ]+/g, '') + '.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); this.notify('Profil „' + pr.name + '“ exportiert' + (on('secrets') ? ' – vorübergehend MIT API-Schlüsseln und OBS-Passwörtern' : '')); }
 catch (e) { this.notify('Export fehlgeschlagen: ' + e.message); }
 }
-OCFG_TABS = [['general', 'Allgemein'], ['look', 'Erscheinungsbild'], ['access', 'Barrierefreiheit'], ['stream', 'Stream (Mehrspur-Video & erweiterte Optionen)'], ['service', 'Stream-Dienst & Server'], ['output', 'Ausgabe & Encoder'], ['audio', 'Audio & globale Audiogeräte'], ['video', 'Video'], ['hotkeys', 'Hotkeys'], ['adv', 'Erweitert'], ['trans', 'Übergänge & Szenensammlungs-Optionen'], ['layout', 'Fenster, Docks & Projektoren'], ['plugins', 'Plugin-Einstellungen'], ['misc', 'Sonstiges']];
+OCFG_TABS = [['scenes', 'Szenen & Quellen'], ['general', 'Allgemein'], ['look', 'Erscheinungsbild'], ['access', 'Barrierefreiheit'], ['stream', 'Stream (Mehrspur-Video & erweiterte Optionen)'], ['service', 'Stream-Dienst & Server'], ['output', 'Ausgabe & Encoder'], ['audio', 'Audio & globale Audiogeräte'], ['video', 'Video'], ['hotkeys', 'Hotkeys'], ['adv', 'Erweitert'], ['trans', 'Übergänge & Szenensammlungs-Optionen'], ['layout', 'Fenster, Docks & Projektoren'], ['plugins', 'Plugin-Einstellungen'], ['misc', 'Sonstiges']];
 OCFG_SECRET = /^(key|stream_?key|streamkey)$|auth|token|passw|secret|bearer|cookie|api_?key|refresh/i;
 ocfgClass(file, sec, key, withSec) {
 const S = sec.toLowerCase(), K = key; if (this.OCFG_SECRET.test(K) && !withSec) return null;
@@ -2431,7 +2432,7 @@ if (S === 'general') return 'misc';
 return 'adv'; }
 return 'misc'; }
 ocfgIni(txt) { const o = {}; let sec = ''; String(txt || '').replace(/^﻿/, '').split(/\r?\n/).forEach((ln) => { const l = ln.trim(); if (!l || /^[;#]/.test(l)) return; const m = /^\[(.*)\]$/.exec(l); if (m) { sec = m[1]; o[sec] = o[sec] || {}; return; } const i = ln.indexOf('='); if (i < 0) return; (o[sec] = o[sec] || {})[ln.slice(0, i).trim()] = ln.slice(i + 1); }); return o; }
-ocfgClean(o, withSec) { if (Array.isArray(o)) return o.map((x) => this.ocfgClean(x, withSec)); if (o && typeof o === 'object') { const r = {}; Object.keys(o).forEach((k) => { if (this.OCFG_SECRET.test(k) && !withSec) return; r[k] = this.ocfgClean(o[k], withSec); }); return r; } return o; }
+ocfgClean(o, withSec) { if (Array.isArray(o)) return o.map((x) => this.ocfgClean(x, withSec)); if (o && typeof o === 'object') { const r = {}; Object.keys(o).forEach((k) => { if (this.OCFG_SECRET.test(k) && !withSec && !(typeof o[k] === 'string' && /^OBS_KEY_/.test(o[k]))) return; r[k] = this.ocfgClean(o[k], withSec); }); return r; } return o; }
 ocfgLeaves(o) { if (o && typeof o === 'object') return Object.keys(o).reduce((n, k) => n + this.ocfgLeaves(o[k]), 0) || 1; return 1; }
 async readObsCfg(files) {
 const rel = (f) => String(f.webkitRelativePath || f.name).replace(/\\/g, '/');
@@ -2448,8 +2449,9 @@ const plugins = {}; for (const f of files) { const r = rel(f); const m = /^[^/]+
 const curName = ((U.Basic || {}).Profile) || ((G.Basic || {}).Profile) || ''; const curDir = ((U.Basic || {}).ProfileDir) || ((G.Basic || {}).ProfileDir) || '';
 const cur = (profiles.find((p) => p.dir === curDir) || profiles.find((p) => p.name === curName) || profiles[0] || {}).dir || '';
 const sel = {}; this.OCFG_TABS.forEach((t) => { sel[t[0]] = true; });
-this.setState({ obsCfg: { G: G, U: U, gName: uF ? 'user.ini' : 'global.ini', hasBoth: !!(gF && uF), profiles: profiles, prof: cur, sel: sel, sc: sc, plugins: plugins, nFiles: files.length } });
-this.log('OBS', 'OBS-Einstellungen eingelesen: ' + profiles.length + ' Profil(e)' + (sc ? ', Szenensammlung „' + sc.name + '“ (nur Optionen)' : '') + ', ' + Object.keys(plugins).length + ' Plugin-Dateien');
+const scenes = []; this._scFull = {}; for (const k of Object.keys(scF)) { const E = scF[k]; if ((E.f.size || 0) > 20 * 1048576) continue; try { const J = JSON.parse(await E.f.text()); this._scFull[E.base + '.json'] = J; scenes.push({ file: E.base + '.json', name: J.name || E.base, nScn: (J.scene_order || []).length, nSrc: (J.sources || []).length }); } catch (e) {} }
+this.setState({ obsCfg: { G: G, U: U, gName: uF ? 'user.ini' : 'global.ini', hasBoth: !!(gF && uF), profiles: profiles, prof: cur, sel: sel, sc: sc, scenes: scenes, plugins: plugins, nFiles: files.length } });
+this.log('OBS', 'OBS-Einstellungen eingelesen: ' + profiles.length + ' Profil(e)' + (scenes.length ? ', ' + scenes.length + ' Szenensammlung(en)' : '') + ', ' + Object.keys(plugins).length + ' Plugin-Dateien');
 } catch (e) { this.notify('Einlesen fehlgeschlagen: ' + e.message); }
 }
 ocfgBuild(withSec) { const C = this.state.obsCfg || {}; const P = (C.profiles || []).find((p) => p.dir === C.prof) || {}; const parts = {}; const cnt = {}; this.OCFG_TABS.forEach((t) => { parts[t[0]] = {}; cnt[t[0]] = 0; });
@@ -2458,6 +2460,9 @@ const addIni = (file, target, ini) => Object.keys(ini || {}).forEach((sec) => Ob
 addIni('global.ini', 'global.ini', C.G); addIni('user.ini', 'user.ini', C.U); addIni('basic.ini', 'profile/basic.ini', P.basic);
 Object.keys(P.files || {}).forEach((n) => { const F = P.files[n]; const ln = n.toLowerCase(); const tab = ln === 'service.json' ? 'service' : /encoder\.json$/.test(ln) ? 'output' : 'misc'; const data = this.ocfgClean(F.data, withSec); put(tab, 'profile/' + n, F.kind, (d) => Object.assign(d, data)); cnt[tab] += this.ocfgLeaves(data); });
 if (C.sc) Object.keys(C.sc.keys).forEach((k) => { const tab = /^(DesktopAudioDevice\d|AuxAudioDevice\d)$/.test(k) ? 'audio' : /transition|quick_transitions|preview_locked|scaling|^modules$/.test(k) ? 'trans' : /projector/.test(k) ? 'layout' : 'misc'; const v = this.ocfgClean(C.sc.keys[k], withSec); put(tab, 'sceneCollection/' + C.sc.file, 'sceneCollectionKeys', (d) => { d[k] = v; }); cnt[tab] += /AudioDevice/.test(k) ? 1 : this.ocfgLeaves(v); });
+const urlSecret = /[?&#](token|key|jwt|auth|access_token|apikey|api_key|secret)=|streamelements\.com\/overlay\/|streamlabs\.com\/(alert-box|widgets?)\/|\/widgets?\/[^?]*\?.*[a-f0-9]{24,}/i;
+(C.scenes || []).forEach((sc0) => { const J = (this._scFull || {})[sc0.file]; if (!J) return; let nHid = 0; const fixUrls = (o) => { if (Array.isArray(o)) return o.map(fixUrls); if (o && typeof o === 'object') { const r = {}; Object.keys(o).forEach((k) => { const v = o[k]; if (!withSec && typeof v === 'string' && /url/i.test(k) && urlSecret.test(v)) { r[k] = ''; nHid++; } else r[k] = fixUrls(v); }); return r; } return o; };
+const data = fixUrls(this.ocfgClean(J, withSec)); put('scenes', 'scenes/' + sc0.file, 'sceneFile', (d) => Object.assign(d, data)); cnt.scenes += 1; if (nHid) cnt.scenesHidden = (cnt.scenesHidden || 0) + nHid; });
 Object.keys(C.plugins || {}).forEach((r) => { const F = C.plugins[r]; const data = this.ocfgClean(F.data, withSec); put('plugins', r, F.kind, (d) => Object.assign(d, data)); cnt.plugins += this.ocfgLeaves(data); });
 return { parts: parts, cnt: cnt, profName: P.name || '', profDir: P.dir || '' }; }
 ocfgExport() { const C = this.state.obsCfg || {}; const B = this.ocfgBuild(); const out = {}; this.OCFG_TABS.forEach((t) => { if (C.sel[t[0]] && B.cnt[t[0]]) out[t[0]] = { label: t[1], entries: Object.values(B.parts[t[0]]) }; }); if (!Object.keys(out).length) { this.notify('Nichts ausgewählt'); return; }

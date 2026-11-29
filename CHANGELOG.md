@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 9 – 29.11.2026
+- OBS exportieren / importieren: alle Szenensammlungen mit Szenen und Quellen sind jetzt dabei (Bilder, Videos und Sounds bleiben an ihrem Pfad)
+- OBS exportieren: Overlay-Adressen mit Zugangsschlüssel (z. B. StreamElements in Browser-Quellen) gelten als Geheimnis und werden nur mit dem Schalter für Geheimnisse exportiert
+- OBS exportieren: Hotkeys in Szenen bleiben erhalten
+
 ## Build 8 – 29.11.2026
 - Deck im Netzwerk: Decks lassen sich im Browser von Handy, Tablet oder als OBS-Dock öffnen (Einstellungen › Allgemeines › Deck-Fernbedienung) – Adressen mit Zugangsschlüssel
 - Popout-Deck: Decks wechseln funktioniert wieder, Link-Knopf kopiert die Netzwerk-Adresse
