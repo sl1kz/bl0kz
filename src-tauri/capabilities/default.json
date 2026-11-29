@@ -4,7 +4,8 @@
   "description": "Grundrechte für das Hauptfenster",
   "windows": [
     "main",
-    "tt-*"
+    "tt-*",
+    "deck"
   ],
   "permissions": [
     "core:default",

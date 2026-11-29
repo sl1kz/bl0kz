@@ -104,6 +104,63 @@
     };
   }
 
+  // ---- Popout-Deck als eigenes Windows-Fenster
+  function deckWin(comp) {
+    const WV = T && T.webviewWindow && T.webviewWindow.WebviewWindow;
+    const can = !!(WV && T.event && window.bl0kzDC.sectionIf(window.BL0KZ_TEMPLATE || '', 'popOpen'));
+    if (!can) return { sync() {} };
+    window.bl0kzDeckWin = true;
+    let rec = null;          // { w, closing }
+    let size = null;         // [breite, höhe] des Fensters
+    let lastVals = null;
+    const vars = () => { const root = document.querySelector('#app > div'); const o = {}; if (root) ['--handle', '--hover', '--hl', '--qi'].forEach((k) => { o[k] = root.style.getPropertyValue(k); }); return o; };
+    // Funktionen in {__fn: pfad} verwandeln
+    function plain(v, path, depth) {
+      if (typeof v === 'function') return { __fn: path };
+      if (depth > 6 || v == null || typeof v !== 'object') return v;
+      if (Array.isArray(v)) return v.map((x, i) => plain(x, path + '.' + i, depth + 1));
+      const o = {};
+      Object.keys(v).forEach((k) => { if (k === 'popDeck') return; o[k] = plain(v[k], path ? path + '.' + k : k, depth + 1); });
+      return o;
+    }
+    function resolve(path) { let cur = lastVals; for (const k of String(path).split('.')) { if (cur == null) return null; cur = cur[k]; } return cur; }
+    const fakeEv = (a) => (a && a.__ev ? Object.assign({}, a, { preventDefault() {}, stopPropagation() {}, currentTarget: a.target }) : a);
+    T.event.listen('deck-act', (ev) => {
+      const p = ev.payload || {};
+      if (p.path === '__ready') { send(); return; }
+      if (p.path === '__size') { size = [p.args[0], p.args[1]]; send(); return; }
+      const f = resolve(p.path);
+      if (typeof f === 'function') { try { f.apply(null, (p.args || []).map(fakeEv)); } catch (e) { console.error('[bl0kz] Deck', e); } }
+    });
+    function send() {
+      const P = comp.state.pop;
+      if (!P || !P.win || !rec) return;
+      const v = comp.popVals(comp.state, { W: size ? size[0] : P.w, H: size ? size[1] : P.h });
+      if (!v || !v.popDeck) return;
+      v.popOpen = true;
+      lastVals = v;
+      try { T.event.emit('deck-data', { vals: plain(v, '', 0), vars: vars(), title: 'bl0kz – ' + (v.popDeck.name || 'Deck') }); } catch (e) { console.error(e); }
+    }
+    function open(P) {
+      const w = new WV('deck', { url: 'deck.html', title: 'bl0kz – Deck', width: Math.max(260, P.w || 520), height: Math.max(240, P.h || 420), resizable: true, focus: true });
+      const r = { w: w, closing: false };
+      w.once('tauri://error', (e) => { console.error('[bl0kz] Deck-Fenster', e); rec = null; comp.notify && comp.notify('Deck-Fenster ging nicht auf'); comp.setState((st) => ({ pop: st.pop ? Object.assign({}, st.pop, { win: false, x: 80, y: 80 }) : null })); });
+      w.once('tauri://destroyed', () => {
+        if (rec !== r) return; rec = null; size = null;
+        if (!r.closing && lastVals && typeof lastVals.popClose === 'function') lastVals.popClose();
+        else if (!r.closing) comp.setState({ pop: null });
+      });
+      rec = r;
+    }
+    return {
+      sync() {
+        const P = comp.state.pop;
+        if (P && P.win) { if (!rec) open(P); else send(); }
+        else if (rec) { const r = rec; rec = null; r.closing = true; try { r.w.close(); } catch (e) {} }
+      },
+    };
+  }
+
   // ---- Echte Dateizugriffe in der App (statt „Dateien hochladen“ im Browser)
   function native(comp) {
     if (!invoke) return { boot() {} };
@@ -206,6 +263,7 @@
       }
     };
 
+    comp.obsDirRescan = () => { const pm = get(LSK.main); if (pm) obsRead(pm, 'main', true); };
     return {
       boot() {
         if (roots.length) showRoots();
@@ -242,6 +300,7 @@
 
     const pop = popouts(comp);
     const nat = native(comp);
+    const deck = deckWin(comp);
     const rv = comp.renderVals;
     comp.renderVals = function () {
       const v = rv.call(this) || {};
@@ -271,6 +330,7 @@
     let trayOn = null;
     rt.onRender((s) => {
       pop.sync();
+      deck.sync();
       const tr = !!(s.tg && s.tg.minimize);
       if (invoke && tr !== trayOn) { trayOn = tr; invoke('set_close_to_tray', { on: tr }).catch(() => {}); }
       let changed = false;

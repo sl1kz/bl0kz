@@ -32,3 +32,6 @@ const hdr = '/* Automatisch erzeugt aus design/Main.dc.html mit tools/port.js ‚Ä
 fs.writeFileSync(path.join(out, 'template.js'), hdr + 'window.BL0KZ_TEMPLATE = ' + JSON.stringify(template) + ';\nwindow.BL0KZ_HELMET = ' + JSON.stringify(helmet) + ';\nwindow.BL0KZ_PROPS = ' + JSON.stringify(defaults) + ';\n');
 fs.writeFileSync(path.join(out, 'component.js'), hdr + script.trim() + '\nwindow.Component = Component;\n');
 console.log('ok: template', template.length, 'Zeichen, component', script.length, 'Zeichen');
+
+// Changelog f√ºr die App mit erzeugen
+require('./changelog.js');

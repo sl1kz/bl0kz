@@ -178,7 +178,19 @@
     return name.slice(2).toLowerCase();
   }
   const NONPASSIVE = { wheel: 1, touchstart: 1, touchmove: 1 };
-  function dispatch(e) { const h = this.__h && this.__h[e.type]; if (h) h.call(null, e); }
+  // Farbwähler liefern beim Ziehen sehr viele Ereignisse – höchstens alle 60 ms weitergeben
+  // (das letzte kommt immer an), sonst ruckelt die ganze Oberfläche.
+  function dispatch(e) {
+    const h = this.__h && this.__h[e.type]; if (!h) return;
+    if (e.type === 'input' && this.type === 'color') {
+      const el = this; const now = Date.now();
+      clearTimeout(el.__ct);
+      const fire = () => { el.__cl = Date.now(); const hh = el.__h && el.__h.input; if (hh) hh.call(null, { type: 'input', target: el, currentTarget: el, preventDefault() {}, stopPropagation() {} }); };
+      if (!el.__cl || now - el.__cl > 60) fire(); else el.__ct = setTimeout(fire, 60 - (now - el.__cl));
+      return;
+    }
+    h.call(null, e);
+  }
 
   function setAttr(el, k, v, svg) {
     if (k === 'value' || k === 'checked') return; // als Eigenschaft, siehe props()
@@ -372,6 +384,17 @@
     return '';
   }
 
+  function sectionIf(T, name) {
+    const i0 = T.indexOf('<sc-if value="{{' + name + '}}"');
+    if (i0 < 0) return '';
+    let depth = 0; const re = /<sc-if\b|<\/sc-if>/g; re.lastIndex = i0; let m;
+    while ((m = re.exec(T))) {
+      if (m[0] === '</sc-if>') { depth--; if (depth === 0) return T.slice(i0, m.index + 8); }
+      else depth++;
+    }
+    return '';
+  }
+
   // Helmet (<link>, <style>) in den <head> übernehmen
   function helmet(html) {
     const root = parse(html);
@@ -384,5 +407,5 @@
   }
 
   window.DCLogic = DCLogic;
-  window.bl0kzDC = { mount: mount, view: view, section: section, helmet: helmet, parse: parse, _prep: prep, _build: build };
+  window.bl0kzDC = { mount: mount, view: view, section: section, sectionIf: sectionIf, helmet: helmet, parse: parse, _prep: prep, _build: build };
 })();

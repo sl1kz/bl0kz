@@ -1,0 +1,76 @@
+/* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
+window.BL0KZ_CHANGELOG = [
+ {
+  "build": 6,
+  "title": "Build 6",
+  "date": "29.11.2026",
+  "items": [
+   "OBS-Plugins: Updates direkt in den OBS-Ordner installieren – mit Fortschrittsbalken, Sicherung der alten Dateien und Prüfung, ob OBS geschlossen ist",
+   "OBS-Plugins: Knopf „Versionen“ zeigt alle Versionen eines Plugins zur Auswahl, falls eine neue Version Probleme macht",
+   "OBS-Performance: Kopfzeile neu – Titel, Art und Pfad oben, Infos darunter",
+   "Popout-Deck: öffnet sich als eigenes Windows-Fenster, Drehregler funktionieren dort (drehen, Mausrad, Ziel wechseln)",
+   "Popout-Deck: Platzhalter-Link entfernt",
+   "StreamElements: Spende und Store-Einlösung als Test-Trigger, sobald StreamElements verbunden ist",
+   "Twitch: Ankündigung und Flüstern können vom Bot-Konto gesendet werden",
+   "Twitch: Konto-Auswahl zeigt die Namen; „Automatisch“ nimmt den Bot, wenn verbunden, sonst den Hauptaccount",
+   "Profile: Bot-Konto wird beim Export mitgenommen (wenn Geheimnisse eingeschlossen sind)",
+   "Profile: beim Löschen des letzten Profils werden OBS, WebSocket, Twitch und StreamElements getrennt und entfernt",
+   "Einstellungen: neuer Reiter „Changelog“",
+   "Updates: Update-Kanal „Releases“ oder „Testbuilds“; „Updates automatisch installieren“ funktioniert beim Start",
+   "Farbwähler: ruckelt nicht mehr beim Ziehen",
+   "Über: Platzhalter durch echte Links und Lizenzen ersetzt"
+  ]
+ },
+ {
+  "build": 5,
+  "title": "Build 5",
+  "date": "29.11.2026",
+  "items": [
+   "Test-Trigger: fixierte Test-Trigger öffnen sich als eigene Windows-Fenster",
+   "Start: OBS, Twitch, API-Schlüssel und Audiogeräte verbinden sich automatisch",
+   "OBS-Ordner: wird direkt von der Festplatte gelesen (kein „Dateien hochladen?“ mehr) und beim Start neu eingelesen",
+   "Lokale Dateien: Freigabe bleibt gespeichert, volle Pfade funktionieren ohne Freigabe",
+   "Twitch: Chat-Blöcke mit Konto (Haupt/Bot) und Kanal",
+   "Fenster: „Beim Schließen minimieren“ in den Infobereich neben der Uhr",
+   "Profile: Löschen nur nach Eintippen des Profilnamens",
+   "Updates: direkt in der App laden und installieren, Versionsliste"
+  ]
+ },
+ {
+  "build": 4,
+  "title": "Build 4",
+  "date": "29.11.2026",
+  "items": [
+   "Twitch: Link zum Anmelden mit Öffnen- und Kopieren-Knopf",
+   "Twitch: Bot-Konto pro Profil verbinden",
+   "Twitch: Anmeldung bleibt nach Neustart erhalten und wird automatisch erneuert",
+   "Schriften: Inter und Montserrat sind eingebaut (auch ohne Internet)",
+   "Updates: Prüfung auf neue Versionen"
+  ]
+ },
+ {
+  "build": 3,
+  "title": "Build 3",
+  "date": "29.11.2026",
+  "items": [
+   "App: komplette Oberfläche aus dem Entwurf",
+   "Speichern: Daten liegen in einer Datei mit Sicherung"
+  ]
+ },
+ {
+  "build": 2,
+  "title": "Build 2",
+  "date": "28.11.2026",
+  "items": [
+   "App: erster Download über GitHub-Releases"
+  ]
+ },
+ {
+  "build": 1,
+  "title": "Build 1",
+  "date": "28.11.2026",
+  "items": [
+   "App: Grundgerüst (Tauri)"
+  ]
+ }
+];
