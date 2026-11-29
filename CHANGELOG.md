@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 11 – 30.11.2026
+- Logo: neue Version des Logos oben links
+- App-Symbol: Roboter größer; Symbol in Taskleiste und Startmenü wird jetzt sicher neu eingebaut
+
 ## Build 10 – 29.11.2026
 - Popout-Deck: Link-Knopf kopiert die Netzwerk-Adresse jetzt wirklich (mit kurzer Bestätigung)
 - OBS-Import: OBS-Version wählbar, die Version aus dem Export ist markiert

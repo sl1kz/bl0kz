@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 11,
+  "title": "Build 11",
+  "date": "30.11.2026",
+  "items": [
+   "Logo: neue Version des Logos oben links",
+   "App-Symbol: Roboter größer; Symbol in Taskleiste und Startmenü wird jetzt sicher neu eingebaut"
+  ]
+ },
+ {
   "build": 10,
   "title": "Build 10",
   "date": "29.11.2026",
