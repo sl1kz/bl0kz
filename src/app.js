@@ -71,7 +71,7 @@
           url: 'popout.html#' + encodeURIComponent(it.pid),
           title: 'bl0kz – Test-Trigger: ' + (it.name || ''),
           width: Math.max(380, Math.min(1200, it.pw || 640)), height: 150,
-          resizable: true, focus: true, center: true,
+          resizable: true, focus: true, center: true, dragDropEnabled: false,
         });
         const rec = { w: w, closing: false };
         wins[it.pid] = rec;
@@ -142,7 +142,7 @@
       try { T.event.emit('deck-data', { vals: plain(v, '', 0), vars: vars(), title: 'bl0kz – ' + (v.popDeck.name || 'Deck') }); } catch (e) { console.error(e); }
     }
     function open(P) {
-      const w = new WV('deck', { url: 'deck.html', title: 'bl0kz – Deck', width: Math.max(260, P.w || 520), height: Math.max(240, P.h || 420), resizable: true, focus: true });
+      const w = new WV('deck', { url: 'deck.html', title: 'bl0kz – Deck', width: Math.max(260, P.w || 520), height: Math.max(240, P.h || 420), resizable: true, focus: true, dragDropEnabled: false });
       const r = { w: w, closing: false };
       w.once('tauri://error', (e) => { console.error('[bl0kz] Deck-Fenster', e); rec = null; comp.notify && comp.notify('Deck-Fenster ging nicht auf'); comp.setState((st) => ({ pop: st.pop ? Object.assign({}, st.pop, { win: false, x: 80, y: 80 }) : null })); });
       w.once('tauri://destroyed', () => {
@@ -157,6 +157,70 @@
         const P = comp.state.pop;
         if (P && P.win) { if (!rec) open(P); else send(); }
         else if (rec) { const r = rec; rec = null; r.closing = true; try { r.w.close(); } catch (e) {} }
+      },
+    };
+  }
+
+  // ---- Deck im Heimnetz (Handy, Tablet, OBS-Dock): Antworten auf Anfragen vom eingebauten Webserver
+  function netDeck(comp) {
+    if (!invoke || !T.event) return { sync() {} };
+    const PORT = 8765;
+    let key = ''; try { key = localStorage.getItem('bl0kz.netkey') || ''; } catch (e) {}
+    const newKey = () => { const a = '23456789abcdefghjkmnpqrstuvwxyz'; let k = ''; const r = new Uint32Array(14); crypto.getRandomValues(r); r.forEach((x) => { k += a[x % a.length]; }); return k; };
+    if (!key) { key = newKey(); try { localStorage.setItem('bl0kz.netkey', key); } catch (e) {} }
+    const clients = {}; // cid -> { deckId, vals, at }
+    let running = null; let busy = false;
+    const slugOf = (d) => String(d.name || 'deck').toLowerCase().replace(/\s+/g, '-');
+    const vars = () => { const root = document.querySelector('#app > div'); const o = {}; if (root) ['--handle', '--hover', '--hl', '--qi'].forEach((k) => { o[k] = root.style.getPropertyValue(k); }); return o; };
+    function plain(v, path, depth) {
+      if (typeof v === 'function') return { __fn: path };
+      if (depth > 6 || v == null || typeof v !== 'object') return v;
+      if (Array.isArray(v)) return v.map((x, i) => plain(x, path + '.' + i, depth + 1));
+      const o = {}; Object.keys(v).forEach((k) => { if (k === 'popDeck') return; o[k] = plain(v[k], path ? path + '.' + k : k, depth + 1); }); return o;
+    }
+    function client(cid, slug) {
+      const decks = comp.state.decks || [];
+      let c = clients[cid];
+      if (!c) { const d = decks.find((x) => slugOf(x) === String(slug || '').toLowerCase()) || decks[0]; c = clients[cid] = { deckId: d ? d.id : null }; }
+      if (!decks.some((x) => x.id === c.deckId) && decks[0]) c.deckId = decks[0].id;
+      c.at = Date.now();
+      return c;
+    }
+    T.event.listen('net-req', (ev) => {
+      const p = ev.payload || {};
+      const q = new URLSearchParams((p.url || '').split('?')[1] || '');
+      const reply = (o) => invoke('net_reply', { id: p.id, body: JSON.stringify(o) }).catch(() => {});
+      try {
+        const c = client(q.get('c') || 'x', q.get('d'));
+        const W = Number(q.get('w')) || 400, H = Number(q.get('h')) || 600;
+        if (p.path === '/api/state') {
+          const st = Object.assign({}, comp.state, { pop: { deckId: c.deckId, x: 0, y: 0, w: W, h: H, down: (comp.state.pop || {}).down || null, win: true } });
+          const v = comp.popVals(st, { W: W, H: H });
+          if (!v || !v.popDeck) { reply({ error: 'Kein Deck vorhanden' }); return; }
+          v.popOpen = true; c.vals = v;
+          reply({ vals: plain(v, '', 0), vars: vars(), title: 'bl0kz – ' + (v.popDeck.name || 'Deck') });
+          return;
+        }
+        if (p.path === '/api/act') {
+          const b = JSON.parse(p.body || '{}'); const decks = comp.state.decks || [];
+          if (b.path === 'popPrev' || b.path === 'popNext') { const i = Math.max(0, decks.findIndex((x) => x.id === c.deckId)); const n = decks[(i + (b.path === 'popPrev' ? -1 : 1) + decks.length) % decks.length]; if (n) c.deckId = n.id; reply({ ok: true }); return; }
+          if (b.path === 'popClose' || b.path === 'popCopy') { reply({ ok: true }); return; }
+          let f = c.vals; for (const k of String(b.path || '').split('.')) { if (f == null) break; f = f[k]; }
+          if (typeof f === 'function') { const args = (b.args || []).map((a) => (a && a.__ev ? Object.assign({}, a, { preventDefault() {}, stopPropagation() {}, currentTarget: a.target }) : a)); f.apply(null, args); }
+          reply({ ok: true });
+          return;
+        }
+        reply({ error: 'Unbekannt' });
+      } catch (e) { console.error('[bl0kz] Netz', e); reply({ error: String(e && e.message || e) }); }
+    });
+    comp.netUrl = (deck) => (running ? 'http://' + running + '/deck/' + encodeURIComponent(slugOf(deck || (comp.state.decks || [])[0] || {})) + '?k=' + key : '');
+    comp.netNewKey = () => { key = newKey(); try { localStorage.setItem('bl0kz.netkey', key); } catch (e) {} running = null; Object.keys(clients).forEach((k) => delete clients[k]); comp.forceUpdate(); };
+    return {
+      sync() {
+        const on = !!(comp.state.tg && comp.state.tg.remote);
+        if (busy) return;
+        if (on && !running) { busy = true; invoke('net_start', { port: PORT, key: key }).then((addr) => { running = addr; comp._netInfo = { addr: addr, err: '' }; busy = false; comp.log && comp.log('System', 'Deck-Fernbedienung an: http://' + addr + '/deck'); comp.forceUpdate(); }).catch((e) => { busy = false; comp._netInfo = { addr: '', err: String(e) }; comp.notify && comp.notify('Fernbedienung: ' + e); comp.setState((st) => ({ tg: Object.assign({}, st.tg, { remote: false }) })); }); }
+        else if (!on && running) { running = null; comp._netInfo = null; invoke('net_stop').catch(() => {}); comp.forceUpdate(); }
       },
     };
   }
@@ -301,6 +365,7 @@
     const pop = popouts(comp);
     const nat = native(comp);
     const deck = deckWin(comp);
+    const net = netDeck(comp);
     const rv = comp.renderVals;
     comp.renderVals = function () {
       const v = rv.call(this) || {};
@@ -331,6 +396,7 @@
     rt.onRender((s) => {
       pop.sync();
       deck.sync();
+      net.sync();
       const tr = !!(s.tg && s.tg.minimize);
       if (invoke && tr !== trayOn) { trayOn = tr; invoke('set_close_to_tray', { on: tr }).catch(() => {}); }
       let changed = false;

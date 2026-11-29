@@ -1,7 +1,10 @@
 use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::mpsc;
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use tauri::menu::{Menu, MenuItem};
@@ -407,6 +410,273 @@ fn plugin_install(app: tauri::AppHandle, id: String, url: String, root: String, 
     Ok(())
 }
 
+// ------------------------------------------------------------------ Dateien schreiben (OBS-Import)
+
+/// Textdatei schreiben. Gibt es sie schon, wird sie vorher nach `backup` kopiert.
+#[tauri::command]
+fn fs_write_text(path: String, content: String, backup: Option<String>) -> Result<(), String> {
+    let p = PathBuf::from(&path);
+    if let Some(b) = backup {
+        if p.is_file() {
+            let bp = PathBuf::from(b);
+            if let Some(dir) = bp.parent() {
+                fs::create_dir_all(dir).map_err(|e| format!("Sicherung: {e}"))?;
+            }
+            fs::copy(&p, &bp).map_err(|e| format!("Sicherung von {path}: {e}"))?;
+        }
+    }
+    if let Some(dir) = p.parent() {
+        fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    }
+    fs::write(&p, content.as_bytes()).map_err(|e| {
+        if e.kind() == std::io::ErrorKind::PermissionDenied {
+            format!("Keine Schreibrechte für {path}")
+        } else {
+            format!("{path}: {e}")
+        }
+    })
+}
+
+/// OBS als portable Version (ZIP von GitHub) in einen Ordner entpacken.
+/// Fortschritt kommt wie bei Plugins als „plugin-progress“.
+#[tauri::command]
+fn obs_install_zip(app: tauri::AppHandle, id: String, url: String, root: String) -> Result<(), String> {
+    if !url.starts_with("https://github.com/obsproject/obs-studio/releases/download/") || !url.to_lowercase().ends_with(".zip") {
+        return Err("Nur die offizielle OBS-ZIP-Datei von GitHub wird installiert".into());
+    }
+    if obs_running() {
+        return Err("OBS läuft noch – bitte OBS erst schließen".into());
+    }
+    let root_p = PathBuf::from(&root);
+    fs::create_dir_all(&root_p).map_err(|e| format!("{root}: {e}"))?;
+    std::thread::spawn(move || {
+        let emit = |v: serde_json::Value| {
+            let _ = app.emit("plugin-progress", v);
+        };
+        let result = (|| -> Result<usize, String> {
+            let client = reqwest::blocking::Client::builder()
+                .user_agent("bl0kz")
+                .timeout(Duration::from_secs(1800))
+                .build()
+                .map_err(|e| e.to_string())?;
+            let mut resp = client.get(&url).send().map_err(|e| format!("Download fehlgeschlagen: {e}"))?;
+            if !resp.status().is_success() {
+                return Err(format!("Download fehlgeschlagen (HTTP {})", resp.status()));
+            }
+            let total = resp.content_length().unwrap_or(0);
+            let mut data: Vec<u8> = Vec::with_capacity(total as usize);
+            let mut buf = vec![0u8; 256 * 1024];
+            let mut last = Instant::now();
+            loop {
+                let n = resp.read(&mut buf).map_err(|e| format!("Download abgebrochen: {e}"))?;
+                if n == 0 {
+                    break;
+                }
+                data.extend_from_slice(&buf[..n]);
+                if last.elapsed() > Duration::from_millis(150) {
+                    last = Instant::now();
+                    emit(serde_json::json!({ "id": id, "phase": "download", "done": data.len(), "total": total }));
+                }
+            }
+            let mut zip = zip::ZipArchive::new(std::io::Cursor::new(data)).map_err(|e| format!("ZIP-Datei kaputt: {e}"))?;
+            // gemeinsamen obersten Ordner weglassen (falls alle Dateien darin liegen)
+            let mut names: Vec<String> = Vec::new();
+            for i in 0..zip.len() {
+                let f = zip.by_index(i).map_err(|e| e.to_string())?;
+                names.push(f.name().replace('\\', "/"));
+            }
+            let first = names.iter().find(|n| !n.is_empty()).cloned().unwrap_or_default();
+            let top = first.split('/').next().unwrap_or("").to_string();
+            let strip = !top.is_empty() && names.iter().all(|n| n.starts_with(&format!("{top}/")) || n == &top) && !names.iter().any(|n| n == "bin/64bit/obs64.exe");
+            let n_all = names.len();
+            for i in 0..n_all {
+                let mut f = zip.by_index(i).map_err(|e| e.to_string())?;
+                let mut name = f.name().replace('\\', "/");
+                if strip {
+                    name = name.splitn(2, '/').nth(1).unwrap_or("").to_string();
+                }
+                if name.is_empty() || name.split('/').any(|p| p == "..") {
+                    continue;
+                }
+                let dst = root_p.join(&name);
+                if f.is_dir() || name.ends_with('/') {
+                    fs::create_dir_all(&dst).map_err(|e| e.to_string())?;
+                    continue;
+                }
+                if let Some(p) = dst.parent() {
+                    fs::create_dir_all(p).map_err(|e| format!("{}: {e}", p.display()))?;
+                }
+                let mut out = fs::File::create(&dst).map_err(|e| format!("{}: {e}", dst.display()))?;
+                std::io::copy(&mut f, &mut out).map_err(|e| e.to_string())?;
+                if i % 25 == 0 || i + 1 == n_all {
+                    emit(serde_json::json!({ "id": id, "phase": "extract", "done": i + 1, "total": n_all }));
+                }
+            }
+            let _ = fs::write(root_p.join("portable_mode.txt"), b"");
+            Ok(n_all)
+        })();
+        match result {
+            Ok(n) => emit(serde_json::json!({ "id": id, "finished": true, "files": n, "backup": "" })),
+            Err(e) => emit(serde_json::json!({ "id": id, "error": e })),
+        }
+    });
+    Ok(())
+}
+
+// ------------------------------------------------------------------ Deck im Netzwerk
+
+static NET_RUNNING: AtomicBool = AtomicBool::new(false);
+static NET_STOP: AtomicBool = AtomicBool::new(false);
+static NET_SEQ: AtomicU64 = AtomicU64::new(1);
+fn net_pending() -> &'static Mutex<HashMap<u64, mpsc::Sender<String>>> {
+    static P: OnceLock<Mutex<HashMap<u64, mpsc::Sender<String>>>> = OnceLock::new();
+    P.get_or_init(|| Mutex::new(HashMap::new()))
+}
+fn net_key() -> &'static Mutex<String> {
+    static K: OnceLock<Mutex<String>> = OnceLock::new();
+    K.get_or_init(|| Mutex::new(String::new()))
+}
+
+/// IP-Adresse dieses PCs im Heimnetz (ohne dass etwas gesendet wird)
+fn lan_ip() -> String {
+    if let Ok(sock) = std::net::UdpSocket::bind("0.0.0.0:0") {
+        if sock.connect("8.8.8.8:80").is_ok() {
+            if let Ok(a) = sock.local_addr() {
+                return a.ip().to_string();
+            }
+        }
+    }
+    "127.0.0.1".into()
+}
+
+fn query_param(url: &str, name: &str) -> String {
+    let q = url.splitn(2, '?').nth(1).unwrap_or("");
+    for part in q.split('&') {
+        let mut kv = part.splitn(2, '=');
+        if kv.next() == Some(name) {
+            let v = kv.next().unwrap_or("");
+            return urlencoding_decode(v);
+        }
+    }
+    String::new()
+}
+fn urlencoding_decode(s: &str) -> String {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' && i + 2 < b.len() {
+            if let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16) {
+                out.push(v);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(if b[i] == b'+' { b' ' } else { b[i] });
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).to_string()
+}
+
+fn mime_of(path: &str) -> &'static str {
+    let p = path.to_lowercase();
+    if p.ends_with(".html") { "text/html; charset=utf-8" }
+    else if p.ends_with(".js") { "text/javascript; charset=utf-8" }
+    else if p.ends_with(".css") { "text/css; charset=utf-8" }
+    else if p.ends_with(".ttf") { "font/ttf" }
+    else if p.ends_with(".json") { "application/json" }
+    else if p.ends_with(".svg") { "image/svg+xml" }
+    else if p.ends_with(".png") { "image/png" }
+    else { "application/octet-stream" }
+}
+
+fn net_handle(app: &tauri::AppHandle, mut req: tiny_http::Request) {
+    let url = req.url().to_string();
+    let path = url.splitn(2, '?').next().unwrap_or("/").to_string();
+    let header = |k: &str, v: &str| tiny_http::Header::from_bytes(k.as_bytes(), v.as_bytes()).unwrap();
+    // Seiten und Dateien (nur was das Deck braucht)
+    if !path.starts_with("/api/") {
+        let asset = if path == "/" || path == "/deck" || path.starts_with("/deck/") { "deck.html".to_string() } else { path.trim_start_matches('/').to_string() };
+        let allowed = asset == "deck.html" || asset == "deck.js" || asset == "runtime/dc.js" || asset == "ui/template.js" || asset.starts_with("fonts/");
+        if allowed {
+            if let Some(a) = app.asset_resolver().get(asset.clone()) {
+                let _ = req.respond(tiny_http::Response::from_data(a.bytes).with_header(header("Content-Type", mime_of(&asset))).with_header(header("Cache-Control", "no-cache")));
+                return;
+            }
+        }
+        let _ = req.respond(tiny_http::Response::from_string("Nicht gefunden").with_status_code(404));
+        return;
+    }
+    // API: nur mit dem richtigen Schlüssel
+    let key = net_key().lock().map(|k| k.clone()).unwrap_or_default();
+    if key.is_empty() || query_param(&url, "k") != key {
+        let _ = req.respond(tiny_http::Response::from_string("{\"error\":\"Falscher oder fehlender Schlüssel – Adresse neu aus bl0kz kopieren\"}").with_status_code(403).with_header(header("Content-Type", "application/json")));
+        return;
+    }
+    let mut body = String::new();
+    let _ = req.as_reader().take(1_000_000).read_to_string(&mut body);
+    let id = NET_SEQ.fetch_add(1, Ordering::SeqCst);
+    let (tx, rx) = mpsc::channel::<String>();
+    if let Ok(mut m) = net_pending().lock() {
+        m.insert(id, tx);
+    }
+    let _ = app.emit("net-req", serde_json::json!({ "id": id, "path": path, "url": url, "body": body }));
+    let reply = rx.recv_timeout(Duration::from_secs(5)).unwrap_or_else(|_| "{\"error\":\"bl0kz antwortet nicht\"}".into());
+    if let Ok(mut m) = net_pending().lock() {
+        m.remove(&id);
+    }
+    let _ = req.respond(tiny_http::Response::from_string(reply).with_header(header("Content-Type", "application/json; charset=utf-8")).with_header(header("Cache-Control", "no-store")));
+}
+
+/// Antwort der Oberfläche auf eine Netzwerk-Anfrage
+#[tauri::command]
+fn net_reply(id: u64, body: String) {
+    if let Ok(m) = net_pending().lock() {
+        if let Some(tx) = m.get(&id) {
+            let _ = tx.send(body);
+        }
+    }
+}
+
+/// Deck-Fernbedienung starten. Gibt die Adresse im Heimnetz zurück.
+#[tauri::command]
+fn net_start(app: tauri::AppHandle, port: u16, key: String) -> Result<String, String> {
+    if let Ok(mut k) = net_key().lock() {
+        *k = key;
+    }
+    let ip = lan_ip();
+    if NET_RUNNING.load(Ordering::SeqCst) {
+        NET_STOP.store(false, Ordering::SeqCst);
+        return Ok(format!("{ip}:{port}"));
+    }
+    let server = tiny_http::Server::http(("0.0.0.0", port)).map_err(|e| format!("Port {port} ist belegt oder gesperrt: {e}"))?;
+    let server = Arc::new(server);
+    NET_RUNNING.store(true, Ordering::SeqCst);
+    NET_STOP.store(false, Ordering::SeqCst);
+    std::thread::spawn(move || {
+        loop {
+            if NET_STOP.load(Ordering::SeqCst) {
+                break;
+            }
+            match server.recv_timeout(Duration::from_millis(500)) {
+                Ok(Some(req)) => {
+                    let a = app.clone();
+                    std::thread::spawn(move || net_handle(&a, req));
+                }
+                Ok(None) => {}
+                Err(_) => break,
+            }
+        }
+        NET_RUNNING.store(false, Ordering::SeqCst);
+    });
+    Ok(format!("{ip}:{port}"))
+}
+
+#[tauri::command]
+fn net_stop() {
+    NET_STOP.store(true, Ordering::SeqCst);
+}
+
 // ------------------------------------------------------------------ Start
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -476,7 +746,12 @@ pub fn run() {
             update_download,
             update_install,
             obs_running,
-            plugin_install
+            plugin_install,
+            fs_write_text,
+            obs_install_zip,
+            net_reply,
+            net_start,
+            net_stop
         ])
         .run(tauri::generate_context!())
         .expect("bl0kz konnte nicht gestartet werden");

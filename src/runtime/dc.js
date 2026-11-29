@@ -195,6 +195,8 @@
   function setAttr(el, k, v, svg) {
     if (k === 'value' || k === 'checked') return; // als Eigenschaft, siehe props()
     if (k === 'className') k = 'class';
+    // Wahr/falsch-Attribute: auch "false"/"true" als Text verstehen (z. B. disabled="{{x}}" mit x = 'false')
+    if (BOOL.has(k) && v === 'false') v = false; else if (BOOL.has(k) && v === 'true') v = true;
     if (v == null || v === false) {
       if (/^(aria|data)-/.test(k) && v === false) el.setAttribute(k, 'false'); else el.removeAttribute(k);
       return;
@@ -308,7 +310,9 @@
     const listeners = [];
 
     const rt = {
-      enqueue(c, u, cb) { if (u) queue.push(u); if (cb) cbs.push(cb); schedule(); },
+      // Wie im Entwurf: der neue Zustand gilt sofort (this.state ist direkt danach aktuell),
+      // gezeichnet wird gebündelt kurz danach.
+      enqueue(c, u, cb) { if (u) { queue.push(u); applyQueue(); } if (cb) cbs.push(cb); schedule(); },
       render: renderNow,
       onRender(f) { listeners.push(f); },
     };

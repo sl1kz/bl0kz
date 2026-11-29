@@ -1,6 +1,21 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 8,
+  "title": "Build 8",
+  "date": "29.11.2026",
+  "items": [
+   "Deck im Netzwerk: Decks lassen sich im Browser von Handy, Tablet oder als OBS-Dock öffnen (Einstellungen › Allgemeines › Deck-Fernbedienung) – Adressen mit Zugangsschlüssel",
+   "Popout-Deck: Decks wechseln funktioniert wieder, Link-Knopf kopiert die Netzwerk-Adresse",
+   "Ziehen und Ablegen: Buttons, Blöcke und Commands lassen sich in der App wieder verschieben (kein Verbots-Symbol mehr)",
+   "Deck-Name: Feld nutzt den ganzen Platz bis zu den Knöpfen und wird nicht mehr verdeckt",
+   "OBS-Import: funktioniert jetzt wirklich – in dein OBS oder in einen eigenen Ordner (portabel), auf Wunsch mit OBS-Download und Plugins, Sicherung jeder geänderten Datei",
+   "Import: OBS- und Profil-Exporte werden getrennt angezeigt",
+   "OBS-Performance: „Auswertung der OBS-Logs“ steht jetzt vor „Plugins“; „OBS-Einstellungen“ heißt „OBS exportieren / importieren“ und erklärt, was drin ist",
+   "Fehlerbehebung: Profil-Import und andere Dialoge, die in Build 3–7 hängen bleiben konnten"
+  ]
+ },
+ {
   "build": 7,
   "title": "Build 7",
   "date": "29.11.2026",
