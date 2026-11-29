@@ -19,6 +19,12 @@ fn data_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     Ok(dir)
 }
 
+/// Build-Nummer von GitHub (für die Update-Prüfung). Lokal gebaut: leer.
+#[tauri::command]
+fn app_build() -> String {
+    option_env!("BL0KZ_BUILD").unwrap_or("").to_string()
+}
+
 /// Gespeicherten Zustand lesen. Ist die Hauptdatei kaputt oder fehlt sie,
 /// wird die letzte Sicherung (state.bak.json) genommen.
 #[tauri::command]
@@ -61,7 +67,8 @@ fn data_path(app: tauri::AppHandle) -> Result<String, String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![app_version, load_state, save_state, data_path])
+        .plugin(tauri_plugin_opener::init())
+        .invoke_handler(tauri::generate_handler![app_version, app_build, load_state, save_state, data_path])
         .run(tauri::generate_context!())
         .expect("bl0kz konnte nicht gestartet werden");
 }

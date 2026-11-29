@@ -39,6 +39,8 @@ jobs:
 
       - name: App bauen
         run: npx tauri build
+        env:
+          BL0KZ_BUILD: ${{ github.run_number }}
 
       - name: Installer hochladen
         uses: actions/upload-artifact@v4

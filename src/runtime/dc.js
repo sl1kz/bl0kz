@@ -196,7 +196,7 @@
     if ('value' in a && el.tagName !== 'OPTION' && el.tagName !== 'BUTTON' && el.tagName !== 'LI' && !nv.svg) {
       const v = a.value == null ? '' : String(a.value);
       const changed = !ov || ov.a.value !== a.value;
-      if (el.value !== v && (changed || document.activeElement !== el)) {
+      if (el.value !== v && (changed || (el.ownerDocument || document).activeElement !== el)) {
         if (el.type !== 'file') el.value = v;
       }
     } else if ('value' in a && (el.tagName === 'OPTION' || el.tagName === 'BUTTON' || el.tagName === 'LI')) {
@@ -327,6 +327,7 @@
         let vals;
         try { vals = comp.renderVals() || {}; } catch (e) { console.error('[bl0kz] renderVals', e); rendering = false; return; }
         applyQueue(); // falls renderVals selbst setState aufgerufen hat, im nächsten Durchlauf
+        rt.vals = vals;
         const nv = build(tree, null, vals);
         patchKids(host, vroot.kids, nv.kids, null);
         vroot = nv;
@@ -341,6 +342,21 @@
     return rt;
   }
 
+  // Zusätzliche Ansicht (z. B. ein eigenes Fenster), die mit fertigen Werten gezeichnet wird
+  function view(template, host) {
+    const tree = prep(parse(template), false);
+    let vroot = { k: 'f', kids: [] };
+    return {
+      render(vals) {
+        const nv = build(tree, null, vals || {});
+        patchKids(host, vroot.kids, nv.kids, null);
+        vroot = nv;
+        flushRefs();
+      },
+      clear() { for (const c of vroot.kids) remove(c); vroot = { k: 'f', kids: [] }; flushRefs(); },
+    };
+  }
+
   // Helmet (<link>, <style>) in den <head> übernehmen
   function helmet(html) {
     const root = parse(html);
@@ -353,5 +369,5 @@
   }
 
   window.DCLogic = DCLogic;
-  window.bl0kzDC = { mount: mount, helmet: helmet, parse: parse, _prep: prep, _build: build };
+  window.bl0kzDC = { mount: mount, view: view, helmet: helmet, parse: parse, _prep: prep, _build: build };
 })();

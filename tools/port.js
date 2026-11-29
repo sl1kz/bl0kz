@@ -14,7 +14,8 @@ if (h0 < 0 || h1 < 0 || x1 < 0 || s0 < 0) throw new Error('Entwurf hat nicht das
 // Hochgeladene Bilder aus dem Entwurf (/_blob/…) gibt es in der App nicht – hier eingebettet
 const SPIN = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='20' viewBox='0 0 12 20'%3E%3Cpath d='M3 8l3-3 3 3M3 12l3 3 3-3' fill='none' stroke='%23c9c3ff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
 const CHEV = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%23c9c3ff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
-const helmet = src.slice(h0 + 8, h1).replace('url(/_blob/0114bf67a4f5f6fb9f061090b38a2763)', 'url("' + SPIN + '")')
+// Google-Fonts-Links raus: die Schriften liegen in src/fonts (fonts.css)
+const helmet = src.slice(h0 + 8, h1).replace(/<link[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>\s*/g, '').replace('url(/_blob/0114bf67a4f5f6fb9f061090b38a2763)', 'url("' + SPIN + '")')
   .replace('url(/_blob/d6bd21d17ff87470c775980e24e3a985)', 'url("' + CHEV + '")');
 // Versionsnummer kommt in der App aus Cargo.toml
 const template = src.slice(h1 + 9, x1).replace(/\[VERSION\]/g, '{{appVersion}}');
