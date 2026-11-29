@@ -1,4 +1,33 @@
 # bl0kz
+
 A companion for streamers to build fun stuff and monitor the status of OBS.
 
-This is an very early testbuild created with the help of claude.
+This is a very early test build created with the help of Claude.
+
+## Was ist drin?
+
+| Ordner | Inhalt |
+|---|---|
+| `src/` | Oberfläche der App (HTML, CSS, JavaScript) |
+| `src-tauri/` | Desktop-Teil in Rust (Tauri 2): Fenster, Dateizugriff, später OBS-Ordner, Treiber-Check, Tray … |
+| `src-tauri/icons/` | App-Icons |
+| `.github/workflows/build.yml` | Baut bei jeder Änderung automatisch einen Windows-Installer |
+
+## Installer herunterladen
+
+1. Auf GitHub oben auf **Actions** klicken.
+2. Den neuesten grünen Lauf **„Windows-Build“** öffnen.
+3. Unten bei **Artifacts** die Datei `bl0kz-windows-…` herunterladen und entpacken.
+4. Die `.exe` (empfohlen) oder `.msi` starten.
+
+Windows zeigt bei ungesignierten Apps eine SmartScreen-Warnung: **Weitere Informationen › Trotzdem ausführen**.
+
+## Selbst bauen (optional)
+
+Voraussetzungen: [Node.js](https://nodejs.org) und [Rust](https://rustup.rs).
+
+```sh
+npm install
+npm run dev     # App im Entwicklungsmodus starten
+npm run build   # Installer bauen
+```

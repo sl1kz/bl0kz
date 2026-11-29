@@ -1,0 +1,14 @@
+{
+  "name": "bl0kz",
+  "private": true,
+  "version": "0.1.0",
+  "description": "bl0kz – Stream-Steuerung für OBS und Twitch",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

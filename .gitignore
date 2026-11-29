@@ -1,0 +1,18 @@
+# Node
+node_modules/
+
+# Rust / Tauri Build-Ausgabe
+src-tauri/target/
+src-tauri/gen/
+
+# Betriebssystem / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Geheimnisse – niemals einchecken
+.env
+.env.*
+*.key
+*.pem
