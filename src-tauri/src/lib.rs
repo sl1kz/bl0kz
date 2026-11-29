@@ -300,6 +300,11 @@ fn plugin_target(name: &str, mod_name: &str) -> Option<String> {
     if lower.starts_with("data/") {
         return Some(format!("data/obs-plugins/{}/{}", mod_name, &n[5..]));
     }
+    // neuer Aufbau ab OBS 33: <name>/<name>.dll (ohne bin/64bit) → klassischer Ort im OBS-Ordner
+    if lower.ends_with(".dll") {
+        let base = n.rsplit('/').next().unwrap_or(&n);
+        return Some(format!("obs-plugins/64bit/{base}"));
+    }
     None
 }
 
@@ -308,7 +313,8 @@ fn plugin_target(name: &str, mod_name: &str) -> Option<String> {
 /// Fortschritt kommt als Ereignis „plugin-progress“.
 #[tauri::command]
 fn plugin_install(app: tauri::AppHandle, id: String, url: String, root: String, mod_name: String) -> Result<(), String> {
-    let ok_url = url.starts_with("https://github.com/") && url.contains("/releases/download/") && url.to_lowercase().ends_with(".zip");
+    let ok_url = (url.starts_with("https://github.com/") && url.contains("/releases/download/") && url.to_lowercase().ends_with(".zip"))
+        || (url.starts_with("https://obsproject.com/forum/resources/") && url.contains("/download?file="));
     if !ok_url {
         return Err("Nur ZIP-Dateien aus GitHub-Releases werden automatisch installiert".into());
     }
@@ -363,7 +369,13 @@ fn plugin_install(app: tauri::AppHandle, id: String, url: String, root: String, 
                 }
             }
             if plan.is_empty() {
-                return Err("In der ZIP-Datei wurden keine OBS-Plugin-Dateien gefunden – bitte über die Download-Seite installieren".into());
+                let mut names: Vec<String> = Vec::new();
+                for i in 0..zip.len().min(8) {
+                    if let Ok(f) = zip.by_index(i) {
+                        names.push(f.name().to_string());
+                    }
+                }
+                return Err(format!("In der ZIP-Datei wurden keine OBS-Plugin-Dateien gefunden (Inhalt: {}) – bitte über die Download-Seite installieren", names.join(", ")));
             }
             // 3) sichern
             let stamp = std::time::SystemTime::now()
@@ -521,6 +533,69 @@ fn obs_install_zip(app: tauri::AppHandle, id: String, url: String, root: String)
         }
     });
     Ok(())
+}
+
+#[derive(serde::Serialize)]
+struct ForumFile {
+    name: String,
+    url: String,
+}
+
+/// Dateien eines Plugins im OBS-Forum (z. B. "freeze-filter.950") – für Plugins ohne GitHub-Downloads.
+#[tauri::command]
+fn forum_files(resource: String) -> Result<Vec<ForumFile>, String> {
+    if !resource.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '.' || c == '_') {
+        return Err("Ungültiger Name".into());
+    }
+    let page = format!("https://obsproject.com/forum/resources/{resource}/download");
+    let client = reqwest::blocking::Client::builder()
+        .user_agent("Mozilla/5.0 bl0kz")
+        .timeout(Duration::from_secs(30))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let resp = client.get(&page).send().map_err(|e| format!("OBS-Forum nicht erreichbar: {e}"))?;
+    let final_url = resp.url().to_string();
+    let ctype = resp.headers().get("content-type").and_then(|v| v.to_str().ok()).unwrap_or("").to_lowercase();
+    if !ctype.contains("text/html") {
+        // nur eine Datei → direkt weitergeleitet
+        let name = resp
+            .headers()
+            .get("content-disposition")
+            .and_then(|v| v.to_str().ok())
+            .and_then(|d| d.split("filename=").nth(1))
+            .map(|n| n.trim_matches(|c| c == '"' || c == ';' || c == ' ').to_string())
+            .unwrap_or_else(|| format!("{resource}.zip"));
+        return Ok(vec![ForumFile { name, url: final_url }]);
+    }
+    let html = resp.text().map_err(|e| e.to_string())?;
+    let mut out: Vec<ForumFile> = Vec::new();
+    let mut pos = 0;
+    while let Some(i) = html[pos..].find("download?file=") {
+        let at = pos + i;
+        let start = html[..at].rfind("href=\"").map(|h| h + 6).unwrap_or(at);
+        let end = html[at..].find('"').map(|e| at + e).unwrap_or(at);
+        let mut href = html[start..end].replace("&amp;", "&");
+        if href.starts_with('/') {
+            href = format!("https://obsproject.com{href}");
+        }
+        // Dateiname: erstes Wort mit Endung .zip in den nächsten 800 Zeichen
+        let mut tail_end = (end + 800).min(html.len());
+        while tail_end > end && !html.is_char_boundary(tail_end) {
+            tail_end -= 1;
+        }
+        let mut name = String::new();
+        let tail = &html[end..tail_end];
+        if let Some(z) = tail.find(".zip") {
+            let before = &tail[..z];
+            let s = before.rfind(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.')).map(|k| k + before[k..].chars().next().map(|c| c.len_utf8()).unwrap_or(1)).unwrap_or(0);
+            name = format!("{}.zip", &before[s..]);
+        }
+        if href.starts_with("https://obsproject.com/forum/resources/") && !name.is_empty() && !out.iter().any(|f| f.url == href) {
+            out.push(ForumFile { name, url: href });
+        }
+        pos = end.max(at + 1);
+    }
+    Ok(out)
 }
 
 // ------------------------------------------------------------------ Deck im Netzwerk
@@ -751,7 +826,8 @@ pub fn run() {
             obs_install_zip,
             net_reply,
             net_start,
-            net_stop
+            net_stop,
+            forum_files
         ])
         .run(tauri::generate_context!())
         .expect("bl0kz konnte nicht gestartet werden");

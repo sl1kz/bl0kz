@@ -3,6 +3,16 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 10 – 29.11.2026
+- Popout-Deck: Link-Knopf kopiert die Netzwerk-Adresse jetzt wirklich (mit kurzer Bestätigung)
+- OBS-Import: OBS-Version wählbar, die Version aus dem Export ist markiert
+- OBS-Import: Fenster schließen lässt den Import unten in einer Leiste weiterlaufen (wieder aufklappbar); „Import abbrechen“ stoppt nach dem aktuellen Schritt
+- Plugins: passende ZIP-Datei je nach OBS-Version (z. B. „-OBS33“ für OBS 33, „-obs32“ für OBS 32)
+- Plugins: neuer Aufbau ab OBS 33 (ohne bin/64bit) wird erkannt
+- Plugins: Freeze Filter wird von obsproject.com geladen
+- Plugins: klare Meldung, wenn das GitHub-Limit (60 Abfragen pro Stunde) erreicht ist
+- Linux: zusätzlich .deb und .AppImage bei jedem Build
+
 ## Build 9 – 29.11.2026
 - OBS exportieren / importieren: alle Szenensammlungen mit Szenen und Quellen sind jetzt dabei (Bilder, Videos und Sounds bleiben an ihrem Pfad)
 - OBS exportieren: Overlay-Adressen mit Zugangsschlüssel (z. B. StreamElements in Browser-Quellen) gelten als Geheimnis und werden nur mit dem Schalter für Geheimnisse exportiert

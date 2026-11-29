@@ -1,6 +1,21 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 10,
+  "title": "Build 10",
+  "date": "29.11.2026",
+  "items": [
+   "Popout-Deck: Link-Knopf kopiert die Netzwerk-Adresse jetzt wirklich (mit kurzer Bestätigung)",
+   "OBS-Import: OBS-Version wählbar, die Version aus dem Export ist markiert",
+   "OBS-Import: Fenster schließen lässt den Import unten in einer Leiste weiterlaufen (wieder aufklappbar); „Import abbrechen“ stoppt nach dem aktuellen Schritt",
+   "Plugins: passende ZIP-Datei je nach OBS-Version (z. B. „-OBS33“ für OBS 33, „-obs32“ für OBS 32)",
+   "Plugins: neuer Aufbau ab OBS 33 (ohne bin/64bit) wird erkannt",
+   "Plugins: Freeze Filter wird von obsproject.com geladen",
+   "Plugins: klare Meldung, wenn das GitHub-Limit (60 Abfragen pro Stunde) erreicht ist",
+   "Linux: zusätzlich .deb und .AppImage bei jedem Build"
+  ]
+ },
+ {
   "build": 9,
   "title": "Build 9",
   "date": "29.11.2026",

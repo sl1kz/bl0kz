@@ -56,12 +56,27 @@
     window.addEventListener('touchmove', mv, { passive: false }); window.addEventListener('touchend', up); window.addEventListener('touchcancel', up);
   };
 
+  function toast(t) {
+    let el = document.getElementById('bz-toast');
+    if (!el) { el = document.createElement('div'); el.id = 'bz-toast'; el.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);max-width:90%;padding:9px 14px;border-radius:10px;background:#1f1b3f;border:1px solid #43356f;color:#ecebff;font:600 12px Inter,system-ui,sans-serif;z-index:9;transition:opacity .2s;pointer-events:none'; document.body.appendChild(el); }
+    el.textContent = t; el.style.opacity = '1'; clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+  }
+
   function revive(v) {
     if (Array.isArray(v)) return v.map(revive);
     if (v && typeof v === 'object') {
       if (typeof v.__fn === 'string') return stub(v.__fn);
       const o = {};
       Object.keys(v).forEach((k) => { o[k] = revive(v[k]); });
+      if (typeof o.popCopy === 'function' && 'popNetUrl' in o) {
+        const u = o.popNetUrl;
+        o.popCopy = () => {
+          if (!u) { send('popCopy', []); return; }
+          const done = () => toast('Adresse kopiert');
+          const fb = () => { try { const ta = document.createElement('textarea'); ta.value = u; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); } catch (e) { toast(u); } };
+          try { navigator.clipboard.writeText(u).then(done, fb); } catch (e) { fb(); }
+        };
+      }
       if (o.isKnob && typeof o.kRemote === 'function') { o.kDown = knobDown(o.kRemote); o.kTouch = knobTouch(o.kRemote); }
       return o;
     }
