@@ -39,82 +39,181 @@
     document.body.appendChild(d);
   }
 
-  // ---- Fixierte Test-Trigger als eigene Fenster (außerhalb der App)
+  // ---- Fixierte Test-Trigger als eigene Windows-Fenster (außerhalb der App)
   function popouts(comp) {
     const DC = window.bl0kzDC;
-    const T = window.BL0KZ_TEMPLATE || '';
-    // Den Abschnitt der fixierten Test-Trigger aus der Vorlage holen
-    const i0 = T.indexOf('<sc-for list="{{ttPinned}}"');
-    let tpl = '';
-    if (i0 >= 0) {
-      let depth = 0; const re = /<sc-for\b|<\/sc-for>/g; re.lastIndex = i0; let m;
-      while ((m = re.exec(T))) { if (m[0] === '</sc-for>') { depth--; if (depth === 0) { tpl = T.slice(i0, m.index + 9); break; } } else depth++; }
-      tpl = tpl.replace('{{ttPinned}}', '{{items}}');
-    }
-    const wins = {};      // Pin-ID -> { win, view }
-    const failed = {};    // Pins, deren Fenster nicht aufging -> bleiben in der App
+    const tpl = DC.section(window.BL0KZ_TEMPLATE || '', 'ttPinned', 'items');
+    const WV = T && T.webviewWindow && T.webviewWindow.WebviewWindow;
+    const can = !!(tpl && WV && T.event);
+    const wins = {};      // Pin-ID -> { w, closing }
+    const failed = {};    // Fenster ging nicht auf -> Pin bleibt in der App
     let items = [];
-    const CSS = '.panel[aria-label="Fixierter Test-Trigger"]{position:static!important;width:auto!important;max-width:none!important;resize:none!important;box-shadow:none!important;border-radius:0!important;animation:none!important}' +
-      '.panel[aria-label="Fixierter Test-Trigger"]>div{border-radius:0!important;min-height:100vh;box-sizing:border-box}' +
-      '[aria-label="Fixierter Test-Trigger"] [style*="cursor:grab"]{cursor:default!important}' +
-      'html,body{margin:0;padding:0;background:#0c0a1f;color:#ecebff;font-family:Inter,system-ui,sans-serif;overflow:hidden}';
+    const label = (pid) => 'tt-' + String(pid).replace(/[^a-zA-Z0-9_-]/g, '_');
+    const vars = () => { const root = document.querySelector('#app > div'); const o = {}; if (root) ['--handle', '--hover', '--hl', '--qi'].forEach((k) => { o[k] = root.style.getPropertyValue(k); }); return o; };
+    const plain = (it) => JSON.parse(JSON.stringify(it)); // ohne Funktionen
+    const sendOne = (it) => { try { T.event.emit('tt-data', { pid: it.pid, item: plain(it), vars: vars() }); } catch (e) { console.error(e); } };
 
-    function open(it) {
-      let win = null;
-      try { win = window.open('', 'bl0kz_tt_' + it.pid, 'popup=yes,width=' + Math.max(360, it.pw || 640) + ',height=150'); } catch (e) { win = null; }
-      let ok = false; try { ok = !!(win && win.document); } catch (e) { ok = false; }
-      if (!ok) { failed[it.pid] = true; try { win && win.close(); } catch (e) {} return null; }
-      const d = win.document;
-      d.open(); d.write('<!doctype html><html lang="de"><head><meta charset="utf-8"><title>bl0kz – Test-Trigger: ' + String(it.name || '').replace(/</g, '&lt;') + '</title></head><body><div id="r"></div></body></html>'); d.close();
-      document.querySelectorAll('head style, head link[rel="stylesheet"]').forEach((n) => d.head.appendChild(d.importNode(n, true)));
-      const st = d.createElement('style'); st.textContent = CSS; d.head.appendChild(st);
-      const root = document.querySelector('#app > div');
-      if (root) ['--handle', '--hover', '--hl', '--qi'].forEach((k) => { const v = root.style.getPropertyValue(k); if (v) d.documentElement.style.setProperty(k, v); });
-      d.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href]'); if (a && /^https?:/i.test(a.href)) { e.preventDefault(); comp.openUrl(a.href); } }, true);
-      const host = d.getElementById('r');
-      const w = { win: win, view: DC.view(tpl, host), sized: false, pid: it.pid };
-      wins[it.pid] = w;
-      return w;
-    }
-    function fit(w) {
-      try {
-        const d = w.win.document; const h = d.getElementById('r').scrollHeight;
-        const chrome = (w.win.outerHeight - w.win.innerHeight) || 40;
-        if (h > 20 && Math.abs(w.win.innerHeight - h) > 4) w.win.resizeTo(w.win.outerWidth, h + chrome);
-      } catch (e) { /* egal */ }
-    }
-    setInterval(() => {
-      // vom Nutzer geschlossene Fenster -> Fixierung lösen
-      Object.keys(wins).forEach((id) => {
-        const w = wins[id];
-        if (w.win.closed && !w.closing) {
-          delete wins[id];
-          comp.setState((st) => ({ ttPins: (st.ttPins || []).filter((q) => q.id !== id) }));
-        }
+    if (can) {
+      T.event.listen('tt-act', (ev) => {
+        const p = ev.payload || {};
+        const it = items.find((x) => x.pid === p.pid);
+        if (!it) return;
+        if (p.act === 'ready') sendOne(it);
+        else if (p.act === 'fire') it.fire();
+        else if (p.act === 'unpin') it.unpin();
+        else if (p.act === 'set' && it.fields[p.i]) it.fields[p.i].set({ target: { value: p.value } });
+        else if (p.act === 'flip' && it.fields[p.i]) it.fields[p.i].flip({ target: { checked: !!p.value } });
       });
-    }, 700);
-    window.addEventListener('beforeunload', () => { Object.keys(wins).forEach((id) => { try { wins[id].closing = true; wins[id].win.close(); } catch (e) {} }); });
-
+    }
+    function open(it) {
+      try {
+        const w = new WV(label(it.pid), {
+          url: 'popout.html#' + encodeURIComponent(it.pid),
+          title: 'bl0kz – Test-Trigger: ' + (it.name || ''),
+          width: Math.max(380, Math.min(1200, it.pw || 640)), height: 150,
+          resizable: true, focus: true, center: true,
+        });
+        const rec = { w: w, closing: false };
+        wins[it.pid] = rec;
+        w.once('tauri://error', (e) => { console.error('[bl0kz] Fenster', e); delete wins[it.pid]; failed[it.pid] = true; comp.forceUpdate(); comp.notify && comp.notify('Eigenes Fenster ging nicht auf – der Test-Trigger bleibt in der App'); });
+        w.once('tauri://destroyed', () => {
+          if (wins[it.pid] !== rec) return;
+          delete wins[it.pid];
+          if (!rec.closing) comp.setState((st) => ({ ttPins: (st.ttPins || []).filter((q) => q.id !== it.pid) }));
+        });
+        return rec;
+      } catch (e) { console.error(e); failed[it.pid] = true; return null; }
+    }
     return {
       take(v) {
-        if (!tpl || !Array.isArray(v.ttPinned)) return;
+        if (!can || !Array.isArray(v.ttPinned)) return;
         items = v.ttPinned;
         v.ttPinned = items.filter((it) => failed[it.pid]);
       },
       sync() {
-        if (!tpl) return;
+        if (!can) return;
         const want = {};
         items.forEach((it) => {
           if (failed[it.pid]) return;
           want[it.pid] = true;
-          const w = wins[it.pid] || open(it);
-          if (!w) { comp.forceUpdate(); comp.notify && comp.notify('Eigenes Fenster ging nicht auf – der Test-Trigger bleibt in der App'); return; }
-          w.view.render({ items: [it] });
-          if (!w.sized) { w.sized = true; setTimeout(() => fit(w), 60); setTimeout(() => fit(w), 400); }
-          else fit(w);
+          if (!wins[it.pid]) open(it); else sendOne(it);
         });
-        Object.keys(wins).forEach((id) => { if (!want[id]) { const w = wins[id]; delete wins[id]; w.closing = true; try { w.view.clear(); w.win.close(); } catch (e) {} } });
+        Object.keys(wins).forEach((id) => { if (!want[id]) { const r = wins[id]; delete wins[id]; r.closing = true; try { r.w.close(); } catch (e) {} } });
         Object.keys(failed).forEach((id) => { if (!items.some((it) => it.pid === id)) delete failed[id]; });
+      },
+    };
+  }
+
+  // ---- Echte Dateizugriffe in der App (statt „Dateien hochladen“ im Browser)
+  function native(comp) {
+    if (!invoke) return { boot() {} };
+    const LSK = { main: 'bl0kz.obsdir.path.main', cfg: 'bl0kz.obsdir.path.cfg', local: 'bl0kz.localdirs' };
+    const get = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+    const put = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} };
+    const base = (p) => String(p).replace(/[\\/]+$/, '').split(/[\\/]/).pop() || p;
+    const join = (a, b) => String(a).replace(/[\\/]+$/, '') + '\\' + String(b).replace(/\//g, '\\');
+    const fake = (full, relPath, size) => ({
+      name: relPath.split('/').pop(), size: size || 0, webkitRelativePath: relPath, path: full,
+      text: () => invoke('fs_read_text', { path: full }),
+      arrayBuffer: () => invoke('fs_read', { path: full }),
+    });
+    async function pickFolder(title) {
+      try { const r = await invoke('plugin:dialog|open', { options: { directory: true, multiple: false, title: title || 'Ordner wählen' } }); return r ? String(r) : ''; }
+      catch (e) { comp.notify('Ordnerauswahl nicht möglich: ' + e); return ''; }
+    }
+    async function listAs(root, prefix, skip) {
+      const L = await invoke('fs_list', { root: root, skip: skip || [] });
+      return L.map((x) => fake(join(root, x.rel), prefix + '/' + x.rel, x.size));
+    }
+
+    // OBS-Ordner
+    async function obsRead(path, kind, quiet) {
+      try {
+        const files = await listAs(path, base(path), kind === 'cfg' ? ['crashes', 'updates', 'plugin_manager'] : []);
+        if (!files.length) { if (!quiet) comp.notify('Der Ordner ist leer'); return; }
+        await comp.obsDirRead(files, kind);
+        const od = comp.obsDirLoad();
+        if (od) {
+          if (od.root && kind !== 'cfg') { od.root = path; od.rootPath = path; put(LSK.main, path); }
+          else if (kind === 'cfg' || (od.cfg && od.cfg !== 'appdata')) { od.cfgName = path; put(LSK.cfg, path); }
+          comp.obsDirSave(Object.assign({}, od));
+        }
+      } catch (e) {
+        if (!quiet) comp.notify('OBS-Ordner konnte nicht gelesen werden: ' + e);
+        comp.dbg && comp.dbg('OBS', 'OBS-Ordner lesen fehlgeschlagen', String(e));
+        comp.setState({ odBusy: false });
+      }
+    }
+    comp.obsDirPick = async (kind) => {
+      const path = await pickFolder(kind === 'cfg' ? 'OBS-Konfig-Ordner (obs-studio) wählen' : 'OBS-Hauptordner wählen');
+      if (path) obsRead(path, kind || 'main');
+    };
+    comp.obsFindAppdata = async () => {
+      try {
+        const ad = await invoke('env_appdata'); if (!ad) return null;
+        const dir = join(ad, 'obs-studio');
+        if (!(await invoke('fs_exists', { path: dir }))) return [];
+        return await listAs(dir, 'obs-studio', ['crashes', 'updates', 'plugin_manager']);
+      } catch (e) { return null; }
+    };
+    comp.pickPath = (kind, cb) => {
+      invoke('plugin:dialog|open', { options: { directory: kind === 'folder', multiple: false } })
+        .then((r) => { if (r) cb(String(r)); })
+        .catch((e) => comp.notify('Auswahl nicht möglich: ' + e));
+    };
+
+    // Lokale Dateien
+    let roots = []; try { roots = JSON.parse(get(LSK.local) || '[]') || []; } catch (e) { roots = []; }
+    const isAbs = (p) => /^[a-zA-Z]:[\\/]|^\\\\/.test(p);
+    const clean = (p) => String(p || '').trim().replace(/^"|"$/g, '').replace(/^file:\/\/\/?/i, '');
+    async function showRoots() {
+      let n = 0;
+      for (const r of roots) { try { n += (await invoke('fs_list', { root: r, skip: [] })).length; } catch (e) { /* Ordner fehlt */ } }
+      comp.setState({ localN: n, localRootsTxt: roots.join(', ') });
+    }
+    async function resolve(p) {
+      const q = clean(p); if (!q) return '';
+      if (isAbs(q)) return (await invoke('fs_exists', { path: q })) ? q : '';
+      for (const r of roots) {
+        const a = join(r, q.replace(/^[\\/]+/, '')); if (await invoke('fs_exists', { path: a })) return a;
+        const rb = base(r).toLowerCase(); const ql = q.replace(/\\/g, '/'); const k = ql.toLowerCase().indexOf(rb + '/');
+        if (k >= 0) { const b = join(r, ql.slice(k + rb.length + 1)); if (await invoke('fs_exists', { path: b })) return b; }
+      }
+      return '';
+    }
+    comp.localPick = async () => {
+      const path = await pickFolder('Ordner für lokale Dateien wählen');
+      if (!path) return;
+      if (roots.indexOf(path) < 0) roots.push(path);
+      put(LSK.local, JSON.stringify(roots));
+      await showRoots();
+      comp.log('System', 'Ordner freigegeben: ' + path); comp.notify('Ordner freigegeben');
+    };
+    comp.localClear = () => { roots = []; put(LSK.local, ''); comp.setState({ localN: 0, localRootsTxt: '' }); comp.notify('Freigaben entfernt'); };
+    // gibt ein „Datei“-Objekt zurück; ob es sie wirklich gibt, klärt localUrl/localPull
+    comp.localFind = (p) => { const q = clean(p); return q ? { path: q, text: async () => { const a = await resolve(q); if (!a) throw new Error('nicht gefunden'); return invoke('fs_read_text', { path: a }); } } : null; };
+    comp.localUrl = async (f) => {
+      const a = await resolve(f);
+      if (!a) { comp.log('Medien', 'Datei nicht gefunden: ' + f); return ''; }
+      return T.core.convertFileSrc(a);
+    };
+    comp.localPull = async (paths) => {
+      const fs2 = comp.vfsLoad(); comp.vfsDisk = comp.vfsDisk || {};
+      for (const p of paths) {
+        const key = comp.vfsKey(p); if (!key || key in fs2) continue;
+        const a = await resolve(p); if (!a) continue;
+        try { const t = await invoke('fs_read_text', { path: a }); fs2[key] = t; comp.vfsDisk[key] = t; } catch (e) { /* weiter */ }
+      }
+    };
+
+    return {
+      boot() {
+        if (roots.length) showRoots();
+        const pm = get(LSK.main), pc = get(LSK.cfg);
+        setTimeout(async () => {
+          if (pm && await invoke('fs_exists', { path: pm })) await obsRead(pm, 'main', true);
+          if (pc && await invoke('fs_exists', { path: pc })) await obsRead(pc, 'cfg', true);
+        }, 1500);
       },
     };
   }
@@ -142,10 +241,11 @@
     const secretsJson = () => JSON.stringify({ tw: comp.tw || {}, twBot: comp.twBot || {} });
 
     const pop = popouts(comp);
+    const nat = native(comp);
     const rv = comp.renderVals;
     comp.renderVals = function () {
       const v = rv.call(this) || {};
-      v.appVersion = window.BL0KZ_VERSION;
+      v.appVersion = window.BL0KZ_VERSION + (window.BL0KZ_BUILD ? ' · Build ' + window.BL0KZ_BUILD : '');
       pop.take(v); // fixierte Test-Trigger kommen in eigene Fenster
       return v;
     };
@@ -168,8 +268,11 @@
       busy = false;
       if (again) { again = false; save(); }
     }
+    let trayOn = null;
     rt.onRender((s) => {
       pop.sync();
+      const tr = !!(s.tg && s.tg.minimize);
+      if (invoke && tr !== trayOn) { trayOn = tr; invoke('set_close_to_tray', { on: tr }).catch(() => {}); }
       let changed = false;
       const sec = secretsJson(); if (sec !== lastSec) { lastSec = sec; changed = true; }
       for (const k of KEEP) { if (s[k] !== last[k]) { last[k] = s[k]; changed = true; } }
@@ -177,6 +280,7 @@
     });
     window.addEventListener('beforeunload', () => { if (timer) { clearTimeout(timer); save(); } });
     window.bl0kz = { comp: comp, save: save };
+    nat.boot();
 
     // Links (<a href="https://…">) im normalen Browser öffnen statt in der App
     document.addEventListener('click', (e) => {

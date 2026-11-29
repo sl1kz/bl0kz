@@ -20,12 +20,21 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": null,
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "**"
+        ]
+      }
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"],
+    "targets": [
+      "nsis",
+      "msi"
+    ],
     "publisher": "sl1kz",
     "shortDescription": "Stream-Steuerung für OBS und Twitch",
     "icon": [
@@ -36,7 +45,10 @@
     ],
     "windows": {
       "nsis": {
-        "languages": ["German", "English"],
+        "languages": [
+          "German",
+          "English"
+        ],
         "displayLanguageSelector": false
       },
       "wix": {

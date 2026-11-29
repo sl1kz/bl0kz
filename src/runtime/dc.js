@@ -196,7 +196,8 @@
     if ('value' in a && el.tagName !== 'OPTION' && el.tagName !== 'BUTTON' && el.tagName !== 'LI' && !nv.svg) {
       const v = a.value == null ? '' : String(a.value);
       const changed = !ov || ov.a.value !== a.value;
-      if (el.value !== v && (changed || (el.ownerDocument || document).activeElement !== el)) {
+      const focused = (el.ownerDocument || document).activeElement === el;
+      if (el.value !== v && (!focused || (changed && !KEEP_FOCUS))) {
         if (el.type !== 'file') el.value = v;
       }
     } else if ('value' in a && (el.tagName === 'OPTION' || el.tagName === 'BUTTON' || el.tagName === 'LI')) {
@@ -271,6 +272,7 @@
   }
 
   let pendingRefs = [];
+  let KEEP_FOCUS = false; // in Zusatzfenstern: Eingabe im aktiven Feld nie überschreiben
   function flushRefs() {
     const R = pendingRefs; pendingRefs = [];
     for (const [f, el] of R) { try { f(el); } catch (e) { console.error('[bl0kz] ref', e); } }
@@ -343,18 +345,31 @@
   }
 
   // Zusätzliche Ansicht (z. B. ein eigenes Fenster), die mit fertigen Werten gezeichnet wird
-  function view(template, host) {
+  function view(template, host, opts) {
     const tree = prep(parse(template), false);
     let vroot = { k: 'f', kids: [] };
     return {
       render(vals) {
         const nv = build(tree, null, vals || {});
-        patchKids(host, vroot.kids, nv.kids, null);
+        KEEP_FOCUS = !!(opts && opts.keepFocused);
+        try { patchKids(host, vroot.kids, nv.kids, null); } finally { KEEP_FOCUS = false; }
         vroot = nv;
         flushRefs();
       },
       clear() { for (const c of vroot.kids) remove(c); vroot = { k: 'f', kids: [] }; flushRefs(); },
     };
+  }
+
+  // Einen <sc-for list="{{name}}">…</sc-for>-Abschnitt aus der Vorlage holen
+  function section(T, listName, newName) {
+    const i0 = T.indexOf('<sc-for list="{{' + listName + '}}"');
+    if (i0 < 0) return '';
+    let depth = 0; const re = /<sc-for\b|<\/sc-for>/g; re.lastIndex = i0; let m;
+    while ((m = re.exec(T))) {
+      if (m[0] === '</sc-for>') { depth--; if (depth === 0) return T.slice(i0, m.index + 9).replace('{{' + listName + '}}', '{{' + (newName || listName) + '}}'); }
+      else depth++;
+    }
+    return '';
   }
 
   // Helmet (<link>, <style>) in den <head> übernehmen
@@ -369,5 +384,5 @@
   }
 
   window.DCLogic = DCLogic;
-  window.bl0kzDC = { mount: mount, view: view, helmet: helmet, parse: parse, _prep: prep, _build: build };
+  window.bl0kzDC = { mount: mount, view: view, section: section, helmet: helmet, parse: parse, _prep: prep, _build: build };
 })();
