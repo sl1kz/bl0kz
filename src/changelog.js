@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 7,
+  "title": "Build 7",
+  "date": "29.11.2026",
+  "items": [
+   "Logo: neues bl0kz-Logo oben links mit „by sl1kz“",
+   "App-Symbol: neues Windows-Symbol mit Verlauf von unten rechts (pink) nach oben links (lila)",
+   "Kopfzeile: Zähler in „Event Log“, „Aktive Trigger“ und „Globale Variablen“ haben feste Breite und zittern nicht mehr",
+   "Changelog: zeigt nur die letzten 5 Versionen, ältere auf GitHub",
+   "Twitch: Bot-Konto erscheint in der Liste „Twitch-Verbindungen“ mit Status und Problemen",
+   "Twitch: „Verbinden“ in der Liste führt jetzt zum Profil statt direkt zur Anmeldung"
+  ]
+ },
+ {
   "build": 6,
   "title": "Build 6",
   "date": "29.11.2026",

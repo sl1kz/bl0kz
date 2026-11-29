@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 7 – 29.11.2026
+- Logo: neues bl0kz-Logo oben links mit „by sl1kz“
+- App-Symbol: neues Windows-Symbol mit Verlauf von unten rechts (pink) nach oben links (lila)
+- Kopfzeile: Zähler in „Event Log“, „Aktive Trigger“ und „Globale Variablen“ haben feste Breite und zittern nicht mehr
+- Changelog: zeigt nur die letzten 5 Versionen, ältere auf GitHub
+- Twitch: Bot-Konto erscheint in der Liste „Twitch-Verbindungen“ mit Status und Problemen
+- Twitch: „Verbinden“ in der Liste führt jetzt zum Profil statt direkt zur Anmeldung
+
 ## Build 6 – 29.11.2026
 - OBS-Plugins: Updates direkt in den OBS-Ordner installieren – mit Fortschrittsbalken, Sicherung der alten Dateien und Prüfung, ob OBS geschlossen ist
 - OBS-Plugins: Knopf „Versionen“ zeigt alle Versionen eines Plugins zur Auswahl, falls eine neue Version Probleme macht
