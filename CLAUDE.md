@@ -6,3 +6,8 @@
 - Vorlage für Aussehen und Verhalten ist der Design-Entwurf „bl0kz – UI-Entwurf“ (claude.ai-Artifact). Neue Funktionen werden dort ausprobiert und dann hierher übertragen.
 - Gebaut wird über GitHub Actions (`.github/workflows/build.yml`), nicht lokal. Nach jedem Push prüfen, ob der Build grün ist.
 - Geheimnisse (Stream-Key, Tokens, Passwörter, Signatur-Schlüssel) niemals ins Repository oder in den Chat. Exporte enthalten standardmäßig keine Geheimnisse.
+
+## Aufbau der Oberfläche
+- `design/Main.dc.html` ist eine Kopie des Design-Entwurfs. `node tools/port.js` erzeugt daraus `src/ui/template.js` und `src/ui/component.js` (nicht von Hand ändern).
+- `src/runtime/dc.js` ist der eigene Vorlagen-Motor ({{…}}, `<sc-if>`, `<sc-for>`, setState).
+- `src/app.js` startet alles und speichert die Daten (Liste `KEEP`) über die Rust-Befehle `load_state`/`save_state` in `state.json` im App-Datenordner (mit `state.bak.json` als Sicherung).
