@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 12,
+  "title": "Build 12",
+  "date": "30.11.2026",
+  "items": [
+   "OBS-Performance: neuer Bereich „OBS-Update“ – Version wählen und OBS direkt aus bl0kz aktualisieren (mit Fortschrittsbalken)",
+   "OBS-Update: portables OBS wird ausgetauscht, Einstellungen und eigene Plugins bleiben, alte Version wird gesichert; installiertes OBS bekommt den offiziellen Installer",
+   "OBS-Performance: Kachel „OBS-Version“ zeigt „Update verfügbar“ und springt zum OBS-Update",
+   "Export: Dateiname enthält das System (z. B. bl0kz-Obs-Windows-… oder bl0kz-Profil-Linux-…)",
+   "OBS-Import: Hinweis, wenn der Export von einem anderen System stammt",
+   "Linux: OBS-Einstellungen werden an den richtigen Orten gesucht (auch Flatpak und Snap), Hinweis zum OBS-Update per Terminal"
+  ]
+ },
+ {
   "build": 11,
   "title": "Build 11",
   "date": "30.11.2026",

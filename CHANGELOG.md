@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 12 – 30.11.2026
+- OBS-Performance: neuer Bereich „OBS-Update“ – Version wählen und OBS direkt aus bl0kz aktualisieren (mit Fortschrittsbalken)
+- OBS-Update: portables OBS wird ausgetauscht, Einstellungen und eigene Plugins bleiben, alte Version wird gesichert; installiertes OBS bekommt den offiziellen Installer
+- OBS-Performance: Kachel „OBS-Version“ zeigt „Update verfügbar“ und springt zum OBS-Update
+- Export: Dateiname enthält das System (z. B. bl0kz-Obs-Windows-… oder bl0kz-Profil-Linux-…)
+- OBS-Import: Hinweis, wenn der Export von einem anderen System stammt
+- Linux: OBS-Einstellungen werden an den richtigen Orten gesucht (auch Flatpak und Snap), Hinweis zum OBS-Update per Terminal
+
 ## Build 11 – 30.11.2026
 - Logo: neue Version des Logos oben links
 - App-Symbol: Roboter größer; Symbol in Taskleiste und Startmenü wird jetzt sicher neu eingebaut

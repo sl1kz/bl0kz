@@ -232,7 +232,10 @@
     const get = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
     const put = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} };
     const base = (p) => String(p).replace(/[\\/]+$/, '').split(/[\\/]/).pop() || p;
-    const join = (a, b) => String(a).replace(/[\\/]+$/, '') + '\\' + String(b).replace(/\//g, '\\');
+    const win = (window.BL0KZ_OS || 'windows') === 'windows';
+    const join = (a, b) => win
+      ? String(a).replace(/[\\/]+$/, '') + '\\' + String(b).replace(/\//g, '\\')
+      : String(a).replace(/[\\/]+$/, '') + '/' + String(b).replace(/\\/g, '/');
     const fake = (full, relPath, size) => ({
       name: relPath.split('/').pop(), size: size || 0, webkitRelativePath: relPath, path: full,
       text: () => invoke('fs_read_text', { path: full }),
@@ -271,9 +274,11 @@
     };
     comp.obsFindAppdata = async () => {
       try {
-        const ad = await invoke('env_appdata'); if (!ad) return null;
-        const dir = join(ad, 'obs-studio');
-        if (!(await invoke('fs_exists', { path: dir }))) return [];
+        // je nach System: %APPDATA%\obs-studio, ~/.config/obs-studio, Flatpak, Snap, macOS
+        const L = await invoke('obs_config_dirs');
+        const hit = (L || []).find((x) => x.exists);
+        if (!hit) return [];
+        const dir = hit.path;
         return await listAs(dir, 'obs-studio', ['crashes', 'updates', 'plugin_manager']);
       } catch (e) { return null; }
     };
@@ -346,6 +351,7 @@
     const saved = await loadSaved();
     try { window.BL0KZ_VERSION = invoke ? await invoke('app_version') : 'Browser'; } catch (e) { window.BL0KZ_VERSION = '?'; }
     try { window.BL0KZ_BUILD = invoke ? (await invoke('app_build')) || '' : ''; } catch (e) { window.BL0KZ_BUILD = ''; }
+    try { if (invoke) { const o = await invoke('os_info'); window.BL0KZ_OS = o.os; window.BL0KZ_SEP = o.sep; } } catch (e) {}
 
     let comp;
     try { comp = new window.Component(Object.assign({}, window.BL0KZ_PROPS || {})); }

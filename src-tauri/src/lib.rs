@@ -81,6 +81,51 @@ fn data_path(app: tauri::AppHandle) -> Result<String, String> {
 
 // ------------------------------------------------------------------ Dateien
 
+/// Pfade aus der Oberfläche passend zum System machen (unter Linux/macOS: \ → /)
+fn fix_path(p: &str) -> String {
+    if cfg!(windows) { p.to_string() } else { p.replace('\\', "/") }
+}
+
+#[derive(serde::Serialize)]
+struct OsInfo {
+    os: String,
+    arch: String,
+    sep: String,
+    home: String,
+}
+
+/// Welches System läuft? (windows, linux, macos)
+#[tauri::command]
+fn os_info() -> OsInfo {
+    let home = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_default();
+    OsInfo { os: std::env::consts::OS.to_string(), arch: std::env::consts::ARCH.to_string(), sep: std::path::MAIN_SEPARATOR.to_string(), home }
+}
+
+#[derive(serde::Serialize)]
+struct CfgDir {
+    kind: String,
+    path: String,
+    exists: bool,
+}
+
+/// Wo OBS auf diesem System normalerweise seine Einstellungen ablegt
+#[tauri::command]
+fn obs_config_dirs() -> Vec<CfgDir> {
+    let home = std::env::var("HOME").unwrap_or_default();
+    let mut v: Vec<(String, PathBuf)> = Vec::new();
+    if cfg!(windows) {
+        if let Ok(a) = std::env::var("APPDATA") { v.push(("installiert".into(), PathBuf::from(a).join("obs-studio"))); }
+    } else if cfg!(target_os = "macos") {
+        v.push(("installiert".into(), PathBuf::from(&home).join("Library/Application Support/obs-studio")));
+    } else {
+        let cfg_home = std::env::var("XDG_CONFIG_HOME").ok().filter(|x| !x.is_empty()).map(PathBuf::from).unwrap_or_else(|| PathBuf::from(&home).join(".config"));
+        v.push(("installiert".into(), cfg_home.join("obs-studio")));
+        v.push(("Flatpak".into(), PathBuf::from(&home).join(".var/app/com.obsproject.Studio/config/obs-studio")));
+        v.push(("Snap".into(), PathBuf::from(&home).join("snap/obs-studio/current/.config/obs-studio")));
+    }
+    v.into_iter().map(|(k, p)| CfgDir { kind: k, exists: p.is_dir(), path: p.to_string_lossy().to_string() }).collect()
+}
+
 #[derive(serde::Serialize)]
 struct FileEntry {
     rel: String,
@@ -121,6 +166,7 @@ fn walk(base: &Path, dir: &Path, out: &mut Vec<FileEntry>, skip: &[String], limi
 /// Alle Dateien eines Ordners (mit Unterordnern) auflisten – ohne sie zu laden.
 #[tauri::command]
 fn fs_list(root: String, skip: Option<Vec<String>>) -> Result<Vec<FileEntry>, String> {
+    let root = fix_path(&root);
     let base = PathBuf::from(&root);
     if !base.is_dir() {
         return Err(format!("Ordner nicht gefunden: {root}"));
@@ -134,6 +180,7 @@ fn fs_list(root: String, skip: Option<Vec<String>>) -> Result<Vec<FileEntry>, St
 /// Datei als Bytes lesen.
 #[tauri::command]
 fn fs_read(path: String) -> Result<tauri::ipc::Response, String> {
+    let path = fix_path(&path);
     let data = fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
     Ok(tauri::ipc::Response::new(data))
 }
@@ -141,6 +188,7 @@ fn fs_read(path: String) -> Result<tauri::ipc::Response, String> {
 /// Datei als Text lesen (kaputte Zeichen werden ersetzt).
 #[tauri::command]
 fn fs_read_text(path: String) -> Result<String, String> {
+    let path = fix_path(&path);
     let data = fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
     Ok(String::from_utf8_lossy(&data).to_string())
 }
@@ -148,6 +196,7 @@ fn fs_read_text(path: String) -> Result<String, String> {
 /// Gibt es diese Datei bzw. diesen Ordner?
 #[tauri::command]
 fn fs_exists(path: String) -> bool {
+    let path = fix_path(&path);
     Path::new(&path).exists()
 }
 
@@ -274,7 +323,13 @@ fn obs_running() -> bool {
     }
     #[cfg(not(windows))]
     {
-        false
+        // Linux: Programm heißt „obs“ (auch im Flatpak sichtbar), macOS: „OBS“
+        let name = if cfg!(target_os = "macos") { "OBS" } else { "obs" };
+        std::process::Command::new("pgrep")
+            .args(["-x", name])
+            .output()
+            .map(|o| o.status.success())
+            .unwrap_or(false)
     }
 }
 
@@ -314,6 +369,7 @@ fn plugin_target(name: &str, mod_name: &str) -> Option<String> {
 /// Fortschritt kommt als Ereignis „plugin-progress“.
 #[tauri::command]
 fn plugin_install(app: tauri::AppHandle, id: String, url: String, root: String, mod_name: String) -> Result<(), String> {
+    let root = fix_path(&root);
     let ok_url = (url.starts_with("https://github.com/") && url.contains("/releases/download/") && url.to_lowercase().ends_with(".zip"))
         || (url.starts_with("https://obsproject.com/forum/resources/") && url.contains("/download?file="));
     if !ok_url {
@@ -428,6 +484,8 @@ fn plugin_install(app: tauri::AppHandle, id: String, url: String, root: String, 
 /// Textdatei schreiben. Gibt es sie schon, wird sie vorher nach `backup` kopiert.
 #[tauri::command]
 fn fs_write_text(path: String, content: String, backup: Option<String>) -> Result<(), String> {
+    let path = fix_path(&path);
+    let backup = backup.map(|b| fix_path(&b));
     let p = PathBuf::from(&path);
     if let Some(b) = backup {
         if p.is_file() {
@@ -454,6 +512,7 @@ fn fs_write_text(path: String, content: String, backup: Option<String>) -> Resul
 /// Fortschritt kommt wie bei Plugins als „plugin-progress“.
 #[tauri::command]
 fn obs_install_zip(app: tauri::AppHandle, id: String, url: String, root: String) -> Result<(), String> {
+    let root = fix_path(&root);
     if !url.starts_with("https://github.com/obsproject/obs-studio/releases/download/") || !url.to_lowercase().ends_with(".zip") {
         return Err("Nur die offizielle OBS-ZIP-Datei von GitHub wird installiert".into());
     }
@@ -597,6 +656,166 @@ fn forum_files(resource: String) -> Result<Vec<ForumFile>, String> {
         pos = end.max(at + 1);
     }
     Ok(out)
+}
+
+// ------------------------------------------------------------------ OBS aktualisieren
+
+fn copy_dir(src: &Path, dst: &Path) -> std::io::Result<()> {
+    fs::create_dir_all(dst)?;
+    for e in fs::read_dir(src)?.flatten() {
+        let p = e.path();
+        let t = dst.join(e.file_name());
+        if p.is_dir() { copy_dir(&p, &t)?; } else { fs::copy(&p, &t)?; }
+    }
+    Ok(())
+}
+
+/// Portables OBS (Windows) auf eine andere Version bringen:
+/// alte Programmordner (bin, data, obs-plugins) zur Seite legen, neue Version entpacken,
+/// eigene Plugins (keep = Modulnamen) wieder zurückkopieren. Einstellungen (config) bleiben unberührt.
+#[tauri::command]
+fn obs_update_portable(app: tauri::AppHandle, id: String, url: String, root: String, keep: Vec<String>) -> Result<(), String> {
+    let root = fix_path(&root);
+    if !url.starts_with("https://github.com/obsproject/obs-studio/releases/download/") || !url.to_lowercase().ends_with(".zip") {
+        return Err("Nur die offizielle OBS-ZIP-Datei von GitHub wird installiert".into());
+    }
+    let root_p = PathBuf::from(&root);
+    if !root_p.join("bin").is_dir() {
+        return Err(format!("In {root} liegt kein OBS (Ordner bin fehlt)"));
+    }
+    if obs_running() {
+        return Err("OBS läuft noch – bitte OBS erst schließen".into());
+    }
+    std::thread::spawn(move || {
+        let emit = |v: serde_json::Value| { let _ = app.emit("plugin-progress", v); };
+        let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+        let old = root_p.join(format!("_bl0kz-alte-Version-{stamp}"));
+        let moved = std::cell::RefCell::new(Vec::<String>::new());
+        let result = (|| -> Result<usize, String> {
+            let client = reqwest::blocking::Client::builder().user_agent("bl0kz").timeout(Duration::from_secs(1800)).build().map_err(|e| e.to_string())?;
+            let mut resp = client.get(&url).send().map_err(|e| format!("Download fehlgeschlagen: {e}"))?;
+            if !resp.status().is_success() { return Err(format!("Download fehlgeschlagen (HTTP {})", resp.status())); }
+            let total = resp.content_length().unwrap_or(0);
+            let mut data: Vec<u8> = Vec::with_capacity(total as usize);
+            let mut buf = vec![0u8; 256 * 1024];
+            let mut last = Instant::now();
+            loop {
+                let n = resp.read(&mut buf).map_err(|e| format!("Download abgebrochen: {e}"))?;
+                if n == 0 { break; }
+                data.extend_from_slice(&buf[..n]);
+                if last.elapsed() > Duration::from_millis(150) {
+                    last = Instant::now();
+                    emit(serde_json::json!({ "id": id, "phase": "download", "done": data.len(), "total": total }));
+                }
+            }
+            let mut zip = zip::ZipArchive::new(std::io::Cursor::new(data)).map_err(|e| format!("ZIP-Datei kaputt: {e}"))?;
+            if obs_running() { return Err("OBS wurde in der Zwischenzeit gestartet – bitte schließen und nochmal versuchen".into()); }
+            // alte Programmordner zur Seite legen
+            fs::create_dir_all(&old).map_err(|e| e.to_string())?;
+            for d in ["bin", "data", "obs-plugins"] {
+                let src = root_p.join(d);
+                if src.exists() {
+                    fs::rename(&src, old.join(d)).map_err(|e| format!("{d} konnte nicht verschoben werden: {e}"))?;
+                    moved.borrow_mut().push(d.to_string());
+                }
+            }
+            // neue Version entpacken (gemeinsamen obersten Ordner weglassen)
+            let mut names: Vec<String> = Vec::new();
+            for i in 0..zip.len() { names.push(zip.by_index(i).map_err(|e| e.to_string())?.name().replace('\\', "/")); }
+            let top = names.iter().find(|n| !n.is_empty()).map(|n| n.split('/').next().unwrap_or("").to_string()).unwrap_or_default();
+            let strip = !top.is_empty() && names.iter().all(|n| n.starts_with(&format!("{top}/")) || n == &top) && !names.iter().any(|n| n.starts_with("bin/"));
+            let n_all = names.len();
+            for i in 0..n_all {
+                let mut f = zip.by_index(i).map_err(|e| e.to_string())?;
+                let mut name = f.name().replace('\\', "/");
+                if strip { name = name.splitn(2, '/').nth(1).unwrap_or("").to_string(); }
+                if name.is_empty() || name.split('/').any(|p| p == "..") || name.starts_with("config/") { continue; }
+                let dst = root_p.join(&name);
+                if f.is_dir() || name.ends_with('/') { fs::create_dir_all(&dst).map_err(|e| e.to_string())?; continue; }
+                if let Some(p) = dst.parent() { fs::create_dir_all(p).map_err(|e| e.to_string())?; }
+                let mut out = fs::File::create(&dst).map_err(|e| format!("{}: {e}", dst.display()))?;
+                std::io::copy(&mut f, &mut out).map_err(|e| e.to_string())?;
+                if i % 25 == 0 || i + 1 == n_all { emit(serde_json::json!({ "id": id, "phase": "extract", "done": i + 1, "total": n_all })); }
+            }
+            // eigene Plugins zurückholen
+            for m in &keep {
+                let safe: String = m.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_' || *c == '.').collect();
+                if safe.is_empty() { continue; }
+                for ext in ["dll", "pdb"] {
+                    let s1 = old.join("obs-plugins/64bit").join(format!("{safe}.{ext}"));
+                    let d1 = root_p.join("obs-plugins/64bit").join(format!("{safe}.{ext}"));
+                    if s1.is_file() && !d1.exists() {
+                        if let Some(p) = d1.parent() { let _ = fs::create_dir_all(p); }
+                        let _ = fs::copy(&s1, &d1);
+                    }
+                }
+                let s2 = old.join("data/obs-plugins").join(&safe);
+                let d2 = root_p.join("data/obs-plugins").join(&safe);
+                if s2.is_dir() && !d2.exists() { let _ = copy_dir(&s2, &d2); }
+            }
+            Ok(n_all)
+        })();
+        match result {
+            Ok(n) => emit(serde_json::json!({ "id": id, "finished": true, "files": n, "backup": old.to_string_lossy() })),
+            Err(e) => {
+                // zurückrollen, falls schon etwas verschoben wurde
+                for d in moved.borrow().iter() {
+                    let cur = root_p.join(d);
+                    if cur.exists() { let _ = fs::remove_dir_all(&cur); }
+                    let _ = fs::rename(old.join(d), &cur);
+                }
+                emit(serde_json::json!({ "id": id, "error": e }))
+            }
+        }
+    });
+    Ok(())
+}
+
+/// Installiertes OBS (Windows): offiziellen Installer laden und starten.
+#[tauri::command]
+fn obs_run_installer(app: tauri::AppHandle, id: String, url: String) -> Result<(), String> {
+    if !url.starts_with("https://github.com/obsproject/obs-studio/releases/download/") || !url.to_lowercase().ends_with(".exe") {
+        return Err("Nur der offizielle OBS-Installer von GitHub wird gestartet".into());
+    }
+    if obs_running() {
+        return Err("OBS läuft noch – bitte OBS erst schließen".into());
+    }
+    std::thread::spawn(move || {
+        let emit = |v: serde_json::Value| { let _ = app.emit("plugin-progress", v); };
+        let result = (|| -> Result<PathBuf, String> {
+            let client = reqwest::blocking::Client::builder().user_agent("bl0kz").timeout(Duration::from_secs(1800)).build().map_err(|e| e.to_string())?;
+            let mut resp = client.get(&url).send().map_err(|e| format!("Download fehlgeschlagen: {e}"))?;
+            if !resp.status().is_success() { return Err(format!("Download fehlgeschlagen (HTTP {})", resp.status())); }
+            let total = resp.content_length().unwrap_or(0);
+            let dir = std::env::temp_dir().join("bl0kz-obs");
+            let _ = fs::remove_dir_all(&dir);
+            fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+            let path = dir.join(url.rsplit('/').next().unwrap_or("obs-setup.exe"));
+            let mut file = fs::File::create(&path).map_err(|e| e.to_string())?;
+            let mut buf = vec![0u8; 256 * 1024];
+            let mut done: u64 = 0;
+            let mut last = Instant::now();
+            loop {
+                let n = resp.read(&mut buf).map_err(|e| format!("Download abgebrochen: {e}"))?;
+                if n == 0 { break; }
+                file.write_all(&buf[..n]).map_err(|e| e.to_string())?;
+                done += n as u64;
+                if last.elapsed() > Duration::from_millis(150) {
+                    last = Instant::now();
+                    emit(serde_json::json!({ "id": id, "phase": "download", "done": done, "total": total }));
+                }
+            }
+            file.flush().map_err(|e| e.to_string())?;
+            drop(file);
+            std::process::Command::new(&path).spawn().map_err(|e| format!("Installer konnte nicht gestartet werden: {e}"))?;
+            Ok(path)
+        })();
+        match result {
+            Ok(_) => emit(serde_json::json!({ "id": id, "finished": true, "files": 0, "backup": "", "installer": true })),
+            Err(e) => emit(serde_json::json!({ "id": id, "error": e })),
+        }
+    });
+    Ok(())
 }
 
 // ------------------------------------------------------------------ Deck im Netzwerk
@@ -828,7 +1047,11 @@ pub fn run() {
             net_reply,
             net_start,
             net_stop,
-            forum_files
+            forum_files,
+            os_info,
+            obs_config_dirs,
+            obs_update_portable,
+            obs_run_installer
         ])
         .run(tauri::generate_context!())
         .expect("bl0kz konnte nicht gestartet werden");
