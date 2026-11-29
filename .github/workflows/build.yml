@@ -10,6 +10,9 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   windows:
     name: Windows-Installer bauen
@@ -46,3 +49,23 @@ jobs:
             src-tauri/target/release/bundle/msi/*.msi
           if-no-files-found: error
           retention-days: 30
+
+      - name: Release mit Download-Links anlegen
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: bl0kz Testbuild ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          body: |
+            Automatischer Testbuild aus Commit ${{ github.sha }}.
+
+            **Installieren:** `bl0kz_…_x64-setup.exe` herunterladen und starten (empfohlen).
+            Alternativ die `.msi`.
+
+            Windows zeigt eine SmartScreen-Warnung, weil die App noch nicht signiert ist:
+            **Weitere Informationen › Trotzdem ausführen**.
+          files: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi

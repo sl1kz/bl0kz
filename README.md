@@ -15,10 +15,9 @@ This is a very early test build created with the help of Claude.
 
 ## Installer herunterladen
 
-1. Auf GitHub oben auf **Actions** klicken.
-2. Den neuesten grünen Lauf **„Windows-Build“** öffnen.
-3. Unten bei **Artifacts** die Datei `bl0kz-windows-…` herunterladen und entpacken.
-4. Die `.exe` (empfohlen) oder `.msi` starten.
+1. Rechts auf der Repository-Seite auf **Releases** klicken (oder direkt: https://github.com/sl1kz/bl0kz/releases).
+2. Beim neuesten **„bl0kz Testbuild …“** unter **Assets** die Datei `bl0kz_…_x64-setup.exe` herunterladen.
+3. Die Datei starten.
 
 Windows zeigt bei ungesignierten Apps eine SmartScreen-Warnung: **Weitere Informationen › Trotzdem ausführen**.
 
