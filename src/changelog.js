@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 13,
+  "title": "Build 13",
+  "date": "30.11.2026",
+  "items": [
+   "Einrichtung: OBS-Name, -Adresse, -Port und -Passwort werden nicht mehr geleert, wenn man ins nächste Feld wechselt (passierte nach dem Löschen des letzten Profils)"
+  ]
+ },
+ {
   "build": 12,
   "title": "Build 12",
   "date": "30.11.2026",

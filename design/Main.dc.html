@@ -3363,6 +3363,7 @@ else if (!p.repo) { note = 'Ohne Update-Prüfung – die mitkopierte Version ist
 else if (live && e && e.v && p.ver && this.vcmp(p.ver, e.v) < 0) { note = 'Mitkopiert wird ' + p.ver + ' – beim Hersteller gibt es schon ' + e.v + '.'; col = '#ffb86b'; }
 else if (!p.ver) { note = 'Version unbekannt – die Dateien werden trotzdem 1:1 mitkopiert.'; }
 return { name: p.name || p.mod, mod: p.mod, ver: p.ver || 'Version unbekannt', vendor: ven.name ? 'von ' + ven.name : 'Hersteller unbekannt', vurl: ven.url, vlabel: ven.name ? (/github\.com/.test(ven.url) ? 'GitHub ↗' : 'Website ↗') : 'OBS-Forum ↗', note: note, hasNote: !!note, noteCol: col }; }); }
+suObsPatch(patch) { this.setState((x) => { const L = x.obsConns || []; if (!L.length) return { obsConns: [Object.assign({ id: 'o' + Date.now().toString(36), name: 'Streaming-PC', host: 'localhost', port: '4455', pass: '', connected: false, auto: true }, patch)] }; return { obsConns: L.map((c, i) => (i === 0 ? Object.assign({}, c, patch) : c)) }; }); }
 obsDirLoad() { if (this._od === undefined) { try { this._od = JSON.parse(localStorage.getItem('bl0kz.obsdir') || 'null'); } catch (e) { this._od = null; } } return this._od; }
 obsDirSave(o) { this._od = o; try { if (o) localStorage.setItem('bl0kz.obsdir', JSON.stringify(o)); else localStorage.removeItem('bl0kz.obsdir'); } catch (e) {} this.setState({ odTick: Date.now() }); }
 obsDirPick(kind) { try { const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.webkitdirectory = true; inp.setAttribute('webkitdirectory', ''); inp.style.display = 'none'; inp.onchange = () => { const fs = Array.from(inp.files || []); try { inp.remove(); } catch (e) {} if (fs.length) this.obsDirRead(fs, kind); }; (document.body || document.documentElement).appendChild(inp); inp.click(); } catch (e) { this.notify('Ordnerauswahl nicht möglich: ' + e.message); } }
@@ -6133,7 +6134,7 @@ twClientId: s.twDlg ? s.twDlg.clientId || '' : '', twShowCid: !!(s.twDlg && s.tw
 setTwClientId: (e) => this.twSet({ clientId: e.target.value }), twStart: () => this.twStart(), twClose: () => this.twClose(),
 twCopyCode: () => { this.copyText(s.twDlg.userCode); this.notify('Code kopiert'); },
 setupOpen: !!s.setup || !s.profiles.length,
-...(() => { const S = s.setup || { step: 1 }; const st = S.step || 1; const pr2 = s.profiles.find((x) => x.id === S.pid) || {}; const o = s.obsConns[0] || {}; const LV = s.obsLive[o.id] || {};
+...(() => { const S = s.setup || { step: 1 }; const st = S.step || 1; const pr2 = s.profiles.find((x) => x.id === S.pid) || {}; const o = s.obsConns[0] || { name: 'Streaming-PC', host: 'localhost', port: '4455', pass: '' }; const LV = (o.id && s.obsLive[o.id]) || {};
 const steps = ['Profil', 'Twitch', 'OBS', 'Backups'];
 return {
 suSteps: steps.map((n, i) => ({ n: String(i + 1), name: n, bg: i + 1 < st ? 'var(--hl,#ff0082)' : i + 1 === st ? '#8b7bff' : '#261d4a', color: i + 1 < st ? 'var(--qi,#ffffff)' : '#ffffff', text: i + 1 === st ? '#ffffff' : '#8d87c0', line: i + 1 < st ? 'var(--hl,#ff0082)' : '#35295f', notLast: i < steps.length - 1 })),
@@ -6150,12 +6151,12 @@ suYt: !!pr2.yt, suKick: !!pr2.kick,
 suYtToggle: () => this.setState((x) => ({ profiles: x.profiles.map((pp) => (pp.id === S.pid ? Object.assign({}, pp, { yt: !pp.yt }) : pp)) })),
 suKickToggle: () => this.setState((x) => ({ profiles: x.profiles.map((pp) => (pp.id === S.pid ? Object.assign({}, pp, { kick: !pp.kick }) : pp)) })),
 suYtLabel: pr2.yt ? 'Verbunden (Attrappe)' : 'Verbinden', suKickLabel: pr2.kick ? 'Verbunden (Attrappe)' : 'Verbinden',
-suObsName: o.name || '', setSuObsName: (e) => { const v = e.target.value; this.setState((x) => ({ obsConns: x.obsConns.map((c, i) => (i === 0 ? Object.assign({}, c, { name: v }) : c)) })); },
+suObsName: o.name || '', setSuObsName: (e) => this.suObsPatch({ name: e.target.value }),
 suBackupPath: s.val.backupPath || '', suBackupPick: () => this.pickPath('folder', (v) => this.setState((st) => ({ val: Object.assign({}, st.val, { backupPath: v }) }))), setSuBackupPath: (e) => { const v = e.target.value; this.setState((x) => ({ val: Object.assign({}, x.val, { backupPath: v }) })); },
 suObsHost: o.host || '', suObsPort: o.port || '', suObsPass: o.pass || '',
-setSuObs: (k) => (e) => { const v = e.target.value; this.setState((x) => ({ obsConns: x.obsConns.map((c, i) => (i === 0 ? Object.assign({}, c, { [k]: v }) : c)) })); },
-setSuObsHost: (e) => { const v = e.target.value; this.setState((x) => ({ obsConns: x.obsConns.map((c, i) => (i === 0 ? Object.assign({}, c, { host: v }) : c)) })); }, setSuObsPort: (e) => { const v = e.target.value; this.setState((x) => ({ obsConns: x.obsConns.map((c, i) => (i === 0 ? Object.assign({}, c, { port: v }) : c)) })); }, setSuObsPass: (e) => { const v = e.target.value; this.setState((x) => ({ obsConns: x.obsConns.map((c, i) => (i === 0 ? Object.assign({}, c, { pass: v }) : c)) })); },
-suObsConnect: () => this.obsConnect(this.state.obsConns[0]),
+setSuObs: (k) => (e) => this.suObsPatch({ [k]: e.target.value }),
+setSuObsHost: (e) => this.suObsPatch({ host: e.target.value }), setSuObsPort: (e) => this.suObsPatch({ port: e.target.value }), setSuObsPass: (e) => this.suObsPatch({ pass: e.target.value }),
+suObsConnect: () => { if (!(this.state.obsConns || []).length) this.suObsPatch({}); this.obsConnect(this.state.obsConns[0]); },
 suObsStatus: o.connected ? 'Verbunden' + (LV.scenes ? ' · ' + LV.scenes.length + ' Szenen gefunden' : '') : LV.status === 'connecting' ? 'Verbinde …' : LV.err ? LV.err : 'Noch nicht verbunden',
 suObsColor: o.connected ? '#7fe3a3' : LV.err ? '#ffc2cd' : '#a49fcf', suObsBtn: o.connected ? 'Erneut verbinden' : 'Verbinden',
 suBackup: S.backup !== false, suBackupAria: S.backup !== false ? 'true' : 'false', suBackupTrack: S.backup !== false ? 'var(--hl,#ff0082)' : '#43356f', suBackupKnob: S.backup !== false ? '23px' : '3px', suBackupKnobBg: '#ffffff',

@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 13 – 30.11.2026
+- Einrichtung: OBS-Name, -Adresse, -Port und -Passwort werden nicht mehr geleert, wenn man ins nächste Feld wechselt (passierte nach dem Löschen des letzten Profils)
+
 ## Build 12 – 30.11.2026
 - OBS-Performance: neuer Bereich „OBS-Update“ – Version wählen und OBS direkt aus bl0kz aktualisieren (mit Fortschrittsbalken)
 - OBS-Update: portables OBS wird ausgetauscht, Einstellungen und eigene Plugins bleiben, alte Version wird gesichert; installiertes OBS bekommt den offiziellen Installer
