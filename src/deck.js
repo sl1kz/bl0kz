@@ -20,8 +20,9 @@
   const host = document.getElementById('r');
   const view = DC.view(tpl, host, { keepFocused: true });
   let pollSoon = null;
+  let actChain = Promise.resolve(); let lastAct = 0;
   const send = (path, args) => {
-    if (NET) { if (path === '__ready' || path === '__size') return; api('act', { path: path, args: args || [] }).then(() => { clearTimeout(pollSoon); pollSoon = setTimeout(poll, 30); }).catch(() => {}); return; }
+    if (NET) { if (path === '__ready' || path === '__size') return; lastAct = Date.now(); actChain = actChain.then(() => api('act', { path: path, args: args || [] })).then(() => { clearTimeout(pollSoon); pollSoon = setTimeout(poll, 30); }).catch(() => {}); return; }
     try { T.event.emit('deck-act', { path: path, args: args || [] }); } catch (e) { console.error(e); }
   };
   const PREVENT = { mousedown: 1, touchstart: 1, touchend: 1, contextmenu: 1, wheel: 1 };
@@ -33,26 +34,43 @@
   };
   const stub = (path) => function () { send(path, Array.prototype.map.call(arguments, evData)); };
 
-  // Drehregler: lokal ziehen, nur Schritte senden (wie im Hauptfenster: 5 Pixel = 1 Schritt)
-  const knobDown = (remote) => (e) => {
+  // Drehregler: lokal ziehen und sofort selbst anzeigen; Schritte nur gebündelt senden
+  // (sonst wartet jede Bewegung auf das Hauptfenster bzw. den PC – das ruckelt)
+  let drag = null; // { id, v }
+  const knobLook = (o, v) => {
+    const mn = +o.kMn, mx = +o.kMx; const p = Math.max(0, Math.min(1, (v - mn) / ((mx - mn) || 1))); const A0 = -135, A1 = 135, a = A0 + (A1 - A0) * p;
+    const pt = (deg, r) => { const t = (deg - 90) * Math.PI / 180; return [Math.round((50 + r * Math.cos(t)) * 100) / 100, Math.round((50 + r * Math.sin(t)) * 100) / 100]; };
+    const arc = (d0, d1) => { const x = pt(d0, 43), y = pt(d1, 43); return 'M' + x[0] + ' ' + x[1] + ' A43 43 0 ' + (d1 - d0 > 180 ? 1 : 0) + ' 1 ' + y[0] + ' ' + y[1]; };
+    const dot = pt(a, 25); const txt = o.kMuted ? 'stumm' : String(Math.round(v * 1000) / 1000).replace('.', ',') + (o.kPctU ? '%' : '');
+    o.kArc = arc(A0, Math.max(A0 + 0.5, a)); o.kArcOp = p > 0.002 ? '1' : '0'; o.kDotX = String(dot[0]); o.kDotY = String(dot[1]); o.kText = txt; o.kTextSz = txt.length > 6 ? '11cqmin' : txt.length > 4 ? '13cqmin' : '15cqmin';
+  };
+  const knobDrag = (o, remote, px) => {
+    const v0 = +o.kVal, st = +o.kSt || 1; let last = 0, sent = 0, tmr = null;
+    drag = { id: o.kId, v: v0 };
+    const flush = () => { tmr = null; if (last !== sent) { sent = last; remote('move', last); } };
+    remote('start');
+    return {
+      step(d) { const s2 = d > 0 ? Math.floor(d / px) : Math.ceil(d / px); if (s2 === last) return; last = s2; const v = Math.min(+o.kMx, Math.max(+o.kMn, v0 + s2 * st)); drag.v = Math.round(v * 10000) / 10000; knobLook(o, drag.v); if (curVals) view.render(curVals); if (!tmr) tmr = setTimeout(flush, 40); },
+      end() { clearTimeout(tmr); flush(); remote('end'); setTimeout(() => { drag = null; }, NET ? 600 : 150); },
+    };
+  };
+  const knobDown = (o, remote) => (e) => {
     if (e.button !== 0) return;
     e.preventDefault(); e.stopPropagation();
-    const x0 = e.clientX, y0 = e.clientY; let last = 0;
-    remote('start');
-    const mv = (ev) => { const d = (ev.clientX - x0) - (ev.clientY - y0); const st = d > 0 ? Math.floor(d / 5) : Math.ceil(d / 5); if (st !== last) { last = st; remote('move', st); } };
-    const up = () => { window.removeEventListener('mousemove', mv); window.removeEventListener('mouseup', up); document.body.style.cursor = ''; remote('end'); };
+    const x0 = e.clientX, y0 = e.clientY; const K = knobDrag(o, remote, 5);
+    const mv = (ev) => K.step((ev.clientX - x0) - (ev.clientY - y0));
+    const up = () => { window.removeEventListener('mousemove', mv); window.removeEventListener('mouseup', up); document.body.style.cursor = ''; K.end(); };
     document.body.style.cursor = 'ew-resize';
     window.addEventListener('mousemove', mv); window.addEventListener('mouseup', up);
   };
 
   // Drehregler auf dem Handy: mit dem Finger ziehen
-  const knobTouch = (remote) => (e) => {
+  const knobTouch = (o, remote) => (e) => {
     const t0 = e.touches && e.touches[0]; if (!t0) return;
     e.preventDefault(); e.stopPropagation();
-    const x0 = t0.clientX, y0 = t0.clientY; let last = 0;
-    remote('start');
-    const mv = (ev) => { const t = ev.touches && ev.touches[0]; if (!t) return; ev.preventDefault(); const d = (t.clientX - x0) - (t.clientY - y0); const st = d > 0 ? Math.floor(d / 6) : Math.ceil(d / 6); if (st !== last) { last = st; remote('move', st); } };
-    const up = () => { window.removeEventListener('touchmove', mv); window.removeEventListener('touchend', up); window.removeEventListener('touchcancel', up); remote('end'); };
+    const x0 = t0.clientX, y0 = t0.clientY; const K = knobDrag(o, remote, 6);
+    const mv = (ev) => { const t = ev.touches && ev.touches[0]; if (!t) return; ev.preventDefault(); K.step((t.clientX - x0) - (t.clientY - y0)); };
+    const up = () => { window.removeEventListener('touchmove', mv); window.removeEventListener('touchend', up); window.removeEventListener('touchcancel', up); K.end(); };
     window.addEventListener('touchmove', mv, { passive: false }); window.addEventListener('touchend', up); window.addEventListener('touchcancel', up);
   };
 
@@ -71,14 +89,14 @@
       if (typeof o.popCopy === 'function' && 'popNetUrl' in o) {
         const u = o.popNetUrl;
         o.popCopy = () => {
-          if (!u) { toast('Für den Link zuerst in bl0kz unter Einstellungen › Allgemeines „Deck-Fernbedienung im Netzwerk“ einschalten'); return; }
+          if (!u) { toast('Für den Link zuerst in bl0kz unter Einstellungen › Decks „Deck-Fernbedienung im Netzwerk“ einschalten'); return; }
           const done = () => toast('Link kopiert');
           const fb = () => { try { const ta = document.createElement('textarea'); ta.value = u; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); } catch (e) { toast(u); } };
           if (!NET && T && T.core) { T.core.invoke('plugin:clipboard-manager|write_text', { text: u }).then(done, () => { try { navigator.clipboard.writeText(u).then(done, fb); } catch (e) { fb(); } }); return; }
           try { navigator.clipboard.writeText(u).then(done, fb); } catch (e) { fb(); }
         };
       }
-      if (o.isKnob && typeof o.kRemote === 'function') { o.kDown = knobDown(o.kRemote); o.kTouch = knobTouch(o.kRemote); }
+      if (o.isKnob && typeof o.kRemote === 'function') { o.kDown = knobDown(o, o.kRemote); o.kTouch = knobTouch(o, o.kRemote); if (drag && drag.id === o.kId) knobLook(o, drag.v); }
       return o;
     }
     return v;
@@ -88,20 +106,22 @@
   const sendSize = () => { const s = window.innerWidth + 'x' + window.innerHeight; if (s !== lastSize) { lastSize = s; send('__size', [window.innerWidth, window.innerHeight]); } };
   window.addEventListener('resize', sendSize);
 
+  let curVals = null;
   function show(p) {
     if (p.vars) Object.keys(p.vars).forEach((k) => { if (p.vars[k]) document.documentElement.style.setProperty(k, p.vars[k]); });
     if (p.title) document.title = p.title;
-    view.render(revive(p.vals || {}));
+    curVals = revive(p.vals || {});
+    view.render(curVals);
   }
-  let lastJson = ''; let errShown = false;
+  let lastJson = ''; let errShown = false; let lastChange = 0;
   function poll() {
     api('state').then((p) => {
       if (p && p.error) { if (!errShown) { errShown = true; host.innerHTML = '<div style="padding:24px;font:14px Inter,system-ui,sans-serif;color:#ffc2cd">' + String(p.error).replace(/</g, '&lt;') + '</div>'; lastJson = ''; } return; }
-      errShown = false; const j = JSON.stringify(p); if (j !== lastJson) { lastJson = j; show(p); }
+      errShown = false; const j = JSON.stringify(p); if (j !== lastJson) { lastJson = j; lastChange = Date.now(); show(p); }
     }).catch(() => {});
   }
-  if (NET) { const st = document.createElement('style'); st.textContent = '[aria-label^="Netzwerk-Adresse"]{display:none!important}'; document.head.appendChild(st); document.documentElement.style.setProperty('--hl', '#ff0082'); poll(); setInterval(poll, 400); window.addEventListener('resize', poll); }
-  else T.event.listen('deck-data', (ev) => show(ev.payload || {}));
+  if (NET) { const st = document.createElement('style'); st.textContent = '[aria-label^="Netzwerk-Adresse"]{display:none!important}'; document.head.appendChild(st); document.documentElement.style.setProperty('--hl', '#ff0082'); poll(); (function tick() { setTimeout(() => { poll(); tick(); }, Date.now() - lastChange < 4000 || Date.now() - lastAct < 4000 ? 150 : 500); })(); window.addEventListener('resize', poll); }
+  else { let lastD = ''; T.event.listen('deck-data', (ev) => { const j = JSON.stringify(ev.payload || {}); if (j === lastD) return; lastD = j; show(ev.payload || {}); }); }
   document.addEventListener('contextmenu', (e) => e.preventDefault());
   if (!NET) document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href]');

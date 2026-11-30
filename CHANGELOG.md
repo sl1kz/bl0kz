@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 18 – 30.11.2026
+- OBS-Performance: nach einem OBS-Update zeigen Kachel und OBS-Update-Bereich in Grün „Aktualisiert auf: …“ – bis OBS neu gestartet und die Version neu eingelesen ist
+- Plugins: nach dem Laden steht in Grün „Aktualisiert auf: …“ mit „OBS neu starten“ statt der alten Version – bleibt auch nach Seitenwechsel und Neustart erhalten
+- Popout-Deck: Drehregler dreht sich sofort flüssig mit (im eigenen Fenster, auf dem Handy und im Browser); Schritte werden gebündelt an bl0kz geschickt
+- Deck im Browser/Handy: fragt öfter nach, solange sich etwas bewegt – andere Geräte sehen Änderungen schneller
+- Einstellungen: neuer Bereich „Decks“ mit Deck-Fernbedienung und den Links zu allen Decks (vorher unter „Allgemeines“)
+
 ## Build 17 – 30.11.2026
 - Ordner: bl0kz legt seine Ordner jetzt neben bl0kz.exe an – „Daten“ (Einstellungen), „Backups“ und „Exporte“; bisherige Daten werden beim ersten Start automatisch übernommen
 - Backups: funktionieren jetzt wirklich – automatisch (bei jedem Start, täglich oder wöchentlich), von Hand, mit Liste und „Wiederherstellen“; alte werden nach „Aufbewahren“ gelöscht

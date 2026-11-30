@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 18,
+  "title": "Build 18",
+  "date": "30.11.2026",
+  "items": [
+   "OBS-Performance: nach einem OBS-Update zeigen Kachel und OBS-Update-Bereich in Grün „Aktualisiert auf: …“ – bis OBS neu gestartet und die Version neu eingelesen ist",
+   "Plugins: nach dem Laden steht in Grün „Aktualisiert auf: …“ mit „OBS neu starten“ statt der alten Version – bleibt auch nach Seitenwechsel und Neustart erhalten",
+   "Popout-Deck: Drehregler dreht sich sofort flüssig mit (im eigenen Fenster, auf dem Handy und im Browser); Schritte werden gebündelt an bl0kz geschickt",
+   "Deck im Browser/Handy: fragt öfter nach, solange sich etwas bewegt – andere Geräte sehen Änderungen schneller",
+   "Einstellungen: neuer Bereich „Decks“ mit Deck-Fernbedienung und den Links zu allen Decks (vorher unter „Allgemeines“)"
+  ]
+ },
+ {
   "build": 17,
   "title": "Build 17",
   "date": "30.11.2026",

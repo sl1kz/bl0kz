@@ -16,7 +16,7 @@
     'handleColorHex', 'hoverColorHex', 'hlColorHex', 'qiColorHex',
     'sideW', 'vars', 'tg', 'val', 'seTok', 'pkeys', 'pvars', 'cmdCounts', 'cmdUCounts',
     'stats', 'obsConns', 'favs0', 'knobVals', 'knobMuted', 'knobTgt', 'logFilter',
-    'extRemoved', 'obsCfg', 'view', 'trigTab', 'setTab', 'libMini', 'dashShow', 'ttPins'
+    'extRemoved', 'obsCfg', 'view', 'trigTab', 'setTab', 'libMini', 'dashShow', 'ttPins', 'updDone'
   ];
   const FILE_VERSION = 1;
   window.BL0KZ_KEEP = KEEP; // für Backups
@@ -114,6 +114,7 @@
     let rec = null;          // { w, closing }
     let size = null;         // [breite, höhe] des Fensters
     let lastVals = null;
+    let sendT = null;       // Änderungen gebündelt ans Deck-Fenster schicken
     const vars = () => { const root = document.querySelector('#app > div'); const o = {}; if (root) ['--handle', '--hover', '--hl', '--qi'].forEach((k) => { o[k] = root.style.getPropertyValue(k); }); return o; };
     // Funktionen in {__fn: pfad} verwandeln
     function plain(v, path, depth) {
@@ -156,7 +157,7 @@
     return {
       sync() {
         const P = comp.state.pop;
-        if (P && P.win) { if (!rec) open(P); else send(); }
+        if (P && P.win) { if (!rec) open(P); else if (!sendT) sendT = setTimeout(() => { sendT = null; send(); }, 30); }
         else if (rec) { const r = rec; rec = null; r.closing = true; try { r.w.close(); } catch (e) {} }
       },
     };
