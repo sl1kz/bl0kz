@@ -10,7 +10,7 @@
 ## Aufbau der Oberfläche
 - `design/Main.dc.html` ist eine Kopie des Design-Entwurfs. `node tools/port.js` erzeugt daraus `src/ui/template.js` und `src/ui/component.js` (nicht von Hand ändern).
 - `src/runtime/dc.js` ist der eigene Vorlagen-Motor ({{…}}, `<sc-if>`, `<sc-for>`, setState).
-- `src/app.js` startet alles und speichert die Daten (Liste `KEEP`) über die Rust-Befehle `load_state`/`save_state` in `state.json` im App-Datenordner (mit `state.bak.json` als Sicherung).
+- `src/app.js` startet alles und speichert die Daten (Liste `KEEP`) über die Rust-Befehle `load_state`/`save_state` in `state.json` im Ordner `Daten` neben bl0kz.exe (mit `state.bak.json` als Sicherung). Ist der Programmordner schreibgeschützt, liegt alles im App-Datenordner. Daneben: `Backups`, `Exporte`.
 
 ## Changelog
 - Jede Änderung, die der Nutzer merkt, kommt in `CHANGELOG.md` unter „## Build N – Datum“ (N = nächste GitHub-Run-Nummer, vorher mit `gh run list` prüfen). Format: „Bereich: was sich geändert hat“.
