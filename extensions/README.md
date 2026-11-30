@@ -28,6 +28,14 @@ Packen: `node tools/build-ext.js <name>` → `dist-ext/<name>.bl0k`
 
 - **permissions.hosts**: Nur mit diesen Adressen (und ihren Unteradressen) darf der Code sprechen, und nur über https.
   Beim Import sieht man die Liste, bevor man installiert.
+- **permissions.local** (optional): `[9863]` – Ports auf diesem PC (127.0.0.1), mit denen der Code sprechen darf
+  (http über `bl0kz.http`, ws über `bl0kz.socket`). Gedacht für Programme wie YouTube Music Desktop oder Stream Deck.
+  Der Import-Dialog zeigt die Ports; unter Einstellungen › Allgemein › Extensions lässt sich das für alle Extensions sperren.
+- **permissions.triggers** (optional): eingebaute Trigger, die die Extension auslösen darf, z. B. `["tw.follow"]`.
+  Twitch-Trigger (`tw.*`) werden nur ausgelöst, wenn die Twitch-Events von bl0kz selbst gerade nicht verbunden sind.
+- **triggers** (optional): eigene Trigger `<id>.<name>` mit `name`, `hint`, `fields`, `vars` und `sample` (für Test-Trigger).
+  Ausgelöst mit `bl0kz.trigger('<id>.<name>', daten)`; die Felder `min`/`max`, `item`, `contains` … filtern wie bei eingebauten Triggern.
+  Fehlt die Extension, bleiben die Trigger am Button erhalten („– Extension fehlt“). `replaces` stellt auch alte Trigger um.
 - **Blöcke** heißen `<id>.<name>`. Block-Namen sind englisch (SAMMI-Stil), `de` ist die deutsche Beschreibung.
   bl0kz setzt den Extension-Namen davor („Beispiel: Do Something“).
 - **Felder** (`fields`): `text`, `number`, `select` (mit `options`) und wie bei eingebauten Blöcken `def`, `label`, `wide`.
@@ -67,7 +75,9 @@ Verfügbar ist nur `bl0kz`:
 | `bl0kz.status(text, 'ok' \| 'err')` | Statuszeile in den Einstellungen |
 | `bl0kz.openUrl(url)` | https-Adresse im Browser öffnen |
 | `await bl0kz.waitForLogin(port, sekunden)` | wartet auf `http://127.0.0.1:<port>/callback?…` (OAuth) → Parameter als Objekt |
-| `bl0kz.trigger(name, daten)` | löst den Trigger „Extension-Trigger“ mit diesem Namen aus |
+| `bl0kz.trigger(name, daten)` | eigener Trigger (`<id>.<name>`), erlaubter eingebauter Trigger, sonst „Extension-Trigger“ mit diesem Namen |
+| `bl0kz.socket(url, { onOpen, onMessage, onClose, onError })` | WebSocket zu einer erlaubten `wss://`-Adresse oder einem lokalen Port (`ws://127.0.0.1:<port>`) → `{ send(text \| objekt), close(), isOpen() }` |
+| `bl0kz.localAllowed()` | ob Verbindungen zu Programmen auf diesem PC gerade erlaubt sind |
 | `bl0kz.refresh()` | Auswahllisten neu laden |
 
 - `blocks.<name>(werte, ctx)` bekommt alle Feldwerte (Variablen schon eingesetzt); `ctx.run` kennzeichnet den laufenden Ablauf (für `audio`).
@@ -77,7 +87,11 @@ Verfügbar ist nur `bl0kz`:
 - `options.<name>()` liefert eine Liste von Texten für Auswahlfelder.
 - `start()` läuft, sobald die Extension eingeschaltet ist; `stop()` beim Ausschalten.
 
-Beispiele: `extensions/spotify/` (Anmeldung per OAuth, Auswahllisten), `extensions/elevenlabs/` (Audio, Info-Zeilen, Übernahme alter Blöcke).
+Lokale http-Anfragen laufen über bl0kz selbst (Rust), damit Programme ohne CORS-Freigabe trotzdem antworten.
+
+Beispiele: `extensions/spotify/` (Anmeldung per OAuth, Auswahllisten), `extensions/elevenlabs/` (Audio, Info-Zeilen, Übernahme alter Blöcke),
+`extensions/ytmusic/` (Programm auf diesem PC, Socket.IO über `bl0kz.socket`), `extensions/streamelements/` (eigene Trigger, WebSocket),
+`extensions/gemini/` (Übernahme alter Blöcke und Einstellungen).
 
 Ein Button mit Blöcken einer Extension, die (noch) nicht installiert ist, bleibt erhalten: bl0kz merkt sich Name und Felder,
 zeigt die Blöcke als „– Extension fehlt“ (Werte bleiben bearbeitbar) und überspringt sie, bis die Extension wieder da ist.

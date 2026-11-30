@@ -1,6 +1,20 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 22,
+  "title": "Build 22",
+  "date": "30.11.2026",
+  "items": [
+   "YouTube Music: neue Extension (ytmusic.bl0k) – steuert die Desktop-App „YouTube Music Desktop“ auf deinem PC: Play/Pause, Next, Back, Lautstärke (auch per Drehregler), Stumm, Springen, Wiederholen, Mischen, Like, Song oder Playlist per Link abspielen, zur Warteschlange hinzufügen, auf Song-Ende warten, Song-Infos, Warteschlange und Playlists als Variablen, Trigger „Song gewechselt“",
+   "Extensions: dürfen jetzt mit Programmen auf diesem PC sprechen (127.0.0.1) – nur über die Ports, die beim Import angezeigt werden; unter Einstellungen › Allgemein › Extensions lässt sich das für alle wieder sperren",
+   "Extensions: können eigene Trigger mitbringen und WebSocket-Verbindungen aufbauen; Trigger einer fehlenden Extension bleiben am Button erhalten („– Extension fehlt“)",
+   "Gemini: ist nicht mehr fest eingebaut, sondern eine Extension (gemini.bl0k) – gleiche Blöcke und Einstellungen; beim Installieren werden vorhandene „Gemini: Ask“-Blöcke, API-Schlüssel, Modell und Tageslimit übernommen",
+   "StreamElements: ist nicht mehr fest eingebaut, sondern eine Extension (streamelements.bl0k) – Trigger „Spende (Tip)“ und „Store-Einlösung“, Raids und Spenden im Dashboard, Ersatz für Twitch-Follows/Subs/Bits/Raids; vorhandene Trigger und das Token werden übernommen",
+   "Test-Trigger: „Felder leeren“ leert jetzt wirklich alle Textfelder; die Beispielwerte stehen nur noch grau als Hinweis darin",
+   "Editor: das Variablen-Fenster ist so breit wie der längste Eintrag, lange Texte brechen um, und die Größe lässt sich an der Ecke unten rechts ziehen (bleibt gespeichert)"
+  ]
+ },
+ {
   "build": 21,
   "title": "Build 21",
   "date": "30.11.2026",

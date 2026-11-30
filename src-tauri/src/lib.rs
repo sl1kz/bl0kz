@@ -1135,6 +1135,68 @@ async fn oauth_wait(port: u16, timeout: u64) -> Result<String, String> {
     .map_err(|e| e.to_string())?
 }
 
+// ------------------------------------------------------------------ Lokale Verbindungen für Extensions
+
+#[derive(serde::Serialize)]
+struct LocalHttpRes {
+    status: u16,
+    body: String,
+}
+
+/// HTTP-Anfrage an ein Programm auf diesem PC (nur 127.0.0.1 / localhost, nur http).
+/// Läuft über Rust, weil solche Programme dem Browser-Teil oft keinen Zugriff erlauben (CORS).
+/// Welche Extension welchen Port nutzen darf, prüft die Oberfläche vorher.
+#[tauri::command]
+async fn local_http(
+    url: String,
+    method: Option<String>,
+    headers: Option<HashMap<String, String>>,
+    body: Option<String>,
+    timeout: Option<u64>,
+) -> Result<LocalHttpRes, String> {
+    let u = reqwest::Url::parse(&url).map_err(|_| "Ungültige Adresse".to_string())?;
+    if u.scheme() != "http" {
+        return Err("Nur http-Adressen auf diesem PC".into());
+    }
+    let h = u.host_str().unwrap_or("").trim_matches(|c| c == '[' || c == ']').to_ascii_lowercase();
+    let host_ok = h == "localhost" || h.parse::<std::net::IpAddr>().map(|ip| ip.is_loopback()).unwrap_or(false);
+    if !host_ok {
+        return Err("Nur Programme auf diesem PC (127.0.0.1) sind erlaubt".into());
+    }
+    let secs = timeout.unwrap_or(15).clamp(1, 120);
+    let m = method.unwrap_or_else(|| "GET".into()).to_uppercase();
+    tauri::async_runtime::spawn_blocking(move || {
+        let client = reqwest::blocking::Client::builder()
+            .user_agent("bl0kz")
+            .no_proxy()
+            .timeout(Duration::from_secs(secs))
+            .build()
+            .map_err(|e| e.to_string())?;
+        let meth = reqwest::Method::from_bytes(m.as_bytes()).map_err(|_| "Ungültige Methode".to_string())?;
+        let mut req = client.request(meth, u);
+        for (k, v) in headers.unwrap_or_default() {
+            req = req.header(k, v);
+        }
+        if let Some(b) = body {
+            req = req.body(b);
+        }
+        let r = req.send().map_err(|e| {
+            if e.is_connect() {
+                "Keine Verbindung – läuft das Programm und ist die Schnittstelle eingeschaltet?".to_string()
+            } else if e.is_timeout() {
+                "Zeit abgelaufen – keine Antwort vom Programm".to_string()
+            } else {
+                e.to_string()
+            }
+        })?;
+        let status = r.status().as_u16();
+        let text = r.text().unwrap_or_default();
+        Ok(LocalHttpRes { status, body: text })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 // ------------------------------------------------------------------ Start
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -1192,6 +1254,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             app_version,
+            local_http,
             app_build,
             load_state,
             save_state,

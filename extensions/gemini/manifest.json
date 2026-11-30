@@ -1,0 +1,54 @@
+{
+  "format": "bl0k",
+  "version": 2,
+  "extension": {
+    "id": "gemini",
+    "name": "Gemini",
+    "cat": "Gemini",
+    "desc": "Antworten von Google Gemini – z. B. für Fragen aus dem Chat",
+    "color": "#7aa7ff",
+    "bg": "#2a3f73",
+    "emoji": "✨",
+    "version": "2.0.0",
+    "author": "bl0kz"
+  },
+  "permissions": {
+    "hosts": ["generativelanguage.googleapis.com"]
+  },
+  "replaces": {
+    "ai.ask": "gemini.ask",
+    "ai.reset": "gemini.reset"
+  },
+  "settings": [
+    { "type": "header", "label": "Konto" },
+    { "type": "password", "key": "apiKey", "secret": true, "label": "API-Schlüssel", "desc": "Kostenlos erstellen in Google AI Studio unter „Get API key“ (beginnt mit „AIza“)", "placeholder": "AIza…" },
+    { "type": "action", "key": "studio", "label": "Google AI Studio", "desc": "Öffnet die Seite, auf der du einen API-Schlüssel erstellst", "button": "Öffnen" },
+    { "type": "action", "key": "check", "label": "Verbindung prüfen", "desc": "Lädt die Liste der Modelle", "button": "Überprüfen", "primary": true },
+    { "type": "infoDyn", "extDyn": "usage" },
+    { "type": "number", "key": "dayLimit", "label": "Eigenes Tageslimit (Anfragen)", "desc": "Für den Balken oben – z. B. das Limit deines Google-Tarifs. Leer = kein Balken", "placeholder": "z. B. 250" },
+    { "type": "action", "key": "limits", "label": "Genaue Limits bei Google", "desc": "Google zeigt Verbrauch und Grenzen nur in AI Studio an, nicht über den API-Schlüssel", "button": "Öffnen" },
+    { "type": "header", "label": "Standard für „Gemini: Ask“" },
+    { "type": "select", "key": "model", "label": "Modell", "desc": "Gilt für Blöcke, die auf „Standard (Extension)“ stehen. Rolle und Kreativität stellst du im Block ein", "extDyn": "models" },
+    { "type": "infoDyn", "extDyn": "modelList" }
+  ],
+  "blocks": {
+    "gemini.ask": {
+      "name": "Ask", "de": "Frage stellen – die Antwort landet in einer Variable", "kw": "ki ai frage antwort chatbot google",
+      "timeout": 120,
+      "fields": [
+        { "key": "prompt", "label": "Frage / Anweisung", "type": "text", "def": "{user} fragt: {message}", "wide": true },
+        { "key": "save", "label": "Antwort speichern als (Variable)", "type": "text", "def": "antwort" },
+        { "key": "wait", "label": "Ablauf wartet", "type": "select", "options": ["Bis die Antwort da ist", "Nicht warten"], "def": "Bis die Antwort da ist" },
+        { "key": "chat", "label": "Gespräch merken unter (leer = jede Frage neu)", "type": "text", "def": "" },
+        { "key": "persona", "label": "Persönlichkeit / Rolle", "type": "text", "def": "Antworte kurz, freundlich und auf Deutsch.", "wide": true },
+        { "key": "temp", "label": "Kreativität", "type": "select", "options": ["0.2 sachlich", "0.5 ausgewogen", "0.9 locker", "1.2 verspielt"], "def": "0.5 ausgewogen" },
+        { "key": "model", "label": "Modell", "type": "select", "extDyn": "modelsBlock", "def": "Standard (Extension)" },
+        { "key": "maxLen", "label": "Höchstens Zeichen", "type": "number", "def": "450" }
+      ]
+    },
+    "gemini.reset": {
+      "name": "Reset Conversation", "de": "Gespräch vergessen (* = alle)", "kw": "vergessen gespräch zurücksetzen",
+      "fields": [{ "key": "chat", "label": "Gespräch", "type": "text", "def": "" }]
+    }
+  }
+}

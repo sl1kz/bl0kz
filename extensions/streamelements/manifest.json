@@ -1,0 +1,49 @@
+{
+  "format": "bl0k",
+  "version": 2,
+  "extension": {
+    "id": "streamelements",
+    "name": "StreamElements",
+    "cat": "StreamElements",
+    "desc": "Spenden und Store-Einlösungen als Trigger, Raids und Spenden fürs Dashboard",
+    "color": "#8ea2ff",
+    "bg": "#1c3bd6",
+    "emoji": "💰",
+    "version": "2.0.0",
+    "author": "bl0kz"
+  },
+  "permissions": {
+    "hosts": ["api.streamelements.com", "astro.streamelements.com"],
+    "triggers": ["tw.follow", "tw.sub", "tw.bits", "tw.raid"]
+  },
+  "replaces": {
+    "se.tip": "streamelements.tip",
+    "se.store": "streamelements.store"
+  },
+  "settings": [
+    { "type": "header", "label": "Konto" },
+    { "type": "info", "label": "So bekommst du das Token", "desc": "Auf streamelements.com einloggen › oben rechts auf dein Profilbild › „Account“ › „Channels“ › bei „JWT Token“ auf „Show secret“ klicken und kopieren. Das Token ist wie ein Passwort – niemandem zeigen." },
+    { "type": "action", "key": "tokenPage", "label": "StreamElements-Konto öffnen", "desc": "Öffnet die Seite mit dem JWT-Token", "button": "Öffnen" },
+    { "type": "password", "key": "token", "secret": true, "label": "JWT-Token", "desc": "Wird nur auf diesem PC gespeichert, nicht in Backups oder Exporten", "placeholder": "eyJhbGciOi…" },
+    { "type": "action", "key": "connect", "label": "Verbinden", "desc": "Prüft das Token und startet die Live-Events", "button": "Verbinden", "primary": true },
+    { "type": "action", "key": "disconnect", "label": "Trennen", "desc": "Bis zum nächsten Start von bl0kz", "button": "Trennen" },
+    { "type": "infoDyn", "extDyn": "state" },
+    { "type": "header", "label": "Twitch-Ersatz" },
+    { "type": "toggle", "key": "mirror", "label": "Follows, Subs, Bits und Raids weitergeben", "desc": "Wenn die Twitch-Events von bl0kz selbst gerade nicht verbunden sind, löst StreamElements die Twitch-Trigger (Follow, Sub, Bits, Raid) aus. Sind sie verbunden, passiert nichts doppelt.", "def": true }
+  ],
+  "triggers": {
+    "streamelements.tip": {
+      "name": "Spende (Tip)", "hint": "ab Betrag",
+      "fields": [{ "key": "min", "label": "Ab Betrag", "type": "number", "def": "1" }, { "key": "max", "label": "Bis Betrag (leer = egal)", "type": "text", "def": "" }],
+      "vars": ["user", "amount", "currency", "message"],
+      "sample": { "user": "Testzuschauer", "amount": "5", "currency": "EUR", "message": "Danke für den Stream!" }
+    },
+    "streamelements.store": {
+      "name": "Store-Einlösung", "hint": "Loyalty-Punkte",
+      "fields": [{ "key": "item", "label": "Artikel (leer = alle)", "type": "text", "def": "" }],
+      "vars": ["user", "item", "message"],
+      "sample": { "user": "Testzuschauer", "item": "Hydrate", "message": "" }
+    }
+  },
+  "blocks": {}
+}

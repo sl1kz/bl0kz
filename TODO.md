@@ -4,9 +4,9 @@ Offene Punkte, die wir später angehen. Erledigtes wandert in `CHANGELOG.md`.
 
 ## Extensions auf das neue System umziehen
 Das Extension-System mit eigenem Code steht (Build 19, Anleitung: `extensions/README.md`, erstes Beispiel: Spotify).
-Erledigt: Spotify, ElevenLabs (Build 20). Als Nächstes aus dem Programm herauslösen und als `.bl0k` neu bauen: Gemini, StreamElements.
+Erledigt: Spotify, ElevenLabs (Build 20), YouTube Music, Gemini, StreamElements (Build 22).
 Neu als Extension: ChatGPT, Elgato Stream Deck, Elgato Wave Link, YouTube, Streamlabs, Ko-fi, Voicemod.
-- Extensions brauchen noch eigene Trigger (bisher nur „Extension-Trigger“ mit Namen) und ggf. WebSocket-Verbindungen (Stream Deck, Wave Link, Voicemod laufen lokal über WebSocket).
+- YouTube Music: noch ungetestet mit der echten Desktop-App; ggf. auch Pear Desktop (API-Server-Plugin) unterstützen. StreamElements-Token ist jetzt für alle Profile gleich (vorher pro Profil).
 - ElevenLabs: Ausgabe über OBS-Medienquelle / Overlay fehlt noch (war vorher auch nur angedeutet).
 - Spotify auf echtem Konto testen (Premium nötig; Regeln für Entwickler-Apps seit Februar 2026 eingeschränkt).
 
@@ -41,7 +41,7 @@ Erst angehen, wenn klar ist, wie OBS Plugins künftig handhabt.
   Join/Leave Channel, Custom Power-ups, Create EventSub Subscription (für Pins gibt es evtl. gar keine Twitch-Schnittstelle).
 
 ## Trigger, die fehlen oder nicht auslösen
-- Elgato Stream Deck: Taste / Drehregler – nur in der Liste, lösen nie aus. StreamElements: Store-Einlösung prüfen.
+- Elgato Stream Deck: Taste / Drehregler – nur in der Liste, lösen nie aus. StreamElements (Extension): Store-Einlösung mit echtem Konto prüfen.
 - OBS-Ereignisse: Stream/Aufnahme start/stopp, Replay gespeichert, Quelle ein/aus, Medium zu Ende,
   Filter an/aus, Stummschalten (bisher nur „Szene gewechselt“).
 - Tastatur-Hotkey (global), MIDI, Webhook/HTTP von außen.
