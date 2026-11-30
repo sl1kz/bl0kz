@@ -48,6 +48,22 @@ Erst angehen, wenn klar ist, wie OBS Plugins künftig handhabt.
 - YouTube (Chat, Super Chat, Mitglieder), Streamlabs, Ko-fi, Voicemod.
 - Twitch: erste Nachricht eines Zuschauers, Chat betreten/verlassen.
 
+## Komplett-Export von Decks, Buttons und OBS-Szenen
+Ziel: ein Deck (oder einzelne Buttons) samt OBS-Szene und allen Dateien in eine Datei packen, die bei jemand anderem sofort funktioniert.
+- Zwei Arten, gleich aufgebaut wie der OBS-Export/-Import (mit Verschlüsselung für einen bestimmten Freund): „Nur Deck/Buttons (JSON)“ oder „Komplett“.
+- Einsammeln: Szene über OBS-WebSocket (Quellen, Einstellungen, Filter, Position/Größe, verschachtelte Szenen, Gruppen) plus Deck/Buttons mit allen Blöcken.
+- Dateien: alle Pfade aus OBS-Quellen UND aus Blöcken (z. B. „Quelle/Datei ändern“, Sounds, Text, INI, Videos, Bilder) mitnehmen.
+  Dynamisch: Pfade an der Feldart erkennen (Datei/Ordner-Felder, auch in Extensions) und zusätzlich alle Werte prüfen, die wie ein vorhandener Dateipfad aussehen – so kommen neue Blöcke automatisch mit.
+- Ordner beim Import: `Importe/Decks/<Name>/` mit `obs`, `buttons`, `decks`, `sounds`, `files`, `graphics`, `videos`, `misc`; alle Pfade werden auf diesen Ort umgeschrieben.
+- Namensprüfung: Deck/Buttons/Szene schon vorhanden → überschreiben, unter anderem Namen speichern oder überspringen. Beim Überschreiben eines Decks nur neue Buttons ergänzen und das Raster bei Bedarf vergrößern.
+- OBS-Plugins mit exportieren: beim Import prüfen, ob das Plugin schon da ist, Version anzeigen (vorhanden vs. im Paket), einzeln weglassen können. Achtung: Plugin-Dateien sind je Betriebssystem verschieden – bei anderem System die passende Version herunterladen (wie in OBS Performance).
+- Gerätequellen (Kamera, Mikrofon, Capture-Karte): als Platzhalter anlegen; betroffene Felder in Blöcken rot umrandet und pulsierend, bis man das Gerät einmal auswählt.
+- Schriftarten von Textquellen: fehlende beim Import auflisten.
+
+## Counter pro Twitch-Kategorie (später)
+- Gespeicherte Variable, z. B. `deathcounter`, mit einem Eintrag pro Twitch-Kategorie: „Grand Theft Auto VI“ → `deathcounter.grandtheftautovi` (klein, ohne Leer- und Sonderzeichen, „é“ → „e“).
+- Allgemeiner Block „Counter“: +1, −1, setzen, zurücksetzen, Schalter „pro Kategorie zählen“ – für Tode, Siege, Rage-Quits usw.
+
 ## Sonstiges
 - **Logs:** Einstellungen › Logs zeigt nur einen Pfad – Log-Dateien werden noch nicht geschrieben
   (Ordner „Logs“ neben bl0kz.exe).
