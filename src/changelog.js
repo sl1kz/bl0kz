@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 24,
+  "title": "Build 24",
+  "date": "30.11.2026",
+  "items": [
+   "Start: bl0kz blieb blau und leer, sobald eine Extension mit eigenem Code installiert war (Fehler aus Build 22) – behoben",
+   "Start: falls die Oberfläche doch einmal nicht starten kann, erscheint jetzt eine Fehlermeldung statt eines leeren Fensters"
+  ]
+ },
+ {
   "build": 23,
   "title": "Build 23",
   "date": "30.11.2026",

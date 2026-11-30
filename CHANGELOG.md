@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 24 – 30.11.2026
+- Start: bl0kz blieb blau und leer, sobald eine Extension mit eigenem Code installiert war (Fehler aus Build 22) – behoben
+- Start: falls die Oberfläche doch einmal nicht starten kann, erscheint jetzt eine Fehlermeldung statt eines leeren Fensters
+
 ## Build 23 – 30.11.2026
 - Pakete (Test): Deck über „⋯ › Als Paket exportieren …“ in eine Datei packen – Schritt für Schritt: Buttons wählen, OBS-Szenen (automatisch alle, die die Buttons benutzen, alles Verschachtelte und Szenen, auf die Filter verweisen; zusätzlich per Namensanfang wie „DC_“), Dateien und Plugins, Speichern
 - Pakete: Szenen lassen sich aufklappen – man sieht jede Quelle mit ihren Filtern und kann sie mit dem Auge live in OBS ein- und ausblenden; Häkchen weg = Szene wird nicht exportiert

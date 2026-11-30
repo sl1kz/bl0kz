@@ -5770,7 +5770,7 @@ if (want && R && R.hasLocal && R.lk !== (this.state.tg.extLocal !== false)) { th
 if (want && !R) this.extStart(id); else if (!want && R) this.extStop(id); });
 Object.keys(this._extW).forEach((id) => { if (!I[id]) this.extStop(id); }); }
 extStart(id) { const d = (this.state.extInst || {})[id]; if (!d || !d.code) return; const e = this.EXTS.find((x) => x.id === id); const name = (e && e.name) || id;
-let w; try { const lk = this.state.tg.extLocal !== false; const src = this.extBootSrc((d.permissions || {}).hosts || [], (d.permissions || {}).local || [], lk) + '\n;\n' + String(d.code) + '\n;'; const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })); w = new Worker(url); setTimeout(() => URL.revokeObjectURL(url), 5000); } catch (er) { this.log(name, 'Extension konnte nicht starten: ' + er.message); return; }
+const lk = !this.state.tg || this.state.tg.extLocal !== false; let w; try { const src = this.extBootSrc((d.permissions || {}).hosts || [], (d.permissions || {}).local || [], lk) + '\n;\n' + String(d.code) + '\n;'; const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })); w = new Worker(url); setTimeout(() => URL.revokeObjectURL(url), 5000); } catch (er) { this.log(name, 'Extension konnte nicht starten: ' + er.message); return; }
 const R = { w: w, id: id, name: name, seq: 0, pend: {}, lk: lk, hasLocal: !!(((d.permissions || {}).local || []).length) }; this._extW[id] = R;
 w.onmessage = (ev) => this.extMsg(R, ev.data || {});
 w.onerror = (ev) => { const m = (ev && ev.message) || 'unbekannter Fehler'; this.log(name, 'Fehler im Code der Extension: ' + m); this.extStatus(id, 'Fehler im Code: ' + m, 'err'); };

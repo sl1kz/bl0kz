@@ -385,7 +385,9 @@
     };
 
     const host = document.getElementById('app');
-    const rt = DC.mount({ template: window.BL0KZ_TEMPLATE, host: host, component: comp });
+    let rt;
+    try { rt = DC.mount({ template: window.BL0KZ_TEMPLATE, host: host, component: comp }); }
+    catch (e) { showError('Die Oberfläche konnte nicht starten. Deine Daten sind sicher (Ordner „Daten“ neben bl0kz). Bitte diesen Text als Screenshot schicken:\n\n' + (e && e.stack || e)); throw e; }
 
     // ---- automatisch speichern (gebündelt, höchstens alle 0,8 s)
     let last = {}; KEEP.forEach((k) => { last[k] = comp.state[k]; });
