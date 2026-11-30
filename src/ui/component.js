@@ -657,7 +657,7 @@ const go = () => { if (Object.keys(open).length) this.setState((st) => ({ decks:
 if (this.state.editorOpen && this.state.btnId === b.id) go(); else this.guard(go); }
 log2(ref, type, msg, detail) { this.log(type, msg, detail, ref); }
 log(type, msg, detail, ref) { const d = new Date(); const R = ref || (this._logRef && /^(Button|OBS|Attrappe|ElevenLabs|Gemini|Medien)$/.test(type) ? this._logRef : null); const e = { id: 'l' + (this.uid++), ts: d.toISOString(), time: d.toLocaleTimeString('de-DE'), type: type, msg: msg, detail: detail || '', ref: R || null }; this.setState((st) => ({ logs: [e].concat(st.logs).slice(0, 1000) })); }
-dbg(src, msg, detail) { this.log('Debug', src + ' · ' + msg, detail); }
+dbg(src, msg, detail) { if (this.drag) { (this._dbgQ = this._dbgQ || []).push([src, msg, detail]); return; } this.log('Debug', src + ' · ' + msg, detail); }
 logGroup(t) { return ['ElevenLabs', 'StreamElements', 'Spotify', 'Gemini'].indexOf(t) >= 0 ? 'Extensions' : t; }
 maskKey(k) { k = String(k || ''); return k.length > 8 ? k.slice(0, 4) + '…' + k.slice(-4) : '••••'; }
 async dfetch(src, url, opts) {
@@ -677,7 +677,8 @@ updProfile(id, patch) { this.setState((st) => ({ profiles: st.profiles.map((x) =
 cg() { return this.state.cmdGroups.find((g) => g.id === this.state.cgId) || this.state.cmdGroups[0] || null; }
 setCmds(gid, fn) { this.setState((st) => ({ cmdGroups: st.cmdGroups.map((g) => (g.id === gid ? Object.assign({}, g, { cmds: fn(g.cmds) }) : g)) })); }
 updCmd(gid, cid, patch) { this.setCmds(gid, (a) => a.map((x) => (x.id === cid ? Object.assign({}, x, patch) : x))); }
-copyText(t) { const fb = () => { try { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } catch (x) {} }; try { const p = navigator.clipboard && navigator.clipboard.writeText(t); if (p && p.catch) p.catch(fb); else if (!p) fb(); } catch (x) { fb(); } }
+deckLinkCopy(d) { const u = this.netUrl ? this.netUrl(d) : ''; if (!u) { this.notify('Für den Deck-Link zuerst unter Einstellungen › Allgemeines „Deck-Fernbedienung im Netzwerk“ einschalten'); return; } this.copyText(u); this.notify('Link zu „' + d.name + '“ kopiert'); this.log('System', 'Deck-Link für „' + d.name + '“: ' + u); }
+copyText(t) { const TA = typeof window !== 'undefined' && window.__TAURI__; if (TA && TA.core && !this._clipNo) { TA.core.invoke('plugin:clipboard-manager|write_text', { text: String(t) }).catch(() => { this._clipNo = true; this.copyText(t); }); return; } const fb = () => { try { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } catch (x) {} }; try { const p = navigator.clipboard && navigator.clipboard.writeText(t); if (p && p.catch) p.catch(fb); else if (!p) fb(); } catch (x) { fb(); } }
 componentWillUnmount() { clearTimeout(this.timer); clearTimeout(this.tt); clearTimeout(this.rt); }
 obsSlug(n) { return String(n || '').trim().replace(/[^A-Za-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'OBS'; }
 sysObs() { const s = this.state; const one = (o) => { const L = (s.obsLive || {})[o.id] || {}; return { current_scene: L.current || '', previous_scene: L.previous || '', connected: L.status === 'ok' ? 1 : 0, name: o.name }; }; const cs = s.obsConns || []; const out = cs.length ? one(cs[0]) : { current_scene: '', previous_scene: '', connected: 0, name: '' }; cs.forEach((o) => { out[this.obsSlug(o.name)] = one(o); }); return out; }
@@ -1558,7 +1559,7 @@ popModeLabel: flow ? 'Vertikal · ' + n + (n === 1 ? ' Spalte' : ' Spalten') : '
 popDeckName: (d.iconType === 'emoji' && d.emoji ? d.emoji + ' ' : '') + d.name, popDeckSub: 'Deck ' + (idx + 1) + ' von ' + decks.length + (d.active === false ? ' · deaktiviert' : ''), popDeckSubColor: d.active === false ? '#ff8fa6' : '#8d87c0',
 popNoNav: decks.length < 2 ? 'true' : 'false', popNavOp: decks.length < 2 ? '.35' : '1', popPrev: () => go(-1), popNext: () => go(1),
 popGTC: 'repeat(' + (flow ? n : d.cols) + ',minmax(0,1fr))', popGTR: flow ? 'none' : 'repeat(' + d.rows + ',minmax(0,1fr))', popGAR: flow ? cell + 'px' : 'auto', popGridH: flow ? 'auto' : '100%',
-popTiles: tiles, popEmpty: !tiles.length, popNetUrl: (this.netUrl && this.netUrl(d)) || '', popLinkTitle: this.netUrl && this.netUrl(d) ? 'Adresse kopieren: ' + this.netUrl(d) : 'Netzwerk-Adresse kopieren – dafür unter Einstellungen › Allgemeines die Deck-Fernbedienung einschalten', popCopy: () => { const u = this.netUrl ? this.netUrl(d) : ''; if (!u) { this.notify('Erst unter Einstellungen › Allgemeines „Deck-Fernbedienung im Netzwerk“ einschalten'); return; } this.copyText(u); this.notify('Adresse kopiert: ' + u); this.log('System', 'Deck-Adresse für „' + d.name + '“: ' + u); },
+popTiles: tiles, popEmpty: !tiles.length, popNetUrl: (this.netUrl && this.netUrl(d)) || '', popLinkTitle: this.netUrl && this.netUrl(d) ? 'Adresse kopieren: ' + this.netUrl(d) : 'Netzwerk-Adresse kopieren – dafür unter Einstellungen › Allgemeines die Deck-Fernbedienung einschalten', popCopy: () => this.deckLinkCopy(d),
 popClose: () => { if (this.popHeld) { const h = this.popHeld; this.popHeld = null; this.popStop(h); } if (this.popWin) { try { this.popWin.close(); } catch (e) {} this.popWin = null; } this.setState({ pop: null }); },
 
 popDrag: (e) => { if (e.button !== 0 || (e.target.closest && e.target.closest('button'))) return; e.preventDefault(); const x0 = e.clientX, y0 = e.clientY, px = P.x, py = P.y; const mv = (ev) => this.setState((st) => ({ pop: st.pop ? Object.assign({}, st.pop, { x: Math.max(0, Math.min(window.innerWidth - 120, px + ev.clientX - x0)), y: Math.max(0, Math.min(window.innerHeight - 40, py + ev.clientY - y0)) }) : null })); const upF = () => { window.removeEventListener('mousemove', mv); window.removeEventListener('mouseup', upF); }; window.addEventListener('mousemove', mv); window.addEventListener('mouseup', upF); },
@@ -2742,16 +2743,21 @@ if (this.resizingBtn) { e.preventDefault(); return; }
 e.stopPropagation();
 try { e.dataTransfer.setData('text/plain', kind); e.dataTransfer.effectAllowed = 'copyMove'; } catch (x) {}
 this.drag = Object.assign({ kind: kind }, data); this.dragDropped = false; if (kind === 'lib' || kind === 'block') this.dbg('Editor', 'Ziehen gestartet · ' + (kind === 'lib' ? 'aus Bibliothek: ' + ((this.B[data.type] || {}).name || data.type) : 'Block verschieben'));
-setTimeout(() => this.forceUpdate(), 0);
+setTimeout(() => this.dragCls(true), 0);
 };
 }
+dragCls(on) { if (typeof document === 'undefined') return; const r = document.querySelector('[data-approot]'); if (r) r.classList.toggle('dragging', !!on && !!this.drag); }
+isBD() { const d = this.drag; return !!d && (d.kind === 'lib' || d.kind === 'block'); }
+ovPaint(key, pos) { (this._ovEls || []).forEach((x) => { x[0].style[x[1]] = x[2]; }); this._ovEls = []; if (key == null || typeof document === 'undefined') return; const A = this.props.accent ?? '#7c6cff'; const sel = '[data-ov="' + String(key + '|' + pos).replace(/["\\]/g, '\\$&') + '"]';
+document.querySelectorAll(sel).forEach((el) => { const set = (k, v) => { this._ovEls.push([el, k, el.style[k]]); el.style[k] = v; }; const kd = el.getAttribute('data-ovk'); if (kd === 'line') set('background', A); else if (kd === 'zone') { set('borderColor', A); set('background', 'rgba(124,108,255,.12)'); } else if (kd === 'lbl') { set('boxShadow', 'inset 0 0 0 1px ' + A); set('background', 'rgba(124,108,255,.18)'); } }); }
 setOver(kind, index, pos) {
+if (kind === 'block') { const v = this._ov; if (!v || v.index !== index || v.pos !== pos) { this._ov = { index: index, pos: pos }; this.ovPaint(index, pos); } return; }
 const o = this.state.over;
 if (!o || o.kind !== kind || o.index !== index || o.pos !== pos) { this.setState({ over: { kind: kind, index: index, pos: pos } }); if (kind === 'block' && this.drag) this.dbg('Editor', 'Ziel: ' + this.overName(index, pos)); }
 }
 half(e) { const r = e.currentTarget.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; }
 move(arr, from, to) { const a = arr.slice(); const it = a.splice(from, 1)[0]; a.splice(from < to ? to - 1 : to, 0, it); return a; }
-end() { const dg = this.drag; if (dg && (dg.kind === 'lib' || dg.kind === 'block') && !this.dragDropped) { const o = this.state.over; this.dbg('Editor', 'Ziehen beendet ohne Ablegen' + (o && o.kind === 'block' ? ' · letztes Ziel war ' + this.overName(o.index, o.pos) + ' – der Browser hat dort kein Ablegen gemeldet' : ' · kein Ziel')); } this.dragDropped = false; this.drag = null; this.setState({ over: null }); }
+end() { const dg = this.drag; const ov0 = this._ov; this._ov = null; this.ovPaint(null); if (dg && (dg.kind === 'lib' || dg.kind === 'block') && !this.dragDropped) { const o = ov0 ? Object.assign({ kind: 'block' }, ov0) : this.state.over; this.dbg('Editor', 'Ziehen beendet ohne Ablegen' + (o && o.kind === 'block' ? ' · letztes Ziel war ' + this.overName(o.index, o.pos) + ' – der Browser hat dort kein Ablegen gemeldet' : ' · kein Ziel')); } this.dragDropped = false; this.drag = null; this.dragCls(false); const Q = this._dbgQ || []; this._dbgQ = null; Q.forEach((x) => this.log('Debug', x[0] + ' · ' + x[1], x[2])); if (this.state.over) this.setState({ over: null }); }
 dropDeck(index) {
 if (!this.drag || this.drag.kind !== 'deck') return;
 const from = this.drag.index;
@@ -3524,7 +3530,7 @@ duplicate: () => this.dupDeck(d),
 exportDeck: () => { this.setState({ menuId: null }); this.notify('„' + d.name + '“ exportiert als ' + d.name.toLowerCase().replace(/\s+/g, '-') + '.deck.json'); },
 askDelete: () => this.setState({ menuId: null, confirm: { kind: 'deck', id: d.id } }),
 dragStart: this.start('deck', { index: i }),
-dragOver: (e) => { if (!dg || dg.kind !== 'deck') return; e.preventDefault(); e.stopPropagation(); this.setOver('deck', this.half(e) ? i + 1 : i); },
+dragOver: (e) => { if (!this.drag || this.drag.kind !== 'deck') return; e.preventDefault(); e.stopPropagation(); this.setOver('deck', this.half(e) ? i + 1 : i); },
 drop: (e) => { e.preventDefault(); e.stopPropagation(); this.dropDeck(over ? over.index : i); }
 };
 });
@@ -3639,8 +3645,8 @@ rails: railsOf(stack.map((x) => x.g)), oPad: '0 ' + (stack.length * U) + 'px 0 '
 isEnd: true, isBlock: false, showDrop: show, gc: G, gbg: this.tint(G, 0.07), endPad: show ? '8px 10px 14px' : '0 0 14px',
 endH: cnt === 0 ? '42px' : '26px',
 endText: cnt === 0 ? 'Leer – Blöcke hierher ziehen' : 'In „' + g.title + '“ ablegen',
-endBorder: isO ? accent : this.tint(G, 0.6), endBg: isO ? 'rgba(124,108,255,.12)' : 'transparent',
-dragOver: (e) => { if (!libDrag) return; e.preventDefault(); e.stopPropagation(); this.setOver('block', key, 'in'); },
+ovIn: key + '|in', endBorder: isO ? accent : this.tint(G, 0.6), endBg: isO ? 'rgba(124,108,255,.12)' : 'transparent',
+dragOver: (e) => { if (!this.isBD()) return; e.preventDefault(); e.stopPropagation(); this.setOver('block', key, 'in'); },
 drop: (e) => { e.preventDefault(); e.stopPropagation(); this.dropBlock(key, 'in'); }
 });
 };
@@ -3654,10 +3660,10 @@ rails: railsOf(stack.map((x) => x.g)), oPad: '8px ' + (stack.length * U) + 'px 0
 isEnd: false, isBlock: false, isBranch: true, gc: G, gbg: this.tint(G, 0.07),
 label: br === 'then' ? 'Dann' : 'Ansonsten',
 hint: (br === 'then' ? 'Wenn der Wert zutrifft, ' : 'Wenn der Wert nicht zutrifft, ') + (cnt ? (cnt === 1 ? 'wird 1 Block ausgeführt' : 'werden ' + cnt + ' Blöcke ausgeführt') : 'wird nichts ausgeführt'),
-lblBg: isO ? 'rgba(124,108,255,.18)' : this.tint(G, 0.14), lblBorder: isO ? accent : this.tint(G, 0.5),
+ovIn: key + '|in', lblBg: isO ? 'rgba(124,108,255,.18)' : this.tint(G, 0.14), lblBorder: isO ? accent : this.tint(G, 0.5),
 add: () => this.setState({ search: { t: this.target(arr, key, 'in'), q: '' } }),
 paste: () => { if (s.clip) this.setBlocks((a) => this.insertSeg(a, this.cloneSeg(s.clip), this.target(a, key, 'in'))); },
-dragOver: (e) => { if (!libDrag) return; e.preventDefault(); e.stopPropagation(); this.setOver('block', key, 'in'); },
+dragOver: (e) => { if (!this.isBD()) return; e.preventDefault(); e.stopPropagation(); this.setOver('block', key, 'in'); },
 drop: (e) => { e.preventDefault(); e.stopPropagation(); this.dropBlock(key, 'in'); }
 });
 };
@@ -3748,11 +3754,11 @@ addWaitBelow: () => this.setBlocks((a) => this.insertSeg(a, [this.mk('core.waitF
 replace: () => this.setState({ search: { t: null, q: '', replaceId: k.id, replaceName: def.name } }),
 moveUp: () => this.moveStep(k.id, -1), moveDown: () => this.moveStep(k.id, 1),
 noUp: idx === 0, noDown: idx === arr.length - 1 && !k.parent, upOp: idx === 0 ? '0.35' : '1', downOp: idx === arr.length - 1 && !k.parent ? '0.35' : '1',
-lineTop: oT && over.pos === 'before' ? accent : 'transparent',
+ovB: k.id + '|before', ovA: k.id + '|after', lineTop: oT && over.pos === 'before' ? accent : 'transparent',
 lineBottom: oT && over.pos === 'after' ? accent : 'transparent',
 dragStart: (e) => { if (!this.gripArmed) { e.preventDefault(); return; } this.start('block', { id: k.id })(e); },
-dragOver: (e) => { if (!libDrag) return; e.preventDefault(); e.stopPropagation(); this.setOver('block', k.id, this.half(e) ? 'after' : 'before'); },
-drop: (e) => { e.preventDefault(); e.stopPropagation(); this.dropBlock(k.id, over && over.index === k.id ? over.pos : 'before'); }
+dragOver: (e) => { if (!this.isBD()) return; e.preventDefault(); e.stopPropagation(); this.setOver('block', k.id, this.half(e) ? 'after' : 'before'); },
+drop: (e) => { e.preventDefault(); e.stopPropagation(); this.dropBlock(k.id, this.half(e) ? 'after' : 'before'); }
 });
 if (isG && !k.collapsed) { stack.push({ g: k, elseShown: false }); if (def.branches) pushBranch(k, 'then'); }
 });
@@ -3987,7 +3993,7 @@ anyMenu: s.profileMenu || s.plusMenu || s.cplusMenu || s.presetMenu || !!s.menuI
 closeMenus: () => this.setState({ profileMenu: false, plusMenu: false, cplusMenu: false, presetMenu: false, menuId: null, btnMenu: null, cgMenu: null }),
 decks: decks,
 deckEndLine: over && over.kind === 'deck' && over.index === s.decks.length ? accent : 'transparent',
-deckEndOver: (e) => { if (!dg || dg.kind !== 'deck') return; e.preventDefault(); this.setOver('deck', s.decks.length); },
+deckEndOver: (e) => { if (!this.drag || this.drag.kind !== 'deck') return; e.preventDefault(); this.setOver('deck', s.decks.length); },
 deckEndDrop: (e) => { e.preventDefault(); this.dropDeck(s.decks.length); },
 dragEnd: () => this.end(),
 openSettings: () => this.guard(() => this.setState({ view: 'settings', editorOpen: false })),
@@ -4160,6 +4166,7 @@ setAskVal: (e) => { const v = e.target.value; this.setState((st) => ({ ask: st.a
 askKey: (e) => { if (e.key === 'Enter') this.askDone(this.state.ask ? this.state.ask.value : ''); if (e.key === 'Escape') this.askDone(null); },
 askOk: () => this.askDone(this.state.ask ? this.state.ask.value : ''), askCancel: () => this.askDone(null),
 askOpts: s.ask && s.ask.opts ? s.ask.opts.map((o) => ({ name: o, pick: () => this.askDone(o) })) : [],
+deckLinkCopy: () => this.deckLinkCopy(deck), deckLinkTitle: this.netUrl && this.netUrl(deck) ? 'Link zu „' + deck.name + '“ kopieren: ' + this.netUrl(deck) : 'Link zu diesem Deck kopieren (für Handy, Tablet oder OBS-Dock)',
 openPopout: () => { const vw = (typeof window !== 'undefined' && window.innerWidth) || 1400, vh = (typeof window !== 'undefined' && window.innerHeight) || 900; const w = Math.min(vw - 60, Math.max(320, deck.cols * 120 + (deck.cols - 1) * 8 + 20)); const h = Math.min(vh - 60, Math.max(300, deck.rows * 96 + (deck.rows - 1) * 8 + 100));
 if (typeof window !== 'undefined' && window.bl0kzDeckWin) { this.setState({ pop: { deckId: deck.id, x: 0, y: 0, w: w, h: h, down: null, win: true } }); this.log('System', 'Popout-Fenster für „' + deck.name + '“ geöffnet'); return; } let win = null; try { win = window.open('', 'bl0kz_popout', 'popup=yes,width=' + w + ',height=' + h); } catch (e) { win = null; } let ok = false; if (win) { try { ok = !!win.document; } catch (e) { ok = false; } }
 if (ok) { if (this.popWin && this.popWin !== win) { try { this.popWin.close(); } catch (e) {} } this.popWin = win; try { win.document.getElementById('bz-root') && (this.popWinHtml = ''); } catch (e) {} this.setState({ pop: { deckId: deck.id, x: 0, y: 0, w: w, h: h, down: null, win: true } }); clearInterval(this.popWI); this.popWI = setInterval(() => this.popWinRender(), 1000); setTimeout(() => { this.popWinRender(); try { win.focus(); } catch (e) {} }, 0); this.log('System', 'Popout-Fenster für „' + deck.name + '“ geöffnet'); }
@@ -4230,7 +4237,9 @@ noBlocks: arr.length === 0,
 endLine: over && over.kind === 'block' && over.index === 'list-end' ? accent : 'transparent',
 listBorder: libDrag ? accent : mixH(bcol, '#130d29', 0.35),
 flowBg: 'linear-gradient(180deg,' + this.tint(bcol, 0.16) + ',' + this.tint(bcol, 0.06) + ' 260px),#130d29', flowGlow: 'inset 0 0 0 1px ' + this.tint(bcol, 0.12) + ',0 0 28px ' + this.tint(bcol, 0.14),
-listEndOver: (e) => { if (!libDrag) return; e.preventDefault(); this.setOver('block', 'list-end', 'in'); },
+flowOver: (e) => { if (!this.isBD() || !this._ov) return; e.preventDefault(); },
+flowDrop: (e) => { const v = this._ov; if (!this.isBD() || !v) return; e.preventDefault(); this.dropBlock(v.index, v.pos); },
+listEndOver: (e) => { if (!this.isBD()) return; e.preventDefault(); this.setOver('block', 'list-end', 'in'); },
 listEndDrop: (e) => { e.preventDefault(); this.dropBlock('list-end', 'in'); },
 edgeInT: (e) => this.edgeArm(e, 't'), edgeInB: (e) => this.edgeArm(e, 'b'), edgeOut: () => { clearTimeout(this.edgeT); this.edgeT = null; this.edgeZ = null; if (this.edgeW) this.edgeW.classList.remove('earm-t', 'earm-b'); },
 library: this.withFavs(libQ ? library.filter((c) => c.count > 0) : library, false, libQ),
@@ -4552,7 +4561,7 @@ paste: () => this.cmdPasteAt(g, c, 'before'),
 remove: () => { this.setCmds(g.id, (a) => a.filter((x) => x.id !== c.id)); this.log('Command', c.trigger + ' gelöscht'); },
 lineTop: oT && over.pos === 'before' ? accent : 'transparent', lineBottom: oT && over.pos === 'after' ? accent : 'transparent',
 dragStart: (e) => { if (!this.gripArmed) { e.preventDefault(); return; } this.start('cmd', { id: c.id })(e); },
-dragOver: (e) => { if (!dg || dg.kind !== 'cmd') return; e.preventDefault(); e.stopPropagation(); this.setOver('cmd', c.id, this.half(e) ? 'after' : 'before'); },
+dragOver: (e) => { if (!this.drag || this.drag.kind !== 'cmd') return; e.preventDefault(); e.stopPropagation(); this.setOver('cmd', c.id, this.half(e) ? 'after' : 'before'); },
 drop: (e) => { e.preventDefault(); e.stopPropagation(); if (!this.drag || this.drag.kind !== 'cmd') return; const pos = over && over.index === c.id ? over.pos : 'before'; this.cmdDrop(g, this.drag.id, { on: c.id, pos: pos }); this.end(); }
 };
 };
@@ -4562,7 +4571,7 @@ const rails = (col) => 'linear-gradient(' + col + ',' + col + ') left 0 top 0/1p
 const pushEnd = (k) => { const col = k.color || CC; const kids = g.cmds.filter((x) => x.parent === k.id).length; const key = 'end:' + k.id; const oE = over && over.kind === 'cmd' && over.index === key; const show = kids === 0 || (dg && dg.kind === 'cmd' && byId[dg.id] && byId[dg.id].kind !== 'cat');
 rows.push({ isEnd: true, isCat: false, isCmd: false, gc: col, gbg: this.tint(col, 0.07), showDrop: show, endPad: show ? '8px 12px 14px' : '0 0 14px', endMB: '14px', endText: kids ? 'In „' + (k.title || 'Kategorie') + '“ ablegen' : 'Leer – Commands hierher ziehen', endBorder: oE ? accent : this.tint(col, 0.6), endBg: oE ? 'rgba(124,108,255,.12)' : 'transparent',
 addInside: () => this.cmdAddAt(g, k, 'inside'),
-dragOver: (e) => { if (!dg || dg.kind !== 'cmd') return; e.preventDefault(); e.stopPropagation(); this.setOver('cmd', key, 'in'); },
+dragOver: (e) => { if (!this.drag || this.drag.kind !== 'cmd') return; e.preventDefault(); e.stopPropagation(); this.setOver('cmd', key, 'in'); },
 drop: (e) => { e.preventDefault(); e.stopPropagation(); if (!this.drag || this.drag.kind !== 'cmd') return; this.cmdDrop(g, this.drag.id, { end: k.id }); this.end(); } }); };
 let openCat = null;
 g.cmds.forEach((c, i) => {
@@ -4579,7 +4588,7 @@ moveUp: () => this.cmdMoveStep(g, c.id, -1), moveDown: () => this.cmdMoveStep(g,
 remove: () => { this.setCmds(g.id, (a) => a.filter((x) => x.id !== c.id && x.parent !== c.id)); this.notify('Kategorie „' + c.title + '“ entfernt – erst nach Speichern endgültig'); },
 opacity: dg && dg.kind === 'cmd' && dg.id === c.id ? '0.45' : '1', lineTop: oT ? accent : 'transparent',
 dragStart: (e) => { if (!this.gripArmed) { e.preventDefault(); return; } this.start('cmd', { id: c.id })(e); },
-dragOver: (e) => { if (!dg || dg.kind !== 'cmd') return; e.preventDefault(); e.stopPropagation(); this.setOver('cmd', c.id, 'before'); },
+dragOver: (e) => { if (!this.drag || this.drag.kind !== 'cmd') return; e.preventDefault(); e.stopPropagation(); this.setOver('cmd', c.id, 'before'); },
 drop: (e) => { e.preventDefault(); e.stopPropagation(); if (!this.drag || this.drag.kind !== 'cmd') return; this.cmdDrop(g, this.drag.id, { cat: c.id }); this.end(); } });
 if (coll) return; openCat = c; return;
 }
@@ -4616,7 +4625,7 @@ window.addEventListener('mousemove', mv); window.addEventListener('mouseup', up)
 },
 noCmds: !!this.cg() && this.cg().cmds.length === 0,
 cmdEndLine: over && over.kind === 'cmd' && over.index === 'end' ? accent : 'transparent',
-cmdEndOver: (e) => { if (!dg || dg.kind !== 'cmd') return; e.preventDefault(); this.setOver('cmd', 'end', 'in'); },
+cmdEndOver: (e) => { if (!this.drag || this.drag.kind !== 'cmd') return; e.preventDefault(); this.setOver('cmd', 'end', 'in'); },
 cmdEndDrop: (e) => { e.preventDefault(); if (!this.drag || this.drag.kind !== 'cmd') return; const g = this.cg(); this.cmdDrop(g, this.drag.id, { listEnd: true }); this.end(); }
 };
 }

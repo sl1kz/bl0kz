@@ -71,9 +71,10 @@
       if (typeof o.popCopy === 'function' && 'popNetUrl' in o) {
         const u = o.popNetUrl;
         o.popCopy = () => {
-          if (!u) { send('popCopy', []); return; }
-          const done = () => toast('Adresse kopiert');
+          if (!u) { toast('Für den Link zuerst in bl0kz unter Einstellungen › Allgemeines „Deck-Fernbedienung im Netzwerk“ einschalten'); return; }
+          const done = () => toast('Link kopiert');
           const fb = () => { try { const ta = document.createElement('textarea'); ta.value = u; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); } catch (e) { toast(u); } };
+          if (!NET && T && T.core) { T.core.invoke('plugin:clipboard-manager|write_text', { text: u }).then(done, () => { try { navigator.clipboard.writeText(u).then(done, fb); } catch (e) { fb(); } }); return; }
           try { navigator.clipboard.writeText(u).then(done, fb); } catch (e) { fb(); }
         };
       }

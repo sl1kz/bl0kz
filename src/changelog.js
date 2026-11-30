@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 14,
+  "title": "Build 14",
+  "date": "30.11.2026",
+  "items": [
+   "Editor: Blöcke ziehen ruckelt nicht mehr, auch bei vielen Blöcken (beim Ziehen wird nichts mehr neu gezeichnet)",
+   "Editor: Loslassen genau auf der Linie zwischen zwei Blöcken legt den Block jetzt ab, statt ihn verschwinden zu lassen",
+   "Deck: neuer Link-Knopf neben „Als Popout öffnen“ kopiert den Link zu genau diesem Deck",
+   "Popout-Deck: Link kopieren funktioniert jetzt zuverlässig (eigene Zwischenablage der App); ist die Fernbedienung aus, steht der Hinweis direkt im Popout"
+  ]
+ },
+ {
   "build": 13,
   "title": "Build 13",
   "date": "30.11.2026",

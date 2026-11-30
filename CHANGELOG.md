@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 14 – 30.11.2026
+- Editor: Blöcke ziehen ruckelt nicht mehr, auch bei vielen Blöcken (beim Ziehen wird nichts mehr neu gezeichnet)
+- Editor: Loslassen genau auf der Linie zwischen zwei Blöcken legt den Block jetzt ab, statt ihn verschwinden zu lassen
+- Deck: neuer Link-Knopf neben „Als Popout öffnen“ kopiert den Link zu genau diesem Deck
+- Popout-Deck: Link kopieren funktioniert jetzt zuverlässig (eigene Zwischenablage der App); ist die Fernbedienung aus, steht der Hinweis direkt im Popout
+
 ## Build 13 – 30.11.2026
 - Einrichtung: OBS-Name, -Adresse, -Port und -Passwort werden nicht mehr geleert, wenn man ins nächste Feld wechselt (passierte nach dem Löschen des letzten Profils)
 
