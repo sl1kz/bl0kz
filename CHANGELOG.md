@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 20 – 30.11.2026
+- ElevenLabs: ist nicht mehr fest eingebaut, sondern eine Extension (elevenlabs.bl0k) – gleiche Blöcke (Text to Speech, Prepare Speech, Play Speech, Wait For Speech) und gleiche Einstellungen mit Kontingent und Stimmen
+- ElevenLabs: beim Installieren werden deine vorhandenen Ansage-Blöcke in Buttons und Commands automatisch übernommen, ebenso API-Schlüssel, Standard-Stimme und -Modell
+- Buttons: Blöcke einer nicht installierten Extension bleiben erhalten und werden übersprungen, statt die Oberfläche hängen zu lassen
+- Extensions: können jetzt Audio über bl0kz abspielen (Ausgabegerät, Lautstärke, warten bis fertig), Info-Zeilen und Balken in ihren Einstellungen zeigen und alte Blöcke übernehmen
+- Extensions: Anfragen von Extensions erscheinen im Event Log unter Debug
+
 ## Build 19 – 30.11.2026
 - Extensions: echtes Extension-System – eine .bl0k-Datei bringt jetzt ihren eigenen Code, ihre Blöcke, Einstellungen, Knöpfe und Auswahllisten mit; bl0kz muss dafür nicht geändert werden
 - Extensions: der Code einer Extension läuft abgeschottet und darf nur mit den Adressen sprechen, die beim Import angezeigt werden

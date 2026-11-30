@@ -1,0 +1,491 @@
+{
+  "format": "bl0k",
+  "version": 2,
+  "extension": {
+    "id": "elevenlabs",
+    "name": "ElevenLabs",
+    "cat": "ElevenLabs",
+    "desc": "Text to Speech mit ElevenLabs-Stimmen – sprechen, vorbereiten, abspielen",
+    "color": "#ffb86b",
+    "bg": "#5a3b16",
+    "emoji": "🗣️",
+    "version": "2.0.0",
+    "author": "bl0kz"
+  },
+  "permissions": {
+    "hosts": [
+      "api.elevenlabs.io"
+    ]
+  },
+  "replaces": {
+    "tts.speak": "elevenlabs.speak",
+    "tts.prepare": "elevenlabs.prepare",
+    "tts.play": "elevenlabs.play",
+    "tts.wait": "elevenlabs.wait"
+  },
+  "settings": [
+    {
+      "type": "header",
+      "label": "Konto"
+    },
+    {
+      "type": "password",
+      "key": "apiKey",
+      "secret": true,
+      "label": "API-Schlüssel",
+      "desc": "Findest du bei ElevenLabs unter Developers › API Keys (beginnt mit „sk_“). Der Schlüssel braucht Zugriff auf „Text to Speech“, „Voices“ und „Models“ – für das Kontingent zusätzlich „User“ (Lesen).",
+      "placeholder": "sk_…"
+    },
+    {
+      "type": "action",
+      "key": "check",
+      "label": "Verbindung prüfen",
+      "desc": "Lädt Stimmen, Modelle und dein Kontingent",
+      "button": "Überprüfen",
+      "primary": true
+    },
+    {
+      "type": "infoDyn",
+      "extDyn": "quota"
+    },
+    {
+      "type": "header",
+      "label": "Standard für „Text to Speech“"
+    },
+    {
+      "type": "select",
+      "key": "model",
+      "label": "Modell",
+      "desc": "Gilt für Blöcke, die auf „Standard (Extension)“ stehen",
+      "extDyn": "models"
+    },
+    {
+      "type": "select",
+      "key": "voice",
+      "label": "Stimme",
+      "desc": "Gilt für Blöcke, die auf „Standard (Extension)“ stehen",
+      "extDyn": "voices"
+    },
+    {
+      "type": "infoDyn",
+      "extDyn": "voiceList"
+    }
+  ],
+  "blocks": {
+    "elevenlabs.speak": {
+      "name": "Text to Speech",
+      "de": "Text sprechen (erzeugen und sofort abspielen)",
+      "kw": "tts sprechen stimme voice ansage",
+      "timeout": 900,
+      "fields": [
+        {
+          "key": "text",
+          "label": "Text",
+          "type": "text",
+          "def": "Und schon wieder tot.",
+          "wide": true
+        },
+        {
+          "key": "voice",
+          "label": "Stimme",
+          "type": "select",
+          "extDyn": "voicesBlock",
+          "def": "Standard (Extension)"
+        },
+        {
+          "key": "model",
+          "label": "Modell",
+          "type": "select",
+          "extDyn": "modelsBlock",
+          "def": "Standard (Extension)"
+        },
+        {
+          "key": "vol",
+          "label": "Lautstärke %",
+          "type": "number",
+          "def": "100"
+        },
+        {
+          "key": "wait",
+          "label": "Ablauf wartet",
+          "type": "select",
+          "options": [
+            "Bis die Ansage fertig ist",
+            "Bis die Ansage startet",
+            "Nicht warten"
+          ],
+          "def": "Bis die Ansage fertig ist"
+        },
+        {
+          "key": "save",
+          "label": "Länge speichern als (Variable, ms)",
+          "type": "text",
+          "def": "ttsDauer"
+        },
+        {
+          "key": "out",
+          "label": "Ausgabe",
+          "type": "select",
+          "options": [
+            "Audiogerät (direkt)",
+            "OBS-Medienquelle",
+            "Overlay (Browserquelle)"
+          ],
+          "def": "Audiogerät (direkt)"
+        },
+        {
+          "key": "obs",
+          "label": "OBS",
+          "type": "select",
+          "dyn": "obs",
+          "options": [],
+          "def": "Streaming-PC",
+          "when": [
+            "out",
+            [
+              "OBS-Medienquelle"
+            ]
+          ]
+        },
+        {
+          "key": "source",
+          "label": "Medienquelle",
+          "type": "select",
+          "options": [],
+          "def": "",
+          "when": [
+            "out",
+            [
+              "OBS-Medienquelle"
+            ]
+          ]
+        },
+        {
+          "key": "dev",
+          "label": "Ausgabegerät",
+          "type": "select",
+          "dyn": "audioOut",
+          "options": [],
+          "def": "Standard (Einstellungen)",
+          "when": [
+            "out",
+            [
+              "Audiogerät (direkt)"
+            ]
+          ]
+        },
+        {
+          "key": "adv",
+          "label": "Stimm-Feineinstellungen",
+          "type": "select",
+          "options": [
+            "Aus",
+            "An"
+          ],
+          "def": "Aus"
+        },
+        {
+          "key": "stab",
+          "label": "Stabilität 0–1 (leer = Stimme)",
+          "type": "text",
+          "def": "",
+          "when": [
+            "adv",
+            [
+              "An"
+            ]
+          ]
+        },
+        {
+          "key": "sim",
+          "label": "Ähnlichkeit 0–1",
+          "type": "text",
+          "def": "",
+          "when": [
+            "adv",
+            [
+              "An"
+            ]
+          ]
+        },
+        {
+          "key": "style",
+          "label": "Stil 0–1",
+          "type": "text",
+          "def": "",
+          "when": [
+            "adv",
+            [
+              "An"
+            ]
+          ]
+        },
+        {
+          "key": "speed",
+          "label": "Tempo (1 = normal)",
+          "type": "text",
+          "def": "",
+          "when": [
+            "adv",
+            [
+              "An"
+            ]
+          ]
+        },
+        {
+          "key": "boost",
+          "label": "Speaker Boost",
+          "type": "select",
+          "options": [
+            "Wie Stimme",
+            "An",
+            "Aus"
+          ],
+          "def": "Wie Stimme",
+          "when": [
+            "adv",
+            [
+              "An"
+            ]
+          ]
+        }
+      ]
+    },
+    "elevenlabs.prepare": {
+      "name": "Prepare Speech",
+      "de": "Ansage vorbereiten (im Hintergrund erzeugen)",
+      "kw": "tts vorbereiten ansage",
+      "timeout": 300,
+      "fields": [
+        {
+          "key": "text",
+          "label": "Text",
+          "type": "text",
+          "def": "Und schon wieder tot.",
+          "wide": true
+        },
+        {
+          "key": "voice",
+          "label": "Stimme",
+          "type": "select",
+          "extDyn": "voicesBlock",
+          "def": "Standard (Extension)"
+        },
+        {
+          "key": "model",
+          "label": "Modell",
+          "type": "select",
+          "extDyn": "modelsBlock",
+          "def": "Standard (Extension)"
+        },
+        {
+          "key": "var",
+          "label": "Speichern als (Variable)",
+          "type": "text",
+          "def": "ansage",
+          "isVar": true
+        },
+        {
+          "key": "wait",
+          "label": "Ablauf wartet",
+          "type": "select",
+          "options": [
+            "Nicht warten",
+            "Bis sie fertig erzeugt ist"
+          ],
+          "def": "Nicht warten"
+        },
+        {
+          "key": "adv",
+          "label": "Stimm-Feineinstellungen",
+          "type": "select",
+          "options": [
+            "Aus",
+            "An"
+          ],
+          "def": "Aus"
+        },
+        {
+          "key": "stab",
+          "label": "Stabilität 0–1 (leer = Stimme)",
+          "type": "text",
+          "def": "",
+          "when": [
+            "adv",
+            [
+              "An"
+            ]
+          ]
+        },
+        {
+          "key": "sim",
+          "label": "Ähnlichkeit 0–1",
+          "type": "text",
+          "def": "",
+          "when": [
+            "adv",
+            [
+              "An"
+            ]
+          ]
+        },
+        {
+          "key": "style",
+          "label": "Stil 0–1",
+          "type": "text",
+          "def": "",
+          "when": [
+            "adv",
+            [
+              "An"
+            ]
+          ]
+        },
+        {
+          "key": "speed",
+          "label": "Tempo (1 = normal)",
+          "type": "text",
+          "def": "",
+          "when": [
+            "adv",
+            [
+              "An"
+            ]
+          ]
+        },
+        {
+          "key": "boost",
+          "label": "Speaker Boost",
+          "type": "select",
+          "options": [
+            "Wie Stimme",
+            "An",
+            "Aus"
+          ],
+          "def": "Wie Stimme",
+          "when": [
+            "adv",
+            [
+              "An"
+            ]
+          ]
+        }
+      ]
+    },
+    "elevenlabs.play": {
+      "name": "Play Speech",
+      "de": "Vorbereitete Ansage abspielen",
+      "kw": "tts ansage abspielen",
+      "timeout": 900,
+      "fields": [
+        {
+          "key": "var",
+          "label": "Ansage (Variable)",
+          "type": "text",
+          "def": "ansage",
+          "varRef": true
+        },
+        {
+          "key": "vol",
+          "label": "Lautstärke %",
+          "type": "number",
+          "def": "100"
+        },
+        {
+          "key": "wait",
+          "label": "Ablauf wartet",
+          "type": "select",
+          "options": [
+            "Bis die Ansage fertig ist",
+            "Bis die Ansage startet",
+            "Nicht warten"
+          ],
+          "def": "Bis die Ansage fertig ist"
+        },
+        {
+          "key": "save",
+          "label": "Länge speichern als (Variable, ms)",
+          "type": "text",
+          "def": "ttsDauer"
+        },
+        {
+          "key": "out",
+          "label": "Ausgabe",
+          "type": "select",
+          "options": [
+            "Audiogerät (direkt)",
+            "OBS-Medienquelle",
+            "Overlay (Browserquelle)"
+          ],
+          "def": "Audiogerät (direkt)"
+        },
+        {
+          "key": "obs",
+          "label": "OBS",
+          "type": "select",
+          "dyn": "obs",
+          "options": [],
+          "def": "Streaming-PC",
+          "when": [
+            "out",
+            [
+              "OBS-Medienquelle"
+            ]
+          ]
+        },
+        {
+          "key": "source",
+          "label": "Medienquelle",
+          "type": "select",
+          "options": [],
+          "def": "",
+          "when": [
+            "out",
+            [
+              "OBS-Medienquelle"
+            ]
+          ]
+        },
+        {
+          "key": "dev",
+          "label": "Ausgabegerät",
+          "type": "select",
+          "dyn": "audioOut",
+          "options": [],
+          "def": "Standard (Einstellungen)",
+          "when": [
+            "out",
+            [
+              "Audiogerät (direkt)"
+            ]
+          ]
+        }
+      ]
+    },
+    "elevenlabs.wait": {
+      "name": "Wait For Speech",
+      "de": "Warten, bis die Ansage fertig gesprochen ist",
+      "kw": "tts warten fertig gesprochen stimme ende wait speech",
+      "timeout": 3600,
+      "fields": [
+        {
+          "key": "mode",
+          "label": "Warten auf",
+          "type": "select",
+          "options": [
+            "Alle Ansagen dieses Ablaufs",
+            "Letzte Ansage dieses Ablaufs",
+            "Alle Ansagen (alle Buttons)"
+          ],
+          "def": "Alle Ansagen dieses Ablaufs"
+        },
+        {
+          "key": "timeout",
+          "label": "Timeout (ms, leer = ohne)",
+          "type": "number",
+          "def": ""
+        }
+      ]
+    }
+  }
+}

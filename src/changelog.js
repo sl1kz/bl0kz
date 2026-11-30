@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 20,
+  "title": "Build 20",
+  "date": "30.11.2026",
+  "items": [
+   "ElevenLabs: ist nicht mehr fest eingebaut, sondern eine Extension (elevenlabs.bl0k) – gleiche Blöcke (Text to Speech, Prepare Speech, Play Speech, Wait For Speech) und gleiche Einstellungen mit Kontingent und Stimmen",
+   "ElevenLabs: beim Installieren werden deine vorhandenen Ansage-Blöcke in Buttons und Commands automatisch übernommen, ebenso API-Schlüssel, Standard-Stimme und -Modell",
+   "Buttons: Blöcke einer nicht installierten Extension bleiben erhalten und werden übersprungen, statt die Oberfläche hängen zu lassen",
+   "Extensions: können jetzt Audio über bl0kz abspielen (Ausgabegerät, Lautstärke, warten bis fertig), Info-Zeilen und Balken in ihren Einstellungen zeigen und alte Blöcke übernehmen",
+   "Extensions: Anfragen von Extensions erscheinen im Event Log unter Debug"
+  ]
+ },
+ {
   "build": 19,
   "title": "Build 19",
   "date": "30.11.2026",

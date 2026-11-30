@@ -33,9 +33,16 @@ Packen: `node tools/build-ext.js <name>` → `dist-ext/<name>.bl0k`
 - **Felder** (`fields`): `text`, `number`, `select` (mit `options`) und wie bei eingebauten Blöcken `def`, `label`, `wide`.
   - `"extDyn": "<name>"` füllt eine Auswahl aus `options.<name>()` im Code (z. B. Geräte).
   - `"knob": { "min": 0, "max": 100 }` erlaubt, das Feld an einen Drehregler zu hängen.
-  - Ein Feld `save` ist der Variablenname für das Ergebnis.
+  - Ein Feld `save` ist der Variablenname für das Ergebnis; weitere Variablennamen-Felder mit `"isVar": true` markieren.
+  - `"varRef": true`: Das Feld enthält einen Variablennamen – bl0kz setzt den *Inhalt* der Variable ein.
+  - Eingebaute Auswahllisten gehen auch: `"dyn": "obs"` (OBS-Verbindungen), `"dyn": "audioOut"` (Audiogeräte), `"dyn": "decks"`.
+  - `"when": ["feld", ["Wert"]]` blendet ein Feld nur bei passendem Wert ein.
+- Weitere Block-Angaben: `"timeout"` (Sekunden, Standard 60), `"kw"` (Suchwörter für die Bibliothek).
+- **`replaces`** (optional): `{ "alter.typ": "<id>.neu" }` – beim Installieren werden vorhandene Blöcke in Buttons
+  und Commands auf die Extension umgestellt (der Import-Dialog zeigt, wie viele).
 - **Einstellungen** (`settings`), werden unter Extensions angezeigt:
-  `header`, `info` (`label`, `desc`), `text` / `password` / `number`, `toggle`, `select` (`options` oder `extDyn`, `empty`),
+  `header`, `info` (`label`, `desc`), `infoDyn` (Zeilen aus `options.<extDyn>()`: `{ header }`, `{ label, desc, tag }` oder
+  `{ label, bar: { pct, desc } }`), `text` / `password` / `number`, `toggle`, `select` (`options` oder `extDyn`, `empty`),
   `action` (Knopf, ruft `actions.<key>()` auf; `button`, `primary`).
   `"secret": true` speichert den Wert getrennt; er kommt nie in Backups oder Exporte.
 
@@ -47,7 +54,9 @@ Verfügbar ist nur `bl0kz`:
 | Funktion | Zweck |
 |---|---|
 | `bl0kz.register({ start, stop, actions, options, blocks })` | Extension anmelden |
-| `await bl0kz.http(url, { method, headers, body })` | Anfrage an eine erlaubte Adresse → `{ status, ok, text, json }` |
+| `await bl0kz.http(url, { method, headers, body, as })` | Anfrage an eine erlaubte Adresse → `{ status, ok, text, json }`; mit `as: 'base64'` → `{ base64, mime, size }` (z. B. Audio) |
+| `await bl0kz.audio.play({ base64, mime }, { volume, device, out, wait, run })` | Audio über bl0kz abspielen (`wait`: `'end'`, `'start'`, `'none'`; `device` leer = Standard aus den Einstellungen) → `{ ms }` |
+| `await bl0kz.audio.wait({ scope, run, timeout })` | warten, bis Audio fertig ist (`scope`: `'run'` = dieser Ablauf, `'last'`, `'all'`) |
 | `await bl0kz.settings.get(key)` / `.all()` / `.set(key, wert)` | Einstellungen lesen/schreiben |
 | `await bl0kz.store.get(key)` / `.set(key, wert)` | eigener, dauerhafter Speicher (z. B. Anmeldung) – nicht in Backups |
 | `bl0kz.log(text)`, `bl0kz.notify(text)` | ins Event-Log / kurze Meldung |
@@ -57,11 +66,13 @@ Verfügbar ist nur `bl0kz`:
 | `bl0kz.trigger(name, daten)` | löst den Trigger „Extension-Trigger“ mit diesem Namen aus |
 | `bl0kz.refresh()` | Auswahllisten neu laden |
 
-- `blocks.<name>(werte)` bekommt alle Feldwerte (Variablen schon eingesetzt).
+- `blocks.<name>(werte, ctx)` bekommt alle Feldwerte (Variablen schon eingesetzt); `ctx.run` kennzeichnet den laufenden Ablauf (für `audio`).
   Rückgabe `{ save: … }` landet in der Variable aus dem Feld `save`, `{ vars: { name: wert } }` setzt weitere Variablen.
   Ein `throw new Error('…')` erscheint als Fehler im Event-Log.
 - `actions.<key>()` gehört zu einem Einstellungs-Knopf. Gibt die Funktion einen Text zurück, zeigt bl0kz ihn als Meldung.
 - `options.<name>()` liefert eine Liste von Texten für Auswahlfelder.
 - `start()` läuft, sobald die Extension eingeschaltet ist; `stop()` beim Ausschalten.
 
-Beispiel: `extensions/spotify/`.
+Beispiele: `extensions/spotify/` (Anmeldung per OAuth, Auswahllisten), `extensions/elevenlabs/` (Audio, Info-Zeilen, Übernahme alter Blöcke).
+
+Ein Button mit Blöcken einer Extension, die (noch) nicht installiert ist, bleibt erhalten: die Blöcke werden übersprungen, bis die Extension da ist.
