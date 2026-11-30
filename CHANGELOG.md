@@ -3,6 +3,16 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 21 – 30.11.2026
+- Spotify 1.1.0: „Play“ hat kein Link-Feld mehr und drückt nur Play (gewähltes Gerät, sonst Standard-Gerät); alte Play-Blöcke mit Link werden beim Update automatisch zu „Play Song“
+- Spotify 1.1.0: neuer Block „Play Song“ – Song per Link oder Suche, Start ab Sekunde, Lautstärke, Wiederholen und „Ablauf wartet“ bis Start oder Ende
+- Spotify 1.1.0: neuer Block „Wait For Song End“; „Get Track Info“ liefert auch, ob Smart Shuffle an ist; bei „Shuffle aus“ mit Smart Shuffle erscheint ein Hinweis im Event Log
+- Editor: die Variablen-Liste zeigt die Infos aus Extension-Blöcken einzeln an, z. B. {song.title} „Titel des Songs“, {song.artist}, {song.url}
+- Extensions: Versionsnummer in der Extension-Liste und auf dem Dashboard; beim Import steht „Update von vX auf vY“
+- Extensions: Blöcke einer entfernten Extension behalten in Buttons Namen und Felder, sind als „– Extension fehlt“ markiert und laufen nach dem erneuten Import wieder
+- Bedienung: Rechtsklick in der App ist aus – außer auf Decks, Command-Gruppen und Buttons, dort öffnet er deren Menü (in Textfeldern geht er weiter für Kopieren/Einfügen)
+- Bedienung: angeklicktes Deck, Command-Gruppe, Button, Command oder Block mit Entf löschen – mit Sicherheitsabfrage
+
 ## Build 20 – 30.11.2026
 - ElevenLabs: ist nicht mehr fest eingebaut, sondern eine Extension (elevenlabs.bl0k) – gleiche Blöcke (Text to Speech, Prepare Speech, Play Speech, Wait For Speech) und gleiche Einstellungen mit Kontingent und Stimmen
 - ElevenLabs: beim Installieren werden deine vorhandenen Ansage-Blöcke in Buttons und Commands automatisch übernommen, ebenso API-Schlüssel, Standard-Stimme und -Modell

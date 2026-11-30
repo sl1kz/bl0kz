@@ -37,9 +37,13 @@ Packen: `node tools/build-ext.js <name>` → `dist-ext/<name>.bl0k`
   - `"varRef": true`: Das Feld enthält einen Variablennamen – bl0kz setzt den *Inhalt* der Variable ein.
   - Eingebaute Auswahllisten gehen auch: `"dyn": "obs"` (OBS-Verbindungen), `"dyn": "audioOut"` (Audiogeräte), `"dyn": "decks"`.
   - `"when": ["feld", ["Wert"]]` blendet ein Feld nur bei passendem Wert ein.
-- Weitere Block-Angaben: `"timeout"` (Sekunden, Standard 60), `"kw"` (Suchwörter für die Bibliothek).
+- Weitere Block-Angaben: `"timeout"` (Sekunden, Standard 60), `"kw"` (Suchwörter für die Bibliothek),
+  `"outputs": { "title": "Titel des Songs", … }` – liefert der Block ein Objekt unter `save`, zeigt die Variablen-Liste
+  im Editor jede Info einzeln (`{song.title}` usw.).
 - **`replaces`** (optional): `{ "alter.typ": "<id>.neu" }` – beim Installieren werden vorhandene Blöcke in Buttons
-  und Commands auf die Extension umgestellt (der Import-Dialog zeigt, wie viele).
+  und Commands auf die Extension umgestellt (der Import-Dialog zeigt, wie viele). Auch bedingt und mit Umbenennen:
+  `{ "x.alt": { "to": "x.neu", "if": "feld", "rename": { "feld": "neuesFeld" } } }` (nur wenn `feld` nicht leer ist).
+- **Version** (`extension.version`): wird in der Liste angezeigt; beim Import sieht man „Update von vX auf vY“.
 - **Einstellungen** (`settings`), werden unter Extensions angezeigt:
   `header`, `info` (`label`, `desc`), `infoDyn` (Zeilen aus `options.<extDyn>()`: `{ header }`, `{ label, desc, tag }` oder
   `{ label, bar: { pct, desc } }`), `text` / `password` / `number`, `toggle`, `select` (`options` oder `extDyn`, `empty`),
@@ -75,4 +79,5 @@ Verfügbar ist nur `bl0kz`:
 
 Beispiele: `extensions/spotify/` (Anmeldung per OAuth, Auswahllisten), `extensions/elevenlabs/` (Audio, Info-Zeilen, Übernahme alter Blöcke).
 
-Ein Button mit Blöcken einer Extension, die (noch) nicht installiert ist, bleibt erhalten: die Blöcke werden übersprungen, bis die Extension da ist.
+Ein Button mit Blöcken einer Extension, die (noch) nicht installiert ist, bleibt erhalten: bl0kz merkt sich Name und Felder,
+zeigt die Blöcke als „– Extension fehlt“ (Werte bleiben bearbeitbar) und überspringt sie, bis die Extension wieder da ist.

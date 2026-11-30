@@ -1,6 +1,21 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 21,
+  "title": "Build 21",
+  "date": "30.11.2026",
+  "items": [
+   "Spotify 1.1.0: „Play“ hat kein Link-Feld mehr und drückt nur Play (gewähltes Gerät, sonst Standard-Gerät); alte Play-Blöcke mit Link werden beim Update automatisch zu „Play Song“",
+   "Spotify 1.1.0: neuer Block „Play Song“ – Song per Link oder Suche, Start ab Sekunde, Lautstärke, Wiederholen und „Ablauf wartet“ bis Start oder Ende",
+   "Spotify 1.1.0: neuer Block „Wait For Song End“; „Get Track Info“ liefert auch, ob Smart Shuffle an ist; bei „Shuffle aus“ mit Smart Shuffle erscheint ein Hinweis im Event Log",
+   "Editor: die Variablen-Liste zeigt die Infos aus Extension-Blöcken einzeln an, z. B. {song.title} „Titel des Songs“, {song.artist}, {song.url}",
+   "Extensions: Versionsnummer in der Extension-Liste und auf dem Dashboard; beim Import steht „Update von vX auf vY“",
+   "Extensions: Blöcke einer entfernten Extension behalten in Buttons Namen und Felder, sind als „– Extension fehlt“ markiert und laufen nach dem erneuten Import wieder",
+   "Bedienung: Rechtsklick in der App ist aus – außer auf Decks, Command-Gruppen und Buttons, dort öffnet er deren Menü (in Textfeldern geht er weiter für Kopieren/Einfügen)",
+   "Bedienung: angeklicktes Deck, Command-Gruppe, Button, Command oder Block mit Entf löschen – mit Sicherheitsabfrage"
+  ]
+ },
+ {
   "build": 20,
   "title": "Build 20",
   "date": "30.11.2026",

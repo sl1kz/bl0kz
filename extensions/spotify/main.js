@@ -133,6 +133,28 @@ async function playlistByName(n) {
   return p;
 }
 
+// ---------- Warten auf Song-Start / -Ende (Spotify meldet das nicht von selbst – bl0kz fragt alle 1,5 s nach)
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function waitStart(uri) {
+  for (let i = 0; i < 20; i++) { const c = await current(); if (c && c.item && c.item.uri === uri && c.is_playing) return true; await sleep(500); }
+  return false;
+}
+async function waitEnd(maxMs) {
+  const t0 = Date.now(); let c = await current();
+  if (!c || !c.item) return { none: true };
+  const uri = c.item.uri; let last = c.progress_ms || 0;
+  for (;;) {
+    if (maxMs && Date.now() - t0 >= maxMs) return { timeout: true };
+    const left = (c.item.duration_ms || 0) - (c.progress_ms || 0);
+    await sleep(c.is_playing && left > 0 && left < 1500 ? left + 300 : 1500);
+    c = await current();
+    if (!c || !c.item || c.item.uri !== uri) return { ended: true };                     // anderer Song oder nichts mehr
+    if ((c.progress_ms || 0) + 3000 < last) return { ended: true };                       // von vorn (Wiederholen)
+    if (!c.is_playing && (c.progress_ms || 0) === 0) return { ended: true };              // gestoppt am Anfang
+    last = c.progress_ms || 0;
+  }
+}
+
 // ---------- Registrieren
 bl0kz.register({
   async start() {
@@ -174,13 +196,28 @@ bl0kz.register({
   },
 
   blocks: {
-    async play(v) {
-      const id = await deviceId(v.device); const u = parseUri(v.uri);
-      let body;
-      if (u && (u.type === 'track' || u.type === 'episode')) body = { uris: [u.uri] };
-      else if (u) body = { context_uri: u.uri };
-      else if (String(v.uri || '').trim()) { const t = await findTrack(v.uri); body = { uris: [t.uri] }; }
+    async play(v) { const id = await deviceId(v.device); await api('PUT', '/me/player/play' + dq(id)); },
+    async playSong(v) {
+      const raw = String(v.song || '').trim(); if (!raw) throw new Error('Kein Song angegeben');
+      const id = await deviceId(v.device); const u = parseUri(raw);
+      let t = null; let body;
+      if (u && u.type !== 'track' && u.type !== 'episode') body = { context_uri: u.uri };
+      else { t = await findTrack(raw); body = { uris: [t.uri] }; }
+      const startMs = Math.max(0, Math.round((parseFloat(String(v.start || '0').replace(',', '.')) || 0) * 1000));
+      if (startMs) body.position_ms = startMs;
+      const vol = String(v.vol == null ? '' : v.vol).trim();
+      if (vol !== '') await api('PUT', '/me/player/volume?volume_percent=' + Math.max(0, Math.min(100, Math.round(parseFloat(vol.replace(',', '.')) || 0))) + (id ? '&device_id=' + encodeURIComponent(id) : ''));
       await api('PUT', '/me/player/play' + dq(id), body);
+      if (v.repeat === 'Diesen Song wiederholen') await api('PUT', '/me/player/repeat?state=track' + (id ? '&device_id=' + encodeURIComponent(id) : ''));
+      else if (v.repeat === 'Aus') await api('PUT', '/me/player/repeat?state=off' + (id ? '&device_id=' + encodeURIComponent(id) : ''));
+      if (t) bl0kz.log('Spiele „' + t.title + '“ von ' + t.artist + (startMs ? ' ab ' + fmtTime(startMs) : ''));
+      if (v.wait === 'Bis der Song startet' && t) await waitStart(t.uri);
+      else if (v.wait === 'Bis der Song zu Ende ist') { if (t) await waitStart(t.uri); const r = await waitEnd(0); bl0kz.log(r.timeout ? 'Warten auf Song-Ende abgebrochen (Zeit)' : 'Song zu Ende'); }
+      return { save: t || { title: '', uri: body.context_uri || '' } };
+    },
+    async waitEnd(v) {
+      const r = await waitEnd((parseFloat(String(v.timeout || '').replace(',', '.')) || 0) * 1000);
+      bl0kz.log(r.none ? 'Wait For Song End: gerade läuft kein Song – geht sofort weiter' : r.timeout ? 'Wait For Song End: Zeit abgelaufen' : 'Wait For Song End: Song zu Ende');
     },
     async pause() { await api('PUT', '/me/player/pause'); },
     async stop() { await api('PUT', '/me/player/pause'); await api('PUT', '/me/player/seek?position_ms=0'); },
@@ -188,9 +225,10 @@ bl0kz.register({
     async back() { await api('POST', '/me/player/previous'); },
     async volume(v) { const n = Math.max(0, Math.min(100, Math.round(parseFloat(String(v.vol).replace(',', '.')) || 0))); await api('PUT', '/me/player/volume?volume_percent=' + n); },
     async shuffle(v) {
-      let on = v.mode === 'An';
-      if (v.mode === 'Umschalten' || !v.mode) { const c = await current(); on = !(c && c.shuffle_state); }
+      const c = await current(); let on = v.mode === 'An';
+      if (v.mode === 'Umschalten' || !v.mode) on = !(c && (c.shuffle_state || c.smart_shuffle));
       await api('PUT', '/me/player/shuffle?state=' + on);
+      if (!on && c && c.smart_shuffle) bl0kz.log('Smart Shuffle ist an – das lässt sich nur in der Spotify-App ausschalten (Spotify erlaubt das nicht von außen)');
     },
     async repeat(v) {
       const M = { Aus: 'off', Song: 'track', 'Playlist/Album': 'context' };
@@ -207,7 +245,7 @@ bl0kz.register({
     async track() {
       const c = await current();
       if (!c || !c.item) return { save: { playing: false, title: '', artist: '' } };
-      return { save: Object.assign(trackInfo(c.item), { playing: !!c.is_playing, progress: fmtTime(c.progress_ms), progressMs: c.progress_ms || 0, device: (c.device && c.device.name) || '', shuffle: !!c.shuffle_state, repeat: c.repeat_state || 'off' }) };
+      return { save: Object.assign(trackInfo(c.item), { playing: !!c.is_playing, progress: fmtTime(c.progress_ms), progressMs: c.progress_ms || 0, device: (c.device && c.device.name) || '', shuffle: !!c.shuffle_state, smartShuffle: !!c.smart_shuffle, repeat: c.repeat_state || 'off' }) };
     },
     async cover(v) {
       const c = await current(); const im = (c && c.item && c.item.album && c.item.album.images) || [];
