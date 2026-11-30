@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 15,
+  "title": "Build 15",
+  "date": "30.11.2026",
+  "items": [
+   "OBS-Performance: Plugins stehen in einer Zeile; die Webseite öffnet ein kleines Symbol; „Versionen“ wird zur Versionsliste und „Update laden“ lädt die gewählte Version",
+   "OBS-Performance: Exportieren/Importieren-Knöpfe stehen jetzt unter dem Inhalt",
+   "OBS-Performance: aufgeklappte Werte öffnen sich groß oben (mit Schalter darin), die übrigen Bereiche rücken nach",
+   "Twitch: Bot-Konto bekommt dieselben Berechtigungen wie bei SAMMI (einmal neu verbinden)",
+   "Erweiterungen › Twitch: Schalter „Antworten über den Bot“ entfernt (gibt es im Profil)",
+   "Erweiterungen › Twitch: neuer Bereich „Kanalpunkte-Belohnungen“ – alle Belohnungen ansehen, aktualisieren, neue erstellen, von bl0kz erstellte bearbeiten und löschen"
+  ]
+ },
+ {
   "build": 14,
   "title": "Build 14",
   "date": "30.11.2026",

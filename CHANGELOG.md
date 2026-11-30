@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 15 – 30.11.2026
+- OBS-Performance: Plugins stehen in einer Zeile; die Webseite öffnet ein kleines Symbol; „Versionen“ wird zur Versionsliste und „Update laden“ lädt die gewählte Version
+- OBS-Performance: Exportieren/Importieren-Knöpfe stehen jetzt unter dem Inhalt
+- OBS-Performance: aufgeklappte Werte öffnen sich groß oben (mit Schalter darin), die übrigen Bereiche rücken nach
+- Twitch: Bot-Konto bekommt dieselben Berechtigungen wie bei SAMMI (einmal neu verbinden)
+- Erweiterungen › Twitch: Schalter „Antworten über den Bot“ entfernt (gibt es im Profil)
+- Erweiterungen › Twitch: neuer Bereich „Kanalpunkte-Belohnungen“ – alle Belohnungen ansehen, aktualisieren, neue erstellen, von bl0kz erstellte bearbeiten und löschen
+
 ## Build 14 – 30.11.2026
 - Editor: Blöcke ziehen ruckelt nicht mehr, auch bei vielen Blöcken (beim Ziehen wird nichts mehr neu gezeichnet)
 - Editor: Loslassen genau auf der Linie zwischen zwei Blöcken legt den Block jetzt ab, statt ihn verschwinden zu lassen
