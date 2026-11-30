@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 17 – 30.11.2026
+- Ordner: bl0kz legt seine Ordner jetzt neben bl0kz.exe an – „Daten“ (Einstellungen), „Backups“ und „Exporte“; bisherige Daten werden beim ersten Start automatisch übernommen
+- Backups: funktionieren jetzt wirklich – automatisch (bei jedem Start, täglich oder wöchentlich), von Hand, mit Liste und „Wiederherstellen“; alte werden nach „Aufbewahren“ gelöscht
+- Backups: enthalten keine Passwörter, Tokens oder API-Schlüssel; beim Wiederherstellen bleiben die aktuellen Anmeldungen erhalten, vorher wird automatisch noch ein Backup gemacht
+- Backups: der Speicherort-Fehler „%APPDATA%\bl0kz\backups nicht gefunden“ ist behoben; eigener Ordner ist weiter möglich
+- Export: exportierte Dateien landen im Ordner „Exporte“ neben bl0kz.exe statt im Download-Ordner
+- Einstellungen › Backups: Knöpfe zum Öffnen von Programm-, Backup-, Export- und Datenordner
+
 ## Build 16 – 30.11.2026
 - Extensions: neues Symbol in der Seitenleiste
 - Extensions: Liste alphabetisch und in „Eingebaut“ und „Extensions“ unterteilt (ohne Zusatz-Text am Namen)

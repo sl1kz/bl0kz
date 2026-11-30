@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 17,
+  "title": "Build 17",
+  "date": "30.11.2026",
+  "items": [
+   "Ordner: bl0kz legt seine Ordner jetzt neben bl0kz.exe an – „Daten“ (Einstellungen), „Backups“ und „Exporte“; bisherige Daten werden beim ersten Start automatisch übernommen",
+   "Backups: funktionieren jetzt wirklich – automatisch (bei jedem Start, täglich oder wöchentlich), von Hand, mit Liste und „Wiederherstellen“; alte werden nach „Aufbewahren“ gelöscht",
+   "Backups: enthalten keine Passwörter, Tokens oder API-Schlüssel; beim Wiederherstellen bleiben die aktuellen Anmeldungen erhalten, vorher wird automatisch noch ein Backup gemacht",
+   "Backups: der Speicherort-Fehler „%APPDATA%\\bl0kz\\backups nicht gefunden“ ist behoben; eigener Ordner ist weiter möglich",
+   "Export: exportierte Dateien landen im Ordner „Exporte“ neben bl0kz.exe statt im Download-Ordner",
+   "Einstellungen › Backups: Knöpfe zum Öffnen von Programm-, Backup-, Export- und Datenordner"
+  ]
+ },
+ {
   "build": 16,
   "title": "Build 16",
   "date": "30.11.2026",

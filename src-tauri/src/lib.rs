@@ -29,15 +29,131 @@ fn app_build() -> String {
     option_env!("BL0KZ_BUILD").unwrap_or("").to_string()
 }
 
-/// Ordner, in dem bl0kz seine Daten ablegt
-/// (unter Windows: %APPDATA%\app.bl0kz.desktop).
+/// Wo bl0kz seine Ordner anlegt.
+/// Normalerweise direkt neben bl0kz.exe (Daten, Backups, Exporte).
+/// Ist der Programmordner schreibgeschützt (z. B. C:\Program Files oder Linux-Paket),
+/// landet alles im Benutzerordner (%APPDATA%\app.bl0kz.desktop bzw. ~/.local/share/…).
+struct AppPaths {
+    root: PathBuf,
+    data: PathBuf,
+    beside_exe: bool,
+}
+
+fn can_write(dir: &Path) -> bool {
+    if fs::create_dir_all(dir).is_err() { return false; }
+    let t = dir.join(".bl0kz-schreibtest");
+    let ok = fs::write(&t, b"ok").is_ok();
+    let _ = fs::remove_file(&t);
+    ok
+}
+
+fn app_paths_inner(app: &tauri::AppHandle) -> Result<&'static AppPaths, String> {
+    static P: OnceLock<AppPaths> = OnceLock::new();
+    if let Some(p) = P.get() { return Ok(p); }
+    let old = app.path().app_data_dir().map_err(|e| format!("Datenordner nicht gefunden: {e}"))?;
+    // AppImage: echter Ort der .AppImage-Datei, sonst Ordner der .exe
+    let exe_dir = std::env::var_os("APPIMAGE").map(PathBuf::from)
+        .or_else(|| std::env::current_exe().ok())
+        .and_then(|p| p.parent().map(|d| d.to_path_buf()));
+    let paths = match exe_dir {
+        Some(d) if can_write(&d.join("Daten")) => AppPaths { data: d.join("Daten"), root: d, beside_exe: true },
+        _ => AppPaths { root: old.clone(), data: old.clone(), beside_exe: false },
+    };
+    fs::create_dir_all(&paths.data).map_err(|e| format!("Datenordner kann nicht angelegt werden: {e}"))?;
+    // Einmalig: bisherige Daten aus dem Benutzerordner übernehmen (nur kopieren, nichts löschen)
+    if paths.data != old && !paths.data.join("state.json").exists() {
+        for n in ["state.json", "state.bak.json"] {
+            let src = old.join(n);
+            if src.is_file() { let _ = fs::copy(&src, paths.data.join(n)); }
+        }
+    }
+    let _ = P.set(paths);
+    Ok(P.get().unwrap())
+}
+
+/// Ordner, in dem bl0kz seine gespeicherten Einstellungen ablegt.
 fn data_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
-    let dir = app
-        .path()
-        .app_data_dir()
-        .map_err(|e| format!("Datenordner nicht gefunden: {e}"))?;
-    fs::create_dir_all(&dir).map_err(|e| format!("Datenordner kann nicht angelegt werden: {e}"))?;
-    Ok(dir)
+    Ok(app_paths_inner(app)?.data.clone())
+}
+
+#[derive(serde::Serialize)]
+struct PathsOut {
+    root: String,
+    data: String,
+    backups: String,
+    exports: String,
+    beside_exe: bool,
+}
+
+/// Alle Ordner von bl0kz (werden angelegt, falls sie fehlen)
+#[tauri::command]
+fn app_paths(app: tauri::AppHandle) -> Result<PathsOut, String> {
+    let p = app_paths_inner(&app)?;
+    let backups = p.root.join("Backups");
+    let exports = p.root.join("Exporte");
+    let _ = fs::create_dir_all(&backups);
+    let _ = fs::create_dir_all(&exports);
+    Ok(PathsOut {
+        root: p.root.to_string_lossy().to_string(),
+        data: p.data.to_string_lossy().to_string(),
+        backups: backups.to_string_lossy().to_string(),
+        exports: exports.to_string_lossy().to_string(),
+        beside_exe: p.beside_exe,
+    })
+}
+
+/// Ordner im Explorer / Dateimanager öffnen
+#[tauri::command]
+fn open_folder(path: String) -> Result<(), String> {
+    let path = fix_path(&path);
+    let p = PathBuf::from(&path);
+    fs::create_dir_all(&p).map_err(|e| format!("Ordner kann nicht angelegt werden: {e}"))?;
+    let prog = if cfg!(windows) { "explorer" } else if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
+    std::process::Command::new(prog).arg(&p).spawn().map_err(|e| format!("Ordner konnte nicht geöffnet werden: {e}"))?;
+    Ok(())
+}
+
+#[derive(serde::Serialize)]
+struct BackupEntry {
+    name: String,
+    path: String,
+    size: u64,
+}
+
+/// Backup-Datei schreiben und alte über „keep“ hinaus löschen
+#[tauri::command]
+fn backup_write(dir: String, name: String, content: String, keep: usize) -> Result<String, String> {
+    let dir = PathBuf::from(fix_path(&dir));
+    if !name.starts_with("bl0kz-Backup-") || !name.ends_with(".json") || name.contains('/') || name.contains('\\') {
+        return Err("Ungültiger Dateiname".into());
+    }
+    serde_json::from_str::<serde_json::Value>(&content).map_err(|e| format!("Ungültige Daten: {e}"))?;
+    fs::create_dir_all(&dir).map_err(|e| format!("Backup-Ordner kann nicht angelegt werden: {e}"))?;
+    let path = dir.join(&name);
+    fs::write(&path, content.as_bytes()).map_err(|e| format!("Backup konnte nicht gespeichert werden: {e}"))?;
+    let mut list = backup_list(dir.to_string_lossy().to_string()).unwrap_or_default();
+    if keep > 0 && list.len() > keep {
+        for b in list.drain(keep..) { let _ = fs::remove_file(&b.path); }
+    }
+    Ok(path.to_string_lossy().to_string())
+}
+
+/// Vorhandene Backups, neueste zuerst
+#[tauri::command]
+fn backup_list(dir: String) -> Result<Vec<BackupEntry>, String> {
+    let dir = PathBuf::from(fix_path(&dir));
+    let mut v: Vec<BackupEntry> = Vec::new();
+    if let Ok(rd) = fs::read_dir(&dir) {
+        for e in rd.flatten() {
+            let n = e.file_name().to_string_lossy().to_string();
+            if n.starts_with("bl0kz-Backup-") && n.ends_with(".json") {
+                let size = e.metadata().map(|m| m.len()).unwrap_or(0);
+                v.push(BackupEntry { name: n, path: e.path().to_string_lossy().to_string(), size });
+            }
+        }
+    }
+    v.sort_by(|a, b| b.name.cmp(&a.name));
+    Ok(v)
 }
 
 /// Gespeicherten Zustand lesen. Ist die Hauptdatei kaputt oder fehlt sie,
@@ -1052,7 +1168,11 @@ pub fn run() {
             os_info,
             obs_config_dirs,
             obs_update_portable,
-            obs_run_installer
+            obs_run_installer,
+            app_paths,
+            open_folder,
+            backup_write,
+            backup_list
         ])
         .run(tauri::generate_context!())
         .expect("bl0kz konnte nicht gestartet werden");

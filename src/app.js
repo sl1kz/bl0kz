@@ -19,6 +19,7 @@
     'extRemoved', 'obsCfg', 'view', 'trigTab', 'setTab', 'libMini', 'dashShow', 'ttPins'
   ];
   const FILE_VERSION = 1;
+  window.BL0KZ_KEEP = KEEP; // für Backups
 
   async function loadSaved() {
     try {
@@ -352,6 +353,8 @@
     try { window.BL0KZ_VERSION = invoke ? await invoke('app_version') : 'Browser'; } catch (e) { window.BL0KZ_VERSION = '?'; }
     try { window.BL0KZ_BUILD = invoke ? (await invoke('app_build')) || '' : ''; } catch (e) { window.BL0KZ_BUILD = ''; }
     try { if (invoke) { const o = await invoke('os_info'); window.BL0KZ_OS = o.os; window.BL0KZ_SEP = o.sep; } } catch (e) {}
+    // Ordner von bl0kz (normalerweise neben bl0kz.exe: Daten, Backups, Exporte)
+    try { if (invoke) window.BL0KZ_PATHS = await invoke('app_paths'); } catch (e) { console.error('[bl0kz] Ordner', e); }
 
     let comp;
     try { comp = new window.Component(Object.assign({}, window.BL0KZ_PROPS || {})); }
@@ -389,6 +392,7 @@
     let timer = null; let busy = false; let again = false;
     async function save() {
       timer = null;
+      if (window.__bl0kzNoSave) return; // gerade wird ein Backup wiederhergestellt
       if (busy) { again = true; return; }
       busy = true;
       try {
@@ -413,6 +417,30 @@
     window.addEventListener('beforeunload', () => { if (timer) { clearTimeout(timer); save(); } });
     window.bl0kz = { comp: comp, save: save };
     nat.boot();
+    // automatisches Backup (je nach Einstellung bei jedem Start, täglich oder wöchentlich)
+    if (invoke && window.BL0KZ_PATHS) setTimeout(() => { comp.backupAuto && comp.backupAuto().catch(() => {}); }, 4000);
+
+    // Exporte (Profil, OBS, Extensions, Buttons …) landen im Ordner „Exporte“ neben bl0kz.exe
+    if (invoke && window.BL0KZ_PATHS) {
+      const origClick = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () {
+        const name = this.getAttribute('download'); const href = this.href || '';
+        if (!name || !/^blob:/.test(href)) return origClick.call(this);
+        (async () => {
+          try {
+            const txt = await (await fetch(href)).text();
+            const dir = window.BL0KZ_PATHS.exports; const sep = window.BL0KZ_SEP || '\\';
+            const safe = String(name).replace(/[\\/:*?"<>|]+/g, '_');
+            const dot = safe.lastIndexOf('.'); const base = dot > 0 ? safe.slice(0, dot) : safe; const ext = dot > 0 ? safe.slice(dot) : '';
+            let path = dir + sep + safe; let n = 2;
+            while (await invoke('fs_exists', { path: path })) path = dir + sep + base + ' (' + (n++) + ')' + ext;
+            await invoke('fs_write_text', { path: path, content: txt });
+            comp.log && comp.log('System', 'Exportiert nach ' + path);
+            comp.notify && comp.notify('Gespeichert im Ordner „Exporte“: ' + path.slice(dir.length + 1));
+          } catch (e) { console.error('[bl0kz] Export', e); origClick.call(this); }
+        })();
+      };
+    }
 
     // Links (<a href="https://…">) im normalen Browser öffnen statt in der App
     document.addEventListener('click', (e) => {
