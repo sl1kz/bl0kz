@@ -49,6 +49,8 @@ Erst angehen, wenn klar ist, wie OBS Plugins künftig handhabt.
 - Twitch: erste Nachricht eines Zuschauers, Chat betreten/verlassen.
 
 ## Komplett-Export von Decks, Buttons und OBS-Szenen
+Erster Test-Stand in Build 23 (Deck-Menü › „Als Paket exportieren …“, „+ › Deck oder Paket importieren …“). Kevin probiert es aus – gefällt es nicht, Build 23 wieder entfernen (git revert).
+Noch offen: Plugins werden nur als Name/Version geprüft, nicht aus dem Paket installiert; Gruppen werden als verschachtelte Szene angelegt (OBS erlaubt kein Anlegen von Gruppen von außen); Schriftarten-Prüfung; Auswahl pro Deck merken; Command-Gruppen als Paket.
 Ziel: ein Deck (oder einzelne Buttons) samt OBS-Szene und allen Dateien in eine Datei packen, die bei jemand anderem sofort funktioniert.
 - Zwei Arten, gleich aufgebaut wie der OBS-Export/-Import (mit Verschlüsselung für einen bestimmten Freund): „Nur Deck/Buttons (JSON)“ oder „Komplett“.
 - Einsammeln: Szene über OBS-WebSocket (Quellen, Einstellungen, Filter, Position/Größe, verschachtelte Szenen, Gruppen) plus Deck/Buttons mit allen Blöcken.

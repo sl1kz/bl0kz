@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 23 – 30.11.2026
+- Pakete (Test): Deck über „⋯ › Als Paket exportieren …“ in eine Datei packen – Schritt für Schritt: Buttons wählen, OBS-Szenen (automatisch alle, die die Buttons benutzen, alles Verschachtelte und Szenen, auf die Filter verweisen; zusätzlich per Namensanfang wie „DC_“), Dateien und Plugins, Speichern
+- Pakete: Szenen lassen sich aufklappen – man sieht jede Quelle mit ihren Filtern und kann sie mit dem Auge live in OBS ein- und ausblenden; Häkchen weg = Szene wird nicht exportiert
+- Pakete: alle Dateien aus Buttons und OBS-Quellen (Sounds, Bilder, Videos, Texte, ganze Ordner wie bei Diashows) kommen mit; wahlweise „Nur Deck und Buttons“ ohne Dateien; Verschlüsselung mit Schlüssel und QR-Code wie beim OBS-Export
+- Pakete: „+ › Deck oder Paket importieren …“ – Dateien landen in „Importe/Decks/<Name>/“ (sounds, graphics, videos, files, misc, decks, buttons, obs), alle Pfade werden umgeschrieben, OBS-Szenen mit Quellen, Filtern, Position und Größe werden angelegt
+- Pakete: beim Import vorhandenes Deck ergänzen (nur neue Buttons, Raster wächst), ersetzen oder als neues Deck anlegen; vorhandene Szenen behalten oder als Kopie anlegen; Plugins mit Version prüfen und weglassen; Geräte-Quellen (Kamera, Mikrofon) werden zum Neu-Auswählen aufgelistet
+- Editor: Felder mit einer Szene, Quelle oder Datei, die es nicht gibt, leuchten rot pulsierend
+
 ## Build 22 – 30.11.2026
 - YouTube Music: neue Extension (ytmusic.bl0k) – steuert die Desktop-App „YouTube Music Desktop“ auf deinem PC: Play/Pause, Next, Back, Lautstärke (auch per Drehregler), Stumm, Springen, Wiederholen, Mischen, Like, Song oder Playlist per Link abspielen, zur Warteschlange hinzufügen, auf Song-Ende warten, Song-Infos, Warteschlange und Playlists als Variablen, Trigger „Song gewechselt“
 - Extensions: dürfen jetzt mit Programmen auf diesem PC sprechen (127.0.0.1) – nur über die Ports, die beim Import angezeigt werden; unter Einstellungen › Allgemein › Extensions lässt sich das für alle wieder sperren

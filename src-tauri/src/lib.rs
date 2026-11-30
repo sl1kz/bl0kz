@@ -82,6 +82,7 @@ struct PathsOut {
     data: String,
     backups: String,
     exports: String,
+    imports: String,
     beside_exe: bool,
 }
 
@@ -91,6 +92,7 @@ fn app_paths(app: tauri::AppHandle) -> Result<PathsOut, String> {
     let p = app_paths_inner(&app)?;
     let backups = p.root.join("Backups");
     let exports = p.root.join("Exporte");
+    let imports = p.root.join("Importe");
     let _ = fs::create_dir_all(&backups);
     let _ = fs::create_dir_all(&exports);
     Ok(PathsOut {
@@ -98,6 +100,7 @@ fn app_paths(app: tauri::AppHandle) -> Result<PathsOut, String> {
         data: p.data.to_string_lossy().to_string(),
         backups: backups.to_string_lossy().to_string(),
         exports: exports.to_string_lossy().to_string(),
+        imports: imports.to_string_lossy().to_string(),
         beside_exe: p.beside_exe,
     })
 }
@@ -1135,6 +1138,76 @@ async fn oauth_wait(port: u16, timeout: u64) -> Result<String, String> {
     .map_err(|e| e.to_string())?
 }
 
+// ------------------------------------------------------------------ Pakete (Deck + OBS-Szenen + Dateien)
+
+/// Größe von Dateien (None = gibt es nicht, -1 = Ordner)
+#[tauri::command]
+fn fs_stat(paths: Vec<String>) -> Vec<Option<i64>> {
+    paths
+        .iter()
+        .map(|p| {
+            let p = fix_path(p);
+            match fs::metadata(&p) {
+                Ok(m) if m.is_dir() => Some(-1),
+                Ok(m) => Some(m.len() as i64),
+                Err(_) => None,
+            }
+        })
+        .collect()
+}
+
+fn b64_decode(s: &str) -> Result<Vec<u8>, String> {
+    let mut t = [255u8; 256];
+    for (i, c) in b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".iter().enumerate() {
+        t[*c as usize] = i as u8;
+    }
+    let mut out = Vec::with_capacity(s.len() * 3 / 4);
+    let (mut buf, mut bits) = (0u32, 0u32);
+    for c in s.bytes() {
+        if c == b'=' || c == b'\n' || c == b'\r' || c == b' ' {
+            continue;
+        }
+        let v = t[c as usize];
+        if v == 255 {
+            return Err("Ungültige Daten in der Datei".into());
+        }
+        buf = (buf << 6) | v as u32;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push((buf >> bits) as u8);
+            buf &= (1 << bits) - 1;
+        }
+    }
+    Ok(out)
+}
+
+/// Datei aus einem Paket in den Ordner „Importe“ neben bl0kz schreiben.
+/// `rel` ist ein Pfad innerhalb von „Importe“ (ohne „..“). Gibt den vollen Pfad zurück.
+#[tauri::command]
+fn import_write(app: tauri::AppHandle, rel: String, data: String) -> Result<String, String> {
+    let root = app_paths_inner(&app)?.root.join("Importe");
+    let mut p = root.clone();
+    for part in rel.split(|c| c == '/' || c == '\\') {
+        if part.is_empty() || part == "." {
+            continue;
+        }
+        if part == ".." || part.contains(':') {
+            return Err("Ungültiger Pfad im Paket".into());
+        }
+        p.push(part);
+    }
+    if p == root {
+        return Err("Ungültiger Pfad im Paket".into());
+    }
+    if let Some(dir) = p.parent() {
+        fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    let bytes = b64_decode(&data)?;
+    fs::write(&p, bytes).map_err(|e| format!("{}: {e}", p.display()))?;
+    Ok(p.to_string_lossy().to_string())
+}
+
 // ------------------------------------------------------------------ Lokale Verbindungen für Extensions
 
 #[derive(serde::Serialize)]
@@ -1255,6 +1328,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             app_version,
             local_http,
+            fs_stat,
+            import_write,
             app_build,
             load_state,
             save_state,
