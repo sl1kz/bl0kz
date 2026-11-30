@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 16,
+  "title": "Build 16",
+  "date": "30.11.2026",
+  "items": [
+   "Extensions: neues Symbol in der Seitenleiste",
+   "Extensions: Liste alphabetisch und in „Eingebaut“ und „Extensions“ unterteilt (ohne Zusatz-Text am Namen)",
+   "Extensions: An/Aus-Punkt sitzt am Rand wie bei Decks und Commands und schaltet die Extension direkt per Klick",
+   "Extensions: eine gelöschte Extension wird beim erneuten Import richtig als „Installieren“ angezeigt und wieder vollständig eingerichtet"
+  ]
+ },
+ {
   "build": 15,
   "title": "Build 15",
   "date": "30.11.2026",

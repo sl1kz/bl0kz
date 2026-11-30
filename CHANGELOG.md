@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 16 – 30.11.2026
+- Extensions: neues Symbol in der Seitenleiste
+- Extensions: Liste alphabetisch und in „Eingebaut“ und „Extensions“ unterteilt (ohne Zusatz-Text am Namen)
+- Extensions: An/Aus-Punkt sitzt am Rand wie bei Decks und Commands und schaltet die Extension direkt per Klick
+- Extensions: eine gelöschte Extension wird beim erneuten Import richtig als „Installieren“ angezeigt und wieder vollständig eingerichtet
+
 ## Build 15 – 30.11.2026
 - OBS-Performance: Plugins stehen in einer Zeile; die Webseite öffnet ein kleines Symbol; „Versionen“ wird zur Versionsliste und „Update laden“ lädt die gewählte Version
 - OBS-Performance: Exportieren/Importieren-Knöpfe stehen jetzt unter dem Inhalt
