@@ -59,6 +59,8 @@ Ziel: ein Deck (oder einzelne Buttons) samt OBS-Szene und allen Dateien in eine 
 - OBS-Plugins mit exportieren: beim Import prüfen, ob das Plugin schon da ist, Version anzeigen (vorhanden vs. im Paket), einzeln weglassen können. Achtung: Plugin-Dateien sind je Betriebssystem verschieden – bei anderem System die passende Version herunterladen (wie in OBS Performance).
 - Gerätequellen (Kamera, Mikrofon, Capture-Karte): als Platzhalter anlegen; betroffene Felder in Blöcken rot umrandet und pulsierend, bis man das Gerät einmal auswählt.
 - Schriftarten von Textquellen: fehlende beim Import auflisten.
+- Welche Szenen mitkommen: (1) automatisch alles, was in der gewählten Szene steckt – verschachtelte Szenen, Gruppen, Quellen, die in Filtern/Plugins per Name verwiesen werden (Move, Source Clone, Masken …), immer weiter in die Tiefe; (2) alles, was die Buttons/Blöcke benutzen (Szene wechseln, Quelle ein/aus, Filter …); (3) Namensregel „alle Szenen, die mit DC_ beginnen“; (4) Auswahlliste mit Häkchen, die zeigt, warum eine Szene drin ist, plus Übersicht (Anzahl Szenen, Quellen, Filter, Dateien) vor dem Export. Auswahl je Export merken.
+- Quellen, die es beim Empfänger schon gibt (gleicher Name, in OBS sind Quellen szenenübergreifend): vorhandene benutzen oder umbenennen.
 
 ## Counter pro Twitch-Kategorie (später)
 - Gespeicherte Variable, z. B. `deathcounter`, mit einem Eintrag pro Twitch-Kategorie: „Grand Theft Auto VI“ → `deathcounter.grandtheftautovi` (klein, ohne Leer- und Sonderzeichen, „é“ → „e“).
