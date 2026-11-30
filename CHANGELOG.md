@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 19 – 30.11.2026
+- Extensions: echtes Extension-System – eine .bl0k-Datei bringt jetzt ihren eigenen Code, ihre Blöcke, Einstellungen, Knöpfe und Auswahllisten mit; bl0kz muss dafür nicht geändert werden
+- Extensions: der Code einer Extension läuft abgeschottet und darf nur mit den Adressen sprechen, die beim Import angezeigt werden
+- Extensions: installierte Extensions bleiben nach einem Neustart erhalten; beim Entfernen verschwinden auch ihre Blöcke; Export gibt die komplette Extension als .bl0k aus
+- Spotify: ist nicht mehr fest eingebaut, sondern die erste echte Extension (spotify.bl0k) – mit Anmeldung, Standard-Gerät und 21 Blöcken (Play, Pause, Stop, Next, Back, Set Volume am Drehregler, Shuffle/Repeat, Geräte, Song-Infos, Cover, Warteschlange, Suche, Song Request, Favoriten mit Playlist, Playlists, Zufall-Song/-Playlist/-Album)
+- Releases: die Extension-Dateien hängen ab jetzt an jedem Release
+
 ## Build 18 – 30.11.2026
 - OBS-Performance: nach einem OBS-Update zeigen Kachel und OBS-Update-Bereich in Grün „Aktualisiert auf: …“ – bis OBS neu gestartet und die Version neu eingelesen ist
 - Plugins: nach dem Laden steht in Grün „Aktualisiert auf: …“ mit „OBS neu starten“ statt der alten Version – bleibt auch nach Seitenwechsel und Neustart erhalten

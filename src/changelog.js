@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 19,
+  "title": "Build 19",
+  "date": "30.11.2026",
+  "items": [
+   "Extensions: echtes Extension-System – eine .bl0k-Datei bringt jetzt ihren eigenen Code, ihre Blöcke, Einstellungen, Knöpfe und Auswahllisten mit; bl0kz muss dafür nicht geändert werden",
+   "Extensions: der Code einer Extension läuft abgeschottet und darf nur mit den Adressen sprechen, die beim Import angezeigt werden",
+   "Extensions: installierte Extensions bleiben nach einem Neustart erhalten; beim Entfernen verschwinden auch ihre Blöcke; Export gibt die komplette Extension als .bl0k aus",
+   "Spotify: ist nicht mehr fest eingebaut, sondern die erste echte Extension (spotify.bl0k) – mit Anmeldung, Standard-Gerät und 21 Blöcken (Play, Pause, Stop, Next, Back, Set Volume am Drehregler, Shuffle/Repeat, Geräte, Song-Infos, Cover, Warteschlange, Suche, Song Request, Favoriten mit Playlist, Playlists, Zufall-Song/-Playlist/-Album)",
+   "Releases: die Extension-Dateien hängen ab jetzt an jedem Release"
+  ]
+ },
+ {
   "build": 18,
   "title": "Build 18",
   "date": "30.11.2026",

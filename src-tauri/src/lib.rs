@@ -1088,6 +1088,53 @@ fn net_stop() {
     NET_STOP.store(true, Ordering::SeqCst);
 }
 
+// ------------------------------------------------------------------ Anmeldung für Extensions (OAuth)
+
+/// Wartet auf die Rückleitung nach einer Anmeldung (z. B. Spotify):
+/// http://127.0.0.1:<port>/callback?code=… – gibt den Teil nach dem „?“ zurück.
+#[tauri::command]
+async fn oauth_wait(port: u16, timeout: u64) -> Result<String, String> {
+    if port < 1024 {
+        return Err("Ungültiger Port".into());
+    }
+    let secs = timeout.clamp(10, 600);
+    tauri::async_runtime::spawn_blocking(move || {
+        let server = tiny_http::Server::http(("127.0.0.1", port))
+            .map_err(|e| format!("Port {port} ist belegt: {e}"))?;
+        let until = Instant::now() + Duration::from_secs(secs);
+        loop {
+            let left = until.saturating_duration_since(Instant::now());
+            if left.is_zero() {
+                return Err("Zeit abgelaufen – keine Anmeldung erhalten".into());
+            }
+            match server.recv_timeout(left.min(Duration::from_millis(500))) {
+                Ok(Some(req)) => {
+                    let url = req.url().to_string();
+                    if !url.starts_with("/callback") {
+                        let _ = req.respond(tiny_http::Response::from_string("").with_status_code(404));
+                        continue;
+                    }
+                    let q = url.splitn(2, '?').nth(1).unwrap_or("").to_string();
+                    let ok = !q.contains("error=");
+                    let html = format!(
+                        "<!doctype html><meta charset=utf-8><title>bl0kz</title><body style=\"font-family:system-ui,sans-serif;background:#0e0a22;color:#ecebff;display:grid;place-items:center;height:100vh;margin:0\"><div style=\"text-align:center\"><h2>{}</h2><p>Du kannst dieses Fenster schließen und zu bl0kz zurückkehren.</p></div>",
+                        if ok { "Anmeldung erfolgreich ✓" } else { "Anmeldung abgebrochen" }
+                    );
+                    let resp = tiny_http::Response::from_string(html).with_header(
+                        tiny_http::Header::from_bytes(&b"Content-Type"[..], &b"text/html; charset=utf-8"[..]).unwrap(),
+                    );
+                    let _ = req.respond(resp);
+                    return Ok(q);
+                }
+                Ok(None) => {}
+                Err(e) => return Err(format!("Fehler beim Warten auf die Anmeldung: {e}")),
+            }
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 // ------------------------------------------------------------------ Start
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -1172,7 +1219,8 @@ pub fn run() {
             app_paths,
             open_folder,
             backup_write,
-            backup_list
+            backup_list,
+            oauth_wait
         ])
         .run(tauri::generate_context!())
         .expect("bl0kz konnte nicht gestartet werden");

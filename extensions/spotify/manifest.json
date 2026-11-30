@@ -1,0 +1,81 @@
+{
+  "format": "bl0k",
+  "version": 2,
+  "extension": {
+    "id": "spotify",
+    "name": "Spotify",
+    "cat": "Spotify",
+    "desc": "Musik steuern, Song-Infos abfragen, Songwünsche aus dem Chat",
+    "color": "#1ed760",
+    "bg": "#1d4a2c",
+    "emoji": "🎵",
+    "version": "1.0.0",
+    "author": "bl0kz"
+  },
+  "permissions": {
+    "hosts": ["api.spotify.com", "accounts.spotify.com"]
+  },
+  "settings": [
+    { "type": "header", "label": "Anmeldung" },
+    { "type": "info", "label": "So verbindest du Spotify (einmalig, ca. 2 Minuten)", "desc": "1. Auf „Spotify-Dashboard öffnen“ klicken und mit deinem Spotify-Konto anmelden (Premium nötig). 2. „Create app“: beliebiger Name und Beschreibung, bei „Redirect URIs“ genau http://127.0.0.1:8766/callback eintragen und auf „Add“ klicken, bei „Which API/SDKs“ „Web API“ ankreuzen, speichern. 3. In der App die „Client ID“ kopieren und unten einfügen. 4. „Mit Spotify verbinden“ klicken und im Browser zustimmen." },
+    { "type": "action", "key": "dashboard", "label": "Spotify-Dashboard", "desc": "Öffnet developer.spotify.com/dashboard im Browser", "button": "Dashboard öffnen" },
+    { "type": "text", "key": "clientId", "label": "Client ID", "desc": "Aus deiner App im Spotify-Dashboard", "placeholder": "z. B. 1a2b3c4d5e6f…" },
+    { "type": "action", "key": "connect", "label": "Spotify-Konto", "desc": "Öffnet die Spotify-Anmeldung im Browser", "button": "Mit Spotify verbinden", "primary": true },
+    { "type": "action", "key": "disconnect", "label": "Abmelden", "desc": "Löscht die Anmeldung aus bl0kz", "button": "Abmelden" },
+    { "type": "header", "label": "Wiedergabe" },
+    { "type": "select", "key": "device", "label": "Standard-Gerät", "desc": "Hier spielt bl0kz ab, wenn im Block kein Gerät gewählt ist. Spotify muss auf dem Gerät geöffnet sein, damit es in der Liste erscheint.", "extDyn": "devices", "empty": "Aktives Gerät" },
+    { "type": "action", "key": "refreshDevices", "label": "Geräteliste", "desc": "Spotify auf dem Gerät öffnen, dann neu laden", "button": "Neu laden" },
+    { "type": "toggle", "key": "transfer", "label": "Wiedergabe auf das Standard-Gerät holen", "desc": "Spielt gerade ein anderes Gerät, holt bl0kz die Wiedergabe vor dem Abspielen auf dein Standard-Gerät", "def": true }
+  ],
+  "blocks": {
+    "spotify.play": { "name": "Play", "de": "Abspielen oder fortsetzen – optional einen Song, ein Album oder eine Playlist", "sub": "Wiedergabe", "fields": [
+      { "key": "uri", "label": "Link oder URI (leer = fortsetzen)", "type": "text", "def": "", "wide": true },
+      { "key": "device", "label": "Gerät", "type": "select", "extDyn": "devicesBlock", "def": "" } ] },
+    "spotify.pause": { "name": "Pause", "de": "Pausieren", "sub": "Wiedergabe", "fields": [] },
+    "spotify.stop": { "name": "Stop", "de": "Pausieren und zum Anfang des Songs springen", "sub": "Wiedergabe", "fields": [] },
+    "spotify.next": { "name": "Next", "de": "Nächster Song", "sub": "Wiedergabe", "fields": [] },
+    "spotify.back": { "name": "Back", "de": "Vorheriger Song", "sub": "Wiedergabe", "fields": [] },
+    "spotify.volume": { "name": "Set Volume", "de": "Lautstärke setzen – lässt sich an einen Drehregler hängen", "sub": "Wiedergabe", "fields": [
+      { "key": "vol", "label": "Lautstärke %", "type": "number", "def": "40", "knob": { "min": 0, "max": 100 } } ] },
+    "spotify.shuffle": { "name": "Shuffle Mode", "de": "Zufallswiedergabe an, aus oder umschalten", "sub": "Wiedergabe", "fields": [
+      { "key": "mode", "label": "Zufall", "type": "select", "options": ["Umschalten", "An", "Aus"], "def": "Umschalten" } ] },
+    "spotify.repeat": { "name": "Repeat Mode", "de": "Wiederholen: aus, Song oder Playlist/Album", "sub": "Wiedergabe", "fields": [
+      { "key": "mode", "label": "Wiederholen", "type": "select", "options": ["Umschalten", "Aus", "Song", "Playlist/Album"], "def": "Umschalten" } ] },
+    "spotify.device": { "name": "Set Device", "de": "Wiedergabe auf ein anderes Gerät holen", "sub": "Wiedergabe", "fields": [
+      { "key": "device", "label": "Gerät", "type": "select", "extDyn": "devices", "def": "" },
+      { "key": "play", "label": "Danach abspielen", "type": "select", "options": ["Ja", "Nein"], "def": "Ja" } ] },
+    "spotify.devices": { "name": "Get Devices", "de": "Alle Spotify-Geräte als Liste", "sub": "Infos", "fields": [
+      { "key": "save", "label": "Speichern als (Variable)", "type": "text", "def": "devices" } ] },
+    "spotify.track": { "name": "Get Track Info", "de": "Infos zum aktuellen Song: Titel, Künstler, Album, Link, Cover, Länge …", "sub": "Infos", "fields": [
+      { "key": "save", "label": "Speichern als (Variable)", "type": "text", "def": "song" } ] },
+    "spotify.cover": { "name": "Get Track Cover", "de": "Bild-Adresse des aktuellen Covers", "sub": "Infos", "fields": [
+      { "key": "size", "label": "Größe", "type": "select", "options": ["Groß (640)", "Mittel (300)", "Klein (64)"], "def": "Groß (640)" },
+      { "key": "save", "label": "Speichern als (Variable)", "type": "text", "def": "cover" } ] },
+    "spotify.queue": { "name": "Get Queue", "de": "Die nächsten Songs in der Warteschlange", "sub": "Warteschlange", "fields": [
+      { "key": "save", "label": "Speichern als (Variable)", "type": "text", "def": "queue" } ] },
+    "spotify.addQueue": { "name": "Add to Queue", "de": "Song an die Warteschlange hängen – Link oder Suchtext", "sub": "Warteschlange", "fields": [
+      { "key": "song", "label": "Link, URI oder Suchtext", "type": "text", "def": "", "wide": true },
+      { "key": "save", "label": "Speichern als (Variable)", "type": "text", "def": "added" } ] },
+    "spotify.search": { "name": "Search Song", "de": "Song suchen, ohne ihn abzuspielen", "sub": "Suche & Wünsche", "fields": [
+      { "key": "query", "label": "Suchtext", "type": "text", "def": "", "wide": true },
+      { "key": "count", "label": "Anzahl Treffer (1–10)", "type": "number", "def": "5" },
+      { "key": "save", "label": "Speichern als (Variable)", "type": "text", "def": "search" } ] },
+    "spotify.request": { "name": "Song Request", "de": "Songwunsch: sucht den Song, hängt ihn an die Warteschlange und speichert Titel, Künstler, Link und Cover", "sub": "Suche & Wünsche", "fields": [
+      { "key": "query", "label": "Wunsch (Link oder Suchtext)", "type": "text", "def": "{message}", "wide": true },
+      { "key": "maxMin", "label": "Max. Länge in Minuten (0 = egal)", "type": "number", "def": "8" },
+      { "key": "explicit", "label": "Explizite Songs erlauben", "type": "select", "options": ["Ja", "Nein"], "def": "Ja" },
+      { "key": "save", "label": "Speichern als (Variable)", "type": "text", "def": "sr" } ] },
+    "spotify.save": { "name": "Save as Favourite", "de": "Aktuellen Song als Lieblingssong speichern – optional zusätzlich in eine Playlist", "sub": "Bibliothek", "fields": [
+      { "key": "playlist", "label": "Auch in Playlist speichern", "type": "select", "extDyn": "playlistsOpt", "def": "" },
+      { "key": "save", "label": "Speichern als (Variable)", "type": "text", "def": "saved" } ] },
+    "spotify.playlists": { "name": "Get Playlists", "de": "Deine Playlists als Liste", "sub": "Bibliothek", "fields": [
+      { "key": "save", "label": "Speichern als (Variable)", "type": "text", "def": "playlists" } ] },
+    "spotify.randTrack": { "name": "Play Random Track", "de": "Zufälligen Song abspielen – aus deinen Lieblingssongs oder einer Playlist", "sub": "Zufall", "fields": [
+      { "key": "from", "label": "Aus", "type": "select", "extDyn": "playlistsLiked", "def": "Lieblingssongs" },
+      { "key": "save", "label": "Speichern als (Variable)", "type": "text", "def": "song" } ] },
+    "spotify.randPlaylist": { "name": "Play Random Playlist", "de": "Eine deiner Playlists zufällig abspielen", "sub": "Zufall", "fields": [
+      { "key": "save", "label": "Speichern als (Variable)", "type": "text", "def": "playlist" } ] },
+    "spotify.randAlbum": { "name": "Play Random Album", "de": "Ein gespeichertes Album zufällig abspielen", "sub": "Zufall", "fields": [
+      { "key": "save", "label": "Speichern als (Variable)", "type": "text", "def": "album" } ] }
+  }
+}

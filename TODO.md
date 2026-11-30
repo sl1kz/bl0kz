@@ -2,6 +2,13 @@
 
 Offene Punkte, die wir später angehen. Erledigtes wandert in `CHANGELOG.md`.
 
+## Extensions auf das neue System umziehen
+Das Extension-System mit eigenem Code steht (Build 19, Anleitung: `extensions/README.md`, erstes Beispiel: Spotify).
+Als Nächstes aus dem Programm herauslösen und als `.bl0k` neu bauen: ElevenLabs, Gemini, StreamElements.
+Neu als Extension: ChatGPT, Elgato Stream Deck, Elgato Wave Link, YouTube, Streamlabs, Ko-fi, Voicemod.
+- Extensions brauchen noch eigene Trigger (bisher nur „Extension-Trigger“ mit Namen) und ggf. WebSocket-Verbindungen (Stream Deck, Wave Link, Voicemod laufen lokal über WebSocket).
+- Spotify auf echtem Konto testen (Premium nötig; Regeln für Entwickler-Apps seit Februar 2026 eingeschränkt).
+
 ## Plugin-System sauber neu aufbauen
 Erst angehen, wenn klar ist, wie OBS Plugins künftig handhabt.
 

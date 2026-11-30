@@ -52,6 +52,11 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Extensions packen (.bl0k)
+        shell: bash
+        run: |
+          for d in extensions/*/; do n=$(basename "$d"); [ -f "$d/manifest.json" ] && node tools/build-ext.js "$n"; done
+
       - name: Release-Text aus dem Changelog
         if: github.event_name != 'pull_request'
         shell: bash
@@ -63,6 +68,8 @@ jobs:
             echo "**Installieren (Windows):** \`bl0kz_…_x64-setup.exe\` herunterladen und starten (empfohlen). Alternativ die \`.msi\`."
             echo ""
             echo "**Linux:** \`.deb\` (Ubuntu/Debian) oder \`.AppImage\` (läuft fast überall: ausführbar machen und starten). Die Linux-Dateien erscheinen ein paar Minuten nach den Windows-Dateien."
+            echo ""
+            echo "**Extensions:** die \`.bl0k\`-Dateien in bl0kz unter Extensions › Importieren einspielen."
             echo ""
             echo "Windows zeigt eine SmartScreen-Warnung, weil die App noch nicht signiert ist: **Weitere Informationen › Trotzdem ausführen**."
             echo ""
@@ -81,6 +88,7 @@ jobs:
           files: |
             src-tauri/target/release/bundle/nsis/*.exe
             src-tauri/target/release/bundle/msi/*.msi
+            dist-ext/*.bl0k
 
   linux:
     name: Linux-Pakete bauen
