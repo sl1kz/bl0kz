@@ -15,3 +15,6 @@
 ## Changelog
 - Jede Änderung, die der Nutzer merkt, kommt in `CHANGELOG.md` unter „## Build N – Datum“ (N = nächste GitHub-Run-Nummer, vorher mit `gh run list` prüfen). Format: „Bereich: was sich geändert hat“.
 - `node tools/port.js` erzeugt daraus auch `src/changelog.js` (Reiter „Changelog“ in der App); der GitHub-Build schreibt den Abschnitt in den Release-Text.
+
+## To-do
+- Offene Punkte stehen in `TODO.md`. Erledigtes dort entfernen und in `CHANGELOG.md` eintragen.
