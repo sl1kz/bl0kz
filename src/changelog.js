@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 28,
+  "title": "Build 28",
+  "date": "01.12.2026",
+  "items": [
+   "Schriften: bl0kz liest jetzt die echten Namen direkt aus den Schriftdateien – Schriften wie „The Sherloks“, „FOT-RodinBokutoh Pro“, „FOT-Seurat Pro EB“ oder „Clarendon“ werden gefunden, auch wenn Windows sie anders anzeigt",
+   "Schlüssel: Knopf „Kopieren“ (OBS, Profile, Deck-Pakete) leuchtet beim Drüberfahren, gibt beim Klicken nach und zeigt kurz grün „✓ Kopiert“",
+   "Schlüssel eingeben: fünf große Felder mit Bindestrichen dazwischen; der Cursor springt von selbst ins nächste Feld, Rücktaste springt zurück, Einfügen verteilt den ganzen Schlüssel, Enter entsperrt",
+   "Importieren: Das Auswahl-Fenster startet im bl0kz-Ordner (Exporte bzw. Programmordner bei Extensions und Command-Gruppen) – kein Suchen in %appdata% mehr"
+  ]
+ },
+ {
   "build": 27,
   "title": "Build 27",
   "date": "01.12.2026",

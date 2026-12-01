@@ -284,8 +284,26 @@
         return await listAs(dir, 'obs-studio', ['crashes', 'updates', 'plugin_manager']);
       } catch (e) { return null; }
     };
-    comp.pickPath = (kind, cb) => {
-      invoke('plugin:dialog|open', { options: { directory: kind === 'folder', multiple: false } })
+    // Startordner für Auswahl-Fenster: 'exports', 'root' usw. aus BL0KZ_PATHS oder ein fester Pfad
+    const startDir = (d) => { const P = window.BL0KZ_PATHS || {}; return d ? (P[d] || (/[\\/]/.test(d) ? d : '')) : ''; };
+    const acceptFilters = (acc) => { const ex = String(acc || '').split(',').map((x) => x.trim()).filter((x) => x[0] === '.').map((x) => x.slice(1)); return ex.length ? [{ name: ex.map((x) => '.' + x).join(', '), extensions: ex }, { name: 'Alle Dateien', extensions: ['*'] }] : undefined; };
+    document.addEventListener('click', (ev) => {
+      const el = ev.target && ev.target.closest ? ev.target.closest('input[type=file][data-dir]') : null;
+      if (!el || typeof DataTransfer === 'undefined') return;
+      ev.preventDefault(); ev.stopPropagation();
+      comp.pickPath('file', async (path) => {
+        try {
+          const txt = await invoke('fs_read_text', { path: path });
+          const dt = new DataTransfer(); dt.items.add(new File([txt], String(path).split(/[\\/]/).pop(), { type: 'application/json' }));
+          el.files = dt.files; el.dispatchEvent(new Event('change', { bubbles: true }));
+        } catch (e) { comp.notify('Datei konnte nicht gelesen werden: ' + e); }
+      }, { dir: el.getAttribute('data-dir'), accept: el.getAttribute('accept') });
+    }, true);
+    comp.pickPath = (kind, cb, opt) => {
+      const o = { directory: kind === 'folder', multiple: false };
+      const dp = startDir(opt && opt.dir); if (dp) o.defaultPath = dp;
+      if (opt && opt.accept && kind !== 'folder') { const f = acceptFilters(opt.accept); if (f) o.filters = f; }
+      invoke('plugin:dialog|open', { options: o })
         .then((r) => { if (r) cb(String(r)); })
         .catch((e) => comp.notify('Auswahl nicht möglich: ' + e));
     };

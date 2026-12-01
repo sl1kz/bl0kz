@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 28 – 01.12.2026
+- Schriften: bl0kz liest jetzt die echten Namen direkt aus den Schriftdateien – Schriften wie „The Sherloks“, „FOT-RodinBokutoh Pro“, „FOT-Seurat Pro EB“ oder „Clarendon“ werden gefunden, auch wenn Windows sie anders anzeigt
+- Schlüssel: Knopf „Kopieren“ (OBS, Profile, Deck-Pakete) leuchtet beim Drüberfahren, gibt beim Klicken nach und zeigt kurz grün „✓ Kopiert“
+- Schlüssel eingeben: fünf große Felder mit Bindestrichen dazwischen; der Cursor springt von selbst ins nächste Feld, Rücktaste springt zurück, Einfügen verteilt den ganzen Schlüssel, Enter entsperrt
+- Importieren: Das Auswahl-Fenster startet im bl0kz-Ordner (Exporte bzw. Programmordner bei Extensions und Command-Gruppen) – kein Suchen in %appdata% mehr
+
 ## Build 27 – 01.12.2026
 - OBS exportieren: optionaler Asset-Ordner (Bilder, Sounds, Videos …) wird komplett mit eingepackt; bl0kz zeigt, wie viele Pfade in deinen Szenen dorthin zeigen und welche Dateien außerhalb liegen und nicht mitkommen
 - OBS importieren: Asset-Ordner mit importieren (Ort frei wählbar) und auf Wunsch alle Pfade in OBS auf den neuen Ordner umstellen – mit Hinweis auf den alten Pfad für andere Programme

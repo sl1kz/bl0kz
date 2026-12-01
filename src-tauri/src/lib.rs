@@ -1,6 +1,6 @@
 // App-Symbol: icons/ (zuletzt geändert in Build 11)
 use std::fs;
-use std::io::{Read, Write};
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -1575,12 +1575,118 @@ fn reg_fonts() -> Vec<(String, String)> {
     v
 }
 
+/// Namen aus der „name“-Tabelle einer Schriftdatei lesen (Familie, voller Name, typografische Familie)
+#[cfg_attr(not(windows), allow(dead_code))]
+fn font_file_names(p: &Path) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut f = match fs::File::open(p) {
+        Ok(f) => f,
+        Err(_) => return out,
+    };
+    let be16 = |b: &[u8], i: usize| -> usize { ((b[i] as usize) << 8) | b[i + 1] as usize };
+    let be32 = |b: &[u8], i: usize| -> u64 { ((b[i] as u64) << 24) | ((b[i + 1] as u64) << 16) | ((b[i + 2] as u64) << 8) | b[i + 3] as u64 };
+    let mut hdr = [0u8; 12];
+    if f.read_exact(&mut hdr).is_err() {
+        return out;
+    }
+    let mut offs: Vec<u64> = vec![0];
+    if &hdr[0..4] == b"ttcf" {
+        let n = (be32(&hdr, 8) as usize).min(32);
+        let mut b = vec![0u8; n * 4];
+        if f.read_exact(&mut b).is_err() {
+            return out;
+        }
+        offs = (0..n).map(|i| be32(&b, i * 4)).collect();
+    }
+    for off in offs {
+        let mut t = [0u8; 12];
+        if f.seek(SeekFrom::Start(off)).is_err() || f.read_exact(&mut t).is_err() {
+            continue;
+        }
+        let nt = be16(&t, 4).min(256);
+        let mut dir = vec![0u8; nt * 16];
+        if f.read_exact(&mut dir).is_err() {
+            continue;
+        }
+        let rec = (0..nt).map(|i| &dir[i * 16..i * 16 + 16]).find(|r| &r[0..4] == b"name");
+        let r = match rec {
+            Some(r) => r,
+            None => continue,
+        };
+        let (no, nl) = (be32(r, 8), (be32(r, 12) as usize).min(512 * 1024));
+        let mut tb = vec![0u8; nl];
+        if f.seek(SeekFrom::Start(no)).is_err() || f.read_exact(&mut tb).is_err() || nl < 6 {
+            continue;
+        }
+        let count = be16(&tb, 2);
+        let so = be16(&tb, 4);
+        for i in 0..count {
+            let b = 6 + i * 12;
+            if b + 12 > tb.len() {
+                break;
+            }
+            let (plat, nid, len, o) = (be16(&tb, b), be16(&tb, b + 6), be16(&tb, b + 8), be16(&tb, b + 10));
+            if !(nid == 1 || nid == 4 || nid == 16) {
+                continue;
+            }
+            let st = so + o;
+            if st + len > tb.len() {
+                continue;
+            }
+            let raw = &tb[st..st + len];
+            let name = if plat == 0 || plat == 3 {
+                let u: Vec<u16> = raw.chunks(2).filter(|c| c.len() == 2).map(|c| ((c[0] as u16) << 8) | c[1] as u16).collect();
+                String::from_utf16_lossy(&u)
+            } else {
+                raw.iter().map(|&c| c as char).collect()
+            };
+            let n = name.trim().to_lowercase();
+            if !n.is_empty() && !out.contains(&n) {
+                out.push(n);
+            }
+        }
+    }
+    out
+}
+
+#[cfg_attr(not(windows), allow(dead_code))]
+fn font_index() -> Vec<(String, Vec<String>)> {
+    let (sys, user) = font_dirs_inner();
+    let mut v = Vec::new();
+    for d in [sys, user] {
+        let mut files = Vec::new();
+        pack_walk(&d, "", &[], &mut files);
+        for (p, _, _) in files {
+            let low = p.to_string_lossy().to_lowercase();
+            if [".ttf", ".otf", ".ttc", ".otc"].iter().any(|x| low.ends_with(x)) {
+                let names = font_file_names(&p);
+                if !names.is_empty() {
+                    v.push((p.to_string_lossy().to_string(), names));
+                }
+            }
+        }
+    }
+    v
+}
+
+#[cfg_attr(not(windows), allow(dead_code))]
+fn font_match_index(idx: &[(String, Vec<String>)], face: &str) -> Vec<String> {
+    let want = face.trim().to_lowercase();
+    let exact: Vec<String> = idx.iter().filter(|(_, n)| n.iter().any(|x| *x == want)).map(|(p, _)| p.clone()).collect();
+    if !exact.is_empty() {
+        return exact;
+    }
+    let pre = format!("{want} ");
+    idx.iter().filter(|(_, n)| n.iter().any(|x| x.starts_with(&pre))).map(|(p, _)| p.clone()).collect()
+}
+
 /// Zu Schriftnamen (wie in OBS-Textquellen) die Dateien finden
 #[tauri::command]
 fn font_find(faces: Vec<String>) -> Vec<FontHit> {
     #[cfg(windows)]
     {
         let reg = reg_fonts();
+        let idx = font_index();
         faces
             .iter()
             .map(|f| {
@@ -1597,6 +1703,11 @@ fn font_find(faces: Vec<String>) -> Vec<FontHit> {
                     });
                     if hit && Path::new(file).is_file() && !files.contains(file) {
                         files.push(file.clone());
+                    }
+                }
+                for p in font_match_index(&idx, f) {
+                    if !files.iter().any(|x| x.eq_ignore_ascii_case(&p)) {
+                        files.push(p);
                     }
                 }
                 FontHit { face: f.clone(), files }
