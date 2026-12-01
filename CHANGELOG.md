@@ -3,6 +3,16 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 29 – 01.12.2026
+- Downloads: Die Installationsdateien tragen jetzt die Testbuild-Nummer im Namen (z. B. bl0kz_0.1.0_TB29_x64-setup.exe) – kein Überschreiben-Problem mehr beim Speichern
+- OBS-Performance: „OBS-Version“ (vorher „OBS-Update“) steht jetzt ganz oben
+- OBS-Performance: Knopf „OBS & Medien importieren“ oben rechts neben der Überschrift, „OBS & Medien exportieren“ unten rechts
+- OBS-Performance: Plugin-Liste zeigt erst 3,5 Plugins und blendet nach unten aus; „Alle Plugins anzeigen“ klappt sie auf und zu
+- OBS importieren: geht auch ohne gewählten OBS-Ordner (dann in einen eigenen Ordner); danach fragt bl0kz, ob der neue OBS-Ordner geladen werden soll
+- Plugins: Source Profiler, Quick Access Utility, StreamUP und Image (Async) mit Beschreibung und Update-Quelle
+- Schlüssel eingeben: kein Ruckeln mehr beim Tippen; schlichteres Feld nur mit Punkten und Bindestrichen, ohne Rahmen; „🔓 Entsperren“ mittig
+- Profil importieren: Absturz behoben, wenn man versehentlich einen OBS-Export (ZIP) auswählt – bl0kz öffnet ihn jetzt direkt im OBS-Import
+
 ## Build 28 – 01.12.2026
 - Schriften: bl0kz liest jetzt die echten Namen direkt aus den Schriftdateien – Schriften wie „The Sherloks“, „FOT-RodinBokutoh Pro“, „FOT-Seurat Pro EB“ oder „Clarendon“ werden gefunden, auch wenn Windows sie anders anzeigt
 - Schlüssel: Knopf „Kopieren“ (OBS, Profile, Deck-Pakete) leuchtet beim Drüberfahren, gibt beim Klicken nach und zeigt kurz grün „✓ Kopiert“

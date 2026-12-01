@@ -1,6 +1,21 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 29,
+  "title": "Build 29",
+  "date": "01.12.2026",
+  "items": [
+   "Downloads: Die Installationsdateien tragen jetzt die Testbuild-Nummer im Namen (z. B. bl0kz_0.1.0_TB29_x64-setup.exe) – kein Überschreiben-Problem mehr beim Speichern",
+   "OBS-Performance: „OBS-Version“ (vorher „OBS-Update“) steht jetzt ganz oben",
+   "OBS-Performance: Knopf „OBS & Medien importieren“ oben rechts neben der Überschrift, „OBS & Medien exportieren“ unten rechts",
+   "OBS-Performance: Plugin-Liste zeigt erst 3,5 Plugins und blendet nach unten aus; „Alle Plugins anzeigen“ klappt sie auf und zu",
+   "OBS importieren: geht auch ohne gewählten OBS-Ordner (dann in einen eigenen Ordner); danach fragt bl0kz, ob der neue OBS-Ordner geladen werden soll",
+   "Plugins: Source Profiler, Quick Access Utility, StreamUP und Image (Async) mit Beschreibung und Update-Quelle",
+   "Schlüssel eingeben: kein Ruckeln mehr beim Tippen; schlichteres Feld nur mit Punkten und Bindestrichen, ohne Rahmen; „🔓 Entsperren“ mittig",
+   "Profil importieren: Absturz behoben, wenn man versehentlich einen OBS-Export (ZIP) auswählt – bl0kz öffnet ihn jetzt direkt im OBS-Import"
+  ]
+ },
+ {
   "build": 28,
   "title": "Build 28",
   "date": "01.12.2026",

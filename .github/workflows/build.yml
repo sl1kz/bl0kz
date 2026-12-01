@@ -42,6 +42,16 @@ jobs:
         env:
           BL0KZ_BUILD: ${{ github.run_number }}
 
+      - name: Testbuild-Nummer in die Dateinamen
+        shell: bash
+        run: |
+          for f in src-tauri/target/release/bundle/nsis/*.exe src-tauri/target/release/bundle/msi/*.msi; do
+            [ -f "$f" ] || continue
+            n=$(echo "$f" | sed -E "s/_(x64|x86|arm64)/_TB${{ github.run_number }}_\1/")
+            [ "$f" != "$n" ] && mv "$f" "$n"
+          done
+          ls src-tauri/target/release/bundle/nsis src-tauri/target/release/bundle/msi
+
       - name: Installer hochladen
         uses: actions/upload-artifact@v4
         with:
@@ -65,7 +75,7 @@ jobs:
             echo "## Änderungen"
             node tools/changelog.js notes ${{ github.run_number }}
             echo ""
-            echo "**Installieren (Windows):** \`bl0kz_…_x64-setup.exe\` herunterladen und starten (empfohlen). Alternativ die \`.msi\`."
+            echo "**Installieren (Windows):** \`bl0kz_…_TB${{ github.run_number }}_x64-setup.exe\` herunterladen und starten (empfohlen). Alternativ die \`.msi\`."
             echo ""
             echo "**Linux:** \`.deb\` (Ubuntu/Debian) oder \`.AppImage\` (läuft fast überall: ausführbar machen und starten). Die Linux-Dateien erscheinen ein paar Minuten nach den Windows-Dateien."
             echo ""
@@ -123,6 +133,15 @@ jobs:
         run: npx tauri build --bundles deb,appimage
         env:
           BL0KZ_BUILD: ${{ github.run_number }}
+
+      - name: Testbuild-Nummer in die Dateinamen
+        run: |
+          for f in src-tauri/target/release/bundle/deb/*.deb src-tauri/target/release/bundle/appimage/*.AppImage; do
+            [ -f "$f" ] || continue
+            n=$(echo "$f" | sed -E "s/_(amd64|x86_64|aarch64|arm64)/_TB${{ github.run_number }}_\1/")
+            [ "$f" != "$n" ] && mv "$f" "$n"
+          done
+          ls src-tauri/target/release/bundle/deb src-tauri/target/release/bundle/appimage
 
       - name: Pakete hochladen
         uses: actions/upload-artifact@v4

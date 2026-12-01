@@ -274,6 +274,7 @@
       const path = await pickFolder(kind === 'cfg' ? 'OBS-Konfig-Ordner (obs-studio) wählen' : 'OBS-Hauptordner wählen');
       if (path) obsRead(path, kind || 'main');
     };
+    comp.obsDirLoadPath = (path) => obsRead(path, 'main');
     comp.obsFindAppdata = async () => {
       try {
         // je nach System: %APPDATA%\obs-studio, ~/.config/obs-studio, Flatpak, Snap, macOS
@@ -293,6 +294,14 @@
       ev.preventDefault(); ev.stopPropagation();
       comp.pickPath('file', async (path) => {
         try {
+          // ZIP-Pakete (neue OBS-Exporte) nie als Text lesen – die können mehrere GB groß sein
+          let pr = null; try { pr = await invoke('pack_probe', { path: path }); } catch (x) {}
+          if (pr && pr.zip) {
+            if (comp.obOpenImport && comp.obLoadFile) { comp.setState({ xfer: null, pk: null }); comp.notify('Das ist ein OBS-Export – er wird im OBS-Import geöffnet'); comp.obOpenImport(); setTimeout(() => comp.obLoadFile(path), 0); }
+            else comp.notify('Das ist ein OBS-Export – bitte unter OBS-Performance › OBS & Medien importieren öffnen');
+            return;
+          }
+          if (pr && pr.size > 64 * 1024 * 1024) { comp.notify('Die Datei ist zu groß für diesen Import'); return; }
           const txt = await invoke('fs_read_text', { path: path });
           const dt = new DataTransfer(); dt.items.add(new File([txt], String(path).split(/[\\/]/).pop(), { type: 'application/json' }));
           el.files = dt.files; el.dispatchEvent(new Event('change', { bubbles: true }));
