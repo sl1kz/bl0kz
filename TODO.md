@@ -48,7 +48,12 @@ Erst angehen, wenn klar ist, wie OBS Plugins künftig handhabt.
 - YouTube (Chat, Super Chat, Mitglieder), Streamlabs, Ko-fi, Voicemod.
 - Twitch: erste Nachricht eines Zuschauers, Chat betreten/verlassen.
 
+## OBS-Export/-Import (neu seit Build 26)
+- Mit echtem OBS testen: Export mit/ohne Programm, Import in eigenen Ordner, Import in „mein OBS“, Schriften-Installation, Plugins im neuen Aufbau (ProgramData).
+- Bekannt: Plugins im neuen Aufbau werden beim Import in den alten Aufbau des OBS-Ordners gelegt; Zusatz-DLLs mancher Plugins (z. B. onnxruntime) kommen nur mit, wenn das OBS-Programm mit eingepackt ist.
+
 ## Komplett-Export von Decks, Buttons und OBS-Szenen
+Als Nächstes: Deck-Export auf das neue ZIP-Format umstellen (wie der OBS-Export), Schriften und Pfade mit Variablen ($var$ → alle passenden Dateien), „Fehlende Quellen ergänzen“, Shaderfilter erkennen.
 Erster Test-Stand in Build 23 (Deck-Menü › „Als Paket exportieren …“, „+ › Deck oder Paket importieren …“). Kevin probiert es aus – gefällt es nicht, Build 23 wieder entfernen (git revert).
 Noch offen: Plugins werden nur als Name/Version geprüft, nicht aus dem Paket installiert; Gruppen werden als verschachtelte Szene angelegt (OBS erlaubt kein Anlegen von Gruppen von außen); Schriftarten-Prüfung; Auswahl pro Deck merken; Command-Gruppen als Paket.
 Ziel: ein Deck (oder einzelne Buttons) samt OBS-Szene und allen Dateien in eine Datei packen, die bei jemand anderem sofort funktioniert.
