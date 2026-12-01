@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 33,
+  "title": "Build 33",
+  "date": "01.12.2026",
+  "items": [
+   "Paket exportieren: neuer Schritt „Auswahl“ – mehrere Decks und darin alle oder einzelne Buttons wählen; einzelne Buttons auch direkt über das Button-Menü „Als Paket exportieren …“",
+   "Paket exportieren: Command-Gruppen, die die Buttons benutzen, kommen automatisch mit",
+   "Paket exportieren: Es kommen nur noch die Szenen mit, die die Buttons wirklich brauchen (die kleinste Szene mit der benutzten Quelle, alles darin, Filter-Verweise). Szenen, die nur Ziel eines Filters oder einer Bedingung sind, stehen als gelbe Vorschläge darunter und sind nicht ausgewählt – mit Hinweis, warum man nichts Unnötiges mitnehmen sollte",
+   "Paket exportieren: Pfade mit Variablen (z. B. …/Hand/$zahl$/.png oder hand{test}.png) nehmen alle passenden Dateien aus dem Ordner mit; Pfade in JSON-Feldern (z. B. „Quelle: Einstellungen“) werden jetzt auch gefunden",
+   "Paket exportieren: neues Paketformat (ZIP wie beim OBS-Export, wird im Ordner Exporte gespeichert) – mit den Plugin-Dateien, den Schriften der Textquellen und einem Steckbrief der benutzten Extensions",
+   "Paket importieren: Pakete im neuen Format kommen mit dem nächsten Build; bis dahin zeigt bl0kz einen Hinweis. Der OBS-Import erkennt Deck-Pakete und schickt sie nicht mehr in den falschen Import"
+  ]
+ },
+ {
   "build": 32,
   "title": "Build 32",
   "date": "01.12.2026",

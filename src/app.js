@@ -302,6 +302,8 @@
           // ZIP-Pakete (neue OBS-Exporte) nie als Text lesen – die können mehrere GB groß sein
           let pr = null; try { pr = await invoke('pack_probe', { path: path }); } catch (x) {}
           if (pr && pr.zip) {
+            let L0 = []; try { L0 = await invoke('pack_list', { path: path }); } catch (x) {}
+            if (L0.some((x) => x.name === 'bl0kz-deck.txt') && comp.pkZipPicked) { comp.setState({ xfer: null, ob: null }); comp.pkZipPicked(path); return; }
             if (comp.obOpenImport && comp.obLoadFile) { comp.setState({ xfer: null, pk: null }); comp.notify('Das ist ein OBS-Export – er wird im OBS-Import geöffnet'); comp.obOpenImport(); setTimeout(() => comp.obLoadFile(path), 0); }
             else comp.notify('Das ist ein OBS-Export – bitte unter OBS-Performance › OBS & Medien importieren öffnen');
             return;
