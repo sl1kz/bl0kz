@@ -413,7 +413,18 @@
 
     const host = document.getElementById('app');
     let rt;
-    try { rt = DC.mount({ template: window.BL0KZ_TEMPLATE, host: host, component: comp }); }
+    let slowAt = 0;
+    const onSlow = (ms, vms) => {
+      // langsames Neuzeichnen ins Debug-Log (höchstens alle 3 s), danach messen, wann es sichtbar ist
+      const now = Date.now(); if (now - slowAt < 3000) return; slowAt = now;
+      const t = performance.now();
+      requestAnimationFrame(() => setTimeout(() => {
+        const vis = Math.round(performance.now() - t);
+        const n = document.getElementsByTagName('*').length;
+        comp.dbg && comp.dbg('Leistung', 'Langsames Neuzeichnen: ' + (ms + vis) + ' ms bis sichtbar', 'Berechnen: ' + vms + ' ms\nAufbauen: ' + (ms - vms) + ' ms\nZeichnen (Browser): ' + vis + ' ms\nElemente auf der Seite: ' + n + '\nAnsicht: ' + (comp.state.view || '') + (comp.state.editorOpen ? ' (Block-Editor)' : '') + '\nGrafik: ' + (window.BL0KZ_GPU || 'unbekannt'));
+      }, 0));
+    };
+    try { rt = DC.mount({ template: window.BL0KZ_TEMPLATE, host: host, component: comp, onSlow: onSlow }); }
     catch (e) { showError('Die Oberfläche konnte nicht starten. Deine Daten sind sicher (Ordner „Daten“ neben bl0kz). Bitte diesen Text als Screenshot schicken:\n\n' + (e && e.stack || e)); throw e; }
 
     // ---- automatisch speichern (gebündelt, höchstens alle 0,8 s)
@@ -446,6 +457,18 @@
     });
     window.addEventListener('beforeunload', () => { if (timer) { clearTimeout(timer); save(); } });
     window.bl0kz = { comp: comp, save: save };
+    // Läuft die Oberfläche auf der Grafikkarte oder nur in Software?
+    try {
+      const gl = document.createElement('canvas').getContext('webgl');
+      const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+      const r = gl ? String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : '';
+      const soft = !gl || /swiftshader|basic render|llvmpipe|software|microsoft basic/i.test(r);
+      window.BL0KZ_GPU = (r || 'kein WebGL') + (soft ? ' – OHNE Grafikbeschleunigung' : ' – Grafikbeschleunigung aktiv');
+      setTimeout(() => {
+        comp.dbg && comp.dbg('System', 'Grafik: ' + window.BL0KZ_GPU);
+        if (soft) comp.log && comp.log('System', 'bl0kz läuft ohne Grafikbeschleunigung (' + (r || 'kein WebGL') + ') – die Oberfläche kann dadurch langsam sein. Häufige Ursachen: Fernsteuerung per Remote Desktop, sehr alter Grafiktreiber oder Grafikkarte in Windows für bl0kz auf „Energiesparen“ gestellt.');
+      }, 3000);
+    } catch (e) {}
     nat.boot();
     // automatisches Backup (je nach Einstellung bei jedem Start, täglich oder wöchentlich)
     if (invoke && window.BL0KZ_PATHS) setTimeout(() => { comp.backupAuto && comp.backupAuto().catch(() => {}); }, 4000);

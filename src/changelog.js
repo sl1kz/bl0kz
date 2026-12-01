@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 30,
+  "title": "Build 30",
+  "date": "01.12.2026",
+  "items": [
+   "Block-Editor: deutlich schneller bei vielen OBS-Szenen und -Quellen – die Vorschlagslisten werden nur noch berechnet, wenn man sie aufklappt (Neuzeichnen etwa 7× schneller)",
+   "Leistung: Statistiken werden nur noch berechnet, wenn das Dashboard offen ist",
+   "Leistung: bl0kz wird im Hintergrund nicht mehr von Windows gebremst (wichtig, wenn OBS oder ein Spiel das Fenster verdeckt) und zeichnet über die Grafikkarte",
+   "Debug-Log: langsames Neuzeichnen wird mit Zeiten gemeldet; beim Start steht drin, ob die Grafikbeschleunigung aktiv ist – ohne sie gibt es einen Hinweis im Log",
+   "OBS exportieren/importieren: Lua- und Python-Skripte kommen automatisch mit (mit ihrem Ordner, wenn er bis 25 MB groß ist) und die Pfade in OBS werden beim Import passend umgestellt",
+   "Importieren: Bei der falschen Datei sagt bl0kz jetzt klar, was es ist und wo man sie öffnet (z. B. „Das ist kein Profil-Backup, sondern ein OBS-Export …“)"
+  ]
+ },
+ {
   "build": 29,
   "title": "Build 29",
   "date": "01.12.2026",

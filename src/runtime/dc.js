@@ -340,16 +340,20 @@
     }
     function renderNow() {
       rendering = true;
+      const t0 = performance.now(); let t1 = t0;
       try {
         applyQueue();
         let vals;
         try { vals = comp.renderVals() || {}; } catch (e) { console.error('[bl0kz] renderVals', e); rendering = false; return; }
+        t1 = performance.now();
         applyQueue(); // falls renderVals selbst setState aufgerufen hat, im nächsten Durchlauf
         rt.vals = vals;
         const nv = build(tree, null, vals);
         patchKids(host, vroot.kids, nv.kids, null);
         vroot = nv;
       } finally { rendering = false; }
+      const t2 = performance.now();
+      if (opts.onSlow && t2 - t0 > 150) { try { opts.onSlow(Math.round(t2 - t0), Math.round(t1 - t0)); } catch (e) {} }
       flushRefs();
       const C = cbs; cbs = [];
       for (const f of C) { try { f(); } catch (e) { console.error(e); } }
