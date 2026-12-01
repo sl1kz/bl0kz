@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 26 – 01.12.2026
+- OBS exportieren (neu): zwei Wege – „Alles kopieren ohne Geheimnisse“ oder „ALLES mit Stream-Key und Passwörtern“ (dann immer verschlüsselt); Plugins werden komplett mitkopiert (Liste mit Häkchen und Größe), benutzte Schriften aus dem Windows-Schriftordner kommen mit, und auf Wunsch das OBS-Programm selbst
+- OBS exportieren: die Datei ist jetzt eine echte ZIP-Datei (auch mehrere GB kein Problem), verschlüsselt mit AES-256 – lässt sich mit dem Schlüssel notfalls sogar mit 7-Zip öffnen
+- OBS importieren (neu): Schritt für Schritt – Ziel (dein OBS oder ein eigener Ordner), OBS-Programm (nicht ändern, aus der Sicherung oder eine Version herunterladen), Plugins (1:1 aus dem Export oder vorher auf eine neuere Version umstellen, „Alles aktualisieren“), Auswahl der Bereiche (Allgemein, Video, Audio, Stream, Hotkeys … einzeln), Szenensammlungen einzeln mit „Überschreiben“ oder „Als Kopie“, Schriften
+- OBS importieren: fehlende Schriften werden für deinen Benutzer installiert (vorhandene bleiben unverändert) und als Sicherung in OBS\fonts abgelegt; OBS wird dabei portabel und lässt sich überallhin mitnehmen
+- OBS importieren: ältere Exporte (.bl0kz als Text) öffnen weiterhin im bisherigen Import
+
 ## Build 25 – 01.12.2026
 - OBS-Plugins: bei Plugins mit mehreren Windows-ZIPs (z. B. Move, Source Copy) wird jetzt die normale ZIP genommen statt der „programdata“-Variante, die für einen anderen Ordner gedacht ist
 - OBS-Plugins: passt die gewünschte Version nicht, werden ältere Releases nach einer passenden ZIP durchsucht; GitHub wird pro Plugin nur noch einmal in 20 Minuten gefragt (schont das Limit von 60 Abfragen pro Stunde)

@@ -1138,6 +1138,532 @@ async fn oauth_wait(port: u16, timeout: u64) -> Result<String, String> {
     .map_err(|e| e.to_string())?
 }
 
+// ------------------------------------------------------------------ OBS-Pakete (ZIP, wahlweise AES-256-verschlüsselt)
+
+#[derive(serde::Deserialize)]
+struct PackItem {
+    zip: String,
+    src: Option<String>,
+    text: Option<String>,
+    skip: Option<Vec<String>>,
+}
+
+fn pack_walk(base: &Path, rel: &str, skip: &[String], out: &mut Vec<(PathBuf, String, u64)>) {
+    let dir = if rel.is_empty() { base.to_path_buf() } else { base.join(rel) };
+    let rd = match fs::read_dir(&dir) {
+        Ok(r) => r,
+        Err(_) => return,
+    };
+    for e in rd.flatten() {
+        let name = e.file_name().to_string_lossy().to_string();
+        let r = if rel.is_empty() { name.clone() } else { format!("{rel}/{name}") };
+        let low = r.to_lowercase();
+        if skip.iter().any(|s| low == *s || low.starts_with(&format!("{s}/"))) {
+            continue;
+        }
+        let p = e.path();
+        if p.is_dir() {
+            pack_walk(base, &r, skip, out);
+        } else if let Ok(m) = e.metadata() {
+            out.push((p, r, m.len()));
+        }
+    }
+}
+
+/// Größe eines Ordners in Bytes (ohne die Unterpfade in `skip`, relativ mit „/“)
+#[tauri::command]
+fn dir_size(path: String, skip: Option<Vec<String>>) -> u64 {
+    let skip: Vec<String> = skip.unwrap_or_default().iter().map(|s| s.to_lowercase().trim_matches('/').to_string()).collect();
+    let mut v = Vec::new();
+    pack_walk(Path::new(&fix_path(&path)), "", &skip, &mut v);
+    v.iter().map(|x| x.2).sum()
+}
+
+/// Paket schreiben. Läuft im Hintergrund, Fortschritt kommt als „plugin-progress“ mit derselben id.
+#[tauri::command]
+fn pack_create(app: tauri::AppHandle, id: String, out: String, password: Option<String>, items: Vec<PackItem>) -> Result<(), String> {
+    let out = fix_path(&out);
+    std::thread::spawn(move || {
+        let emit = |v: serde_json::Value| {
+            let _ = app.emit("plugin-progress", v);
+        };
+        let result = (|| -> Result<u64, String> {
+            // 1) alles einsammeln
+            let mut list: Vec<(Option<PathBuf>, Option<String>, String, u64)> = Vec::new();
+            for it in &items {
+                let zip = it.zip.trim_matches('/').to_string();
+                if let Some(t) = &it.text {
+                    list.push((None, Some(t.clone()), zip, t.len() as u64));
+                } else if let Some(s) = &it.src {
+                    let p = PathBuf::from(fix_path(s));
+                    if p.is_dir() {
+                        let skip: Vec<String> = it.skip.clone().unwrap_or_default().iter().map(|s| s.to_lowercase().trim_matches('/').to_string()).collect();
+                        let mut v = Vec::new();
+                        pack_walk(&p, "", &skip, &mut v);
+                        for (fp, r, sz) in v {
+                            list.push((Some(fp), None, format!("{zip}/{r}"), sz));
+                        }
+                    } else if let Ok(m) = fs::metadata(&p) {
+                        list.push((Some(p), None, zip, m.len()));
+                    }
+                }
+            }
+            let total: u64 = list.iter().map(|x| x.3).sum();
+            emit(serde_json::json!({ "id": id, "phase": "pack", "done": 0, "total": total }));
+            // 2) schreiben
+            let part = format!("{out}.part");
+            if let Some(dir) = Path::new(&out).parent() {
+                fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+            }
+            let f = fs::File::create(&part).map_err(|e| format!("{part}: {e}"))?;
+            let mut zw = zip::ZipWriter::new(std::io::BufWriter::new(f));
+            let pw = password.clone().unwrap_or_default();
+            let mut done: u64 = 0;
+            let mut last = Instant::now();
+            let mut buf = vec![0u8; 1 << 16];
+            for (src, text, name, sz) in &list {
+                let low = name.to_lowercase();
+                let packed = [".zip", ".7z", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp4", ".mkv", ".mov", ".webm", ".mp3", ".ogg", ".m4a", ".flac", ".aac", ".opus"].iter().any(|x| low.ends_with(x));
+                let base = zip::write::SimpleFileOptions::default()
+                    .compression_method(if packed { zip::CompressionMethod::Stored } else { zip::CompressionMethod::Deflated })
+                    .compression_level(if packed { None } else { Some(3) })
+                    .large_file(*sz >= 0xF000_0000);
+                let opts = if pw.is_empty() { base } else { base.with_aes_encryption(zip::AesMode::Aes256, &pw) };
+                zw.start_file(name.as_str(), opts).map_err(|e| format!("{name}: {e}"))?;
+                if let Some(t) = text {
+                    zw.write_all(t.as_bytes()).map_err(|e| e.to_string())?;
+                    done += *sz;
+                } else if let Some(p) = src {
+                    let mut rf = match fs::File::open(p) {
+                        Ok(f) => f,
+                        Err(e) => return Err(format!("{}: {e}", p.display())),
+                    };
+                    loop {
+                        let n = rf.read(&mut buf).map_err(|e| format!("{}: {e}", p.display()))?;
+                        if n == 0 {
+                            break;
+                        }
+                        zw.write_all(&buf[..n]).map_err(|e| e.to_string())?;
+                        done += n as u64;
+                        if last.elapsed() > Duration::from_millis(250) {
+                            last = Instant::now();
+                            emit(serde_json::json!({ "id": id, "phase": "pack", "done": done, "total": total, "file": name }));
+                        }
+                    }
+                }
+            }
+            let mut w = zw.finish().map_err(|e| e.to_string())?;
+            w.flush().map_err(|e| e.to_string())?;
+            drop(w);
+            let _ = fs::remove_file(&out);
+            fs::rename(&part, &out).map_err(|e| e.to_string())?;
+            Ok(fs::metadata(&out).map(|m| m.len()).unwrap_or(0))
+        })();
+        match result {
+            Ok(n) => emit(serde_json::json!({ "id": id, "finished": true, "size": n, "path": out })),
+            Err(e) => {
+                let _ = fs::remove_file(format!("{out}.part"));
+                emit(serde_json::json!({ "id": id, "error": e }))
+            }
+        }
+    });
+    Ok(())
+}
+
+#[derive(serde::Serialize)]
+struct PackProbe {
+    zip: bool,
+    encrypted: bool,
+    entries: usize,
+    size: u64,
+}
+
+/// Ist die Datei ein ZIP-Paket, und ist es verschlüsselt?
+#[tauri::command]
+fn pack_probe(path: String) -> Result<PackProbe, String> {
+    let path = fix_path(&path);
+    let size = fs::metadata(&path).map(|m| m.len()).map_err(|e| format!("{path}: {e}"))?;
+    let f = fs::File::open(&path).map_err(|e| e.to_string())?;
+    let mut a = match zip::ZipArchive::new(std::io::BufReader::new(f)) {
+        Ok(a) => a,
+        Err(_) => return Ok(PackProbe { zip: false, encrypted: false, entries: 0, size }),
+    };
+    let mut enc = false;
+    for i in 0..a.len() {
+        if let Ok(z) = a.by_index_raw(i) {
+            if z.encrypted() {
+                enc = true;
+                break;
+            }
+        }
+    }
+    Ok(PackProbe { zip: true, encrypted: enc, entries: a.len(), size })
+}
+
+fn pack_err(e: zip::result::ZipError) -> String {
+    match e {
+        zip::result::ZipError::InvalidPassword => "Falscher Schlüssel".into(),
+        zip::result::ZipError::UnsupportedArchive(m) if m.to_lowercase().contains("password") => "Die Datei ist verschlüsselt – bitte den Schlüssel eingeben".into(),
+        x => x.to_string(),
+    }
+}
+
+/// Eine Text-Datei aus dem Paket lesen (z. B. bl0kz.json)
+#[tauri::command]
+fn pack_read(path: String, password: Option<String>, name: String) -> Result<String, String> {
+    let f = fs::File::open(fix_path(&path)).map_err(|e| e.to_string())?;
+    let mut a = zip::ZipArchive::new(std::io::BufReader::new(f)).map_err(|e| e.to_string())?;
+    let i = a.index_for_name(&name).ok_or_else(|| format!("{name} fehlt im Paket"))?;
+    let pw = password.unwrap_or_default();
+    let mut z = if pw.is_empty() { a.by_index(i).map_err(pack_err)? } else { a.by_index_decrypt(i, pw.as_bytes()).map_err(pack_err)? };
+    let mut s = String::new();
+    z.read_to_string(&mut s).map_err(|e| {
+        if e.to_string().to_lowercase().contains("password") || e.to_string().to_lowercase().contains("hmac") {
+            "Falscher Schlüssel".to_string()
+        } else {
+            e.to_string()
+        }
+    })?;
+    Ok(s)
+}
+
+#[derive(serde::Serialize)]
+struct PackEntry {
+    name: String,
+    size: u64,
+}
+
+/// Inhaltsverzeichnis (Namen sind auch bei verschlüsselten Paketen lesbar)
+#[tauri::command]
+fn pack_list(path: String) -> Result<Vec<PackEntry>, String> {
+    let f = fs::File::open(fix_path(&path)).map_err(|e| e.to_string())?;
+    let mut a = zip::ZipArchive::new(std::io::BufReader::new(f)).map_err(|e| e.to_string())?;
+    let mut v = Vec::new();
+    for i in 0..a.len() {
+        if let Ok(z) = a.by_index_raw(i) {
+            if !z.is_dir() {
+                v.push(PackEntry { name: z.name().to_string(), size: z.size() });
+            }
+        }
+    }
+    Ok(v)
+}
+
+#[derive(serde::Deserialize, Clone)]
+struct ExtractRule {
+    from: String,
+    to: String,
+    keep: Option<bool>,
+}
+
+/// Teile des Pakets entpacken: jeder Eintrag, der mit `from` beginnt, landet unter `to` (Rest des Pfads bleibt).
+/// `keep` = vorhandene Dateien nicht überschreiben. Fortschritt als „plugin-progress“.
+#[tauri::command]
+fn pack_extract(app: tauri::AppHandle, id: String, path: String, password: Option<String>, rules: Vec<ExtractRule>) -> Result<(), String> {
+    let path = fix_path(&path);
+    std::thread::spawn(move || {
+        let emit = |v: serde_json::Value| {
+            let _ = app.emit("plugin-progress", v);
+        };
+        let result = (|| -> Result<(usize, usize), String> {
+            let f = fs::File::open(&path).map_err(|e| e.to_string())?;
+            let mut a = zip::ZipArchive::new(std::io::BufReader::new(f)).map_err(|e| e.to_string())?;
+            let pw = password.unwrap_or_default();
+            // Plan: welche Einträge wohin
+            let mut plan: Vec<(usize, PathBuf, bool, u64)> = Vec::new();
+            for i in 0..a.len() {
+                let (name, size, is_dir) = match a.by_index_raw(i) {
+                    Ok(z) => (z.name().to_string(), z.size(), z.is_dir()),
+                    Err(_) => continue,
+                };
+                if is_dir {
+                    continue;
+                }
+                let r = match rules.iter().find(|r| name.starts_with(&r.from)) {
+                    Some(r) => r,
+                    None => continue,
+                };
+                let rest = &name[r.from.len()..];
+                let mut dest = PathBuf::from(fix_path(&r.to));
+                let mut ok = true;
+                for part in rest.split('/') {
+                    if part.is_empty() || part == "." {
+                        continue;
+                    }
+                    if part == ".." || part.contains(':') {
+                        ok = false;
+                        break;
+                    }
+                    dest.push(part);
+                }
+                if ok && rest.trim_matches('/') != "" {
+                    plan.push((i, dest, r.keep.unwrap_or(false), size));
+                }
+            }
+            let total: u64 = plan.iter().map(|x| x.3).sum();
+            emit(serde_json::json!({ "id": id, "phase": "extract", "done": 0, "total": total }));
+            let mut done: u64 = 0;
+            let (mut n, mut kept) = (0usize, 0usize);
+            let mut last = Instant::now();
+            let mut buf = vec![0u8; 1 << 16];
+            for (i, dest, keep, size) in plan {
+                if keep && dest.exists() {
+                    kept += 1;
+                    done += size;
+                    continue;
+                }
+                if let Some(d) = dest.parent() {
+                    fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
+                }
+                let mut z = if pw.is_empty() { a.by_index(i).map_err(pack_err)? } else { a.by_index_decrypt(i, pw.as_bytes()).map_err(pack_err)? };
+                let tmp = dest.with_extension("bl0kz-part");
+                let mut out = fs::File::create(&tmp).map_err(|e| format!("{}: {e}", dest.display()))?;
+                loop {
+                    let k = z.read(&mut buf).map_err(|e| e.to_string())?;
+                    if k == 0 {
+                        break;
+                    }
+                    out.write_all(&buf[..k]).map_err(|e| e.to_string())?;
+                    done += k as u64;
+                    if last.elapsed() > Duration::from_millis(250) {
+                        last = Instant::now();
+                        emit(serde_json::json!({ "id": id, "phase": "extract", "done": done, "total": total }));
+                    }
+                }
+                drop(out);
+                let _ = fs::remove_file(&dest);
+                fs::rename(&tmp, &dest).map_err(|e| format!("{}: {e}", dest.display()))?;
+                n += 1;
+            }
+            Ok((n, kept))
+        })();
+        match result {
+            Ok((n, k)) => emit(serde_json::json!({ "id": id, "finished": true, "files": n, "kept": k })),
+            Err(e) => emit(serde_json::json!({ "id": id, "error": e })),
+        }
+    });
+    Ok(())
+}
+
+#[derive(serde::Serialize)]
+struct PlugFile {
+    src: String,
+    zip: String,
+}
+
+#[derive(serde::Serialize)]
+struct PlugFiles {
+    module: String,
+    items: Vec<PlugFile>,
+    size: u64,
+    layout: String,
+}
+
+fn programdata_plugins() -> Option<PathBuf> {
+    #[cfg(windows)]
+    {
+        std::env::var("PROGRAMDATA").ok().map(|p| PathBuf::from(p).join("obs-studio").join("plugins"))
+    }
+    #[cfg(not(windows))]
+    {
+        std::env::var("HOME").ok().map(|h| PathBuf::from(h).join(".config").join("obs-studio").join("plugins"))
+    }
+}
+
+/// Dateien der Plugins finden: alter Aufbau (obs-plugins/64bit + data/obs-plugins) und neuer (ProgramData/obs-studio/plugins)
+#[tauri::command]
+fn obs_plugin_files(root: String, mods: Vec<String>) -> Vec<PlugFiles> {
+    let root = PathBuf::from(fix_path(&root));
+    let pd = programdata_plugins();
+    let size_of = |p: &Path| -> u64 {
+        if p.is_dir() {
+            let mut v = Vec::new();
+            pack_walk(p, "", &[], &mut v);
+            v.iter().map(|x| x.2).sum()
+        } else {
+            fs::metadata(p).map(|m| m.len()).unwrap_or(0)
+        }
+    };
+    mods.iter()
+        .map(|m| {
+            let mut items = Vec::new();
+            let mut size = 0;
+            let mut layout = String::new();
+            for ext in ["dll", "pdb", "so"] {
+                let p = root.join("obs-plugins").join("64bit").join(format!("{m}.{ext}"));
+                if p.is_file() {
+                    size += size_of(&p);
+                    items.push(PlugFile { src: p.to_string_lossy().to_string(), zip: format!("plugins/{m}/root/obs-plugins/64bit/{m}.{ext}") });
+                    layout = "alt".into();
+                }
+            }
+            let d = root.join("data").join("obs-plugins").join(m);
+            if d.is_dir() {
+                size += size_of(&d);
+                items.push(PlugFile { src: d.to_string_lossy().to_string(), zip: format!("plugins/{m}/root/data/obs-plugins/{m}") });
+                if layout.is_empty() {
+                    layout = "alt".into();
+                }
+            }
+            if let Some(pd) = &pd {
+                let p = pd.join(m);
+                if p.is_dir() {
+                    size += size_of(&p);
+                    items.push(PlugFile { src: p.to_string_lossy().to_string(), zip: format!("plugins/{m}/programdata/{m}") });
+                    layout = if layout.is_empty() { "neu".into() } else { "beide".into() };
+                }
+            }
+            PlugFiles { module: m.clone(), items, size, layout }
+        })
+        .collect()
+}
+
+// ------------------------------------------------------------------ Schriftarten
+
+#[derive(serde::Serialize)]
+struct FontHit {
+    face: String,
+    files: Vec<String>,
+}
+
+fn font_dirs_inner() -> (PathBuf, PathBuf) {
+    #[cfg(windows)]
+    {
+        let win = std::env::var("WINDIR").unwrap_or_else(|_| "C:\\Windows".into());
+        let la = std::env::var("LOCALAPPDATA").unwrap_or_default();
+        (PathBuf::from(win).join("Fonts"), PathBuf::from(la).join("Microsoft").join("Windows").join("Fonts"))
+    }
+    #[cfg(not(windows))]
+    {
+        let home = std::env::var("HOME").unwrap_or_default();
+        (PathBuf::from("/usr/share/fonts"), PathBuf::from(home).join(".local").join("share").join("fonts"))
+    }
+}
+
+/// Ordner für Schriften: [für alle, nur für mich]
+#[tauri::command]
+fn font_dirs() -> Vec<String> {
+    let (a, b) = font_dirs_inner();
+    vec![a.to_string_lossy().to_string(), b.to_string_lossy().to_string()]
+}
+
+#[cfg(windows)]
+fn reg_fonts() -> Vec<(String, String)> {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let (sys, _) = font_dirs_inner();
+    let mut v = Vec::new();
+    for key in ["HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts", "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts"] {
+        let out = match std::process::Command::new("reg").args(["query", key]).creation_flags(CREATE_NO_WINDOW).output() {
+            Ok(o) => o,
+            Err(_) => continue,
+        };
+        let txt = String::from_utf8_lossy(&out.stdout).to_string();
+        for line in txt.lines() {
+            let l = line.trim_end();
+            if let Some(i) = l.find("    REG_SZ    ") {
+                let name = l[..i].trim().to_string();
+                let file = l[i + 14..].trim().to_string();
+                if name.is_empty() || file.is_empty() {
+                    continue;
+                }
+                let full = if file.contains(':') || file.starts_with('\\') { file } else { sys.join(&file).to_string_lossy().to_string() };
+                v.push((name, full));
+            }
+        }
+    }
+    v
+}
+
+/// Zu Schriftnamen (wie in OBS-Textquellen) die Dateien finden
+#[tauri::command]
+fn font_find(faces: Vec<String>) -> Vec<FontHit> {
+    #[cfg(windows)]
+    {
+        let reg = reg_fonts();
+        faces
+            .iter()
+            .map(|f| {
+                let want = f.trim().to_lowercase();
+                let mut files: Vec<String> = Vec::new();
+                for (name, file) in &reg {
+                    let clean = name.split('(').next().unwrap_or("").trim().to_lowercase();
+                    let hit = clean.split(" & ").any(|fam| {
+                        let fam = fam.trim();
+                        fam == want || (fam.starts_with(&want) && fam[want.len()..].starts_with(' ') && {
+                            let rest = fam[want.len()..].trim();
+                            rest.split(' ').all(|w| ["bold", "italic", "light", "medium", "semibold", "black", "thin", "regular", "oblique", "condensed", "extrabold", "extralight", "heavy", "demibold"].contains(&w))
+                        })
+                    });
+                    if hit && Path::new(file).is_file() && !files.contains(file) {
+                        files.push(file.clone());
+                    }
+                }
+                FontHit { face: f.clone(), files }
+            })
+            .collect()
+    }
+    #[cfg(not(windows))]
+    {
+        let out = std::process::Command::new("fc-list").args([":", "family", "file"]).output().ok();
+        let txt = out.map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default();
+        faces
+            .iter()
+            .map(|f| {
+                let want = f.trim().to_lowercase();
+                let files: Vec<String> = txt
+                    .lines()
+                    .filter_map(|l| {
+                        let (file, fam) = l.split_once(": ")?;
+                        if fam.to_lowercase().split(',').any(|x| x.trim() == want) { Some(file.to_string()) } else { None }
+                    })
+                    .collect();
+                FontHit { face: f.clone(), files }
+            })
+            .collect()
+    }
+}
+
+/// Schriften für den eigenen Benutzer installieren (ohne Admin). Vorhandene werden nicht überschrieben.
+/// Gibt die Namen der wirklich neu installierten Dateien zurück.
+#[tauri::command]
+fn font_install(files: Vec<String>) -> Result<Vec<String>, String> {
+    let (sys, user) = font_dirs_inner();
+    fs::create_dir_all(&user).map_err(|e| e.to_string())?;
+    let mut done = Vec::new();
+    for f in files {
+        let src = PathBuf::from(fix_path(&f));
+        let name = match src.file_name() {
+            Some(n) => n.to_string_lossy().to_string(),
+            None => continue,
+        };
+        if sys.join(&name).exists() || user.join(&name).exists() || !src.is_file() {
+            continue;
+        }
+        let dst = user.join(&name);
+        fs::copy(&src, &dst).map_err(|e| format!("{name}: {e}"))?;
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            let stem = src.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| name.clone());
+            let kind = if name.to_lowercase().ends_with(".otf") { "OpenType" } else { "TrueType" };
+            let _ = std::process::Command::new("reg")
+                .args(["add", "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts", "/v", &format!("{stem} ({kind})"), "/t", "REG_SZ", "/d", &dst.to_string_lossy(), "/f"])
+                .creation_flags(CREATE_NO_WINDOW)
+                .output();
+        }
+        done.push(name);
+    }
+    #[cfg(not(windows))]
+    {
+        if !done.is_empty() {
+            let _ = std::process::Command::new("fc-cache").arg("-f").output();
+        }
+    }
+    Ok(done)
+}
+
 // ------------------------------------------------------------------ Pakete (Deck + OBS-Szenen + Dateien)
 
 /// Größe von Dateien (None = gibt es nicht, -1 = Ordner)
@@ -1330,6 +1856,16 @@ pub fn run() {
             local_http,
             fs_stat,
             import_write,
+            dir_size,
+            pack_create,
+            pack_probe,
+            pack_read,
+            pack_list,
+            pack_extract,
+            obs_plugin_files,
+            font_dirs,
+            font_find,
+            font_install,
             app_build,
             load_state,
             save_state,
