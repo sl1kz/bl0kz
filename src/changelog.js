@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 27,
+  "title": "Build 27",
+  "date": "01.12.2026",
+  "items": [
+   "OBS exportieren: optionaler Asset-Ordner (Bilder, Sounds, Videos …) wird komplett mit eingepackt; bl0kz zeigt, wie viele Pfade in deinen Szenen dorthin zeigen und welche Dateien außerhalb liegen und nicht mitkommen",
+   "OBS importieren: Asset-Ordner mit importieren (Ort frei wählbar) und auf Wunsch alle Pfade in OBS auf den neuen Ordner umstellen – mit Hinweis auf den alten Pfad für andere Programme",
+   "OBS importieren: Pfade, die in den OBS- oder Plugin-Ordner zeigen (z. B. Shader und Beispiele vom Shaderfilter, auch aus ProgramData), werden automatisch auf den neuen OBS-Ordner umgestellt; bei den Plugins steht, welche eigene Pfade speichern",
+   "OBS importieren: Übersicht „Pfade“ – was umgestellt wird und welche Dateien woanders liegen",
+   "OBS importieren: Knopf „Als Kopie“ ohne Klammern"
+  ]
+ },
+ {
   "build": 26,
   "title": "Build 26",
   "date": "01.12.2026",

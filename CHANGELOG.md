@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 27 – 01.12.2026
+- OBS exportieren: optionaler Asset-Ordner (Bilder, Sounds, Videos …) wird komplett mit eingepackt; bl0kz zeigt, wie viele Pfade in deinen Szenen dorthin zeigen und welche Dateien außerhalb liegen und nicht mitkommen
+- OBS importieren: Asset-Ordner mit importieren (Ort frei wählbar) und auf Wunsch alle Pfade in OBS auf den neuen Ordner umstellen – mit Hinweis auf den alten Pfad für andere Programme
+- OBS importieren: Pfade, die in den OBS- oder Plugin-Ordner zeigen (z. B. Shader und Beispiele vom Shaderfilter, auch aus ProgramData), werden automatisch auf den neuen OBS-Ordner umgestellt; bei den Plugins steht, welche eigene Pfade speichern
+- OBS importieren: Übersicht „Pfade“ – was umgestellt wird und welche Dateien woanders liegen
+- OBS importieren: Knopf „Als Kopie“ ohne Klammern
+
 ## Build 26 – 01.12.2026
 - OBS exportieren (neu): zwei Wege – „Alles kopieren ohne Geheimnisse“ oder „ALLES mit Stream-Key und Passwörtern“ (dann immer verschlüsselt); Plugins werden komplett mitkopiert (Liste mit Häkchen und Größe), benutzte Schriften aus dem Windows-Schriftordner kommen mit, und auf Wunsch das OBS-Programm selbst
 - OBS exportieren: die Datei ist jetzt eine echte ZIP-Datei (auch mehrere GB kein Problem), verschlüsselt mit AES-256 – lässt sich mit dem Schlüssel notfalls sogar mit 7-Zip öffnen
