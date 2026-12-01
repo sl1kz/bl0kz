@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 37 – 02.12.2026
+- ElevenLabs (Extension 2.1.0 – bitte die neue elevenlabs.bl0k aus dem Release einspielen): Prepare Speech gibt jeder Ansage automatisch einen Namen (Ansage1, Ansage2 …) im Feld „Ansage (Variable)“; der Name lässt sich ändern
+- ElevenLabs: Play Speech wählt die Ansage per Auswahlliste – „Letzte vorbereitete Ansage“, die Ansagen aus diesem Button oder „Eigener Name“ für Ansagen aus anderen Buttons; alte Blöcke funktionieren weiter
+- ElevenLabs: Prepare Speech kann bei „Bis sie fertig erzeugt ist“ die Länge der Ansage (ms) gleich als Variable speichern
+- ElevenLabs: Ausgabe „OBS-Medienquelle“ funktioniert jetzt – die Ansage wird in die Medienquelle gesetzt, die Quelle automatisch eingeblendet, abgespielt und danach wieder ausgeblendet (vorher kam dort nichts an)
+- ElevenLabs: Jede Ansage wird als Ansage_Datum_Uhrzeit.mp3 im Ordner Extensions\elevenlabs\history neben bl0kz gespeichert (abschaltbar unter Extensions › ElevenLabs, dort auch „Ordner öffnen“)
+- ElevenLabs: Die Ausgabe „Overlay“ ist aus der Liste entfernt, bis es sie wirklich gibt
+
 ## Build 36 – 01.12.2026
 - OBS-Performance: Buttons sind jetzt lila markiert; was ein Button in OBS ändert, steht als eigenes Ereignis darunter – Szene blau, Quelle grün, Filter pink (wie die Felder in den Blöcken)
 - OBS-Performance: Jedes Ereignis zeigt, in welchem Button und in welchem Block es passiert ist (z. B. „in „Magische Miesmuschel“ · Block 4“); der Pfeil ↗ springt direkt zum Block bzw. Button

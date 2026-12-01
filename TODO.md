@@ -68,3 +68,4 @@ Export (Build 33) und Import (Build 34) sind neu.
 - Ziehen ohne Windows-Drag&Drop (eigene Lösung) – nur nötig, wenn Ziehen mit Mouse without Borders funktionieren soll.
 - **Linux:** Ordner/Backups/Exporte auf echtem Linux testen; AppImage-Selbstupdate; Autostart; Tray-Hinweis.
 - Release-Tags: Vorschlag `test-011` statt `build-11` (bessere Sortierung auf GitHub) – nur auf Wunsch.
+

@@ -166,6 +166,20 @@ fn app_paths(app: tauri::AppHandle) -> Result<PathsOut, String> {
     })
 }
 
+/// Datei einer Extension speichern (z. B. Ansagen als MP3) – nur unter <bl0kz>/Extensions/<ext>/
+#[tauri::command]
+fn ext_file_write(app: tauri::AppHandle, ext: String, rel: String, base64: String) -> Result<String, String> {
+    let ok = |t: &str| !t.is_empty() && t != "." && t != ".." && !t.contains(':') && t.chars().all(|c| c != '\\' && c != '/' && !c.is_control());
+    if !ok(ext.as_str()) { return Err("Ungültiger Extension-Name".into()); }
+    let parts: Vec<&str> = rel.split(|c: char| c == '/' || c == '\\').filter(|x| !x.is_empty()).collect();
+    if parts.is_empty() || !parts.iter().all(|x| ok(*x)) { return Err("Ungültiger Dateiname".into()); }
+    let mut p = app_paths_inner(&app)?.root.join("Extensions").join(&ext);
+    for x in &parts { p = p.join(x); }
+    if let Some(d) = p.parent() { fs::create_dir_all(d).map_err(|e| e.to_string())?; }
+    fs::write(&p, b64_decode(&base64)?).map_err(|e| e.to_string())?;
+    Ok(p.to_string_lossy().to_string())
+}
+
 /// Gespeicherte Performance-Session löschen (nur .json-Dateien im Ordner OBS-Performance)
 #[tauri::command]
 fn perf_delete(app: tauri::AppHandle, path: String) -> Result<(), String> {
@@ -2055,6 +2069,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             app_version,
             perf_delete,
+            ext_file_write,
             local_http,
             fs_stat,
             import_write,

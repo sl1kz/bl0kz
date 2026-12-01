@@ -9,7 +9,7 @@
     "color": "#ffb86b",
     "bg": "#5a3b16",
     "emoji": "🗣️",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "author": "bl0kz"
   },
   "permissions": {
@@ -69,6 +69,28 @@
     {
       "type": "infoDyn",
       "extDyn": "voiceList"
+    },
+    {
+      "type": "header",
+      "label": "Ansagen behalten"
+    },
+    {
+      "type": "select",
+      "key": "history",
+      "label": "Jede Ansage als MP3 speichern",
+      "desc": "Legt jede erzeugte Ansage als Ansage_Datum_Uhrzeit.mp3 im Ordner Extensions\\elevenlabs\\history neben bl0kz ab (etwa 150 KB pro Ansage)",
+      "options": [
+        "An",
+        "Aus"
+      ],
+      "def": "An"
+    },
+    {
+      "type": "action",
+      "key": "historyOpen",
+      "label": "Gespeicherte Ansagen",
+      "desc": "Öffnet den Ordner history im Explorer",
+      "button": "Ordner öffnen"
     }
   ],
   "blocks": {
@@ -128,8 +150,7 @@
           "type": "select",
           "options": [
             "Audiogerät (direkt)",
-            "OBS-Medienquelle",
-            "Overlay (Browserquelle)"
+            "OBS-Medienquelle"
           ],
           "def": "Audiogerät (direkt)"
         },
@@ -280,10 +301,11 @@
         },
         {
           "key": "var",
-          "label": "Speichern als (Variable)",
+          "label": "Ansage (Variable)",
           "type": "text",
-          "def": "ansage",
-          "isVar": true
+          "def": "Ansage1",
+          "isVar": true,
+          "autoName": "Ansage"
         },
         {
           "key": "wait",
@@ -294,6 +316,18 @@
             "Bis sie fertig erzeugt ist"
           ],
           "def": "Nicht warten"
+        },
+        {
+          "key": "save",
+          "label": "Länge speichern als (Variable, ms)",
+          "type": "text",
+          "def": "",
+          "when": [
+            "wait",
+            [
+              "Bis sie fertig erzeugt ist"
+            ]
+          ]
         },
         {
           "key": "adv",
@@ -380,10 +414,29 @@
       "fields": [
         {
           "key": "var",
-          "label": "Ansage (Variable)",
-          "type": "text",
-          "def": "ansage",
+          "label": "Ansage",
+          "type": "select",
+          "dyn": "blockNames",
+          "of": "elevenlabs.prepare",
+          "ofKey": "var",
+          "first": "Letzte vorbereitete Ansage",
+          "last": "Eigener Name (anderer Button) …",
+          "options": [],
+          "def": "Letzte vorbereitete Ansage",
           "varRef": true
+        },
+        {
+          "key": "own",
+          "label": "Name der Ansage (Variable)",
+          "type": "text",
+          "def": "",
+          "varRef": true,
+          "when": [
+            "var",
+            [
+              "Eigener Name (anderer Button) …"
+            ]
+          ]
         },
         {
           "key": "vol",
@@ -414,8 +467,7 @@
           "type": "select",
           "options": [
             "Audiogerät (direkt)",
-            "OBS-Medienquelle",
-            "Overlay (Browserquelle)"
+            "OBS-Medienquelle"
           ],
           "def": "Audiogerät (direkt)"
         },

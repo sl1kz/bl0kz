@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 37,
+  "title": "Build 37",
+  "date": "02.12.2026",
+  "items": [
+   "ElevenLabs (Extension 2.1.0 – bitte die neue elevenlabs.bl0k aus dem Release einspielen): Prepare Speech gibt jeder Ansage automatisch einen Namen (Ansage1, Ansage2 …) im Feld „Ansage (Variable)“; der Name lässt sich ändern",
+   "ElevenLabs: Play Speech wählt die Ansage per Auswahlliste – „Letzte vorbereitete Ansage“, die Ansagen aus diesem Button oder „Eigener Name“ für Ansagen aus anderen Buttons; alte Blöcke funktionieren weiter",
+   "ElevenLabs: Prepare Speech kann bei „Bis sie fertig erzeugt ist“ die Länge der Ansage (ms) gleich als Variable speichern",
+   "ElevenLabs: Ausgabe „OBS-Medienquelle“ funktioniert jetzt – die Ansage wird in die Medienquelle gesetzt, die Quelle automatisch eingeblendet, abgespielt und danach wieder ausgeblendet (vorher kam dort nichts an)",
+   "ElevenLabs: Jede Ansage wird als Ansage_Datum_Uhrzeit.mp3 im Ordner Extensions\\elevenlabs\\history neben bl0kz gespeichert (abschaltbar unter Extensions › ElevenLabs, dort auch „Ordner öffnen“)",
+   "ElevenLabs: Die Ausgabe „Overlay“ ist aus der Liste entfernt, bis es sie wirklich gibt"
+  ]
+ },
+ {
   "build": 36,
   "title": "Build 36",
   "date": "01.12.2026",

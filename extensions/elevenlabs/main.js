@@ -6,8 +6,11 @@ const STD = 'Standard (Extension)';
 const fmt = (n) => Number(n || 0).toLocaleString('de-DE');
 
 let cache = null;            // { models, voices, sub, at }
-const prepared = {};         // vorbereitete Ansagen: id → Promise<{ base64, mime, voice, text }>
+const prepared = {};         // vorbereitete Ansagen: id → Promise<{ base64, mime, voice, text, ms, file }>
 let nPrep = 0;
+const lastByRun = {};        // letzte vorbereitete Ansage je Ablauf
+let lastAny = '';
+const LAST = 'Letzte vorbereitete Ansage', OWN = 'Eigener Name (anderer Button) …';
 
 async function apiKey() {
   const k = String((await bl0kz.settings.get('apiKey')) || '').trim();
@@ -79,14 +82,27 @@ async function generate(v) {
   const r = await bl0kz.http(BASE + '/v1/text-to-speech/' + encodeURIComponent(voice.id) + '?output_format=mp3_44100_128', { method: 'POST', as: 'base64', headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' }, body: body });
   if (!r.ok) throw new Error('Fehler ' + r.status + (detail(r) ? ': ' + detail(r) : ' – Details im Event Log unter Debug'));
   bl0kz.log('Ansage erzeugt in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
-  return { base64: r.base64, mime: r.mime || 'audio/mpeg', voice: voice.name, text: text };
+  const A = { base64: r.base64, mime: r.mime || 'audio/mpeg', voice: voice.name, text: text, ms: mp3Ms(r.base64), file: '' };
+  if ((await bl0kz.settings.get('history')) !== 'Aus') {
+    try { A.file = (await bl0kz.audio.save(A, 'history/' + stamp() + '.mp3')) || ''; } catch (e) { bl0kz.log('Ansage konnte nicht als MP3 gespeichert werden: ' + e.message); }
+  }
+  return A;
+}
+
+// Länge einer MP3 mit 128 kbit/s (so liefert ElevenLabs sie an) in ms
+function mp3Ms(b64) { const s = String(b64 || ''); const pad = s.endsWith('==') ? 2 : s.endsWith('=') ? 1 : 0; const bytes = Math.max(0, s.length * 3 / 4 - pad); return Math.round(bytes * 8 / 128); }
+let lastStamp = '', stampN = 0;
+function stamp() {
+  const d = new Date(); const p = (n) => String(n).padStart(2, '0');
+  const t = 'Ansage_' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '_' + p(d.getHours()) + '-' + p(d.getMinutes()) + '-' + p(d.getSeconds());
+  if (t === lastStamp) { stampN++; return t + '_' + (stampN + 1); } lastStamp = t; stampN = 0; return t;
 }
 
 async function play(A, v, ctx) {
   const out = v.out === 'OBS-Medienquelle' ? 'obs' : v.out === 'Overlay (Browserquelle)' ? 'overlay' : 'device';
   const wait = v.wait === 'Nicht warten' ? 'none' : v.wait === 'Bis die Ansage startet' ? 'start' : 'end';
   bl0kz.log('Spiele Ansage ab (' + A.voice + ')');
-  const r = await bl0kz.audio.play({ base64: A.base64, mime: A.mime }, { volume: num(v.vol) == null ? 100 : num(v.vol), device: v.dev || '', out: out, obs: v.obs || '', source: v.source || '', wait: wait, run: ctx && ctx.run });
+  const r = await bl0kz.audio.play({ base64: A.base64, mime: A.mime, file: A.file || '' }, { volume: num(v.vol) == null ? 100 : num(v.vol), device: v.dev || '', out: out, obs: v.obs || '', source: v.source || '', wait: wait, run: ctx && ctx.run });
   if (wait === 'end') bl0kz.log('Ansage fertig');
   return { save: r && r.ms != null ? r.ms : 0 };
 }
@@ -100,6 +116,7 @@ bl0kz.register({
 
   actions: {
     async check() { try { const c = await load(false); return 'ElevenLabs: ' + c.models.length + ' Modelle und ' + c.voices.length + ' Stimmen gefunden'; } catch (e) { bl0kz.status(e.message, 'err'); throw e; } },
+    async historyOpen() { await bl0kz.files.openFolder('history'); return ''; },
   },
 
   options: {
@@ -135,18 +152,21 @@ bl0kz.register({
 
   blocks: {
     async speak(v, ctx) { return play(await generate(v), v, ctx); },
-    async prepare(v) {
-      const name = String(v.var || 'ansage').replace(/^\{|\}$/g, '').trim() || 'ansage';
+    async prepare(v, ctx) {
+      const name = String(v.var || 'Ansage').replace(/^\{|\}$/g, '').trim() || 'Ansage';
       const id = 'tts:' + (++nPrep);
       const p = generate(v); prepared[id] = p;
+      const run = String((ctx && ctx.run) || ''); if (run) lastByRun[run] = id; lastAny = id;
       p.catch((e) => bl0kz.log('Ansage „' + name + '“ konnte nicht erzeugt werden: ' + e.message));
-      setTimeout(() => { delete prepared[id]; }, 15 * 60000);
-      if (v.wait === 'Bis sie fertig erzeugt ist') { try { await p; } catch (e) { /* oben geloggt */ } }
-      return { vars: { [name]: id } };
+      setTimeout(() => { delete prepared[id]; if (run && lastByRun[run] === id) delete lastByRun[run]; }, 15 * 60000);
+      const out = { vars: { [name]: id } };
+      if (v.wait === 'Bis sie fertig erzeugt ist') { try { const A = await p; if (String(v.save || '').trim()) out.save = A.ms; } catch (e) { /* oben geloggt */ } }
+      return out;
     },
     async play(v, ctx) {
-      const h = String(v.var || '').trim(); const p = prepared[h];
-      if (!p) throw new Error('Keine vorbereitete Ansage gefunden – vorher „ElevenLabs: Prepare Speech“ ausführen');
+      const sel = String(v.var || '').trim(); const run = String((ctx && ctx.run) || '');
+      const h = !sel || sel === LAST ? (lastByRun[run] || lastAny) : sel === OWN ? String(v.own || '').trim() : sel; const p = prepared[h];
+      if (!p) throw new Error(sel === OWN && !String(v.own || '').trim() ? 'Kein Name der Ansage eingetragen' : 'Keine vorbereitete Ansage gefunden – vorher „ElevenLabs: Prepare Speech“ ausführen');
       let A; const t0 = Date.now();
       try { A = await p; } catch (e) { throw new Error('Die vorbereitete Ansage ist fehlgeschlagen'); }
       if (Date.now() - t0 > 200) bl0kz.log('Auf die Ansage ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s gewartet');

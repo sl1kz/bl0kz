@@ -44,6 +44,8 @@ Packen: `node tools/build-ext.js <name>` → `dist-ext/<name>.bl0k`
   - Ein Feld `save` ist der Variablenname für das Ergebnis; weitere Variablennamen-Felder mit `"isVar": true` markieren.
   - `"varRef": true`: Das Feld enthält einen Variablennamen – bl0kz setzt den *Inhalt* der Variable ein.
   - Eingebaute Auswahllisten gehen auch: `"dyn": "obs"` (OBS-Verbindungen), `"dyn": "audioOut"` (Audiogeräte), `"dyn": "decks"`.
+  - `"dyn": "blockNames"` mit `"of": "<blocktyp>"`, `"ofKey": "<feld>"` (optional `"first"`, `"last"`): Auswahl aus den Werten dieses Felds in den anderen Blöcken desselben Buttons (z. B. Ansage-Namen).
+  - `"autoName": "Ansage"` bei einem Textfeld: neue Blöcke bekommen automatisch den nächsten freien Namen (Ansage1, Ansage2 …).
   - `"when": ["feld", ["Wert"]]` blendet ein Feld nur bei passendem Wert ein.
 - Weitere Block-Angaben: `"timeout"` (Sekunden, Standard 60), `"kw"` (Suchwörter für die Bibliothek),
   `"outputs": { "title": "Titel des Songs", … }` – liefert der Block ein Objekt unter `save`, zeigt die Variablen-Liste
@@ -69,6 +71,10 @@ Verfügbar ist nur `bl0kz`:
 | `await bl0kz.http(url, { method, headers, body, as })` | Anfrage an eine erlaubte Adresse → `{ status, ok, text, json }`; mit `as: 'base64'` → `{ base64, mime, size }` (z. B. Audio) |
 | `await bl0kz.audio.play({ base64, mime }, { volume, device, out, wait, run })` | Audio über bl0kz abspielen (`wait`: `'end'`, `'start'`, `'none'`; `device` leer = Standard aus den Einstellungen) → `{ ms }` |
 | `await bl0kz.audio.wait({ scope, run, timeout })` | warten, bis Audio fertig ist (`scope`: `'run'` = dieser Ablauf, `'last'`, `'all'`) |
+| `await bl0kz.audio.save({ base64, mime }, 'ordner/name.mp3')` | Audio als Datei unter `<bl0kz>/Extensions/<id>/` speichern → voller Pfad (nur in der App) |
+| `await bl0kz.files.openFolder('ordner')` | Ordner unter `<bl0kz>/Extensions/<id>/` im Explorer öffnen |
+
+`bl0kz.audio.play` kann mit `out: 'obs'`, `obs` (Verbindung) und `source` (Medienquelle) über OBS abspielen: Datei wird in die Medienquelle gesetzt, die Quelle eingeblendet, abgespielt und danach wieder ausgeblendet. Mit `file` (Pfad) im ersten Argument wird diese Datei benutzt, sonst legt bl0kz eine an.
 | `await bl0kz.settings.get(key)` / `.all()` / `.set(key, wert)` | Einstellungen lesen/schreiben |
 | `await bl0kz.store.get(key)` / `.set(key, wert)` | eigener, dauerhafter Speicher (z. B. Anmeldung) – nicht in Backups |
 | `bl0kz.log(text)`, `bl0kz.notify(text)` | ins Event-Log / kurze Meldung |
