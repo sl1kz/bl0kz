@@ -157,7 +157,7 @@
     return {
       sync() {
         const P = comp.state.pop;
-        if (P && P.win) { if (!rec) open(P); else if (!sendT) sendT = setTimeout(() => { sendT = null; send(); }, 30); }
+        if (P && P.win) { if (!rec) open(P); else if (!sendT) sendT = setTimeout(() => { sendT = null; send(); }, 60); }
         else if (rec) { const r = rec; rec = null; r.closing = true; try { r.w.close(); } catch (e) {} }
       },
     };
@@ -171,6 +171,7 @@
     const newKey = () => { const a = '23456789abcdefghjkmnpqrstuvwxyz'; let k = ''; const r = new Uint32Array(14); crypto.getRandomValues(r); r.forEach((x) => { k += a[x % a.length]; }); return k; };
     if (!key) { key = newKey(); try { localStorage.setItem('bl0kz.netkey', key); } catch (e) {} }
     const clients = {}; // cid -> { deckId, vals, at }
+    let netRev = 0; // zählt jedes Neuzeichnen – unverändert = alte Antwort wiederverwenden
     let running = null; let busy = false;
     const slugOf = (d) => String(d.name || 'deck').toLowerCase().replace(/\s+/g, '-');
     const vars = () => { const root = document.querySelector('#app > div'); const o = {}; if (root) ['--handle', '--hover', '--hl', '--qi'].forEach((k) => { o[k] = root.style.getPropertyValue(k); }); return o; };
@@ -196,11 +197,14 @@
         const c = client(q.get('c') || 'x', q.get('d'));
         const W = Number(q.get('w')) || 400, H = Number(q.get('h')) || 600;
         if (p.path === '/api/state') {
+          const ck = netRev + '|' + c.deckId + '|' + W + 'x' + H;
+          if (c.body && c.ck === ck && Date.now() - c.bodyAt < 1000) { invoke('net_reply', { id: p.id, body: c.body }).catch(() => {}); return; }
           const st = Object.assign({}, comp.state, { pop: { deckId: c.deckId, x: 0, y: 0, w: W, h: H, down: (comp.state.pop || {}).down || null, win: true } });
           const v = comp.popVals(st, { W: W, H: H });
           if (!v || !v.popDeck) { reply({ error: 'Kein Deck vorhanden' }); return; }
           v.popOpen = true; c.vals = v;
-          reply({ vals: plain(v, '', 0), vars: vars(), title: 'bl0kz – ' + (v.popDeck.name || 'Deck') });
+          c.body = JSON.stringify({ vals: plain(v, '', 0), vars: vars(), title: 'bl0kz – ' + (v.popDeck.name || 'Deck') }); c.ck = ck; c.bodyAt = Date.now();
+          invoke('net_reply', { id: p.id, body: c.body }).catch(() => {});
           return;
         }
         if (p.path === '/api/act') {
@@ -219,6 +223,7 @@
     comp.netNewKey = () => { key = newKey(); try { localStorage.setItem('bl0kz.netkey', key); } catch (e) {} running = null; Object.keys(clients).forEach((k) => delete clients[k]); comp.forceUpdate(); };
     return {
       sync() {
+        netRev++;
         const on = !!(comp.state.tg && comp.state.tg.remote);
         if (busy) return;
         if (on && !running) { busy = true; invoke('net_start', { port: PORT, key: key }).then((addr) => { running = addr; comp._netInfo = { addr: addr, err: '' }; busy = false; comp.log && comp.log('System', 'Deck-Fernbedienung an: http://' + addr + '/deck'); comp.forceUpdate(); }).catch((e) => { busy = false; comp._netInfo = { addr: '', err: String(e) }; comp.notify && comp.notify('Fernbedienung: ' + e); comp.setState((st) => ({ tg: Object.assign({}, st.tg, { remote: false }) })); }); }
@@ -430,16 +435,22 @@
     // ---- automatisch speichern (gebündelt, höchstens alle 0,8 s)
     let last = {}; KEEP.forEach((k) => { last[k] = comp.state[k]; });
     let lastSec = secretsJson();
-    let timer = null; let busy = false; let again = false;
+    let timer = null; let busy = false; let again = false; let lastSaveAt = 0; const jcache = {};
     async function save() {
       timer = null;
       if (window.__bl0kzNoSave) return; // gerade wird ein Backup wiederhergestellt
       if (busy) { again = true; return; }
       if (comp.drag) { timer = setTimeout(save, 800); return; } // erst nach dem Ziehen speichern
+      // höchstens alle 4 s auf die Platte schreiben (Variablen ändern sich beim Streamen ständig)
+      const since = Date.now() - lastSaveAt; if (since < 4000) { timer = setTimeout(save, 4000 - since); return; }
       busy = true;
       try {
-        const st = {}; KEEP.forEach((k) => { if (comp.state[k] !== undefined) st[k] = comp.state[k]; });
-        await writeSaved({ bl0kz: FILE_VERSION, savedAt: new Date().toISOString(), uid: comp.uid, state: st, secrets: { tw: comp.tw || {}, twBot: comp.twBot || {} } });
+        // nur Teile neu in Text umwandeln, die sich geändert haben (Decks mit Bildern bleiben meist gleich)
+        const parts = [];
+        KEEP.forEach((k) => { const v = comp.state[k]; if (v === undefined) return; let c = jcache[k]; if (!c || c.v !== v) c = jcache[k] = { v: v, j: JSON.stringify(v) }; parts.push(JSON.stringify(k) + ':' + c.j); });
+        const txt = '{"bl0kz":' + FILE_VERSION + ',"savedAt":' + JSON.stringify(new Date().toISOString()) + ',"uid":' + JSON.stringify(comp.uid) + ',"state":{' + parts.join(',') + '},"secrets":' + JSON.stringify({ tw: comp.tw || {}, twBot: comp.twBot || {} }) + '}';
+        lastSaveAt = Date.now();
+        if (invoke) await invoke('save_state', { data: txt }); else localStorage.setItem('bl0kz.state', txt);
       } catch (e) { console.error('[bl0kz] Speichern fehlgeschlagen', e); }
       busy = false;
       if (again) { again = false; save(); }
@@ -456,7 +467,7 @@
       for (const k of KEEP) { if (s[k] !== last[k]) { last[k] = s[k]; changed = true; } }
       if (changed && !timer) timer = setTimeout(save, 800);
     });
-    window.addEventListener('beforeunload', () => { if (timer) { clearTimeout(timer); save(); } });
+    window.addEventListener('beforeunload', () => { if (timer) { clearTimeout(timer); lastSaveAt = 0; save(); } });
     window.bl0kz = { comp: comp, save: save };
     // Läuft die Oberfläche auf der Grafikkarte oder nur in Software?
     try {

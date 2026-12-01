@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 32 – 01.12.2026
+- Leistung: Speichern schreibt höchstens alle 4 Sekunden auf die Platte und wandelt nur geänderte Teile neu um – vorher wurde bei jeder Variablen-Änderung alles (inklusive aller Bilder und Statistiken) neu gespeichert
+- Leistung: Decks im Netzwerk (Handy, Tablet, OBS-Dock) bekommen die fertige Ansicht wiederverwendet, solange sich nichts geändert hat, statt sie zweimal pro Sekunde neu zu bauen
+- Block-Editor: rot markierte Felder (fehlende Quelle/Datei) pulsieren nur noch 3-mal und bleiben dann rot umrandet, statt endlos zu blinken
+
 ## Build 31 – 01.12.2026
 - Leistung: Während des Streams wurde die ganze App jede Sekunde neu gezeichnet (Performance-Messung) – jetzt nur noch, wenn OBS-Performance offen ist
 - Leistung: Stummschalten in OBS lädt nicht mehr alle Szenen neu; die Filter aller Quellen werden nur noch gezählt, wenn OBS-Performance offen ist (vorher hunderte Anfragen an OBS)

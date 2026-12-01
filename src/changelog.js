@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 32,
+  "title": "Build 32",
+  "date": "01.12.2026",
+  "items": [
+   "Leistung: Speichern schreibt höchstens alle 4 Sekunden auf die Platte und wandelt nur geänderte Teile neu um – vorher wurde bei jeder Variablen-Änderung alles (inklusive aller Bilder und Statistiken) neu gespeichert",
+   "Leistung: Decks im Netzwerk (Handy, Tablet, OBS-Dock) bekommen die fertige Ansicht wiederverwendet, solange sich nichts geändert hat, statt sie zweimal pro Sekunde neu zu bauen",
+   "Block-Editor: rot markierte Felder (fehlende Quelle/Datei) pulsieren nur noch 3-mal und bleiben dann rot umrandet, statt endlos zu blinken"
+  ]
+ },
+ {
   "build": 31,
   "title": "Build 31",
   "date": "01.12.2026",
