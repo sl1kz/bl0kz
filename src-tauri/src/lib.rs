@@ -166,6 +166,19 @@ fn app_paths(app: tauri::AppHandle) -> Result<PathsOut, String> {
     })
 }
 
+/// Gespeicherte Performance-Session löschen (nur .json-Dateien im Ordner OBS-Performance)
+#[tauri::command]
+fn perf_delete(app: tauri::AppHandle, path: String) -> Result<(), String> {
+    let dir = app_paths_inner(&app)?.root.join("OBS-Performance");
+    let p = PathBuf::from(fix_path(&path));
+    let ok_dir = p.parent().map(|d| d == dir.as_path()).unwrap_or(false);
+    let ok_ext = p.extension().map(|x| x.eq_ignore_ascii_case("json")).unwrap_or(false);
+    let name_ok = p.file_name().map(|n| n != "sessions.json").unwrap_or(false);
+    if !ok_dir || !ok_ext || !name_ok { return Err("Nur Sessions im Ordner OBS-Performance können gelöscht werden".into()); }
+    if p.is_file() { fs::remove_file(&p).map_err(|e| e.to_string())?; }
+    Ok(())
+}
+
 /// Ordner im Explorer / Dateimanager öffnen
 #[tauri::command]
 fn open_folder(path: String) -> Result<(), String> {
@@ -2041,6 +2054,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             app_version,
+            perf_delete,
             local_http,
             fs_stat,
             import_write,

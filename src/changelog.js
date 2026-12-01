@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 35,
+  "title": "Build 35",
+  "date": "01.12.2026",
+  "items": [
+   "OBS-Performance: Die Live-Werte aktualisieren sich jetzt einzeln, ohne dass die ganze Seite neu berechnet wird – das kurze Stocken jede Sekunde ist weg",
+   "OBS-Performance: Klick auf einen Live-Wert (z. B. CPU) öffnet eine große Ansicht mit Achsen, Uhrzeiten und Aktuell/Minimum/Durchschnitt/Maximum; oben lässt sich zwischen allen Werten umschalten",
+   "OBS-Performance: In der großen Ansicht sind ausgeführte Buttons, Szenenwechsel und Stream-Start/-Ende als Markierungen eingezeichnet, darunter steht die Liste der Ereignisse mit dem Wert davor und dem Höchstwert in den 8 Sekunden danach; rote Bereiche zeigen, wo ein Wert kritisch war",
+   "OBS-Performance: „Einfrieren“ hält die Ansicht an (es wird im Hintergrund weiter aufgezeichnet); ziehen blättert zurück, Mausrad zoomt, Klick auf ein Ereignis springt dorthin, „Live weiter“ geht zurück zu jetzt. Zeitraum 1 Min bis 1 Std oder ganze Session",
+   "OBS-Performance: Sessions werden als Datei im Ordner „OBS-Performance“ neben bl0kz gespeichert (während der Session jede Minute, damit nach einem Absturz nichts fehlt) und bleiben nach einem Neustart erhalten; „Kurven“ öffnet eine gespeicherte Session in der großen Ansicht, „Ordner“ öffnet den Ordner, ✕ löscht die Datei",
+   "OBS-Performance: Die letzte Stunde Live-Werte bleibt im Speicher (vorher 10 Minuten)"
+  ]
+ },
+ {
   "build": 34,
   "title": "Build 34",
   "date": "01.12.2026",
