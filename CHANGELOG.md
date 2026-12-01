@@ -3,6 +3,15 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 36 – 01.12.2026
+- OBS-Performance: Buttons sind jetzt lila markiert; was ein Button in OBS ändert, steht als eigenes Ereignis darunter – Szene blau, Quelle grün, Filter pink (wie die Felder in den Blöcken)
+- OBS-Performance: Jedes Ereignis zeigt, in welchem Button und in welchem Block es passiert ist (z. B. „in „Magische Miesmuschel“ · Block 4“); der Pfeil ↗ springt direkt zum Block bzw. Button
+- OBS-Performance: Ereignis-Arten (Buttons, Szenen, Quellen, Filter, Stream, Andere) lassen sich per Klick ein- und ausblenden
+- OBS-Performance: neue Auswahl „Anzeige“ – jede Sekunde, alle 2, 5 oder 10 Sekunden; aufgezeichnet wird trotzdem immer jede Sekunde
+- Event Log: Ab 1000 Einträgen zeigt der Zähler „1000+“; im geöffneten Log steht, wie viele Einträge es seit dem Start insgesamt gab, mit Knopf zum Log-Ordner
+- Event Log: Ist das Log zu, zeichnet bl0kz für neue Einträge nichts mehr neu (nur der Zähler ändert sich) – das bremst die App beim Streamen nicht mehr aus
+- Event Log: Geöffnet werden zuerst nur die neuesten 150 Einträge gezeigt („Weitere anzeigen“ lädt mehr nach); sehr lange Details werden im Fenster gekürzt, in der Log-Datei stehen sie vollständig
+
 ## Build 35 – 01.12.2026
 - OBS-Performance: Die Live-Werte aktualisieren sich jetzt einzeln, ohne dass die ganze Seite neu berechnet wird – das kurze Stocken jede Sekunde ist weg
 - OBS-Performance: Klick auf einen Live-Wert (z. B. CPU) öffnet eine große Ansicht mit Achsen, Uhrzeiten und Aktuell/Minimum/Durchschnitt/Maximum; oben lässt sich zwischen allen Werten umschalten
