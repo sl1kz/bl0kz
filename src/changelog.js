@@ -1,6 +1,23 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 34,
+  "title": "Build 34",
+  "date": "01.12.2026",
+  "items": [
+   "Paket importieren: neue Pakete (ZIP aus Build 33) lassen sich einspielen – Datei über „Paket-Datei wählen …“ öffnen, Übersicht zeigt Decks, OBS-Szenen, Dateien, Plugins, Schriften und Hinweise",
+   "Paket importieren: Decks mit gleicher Deck-ID (oder gleichem Namen) werden erkannt – Buttons ins vorhandene Deck einfügen (Raster wächst bei Bedarf), Deck ersetzen, als neues Deck anlegen oder überspringen",
+   "Paket importieren: Dateien landen in Importe\\Decks\\<Deck-ID> (bei einem einzelnen Button in einem Unterordner mit der Button-ID); alle Pfade in Blöcken und OBS-Quellen werden darauf umgestellt, auch Pfade mit Variablen und Pfade in JSON-Feldern",
+   "Paket importieren: Der eigene OBS-Ordner wird geprüft (oder man wählt einen anderen); alle Pfade aus dem OBS-Ordner des Absenders – Shader, LUTs und alle anderen Filter- und Quellen-Einstellungen mit Dateipfaden – werden auf den eigenen Ordner umgestellt, wie beim OBS-Import",
+   "Paket importieren: Plugins aus dem Paket werden in den OBS-Ordner installiert, Schriften werden installiert; Filter neuer Plugins kann man nach einem OBS-Neustart über „Nachholen“ anlegen",
+   "Paket importieren: Szenen und Quellen, die es schon gibt – Warnung mit Vorschlag, sie mit Präfix (Standard „Import_“) anzulegen",
+   "Paket importieren: „Nur Deck und Buttons“-Pakete prüfen fehlende Dateien; man kann einen Ordner wählen, in dem sie gesucht werden",
+   "Paket importieren: fehlende Extensions erscheinen als Platzhalter unter Extensions („Fehlt noch“); Browserquellen und Geräte werden als Hinweis angezeigt",
+   "Paket importieren: vorher automatische Sicherung (Backups, „vor-Import“); danach schließt das Fenster und unten erscheint eine Leiste „Prüfen · Nachholen · Ordner · Rückgängig“ – Rückgängig entfernt die angelegten Szenen/Quellen in OBS und stellt Decks und Commands wieder her",
+   "Paket exportieren: Im Schritt „OBS-Szenen“ waren die gelben Vorschläge falsch verschachtelt, dadurch konnten die folgenden Schritte verrutschen – behoben"
+  ]
+ },
+ {
   "build": 33,
   "title": "Build 33",
   "date": "01.12.2026",

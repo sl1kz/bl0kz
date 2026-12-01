@@ -52,23 +52,13 @@ Erst angehen, wenn klar ist, wie OBS Plugins künftig handhabt.
 - Mit echtem OBS testen: Export mit/ohne Programm, Import in eigenen Ordner, Import in „mein OBS“, Schriften-Installation, Plugins im neuen Aufbau (ProgramData).
 - Bekannt: Plugins im neuen Aufbau werden beim Import in den alten Aufbau des OBS-Ordners gelegt; Zusatz-DLLs mancher Plugins (z. B. onnxruntime) kommen nur mit, wenn das OBS-Programm mit eingepackt ist.
 
-## Komplett-Export von Decks, Buttons und OBS-Szenen
-Export ist seit Build 33 neu (ZIP, Auswahl mehrerer Decks/Buttons, nur essentielle Szenen, Variablen-Pfade, Plugins, Schriften, Extension-Steckbrief).
-Als Nächstes – Import (Build 34): OBS-Ordner prüfen/wählen und Pfade (auch Shaderfilter) darauf umstellen; Deck-ID → Buttons ins vorhandene Deck, Dateien nach Importe\\Decks\\<Deck-ID>\\<Button-ID>\\; „Nur Deck und Buttons“: fehlende Dateien → einen Ordner wählen und Pfade umstellen; Extensions fehlen → Platzhalter unter Extensions mit Link zur Seite; Browserquellen-Hinweis; Namenskonflikte → Warnung + Vorschlag mit Präfix; Plugins aus dem Paket installieren (Versionsvergleich); Schriften installieren; Sicherung vorher + Leiste „Prüfen · Rückgängig“ nach dem Import und Eintrag in Backups; Versionsnummer für Updates; Prüfliste nach dem Import.
-Erster Test-Stand in Build 23 (Deck-Menü › „Als Paket exportieren …“, „+ › Deck oder Paket importieren …“). Kevin probiert es aus – gefällt es nicht, Build 23 wieder entfernen (git revert).
-Noch offen: Plugins werden nur als Name/Version geprüft, nicht aus dem Paket installiert; Gruppen werden als verschachtelte Szene angelegt (OBS erlaubt kein Anlegen von Gruppen von außen); Schriftarten-Prüfung; Auswahl pro Deck merken; Command-Gruppen als Paket.
-Ziel: ein Deck (oder einzelne Buttons) samt OBS-Szene und allen Dateien in eine Datei packen, die bei jemand anderem sofort funktioniert.
-- Zwei Arten, gleich aufgebaut wie der OBS-Export/-Import (mit Verschlüsselung für einen bestimmten Freund): „Nur Deck/Buttons (JSON)“ oder „Komplett“.
-- Einsammeln: Szene über OBS-WebSocket (Quellen, Einstellungen, Filter, Position/Größe, verschachtelte Szenen, Gruppen) plus Deck/Buttons mit allen Blöcken.
-- Dateien: alle Pfade aus OBS-Quellen UND aus Blöcken (z. B. „Quelle/Datei ändern“, Sounds, Text, INI, Videos, Bilder) mitnehmen.
-  Dynamisch: Pfade an der Feldart erkennen (Datei/Ordner-Felder, auch in Extensions) und zusätzlich alle Werte prüfen, die wie ein vorhandener Dateipfad aussehen – so kommen neue Blöcke automatisch mit.
-- Ordner beim Import: `Importe/Decks/<Name>/` mit `obs`, `buttons`, `decks`, `sounds`, `files`, `graphics`, `videos`, `misc`; alle Pfade werden auf diesen Ort umgeschrieben.
-- Namensprüfung: Deck/Buttons/Szene schon vorhanden → überschreiben, unter anderem Namen speichern oder überspringen. Beim Überschreiben eines Decks nur neue Buttons ergänzen und das Raster bei Bedarf vergrößern.
-- OBS-Plugins mit exportieren: beim Import prüfen, ob das Plugin schon da ist, Version anzeigen (vorhanden vs. im Paket), einzeln weglassen können. Achtung: Plugin-Dateien sind je Betriebssystem verschieden – bei anderem System die passende Version herunterladen (wie in OBS Performance).
-- Gerätequellen (Kamera, Mikrofon, Capture-Karte): als Platzhalter anlegen; betroffene Felder in Blöcken rot umrandet und pulsierend, bis man das Gerät einmal auswählt.
-- Schriftarten von Textquellen: fehlende beim Import auflisten.
-- Welche Szenen mitkommen: (1) automatisch alles, was in der gewählten Szene steckt – verschachtelte Szenen, Gruppen, Quellen, die in Filtern/Plugins per Name verwiesen werden (Move, Source Clone, Masken …), immer weiter in die Tiefe; (2) alles, was die Buttons/Blöcke benutzen (Szene wechseln, Quelle ein/aus, Filter …); (3) Namensregel „alle Szenen, die mit DC_ beginnen“; (4) Auswahlliste mit Häkchen, die zeigt, warum eine Szene drin ist, plus Übersicht (Anzahl Szenen, Quellen, Filter, Dateien) vor dem Export. Auswahl je Export merken.
-- Quellen, die es beim Empfänger schon gibt (gleicher Name, in OBS sind Quellen szenenübergreifend): vorhandene benutzen oder umbenennen.
+## Deck-/Button-Pakete
+Export (Build 33) und Import (Build 34) sind neu.
+- Mit echtem OBS testen: Paket exportieren → bei einem Freund/zweiten PC importieren (Pfade, Shader, Plugins, Schriften, Leiste „Nachholen“ nach OBS-Neustart, Rückgängig).
+- Gruppen werden als verschachtelte Szene angelegt (OBS erlaubt kein Anlegen von Gruppen von außen).
+- Gerätequellen (Kamera, Mikrofon): betroffene Felder in Blöcken rot umrandet und pulsierend, bis man das Gerät einmal auswählt.
+- Extension-Marktplatz: Platzhalter „Zur Seite“ zeigt bis dahin nur einen Hinweis.
+- Auswahl pro Deck merken; Versionsnummer für Paket-Updates.
 
 ## Counter pro Twitch-Kategorie (später)
 - Gespeicherte Variable, z. B. `deathcounter`, mit einem Eintrag pro Twitch-Kategorie: „Grand Theft Auto VI“ → `deathcounter.grandtheftautovi` (klein, ohne Leer- und Sonderzeichen, „é“ → „e“).
