@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 25 – 01.12.2026
+- OBS-Plugins: bei Plugins mit mehreren Windows-ZIPs (z. B. Move, Source Copy) wird jetzt die normale ZIP genommen statt der „programdata“-Variante, die für einen anderen Ordner gedacht ist
+- OBS-Plugins: passt die gewünschte Version nicht, werden ältere Releases nach einer passenden ZIP durchsucht; GitHub wird pro Plugin nur noch einmal in 20 Minuten gefragt (schont das Limit von 60 Abfragen pro Stunde)
+- OBS-Import: wenn keine ZIP gefunden wird, steht im Log (Debug) genau, was GitHub geliefert hat
+
 ## Build 24 – 30.11.2026
 - Start: bl0kz blieb blau und leer, sobald eine Extension mit eigenem Code installiert war (Fehler aus Build 22) – behoben
 - Start: falls die Oberfläche doch einmal nicht starten kann, erscheint jetzt eine Fehlermeldung statt eines leeren Fensters

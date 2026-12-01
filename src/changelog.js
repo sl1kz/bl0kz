@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 25,
+  "title": "Build 25",
+  "date": "01.12.2026",
+  "items": [
+   "OBS-Plugins: bei Plugins mit mehreren Windows-ZIPs (z. B. Move, Source Copy) wird jetzt die normale ZIP genommen statt der „programdata“-Variante, die für einen anderen Ordner gedacht ist",
+   "OBS-Plugins: passt die gewünschte Version nicht, werden ältere Releases nach einer passenden ZIP durchsucht; GitHub wird pro Plugin nur noch einmal in 20 Minuten gefragt (schont das Limit von 60 Abfragen pro Stunde)",
+   "OBS-Import: wenn keine ZIP gefunden wird, steht im Log (Debug) genau, was GitHub geliefert hat"
+  ]
+ },
+ {
   "build": 24,
   "title": "Build 24",
   "date": "30.11.2026",
