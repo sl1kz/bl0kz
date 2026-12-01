@@ -17,3 +17,4 @@ Thumbs.db
 *.key
 *.pem
 dist-ext/
+src/streamdeck/

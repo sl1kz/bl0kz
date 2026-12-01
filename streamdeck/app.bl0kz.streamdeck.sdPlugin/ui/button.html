@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><link rel="stylesheet" href="pi.css"></head><body>
+<div id="status" class="status"><span class="dot"></span><span class="stxt">Verbinde mit bl0kz …</span><span style="flex:1"></span><button type="button" onclick="piLoad()">Neu laden</button></div>
+<div class="row"><label for="btn">Button</label><div class="ctl"><select id="btn"></select></div></div>
+<div id="holdHint" class="hint hidden">Dieser Button läuft in bl0kz, solange er gehalten wird – genauso auf dem Stream Deck. „Lang drücken“ ist dafür aus.</div>
+<div class="row"><label for="show">Auf der Taste</label><div class="ctl"><select id="show"><option value="name">Name des Buttons</option><option value="var">Wert einer Variable</option><option value="none">Nichts (eigener Titel)</option></select></div></div>
+<div id="varBox" class="hidden">
+<div class="row"><label for="vsrc">Variablen von</label><div class="ctl"><select id="vsrc"></select></div></div>
+<div class="row"><label for="vname">Variable</label><div class="ctl"><select id="vname"></select></div></div>
+<div class="row"><label for="prefix">Text davor</label><div class="ctl"><input type="text" id="prefix" placeholder="z. B. Tode: "></div></div>
+<div class="row"><label for="suffix">Text danach</label><div class="ctl"><input type="text" id="suffix" placeholder="z. B.  ☠"></div></div>
+</div>
+<div class="sep"></div>
+<div id="longBox">
+<div class="row"><label for="long">Lang drücken</label><div class="ctl"><select id="long"><option value="none">Nichts – sofort auslösen</option><option value="other">Anderen Button auslösen</option></select></div></div>
+<div id="longOther" class="hidden">
+<div class="row"><label for="btn2">Button (lang)</label><div class="ctl"><select id="btn2"></select></div></div>
+<div class="row"><label for="longMs">Ab (ms)</label><div class="ctl"><input type="number" id="longMs" min="250" step="50" placeholder="500"></div></div>
+<div class="hint">Kurz drücken löst den oberen Button aus, sobald du loslässt – lang drücken den zweiten.</div>
+</div></div>
+<script src="pi.js"></script>
+<script>
+const isKey = (b) => !b.knob;
+function draw() { const s = PI.s; const b = findBtn(s.btn); const hold = !!(b && b.hold);
+  $('holdHint').classList.toggle('hidden', !hold); $('longBox').classList.toggle('hidden', hold);
+  $('show').value = s.show || 'name'; $('varBox').classList.toggle('hidden', (s.show || 'name') !== 'var');
+  $('long').value = s.long || 'none'; $('longOther').classList.toggle('hidden', (s.long || 'none') !== 'other');
+  $('prefix').value = s.prefix || ''; $('suffix').value = s.suffix || ''; $('longMs').value = s.longMs || '';
+  if (PI.list) { fillButtons($('btn'), PI.list, s.btn || '', isKey); fillButtons($('btn2'), PI.list, s.btn2 || '', isKey); fillVarSources($('vsrc'), PI.list, s.vsrc || 'global'); }
+  const vs = s.vsrc || 'global'; if (PI.vars[vs]) fillVars($('vname'), PI.vars[vs], s.vname || ''); else if ((s.show || 'name') === 'var' && PI.list) piVars(vs);
+}
+PI.onSettings = draw; PI.onList = draw; PI.onVars = (b) => { if (b === (PI.s.vsrc || 'global')) fillVars($('vname'), PI.vars[b], PI.s.vname || ''); };
+$('btn').onchange = (e) => { save({ btn: e.target.value }); draw(); };
+$('btn2').onchange = (e) => save({ btn2: e.target.value });
+$('show').onchange = (e) => { save({ show: e.target.value }); draw(); };
+$('vsrc').onchange = (e) => { save({ vsrc: e.target.value, vname: '' }); piVars(e.target.value); draw(); };
+$('vname').onchange = (e) => save({ vname: e.target.value });
+$('prefix').oninput = (e) => save({ prefix: e.target.value });
+$('suffix').oninput = (e) => save({ suffix: e.target.value });
+$('long').onchange = (e) => { save({ long: e.target.value }); draw(); };
+$('longMs').oninput = (e) => save({ longMs: e.target.value });
+</script>
+</body></html>

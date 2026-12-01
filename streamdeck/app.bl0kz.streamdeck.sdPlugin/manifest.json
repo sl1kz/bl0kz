@@ -1,0 +1,70 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "bl0kz",
+  "Version": "1.0.0.0",
+  "Author": "sl1kz",
+  "Description": "Buttons, Variablen und Drehregler aus bl0kz auf dem Stream Deck",
+  "UUID": "app.bl0kz.streamdeck",
+  "Icon": "imgs/plugin",
+  "Category": "bl0kz",
+  "CategoryIcon": "imgs/category",
+  "URL": "https://github.com/sl1kz/bl0kz",
+  "CodePath": "bin/plugin.js",
+  "Nodejs": {
+    "Version": "20",
+    "Debug": "disabled"
+  },
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "6.5"
+  },
+  "OS": [
+    { "Platform": "windows", "MinimumVersion": "10" },
+    { "Platform": "mac", "MinimumVersion": "12" }
+  ],
+  "Actions": [
+    {
+      "UUID": "app.bl0kz.streamdeck.button",
+      "Name": "bl0kz-Button",
+      "Tooltip": "Löst einen bl0kz-Button aus (kurz oder lang drücken)",
+      "Icon": "imgs/action-button",
+      "PropertyInspectorPath": "ui/button.html",
+      "Controllers": ["Keypad"],
+      "States": [
+        { "Image": "imgs/key-button", "TitleAlignment": "bottom", "FontSize": 12 }
+      ]
+    },
+    {
+      "UUID": "app.bl0kz.streamdeck.variable",
+      "Name": "bl0kz-Variable",
+      "Tooltip": "Zeigt den Wert einer bl0kz-Variable live an, z. B. „Tode: 42“",
+      "Icon": "imgs/action-variable",
+      "PropertyInspectorPath": "ui/variable.html",
+      "Controllers": ["Keypad"],
+      "States": [
+        { "Image": "imgs/key-variable", "TitleAlignment": "middle", "FontSize": 14 }
+      ]
+    },
+    {
+      "UUID": "app.bl0kz.streamdeck.knob",
+      "Name": "bl0kz-Drehregler",
+      "Tooltip": "Steuert einen bl0kz-Drehregler (Stream Deck +)",
+      "Icon": "imgs/action-knob",
+      "PropertyInspectorPath": "ui/knob.html",
+      "Controllers": ["Encoder"],
+      "Encoder": {
+        "layout": "$B1",
+        "Icon": "imgs/action-knob",
+        "TriggerDescription": {
+          "Rotate": "Wert ändern",
+          "Push": "Drücken (wie in bl0kz)",
+          "Touch": "Drücken (wie in bl0kz)",
+          "LongTouch": "Zurück auf den Startwert"
+        }
+      },
+      "States": [
+        { "Image": "imgs/key-knob" }
+      ]
+    }
+  ]
+}

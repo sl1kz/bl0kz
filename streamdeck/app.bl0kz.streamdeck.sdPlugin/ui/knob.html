@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><link rel="stylesheet" href="pi.css"></head><body>
+<div id="status" class="status"><span class="dot"></span><span class="stxt">Verbinde mit bl0kz …</span><span style="flex:1"></span><button type="button" onclick="piLoad()">Neu laden</button></div>
+<div class="row"><label for="btn">Drehregler</label><div class="ctl"><select id="btn"></select></div></div>
+<div class="hint">Zur Auswahl stehen die Drehregler aus deinen bl0kz-Decks. Was gesteuert wird (Lautstärke, Filter, Variable …), stellst du in bl0kz am Regler ein.</div>
+<div class="row"><label for="mult">Schritte</label><div class="ctl"><select id="mult"><option value="1">wie in bl0kz (1×)</option><option value="2">2× so schnell</option><option value="5">5× so schnell</option><option value="10">10× so schnell</option></select></div></div>
+<div class="sep"></div>
+<div class="hint" style="margin-left:0">Drehen: Wert ändern · Drücken oder Tippen: wie Klick in bl0kz (z. B. stumm) · lang drücken oder lang tippen: zurück auf den Startwert</div>
+<script src="pi.js"></script>
+<script>
+function draw() { const s = PI.s; $('mult').value = String(s.mult || 1); if (PI.list) fillButtons($('btn'), PI.list, s.btn || '', (b) => !!b.knob, '– Drehregler wählen –'); }
+PI.onSettings = draw; PI.onList = draw;
+$('btn').onchange = (e) => save({ btn: e.target.value });
+$('mult').onchange = (e) => save({ mult: Number(e.target.value) || 1 });
+</script>
+</body></html>

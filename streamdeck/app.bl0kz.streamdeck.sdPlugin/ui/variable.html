@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><link rel="stylesheet" href="pi.css"></head><body>
+<div id="status" class="status"><span class="dot"></span><span class="stxt">Verbinde mit bl0kz …</span><span style="flex:1"></span><button type="button" onclick="piLoad()">Neu laden</button></div>
+<div class="row"><label for="vsrc">Variablen von</label><div class="ctl"><select id="vsrc"></select></div></div>
+<div class="row"><label for="vname">Variable</label><div class="ctl"><select id="vname"></select></div></div>
+<div class="hint">Angezeigt werden Variablen, die bestehen bleiben (Button- und globale Variablen). Lokale Variablen gibt es nur, während ein Button läuft.</div>
+<div class="row"><label for="prefix">Text davor</label><div class="ctl"><input type="text" id="prefix" placeholder="z. B. Tode: "></div></div>
+<div class="row"><label for="suffix">Text danach</label><div class="ctl"><input type="text" id="suffix" placeholder="z. B.  ☠"></div></div>
+<div class="row"><label for="empty">Wenn leer</label><div class="ctl"><input type="text" id="empty" placeholder="–"></div></div>
+<div class="row"><label>Vorschau</label><div class="ctl"><span id="pv" class="preview" style="margin:0">–</span></div></div>
+<div class="row"><label for="color">Hintergrund</label><div class="ctl"><input type="color" id="color" value="#1a1335"><button type="button" id="colorReset">Standard</button></div></div>
+<div class="sep"></div>
+<div class="row"><label for="btn">Beim Drücken</label><div class="ctl"><select id="btn"></select></div></div>
+<div class="hint">Optional: Die Taste löst beim Drücken einen Button aus, z. B. „Tod +1“.</div>
+<script src="pi.js"></script>
+<script>
+function pv() { const s = PI.s; const v = ((PI.vars[s.vsrc || 'global'] || []).find((x) => x.name === s.vname) || {}).value; $('pv').textContent = (s.prefix || '') + (v == null || v === '' ? (s.empty || '–') : v) + (s.suffix || ''); }
+function draw() { const s = PI.s; $('prefix').value = s.prefix || ''; $('suffix').value = s.suffix || ''; $('empty').value = s.empty || ''; $('color').value = s.color || '#1a1335';
+  if (PI.list) { fillVarSources($('vsrc'), PI.list, s.vsrc || 'global'); fillButtons($('btn'), PI.list, s.btn || '', (b) => !b.knob, '– nichts auslösen –'); }
+  const vs = s.vsrc || 'global'; if (PI.vars[vs]) fillVars($('vname'), PI.vars[vs], s.vname || ''); else if (PI.list) piVars(vs); pv(); }
+PI.onSettings = draw; PI.onList = draw; PI.onVars = (b) => { if (b === (PI.s.vsrc || 'global')) { fillVars($('vname'), PI.vars[b], PI.s.vname || ''); pv(); } };
+$('vsrc').onchange = (e) => { save({ vsrc: e.target.value, vname: '' }); piVars(e.target.value); draw(); };
+$('vname').onchange = (e) => { save({ vname: e.target.value }); pv(); };
+$('prefix').oninput = (e) => { save({ prefix: e.target.value }); pv(); };
+$('suffix').oninput = (e) => { save({ suffix: e.target.value }); pv(); };
+$('empty').oninput = (e) => { save({ empty: e.target.value }); pv(); };
+$('color').oninput = (e) => save({ color: e.target.value });
+$('colorReset').onclick = () => { save({ color: '' }); draw(); };
+$('btn').onchange = (e) => save({ btn: e.target.value });
+</script>
+</body></html>

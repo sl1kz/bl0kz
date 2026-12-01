@@ -232,6 +232,77 @@
     };
   }
 
+  // ---- Stream Deck: lokale Schnittstelle für das bl0kz-Plugin (nur dieser PC)
+  function sdApi(comp) {
+    if (!invoke || !T.event) return { sync() {} };
+    const PORT = 47815;
+    let key = ''; try { key = localStorage.getItem('bl0kz.sdkey') || ''; } catch (e) {}
+    if (!key) { const a = '23456789abcdefghjkmnpqrstuvwxyz'; const r = new Uint32Array(24); crypto.getRandomValues(r); r.forEach((x) => { key += a[x % a.length]; }); try { localStorage.setItem('bl0kz.sdkey', key); } catch (e) {} }
+    let running = 0; let busy = false;
+    const allBtns = () => { const out = []; (comp.state.decks || []).forEach((d) => (d.slots || []).forEach((b) => { if (b && b.opts && b.opts.btnId) out.push({ b: b, d: d }); })); return out; };
+    const byId = (id) => { const L = allBtns(); const k = String(id || '').toLowerCase(); return L.find((x) => String(x.b.opts.btnId).toLowerCase() === k) || null; };
+    const str = (v) => (v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v));
+    const varsOf = (src) => {
+      if (!src || src === 'global') return (comp.state.vars || []).map((v) => ({ name: v.name, value: str(v.value) }));
+      const hit = byId(src); const k = hit ? String(hit.b.opts.btnId) : String(src);
+      const o = Object.assign({}, (comp.state.pvars || {})[k] || {}, (comp.btnVars || {})[k] || {});
+      return Object.keys(o).filter((n) => n.indexOf('__') !== 0).sort().map((n) => ({ name: n, value: str(o[n]) }));
+    };
+    const knobW = {};
+    T.event.listen('sd-req', (ev) => {
+      const p = ev.payload || {};
+      const reply = (o) => invoke('net_reply', { id: p.id, body: JSON.stringify(o) }).catch(() => {});
+      comp._sdSeen = Date.now();
+      try {
+        const body = p.body ? JSON.parse(p.body) : {};
+        if (p.path === '/api/list') {
+          reply({ decks: (comp.state.decks || []).map((d) => ({ name: d.name, buttons: (d.slots || []).filter((b) => b && b.opts && b.opts.btnId).map((b) => ({ id: String(b.opts.btnId), label: b.label || '', color: b.color || '', knob: b.kind === 'knob', hold: (b.opts || {}).press === 'long' })) })) });
+          return;
+        }
+        if (p.path === '/api/vars') { const q = new URLSearchParams((p.url || '').split('?')[1] || ''); reply({ vars: varsOf(q.get('b') || 'global') }); return; }
+        if (p.path === '/api/watch') {
+          const out = {}; const rings = comp.state.rings || {};
+          (body.items || []).slice(0, 300).forEach((it) => {
+            if (it.t === 'btn' || it.t === 'knob') { const h = byId(it.id); if (!h) return; const b = h.b;
+              if (it.t === 'btn') out['btn:' + it.id] = { label: b.label || '', color: b.color || '', running: !!rings[b.id], off: b.active === false || h.d.active === false, hold: (b.opts || {}).press === 'long' };
+              else { const k = comp.knobCfg(b); const v = comp.knobVal(b); out['knob:' + it.id] = { label: b.label || '', value: v, min: k.mn, max: k.mx, text: comp.knobFmt(v) + (k.unit ? ' ' + k.unit : ''), muted: !!(comp.state.knobMuted || {})[b.id], ring: k.ring || '' }; } }
+            if (it.t === 'var') { const L = varsOf(it.b); const x = L.find((y) => y.name === it.name); out['var:' + it.b + ':' + it.name] = { value: x ? x.value : '' }; }
+          });
+          reply({ items: out }); return;
+        }
+        if (p.path === '/api/act') {
+          const h = byId(body.id); if (!h) { reply({ error: 'Button ' + body.id + ' gibt es nicht' }); return; } const b = h.b;
+          if (b.active === false || h.d.active === false) { reply({ error: '„' + (b.label || body.id) + '“ ist deaktiviert' }); return; }
+          if (body.do === 'press') comp.run(b.id, 'Stream Deck');
+          else if (body.do === 'down') { comp.popStop(b.id); comp.run(b.id, 'Stream Deck · gehalten'); }
+          else if (body.do === 'up') comp.popStop(b.id);
+          else if (body.do === 'turn') { const k = comp.knobCfg(b); const before = comp.knobVal(b); const after = comp.knobSet(b, before + (Number(body.ticks) || 0) * k.st * Math.max(1, Number(body.mult) || 1)); const w = knobW[b.id] || (knobW[b.id] = { d: 0, t: null }); w.d += after - before; clearTimeout(w.t); w.t = setTimeout(() => { const d = w.d; w.d = 0; if (d) comp.knobEnd(b, d, 'turn'); }, 400); }
+          else if (body.do === 'click') comp.knobClick(b);
+          else if (body.do === 'reset') { const k = comp.knobCfg(b); comp.knobSet(b, k.sv); comp.knobEnd(b, 0, 'reset'); }
+          reply({ ok: true }); return;
+        }
+        reply({ error: 'Unbekannt' });
+      } catch (e) { console.error('[bl0kz] Stream Deck', e); reply({ error: String(e && e.message || e) }); }
+    });
+    comp.sdInfo = () => ({ port: running, busy: busy, seen: comp._sdSeen || 0, err: comp._sdErr || '' });
+    comp.sdInstall = async () => {
+      try {
+        const r = await fetch('streamdeck/bl0kz.streamDeckPlugin'); if (!r.ok) throw new Error('nicht gefunden');
+        const u8 = new Uint8Array(await r.arrayBuffer()); let bin = ''; for (let i = 0; i < u8.length; i += 32768) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 32768));
+        await invoke('sd_plugin_open', { base64: btoa(bin) });
+        comp.notify('Stream-Deck-App öffnet sich und fragt, ob das Plugin installiert werden soll');
+      } catch (e) { comp.notify('Plugin konnte nicht geöffnet werden: ' + (e && e.message || e)); }
+    };
+    return {
+      sync() {
+        const on = !(comp.state.tg && comp.state.tg.streamdeck === false);
+        if (busy) return;
+        if (on && !running) { busy = true; invoke('sd_start', { port: PORT, key: key }).then((pt) => { running = pt; busy = false; comp._sdErr = ''; comp.log && comp.log('System', 'Stream-Deck-Schnittstelle an (Port ' + pt + ', nur dieser PC)'); comp.forceUpdate(); }).catch((e) => { busy = false; running = -1; comp._sdErr = String(e); comp.log && comp.log('System', 'Stream-Deck-Schnittstelle: ' + e); comp.forceUpdate(); }); }
+        else if (!on && running) { running = 0; invoke('sd_stop').catch(() => {}); comp.forceUpdate(); }
+      },
+    };
+  }
+
   // ---- Echte Dateizugriffe in der App (statt „Dateien hochladen“ im Browser)
   function native(comp) {
     if (!invoke) return { boot() {} };
@@ -410,6 +481,7 @@
     const nat = native(comp);
     const deck = deckWin(comp);
     const net = netDeck(comp);
+    const sdk = sdApi(comp);
     const rv = comp.renderVals;
     comp.renderVals = function () {
       const v = rv.call(this) || {};
@@ -462,6 +534,7 @@
       pop.sync();
       deck.sync();
       net.sync();
+      sdk.sync();
       const tr = !!(s.tg && s.tg.minimize);
       if (invoke && tr !== trayOn) { trayOn = tr; invoke('set_close_to_tray', { on: tr }).catch(() => {}); }
       let changed = false;

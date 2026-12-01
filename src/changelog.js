@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 38,
+  "title": "Build 38",
+  "date": "02.12.2026",
+  "items": [
+   "Stream Deck: neues bl0kz-Plugin für die Stream-Deck-App (ab Version 6.5) – installieren unter Einstellungen › Decks › Stream Deck › „Installieren“ oder als bl0kz.streamDeckPlugin aus dem Release",
+   "Stream Deck: Aktion „bl0kz-Button“ – Button per Liste wählen (Deck › Name · Button-ID); Taste zeigt Name und Farbe aus bl0kz, einen pinken Rand während der Button läuft und ein Kreuz, wenn er deaktiviert ist; kurz drücken löst aus, lang drücken kann einen zweiten Button auslösen; Buttons, die in bl0kz „gehalten“ werden, laufen auch auf dem Stream Deck nur, solange die Taste gedrückt ist",
+   "Stream Deck: Aktion „bl0kz-Variable“ – zeigt eine Button- oder globale Variable live auf der Taste an, mit Text davor/danach (z. B. „Tode: 42 ☠“), eigener Hintergrundfarbe und optional einem Button beim Drücken; auch die Button-Aktion kann statt des Namens eine Variable zeigen",
+   "Stream Deck: Aktion „bl0kz-Drehregler“ (Stream Deck +) – drehen ändert den Wert (1×, 2×, 5× oder 10× so schnell), drücken/tippen wirkt wie ein Klick in bl0kz, lang drücken setzt auf den Startwert; das Display zeigt Name, Wert und Balken",
+   "Stream Deck: Die Verbindung läuft nur auf diesem PC (nichts geht ins Netzwerk) und koppelt sich von selbst; an- und ausschalten unter Einstellungen › Decks"
+  ]
+ },
+ {
   "build": 37,
   "title": "Build 37",
   "date": "02.12.2026",

@@ -3,7 +3,7 @@ use std::fs;
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU64, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
@@ -1179,6 +1179,117 @@ fn net_stop() {
     NET_STOP.store(true, Ordering::SeqCst);
 }
 
+// ------------------------------------------------------------------ Stream Deck: lokale Schnittstelle (nur dieser PC)
+
+static SD_RUNNING: AtomicBool = AtomicBool::new(false);
+static SD_STOP: AtomicBool = AtomicBool::new(false);
+static SD_PORT: AtomicU16 = AtomicU16::new(0);
+fn sd_key() -> &'static Mutex<String> {
+    static K: OnceLock<Mutex<String>> = OnceLock::new();
+    K.get_or_init(|| Mutex::new(String::new()))
+}
+
+/// Kopplungsdatei, in der das Stream-Deck-Plugin Port und Schlüssel findet
+fn sd_pair_path() -> Option<PathBuf> {
+    if cfg!(windows) {
+        std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("bl0kz").join("streamdeck.json"))
+    } else if cfg!(target_os = "macos") {
+        std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library").join("Application Support").join("bl0kz").join("streamdeck.json"))
+    } else {
+        std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config").join("bl0kz").join("streamdeck.json"))
+    }
+}
+
+fn sd_handle(app: &tauri::AppHandle, mut req: tiny_http::Request) {
+    let url = req.url().to_string();
+    let path = url.splitn(2, '?').next().unwrap_or("/").to_string();
+    let header = |k: &str, v: &str| tiny_http::Header::from_bytes(k.as_bytes(), v.as_bytes()).unwrap();
+    if !path.starts_with("/api/") {
+        let _ = req.respond(tiny_http::Response::from_string("bl0kz – Stream-Deck-Schnittstelle").with_status_code(404));
+        return;
+    }
+    let key = sd_key().lock().map(|k| k.clone()).unwrap_or_default();
+    if key.is_empty() || query_param(&url, "k") != key {
+        let _ = req.respond(tiny_http::Response::from_string("{\"error\":\"Falscher Schlüssel\"}").with_status_code(403).with_header(header("Content-Type", "application/json")));
+        return;
+    }
+    let mut body = String::new();
+    let _ = req.as_reader().take(1_000_000).read_to_string(&mut body);
+    let id = NET_SEQ.fetch_add(1, Ordering::SeqCst);
+    let (tx, rx) = mpsc::channel::<String>();
+    if let Ok(mut m) = net_pending().lock() {
+        m.insert(id, tx);
+    }
+    let _ = app.emit("sd-req", serde_json::json!({ "id": id, "path": path, "url": url, "body": body }));
+    let reply = rx.recv_timeout(Duration::from_secs(4)).unwrap_or_else(|_| "{\"error\":\"bl0kz antwortet nicht\"}".into());
+    if let Ok(mut m) = net_pending().lock() {
+        m.remove(&id);
+    }
+    let _ = req.respond(tiny_http::Response::from_string(reply).with_header(header("Content-Type", "application/json; charset=utf-8")).with_header(header("Cache-Control", "no-store")));
+}
+
+/// Stream-Deck-Schnittstelle starten (nur 127.0.0.1). Gibt den Port zurück und schreibt die Kopplungsdatei.
+#[tauri::command]
+fn sd_start(app: tauri::AppHandle, port: u16, key: String) -> Result<u16, String> {
+    if let Ok(mut k) = sd_key().lock() {
+        *k = key.clone();
+    }
+    let write_pair = |p: u16| {
+        if let Some(f) = sd_pair_path() {
+            if let Some(d) = f.parent() { let _ = fs::create_dir_all(d); }
+            let _ = fs::write(&f, serde_json::json!({ "port": p, "key": key, "app": "bl0kz" }).to_string());
+        }
+    };
+    if SD_RUNNING.load(Ordering::SeqCst) {
+        SD_STOP.store(false, Ordering::SeqCst);
+        let p = SD_PORT.load(Ordering::SeqCst);
+        write_pair(p);
+        return Ok(p);
+    }
+    let mut last = String::new();
+    for p in port..port.saturating_add(10) {
+        match tiny_http::Server::http(("127.0.0.1", p)) {
+            Ok(server) => {
+                let server = Arc::new(server);
+                SD_RUNNING.store(true, Ordering::SeqCst);
+                SD_STOP.store(false, Ordering::SeqCst);
+                SD_PORT.store(p, Ordering::SeqCst);
+                std::thread::spawn(move || {
+                    loop {
+                        if SD_STOP.load(Ordering::SeqCst) { break; }
+                        match server.recv_timeout(Duration::from_millis(500)) {
+                            Ok(Some(req)) => { let a = app.clone(); std::thread::spawn(move || sd_handle(&a, req)); }
+                            Ok(None) => {}
+                            Err(_) => break,
+                        }
+                    }
+                    SD_RUNNING.store(false, Ordering::SeqCst);
+                });
+                write_pair(p);
+                return Ok(p);
+            }
+            Err(e) => { last = e.to_string(); }
+        }
+    }
+    Err(format!("Kein freier Port ab {port}: {last}"))
+}
+
+#[tauri::command]
+fn sd_stop() {
+    SD_STOP.store(true, Ordering::SeqCst);
+    if let Some(f) = sd_pair_path() { let _ = fs::remove_file(f); }
+}
+
+/// Stream-Deck-Plugin aus der App speichern und mit der Stream-Deck-App öffnen (installiert es)
+#[tauri::command]
+fn sd_plugin_open(base64: String) -> Result<String, String> {
+    let f = std::env::temp_dir().join("bl0kz.streamDeckPlugin");
+    fs::write(&f, b64_decode(&base64)?).map_err(|e| e.to_string())?;
+    let prog = if cfg!(windows) { "explorer" } else if cfg!(target_os = "macos") { "open" } else { return Err("Stream Deck gibt es nur für Windows und macOS".into()); };
+    std::process::Command::new(prog).arg(&f).spawn().map_err(|e| format!("Konnte das Plugin nicht öffnen: {e}"))?;
+    Ok(f.to_string_lossy().to_string())
+}
+
 // ------------------------------------------------------------------ Anmeldung für Extensions (OAuth)
 
 /// Wartet auf die Rückleitung nach einer Anmeldung (z. B. Spotify):
@@ -2069,6 +2180,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             app_version,
             perf_delete,
+            sd_start,
+            sd_stop,
+            sd_plugin_open,
             ext_file_write,
             local_http,
             fs_stat,

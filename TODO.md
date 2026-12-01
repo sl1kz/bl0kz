@@ -69,3 +69,7 @@ Export (Build 33) und Import (Build 34) sind neu.
 - **Linux:** Ordner/Backups/Exporte auf echtem Linux testen; AppImage-Selbstupdate; Autostart; Tray-Hinweis.
 - Release-Tags: Vorschlag `test-011` statt `build-11` (bessere Sortierung auf GitHub) – nur auf Wunsch.
 
+
+## Stream Deck (seit Build 38)
+- Mit echter Stream-Deck-App testen (Windows): Installation per Knopf, Kopplung, Tasten/Variable/Drehregler, Verhalten wenn bl0kz zu ist.
+- Ideen: Command auslösen, Deck wechseln, Doppelt drücken (auf Wunsch).

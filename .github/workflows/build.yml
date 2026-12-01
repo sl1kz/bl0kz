@@ -37,6 +37,9 @@ jobs:
       - name: Abhängigkeiten installieren
         run: npm install
 
+      - name: Stream-Deck-Plugin packen
+        run: node tools/build-sd.js
+
       - name: App bauen
         run: npx tauri build
         env:
@@ -81,6 +84,8 @@ jobs:
             echo ""
             echo "**Extensions:** die \`.bl0k\`-Dateien in bl0kz unter Extensions › Importieren einspielen."
             echo ""
+            echo "**Stream Deck:** in bl0kz unter Einstellungen › Decks › „Plugin installieren“ – oder \`bl0kz.streamDeckPlugin\` herunterladen und doppelklicken."
+            echo ""
             echo "Windows zeigt eine SmartScreen-Warnung, weil die App noch nicht signiert ist: **Weitere Informationen › Trotzdem ausführen**."
             echo ""
             echo "Automatischer Testbuild aus Commit ${{ github.sha }}."
@@ -99,6 +104,7 @@ jobs:
             src-tauri/target/release/bundle/nsis/*.exe
             src-tauri/target/release/bundle/msi/*.msi
             dist-ext/*.bl0k
+            dist-ext/*.streamDeckPlugin
 
   linux:
     name: Linux-Pakete bauen
