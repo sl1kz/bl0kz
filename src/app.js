@@ -435,6 +435,7 @@
       timer = null;
       if (window.__bl0kzNoSave) return; // gerade wird ein Backup wiederhergestellt
       if (busy) { again = true; return; }
+      if (comp.drag) { timer = setTimeout(save, 800); return; } // erst nach dem Ziehen speichern
       busy = true;
       try {
         const st = {}; KEEP.forEach((k) => { if (comp.state[k] !== undefined) st[k] = comp.state[k]; });

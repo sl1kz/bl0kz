@@ -316,10 +316,14 @@
       render: renderNow,
       onRender(f) { listeners.push(f); },
     };
+    let lastDur = 0;
     function schedule() {
       if (scheduled) return; scheduled = true;
       chain++;
-      if (chain > 25) setTimeout(flush, 0); else Promise.resolve().then(flush);
+      // War das letzte Neuzeichnen teuer, kurz sammeln: viele Änderungen kurz hintereinander
+      // (OBS-Ereignisse, Log-Zeilen, Ablauf eines Buttons) ergeben dann nur ein Neuzeichnen.
+      if (lastDur > 40) setTimeout(flush, Math.min(250, Math.round(lastDur)));
+      else if (chain > 25) setTimeout(flush, 0); else Promise.resolve().then(flush);
     }
     function flush() {
       scheduled = false;
@@ -352,7 +356,7 @@
         patchKids(host, vroot.kids, nv.kids, null);
         vroot = nv;
       } finally { rendering = false; }
-      const t2 = performance.now();
+      const t2 = performance.now(); lastDur = t2 - t0;
       if (opts.onSlow && t2 - t0 > 150) { try { opts.onSlow(Math.round(t2 - t0), Math.round(t1 - t0)); } catch (e) {} }
       flushRefs();
       const C = cbs; cbs = [];

@@ -1,6 +1,20 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 31,
+  "title": "Build 31",
+  "date": "01.12.2026",
+  "items": [
+   "Leistung: Während des Streams wurde die ganze App jede Sekunde neu gezeichnet (Performance-Messung) – jetzt nur noch, wenn OBS-Performance offen ist",
+   "Leistung: Stummschalten in OBS lädt nicht mehr alle Szenen neu; die Filter aller Quellen werden nur noch gezählt, wenn OBS-Performance offen ist (vorher hunderte Anfragen an OBS)",
+   "Leistung: Log-Einträge werden gesammelt und nur noch alle paar Sekunden angezeigt (bei offenem Event Log sofort); die Filter-Zähler im Event Log werden nur noch bei offenem Log berechnet – vorher wurde bl0kz mit jedem Eintrag langsamer",
+   "Leistung: Kommen viele Änderungen schnell hintereinander, zeichnet bl0kz sie gesammelt in einem Rutsch; beim Verschieben von Buttons wird erst danach gespeichert",
+   "Logs: Alle Einträge stehen zusätzlich in Textdateien im Ordner Daten\\Logs (eine Datei pro Tag, die letzten 14 Tage)",
+   "Einstellungen › Allgemein: neue Einstellung „Grafikbeschleunigung“ (Automatisch, Immer an, Aus) mit Knopf zum Neustarten",
+   "Deck: Beim Verschieben eines Buttons startet nicht mehr die „Bearbeiten“-Wackel-Animation"
+  ]
+ },
+ {
   "build": 30,
   "title": "Build 30",
   "date": "01.12.2026",

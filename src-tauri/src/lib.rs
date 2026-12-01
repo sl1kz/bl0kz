@@ -71,6 +71,67 @@ fn app_paths_inner(app: &tauri::AppHandle) -> Result<&'static AppPaths, String> 
     Ok(P.get().unwrap())
 }
 
+/// Mögliche Orte der Einstellung „Grafikbeschleunigung“ (gpu.txt) – vor dem Start des Fensters lesbar
+fn gpu_mode_files() -> Vec<PathBuf> {
+    let mut v = Vec::new();
+    if let Some(d) = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.to_path_buf())) {
+        v.push(d.join("Daten").join("gpu.txt"));
+    }
+    #[cfg(windows)]
+    if let Some(a) = std::env::var_os("APPDATA") {
+        v.push(PathBuf::from(a).join("app.bl0kz.desktop").join("gpu.txt"));
+    }
+    v
+}
+fn gpu_mode_read() -> String {
+    for f in gpu_mode_files() {
+        if let Ok(t) = fs::read_to_string(&f) {
+            let t = t.trim().to_lowercase();
+            if !t.is_empty() { return t; }
+        }
+    }
+    "auto".into()
+}
+
+/// Grafikbeschleunigung: "auto", "force" oder "off" (gilt nach Neustart)
+#[tauri::command]
+fn gpu_mode_get() -> String { gpu_mode_read() }
+
+#[tauri::command]
+fn gpu_mode_set(app: tauri::AppHandle, mode: String) -> Result<(), String> {
+    let m = match mode.as_str() { "off" | "force" => mode, _ => "auto".into() };
+    let f = data_dir(&app)?.join("gpu.txt");
+    fs::write(&f, &m).map_err(|e| e.to_string())?;
+    // alte Kopie im anderen Ort entfernen, damit sie nicht gewinnt
+    for g in gpu_mode_files() { if g != f && g.exists() { let _ = fs::remove_file(g); } }
+    Ok(())
+}
+
+#[tauri::command]
+fn app_restart(app: tauri::AppHandle) { app.restart(); }
+
+/// Log-Zeilen an die Tagesdatei in Daten\Logs anhängen (die letzten 14 Tage bleiben)
+#[tauri::command]
+fn log_append(app: tauri::AppHandle, day: String, lines: Vec<String>) -> Result<(), String> {
+    let dir = data_dir(&app)?.join("Logs");
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let day: String = day.chars().filter(|c| c.is_ascii_digit() || *c == '-').collect();
+    let f = dir.join(format!("bl0kz-{day}.log"));
+    let fresh = !f.exists();
+    let mut h = fs::OpenOptions::new().create(true).append(true).open(&f).map_err(|e| e.to_string())?;
+    let mut txt = lines.join("\n");
+    txt.push('\n');
+    h.write_all(txt.as_bytes()).map_err(|e| e.to_string())?;
+    if fresh {
+        if let Ok(rd) = fs::read_dir(&dir) {
+            let mut logs: Vec<PathBuf> = rd.flatten().map(|e| e.path()).filter(|p| p.extension().map(|x| x == "log").unwrap_or(false)).collect();
+            logs.sort();
+            while logs.len() > 14 { let _ = fs::remove_file(logs.remove(0)); }
+        }
+    }
+    Ok(())
+}
+
 /// Ordner, in dem bl0kz seine gespeicherten Einstellungen ablegt.
 fn data_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     Ok(app_paths_inner(app)?.data.clone())
@@ -1912,15 +1973,20 @@ async fn local_http(
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // WebView2: im Hintergrund nicht drosseln (Trigger und Timer laufen sonst verzögert, wenn OBS
-    // oder ein Spiel das Fenster verdeckt) und auf der Grafikkarte rastern. Gilt für alle Fenster gleich.
+    // oder ein Spiel das Fenster verdeckt). Grafikbeschleunigung je nach Einstellung (gpu.txt).
     #[cfg(windows)]
     if std::env::var_os("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS").is_none() {
-        std::env::set_var(
-            "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+        let mut args = String::from(
             "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion \
              --disable-background-timer-throttling --disable-renderer-backgrounding \
-             --disable-backgrounding-occluded-windows --enable-gpu-rasterization",
+             --disable-backgrounding-occluded-windows",
         );
+        match gpu_mode_read().as_str() {
+            "off" => args.push_str(" --disable-gpu --disable-gpu-compositing"),
+            "force" => args.push_str(" --ignore-gpu-blocklist --enable-gpu-rasterization --enable-zero-copy"),
+            _ => args.push_str(" --enable-gpu-rasterization"),
+        }
+        std::env::set_var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", args);
     }
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
@@ -1995,6 +2061,10 @@ pub fn run() {
             fs_list,
             fs_read,
             fs_read_text,
+            gpu_mode_get,
+            gpu_mode_set,
+            app_restart,
+            log_append,
             fs_exists,
             env_appdata,
             set_close_to_tray,
