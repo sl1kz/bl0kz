@@ -54,6 +54,12 @@ Packen: `node tools/build-ext.js <name>` → `dist-ext/<name>.bl0k`
   und Commands auf die Extension umgestellt (der Import-Dialog zeigt, wie viele). Auch bedingt und mit Umbenennen:
   `{ "x.alt": { "to": "x.neu", "if": "feld", "rename": { "feld": "neuesFeld" } } }` (nur wenn `feld` nicht leer ist).
 - **Version** (`extension.version`): wird in der Liste angezeigt; beim Import sieht man „Update von vX auf vY“.
+- **Drehregler-Ziele** (`knobs`, optional): `{ "volume": { "name": "Lautstärke", "min": 0, "max": 100, "unit": "%", "step": 2, "mute": true, "desc": "…" } }`.
+  Erscheint im Drehregler unter „Was wird gedreht?“ als „<Extension>: <name>“, solange die Extension an ist.
+  Im Code: `knobs.<key>(op, wert)` mit `op` = `'get'` (aktuellen Wert liefern), `'set'` (Wert setzen) oder `'mute'`
+  (nur mit `"mute": true`; Rückgabe `true`/`false` = jetzt stumm/laut). bl0kz fragt `get` alle paar Sekunden ab;
+  ändert sich der Wert in der App selbst, kann die Extension ihn mit `bl0kz.knobValue('<key>', wert)` sofort melden.
+  `set` kommt bis zu 20× pro Sekunde – zu schnelle Anfragen selbst bündeln (siehe Spotify/YouTube Music).
 - **Einstellungen** (`settings`), werden unter Extensions angezeigt:
   `header`, `info` (`label`, `desc`), `infoDyn` (Zeilen aus `options.<extDyn>()`: `{ header }`, `{ label, desc, tag }` oder
   `{ label, bar: { pct, desc } }`), `text` / `password` / `number`, `toggle`, `select` (`options` oder `extDyn`, `empty`),
@@ -67,7 +73,7 @@ Verfügbar ist nur `bl0kz`:
 
 | Funktion | Zweck |
 |---|---|
-| `bl0kz.register({ start, stop, actions, options, blocks })` | Extension anmelden |
+| `bl0kz.register({ start, stop, actions, options, blocks, knobs })` | Extension anmelden |
 | `await bl0kz.http(url, { method, headers, body, as })` | Anfrage an eine erlaubte Adresse → `{ status, ok, text, json }`; mit `as: 'base64'` → `{ base64, mime, size }` (z. B. Audio) |
 | `await bl0kz.audio.play({ base64, mime }, { volume, device, out, wait, run })` | Audio über bl0kz abspielen (`wait`: `'end'`, `'start'`, `'none'`; `device` leer = Standard aus den Einstellungen) → `{ ms }` |
 | `await bl0kz.audio.wait({ scope, run, timeout })` | warten, bis Audio fertig ist (`scope`: `'run'` = dieser Ablauf, `'last'`, `'all'`) |
@@ -85,6 +91,7 @@ Verfügbar ist nur `bl0kz`:
 | `bl0kz.socket(url, { onOpen, onMessage, onClose, onError })` | WebSocket zu einer erlaubten `wss://`-Adresse oder einem lokalen Port (`ws://127.0.0.1:<port>`) → `{ send(text \| objekt), close(), isOpen() }` |
 | `bl0kz.localAllowed()` | ob Verbindungen zu Programmen auf diesem PC gerade erlaubt sind |
 | `bl0kz.refresh()` | Auswahllisten neu laden |
+| `bl0kz.knobValue(key, wert)` | neuen Wert eines Drehregler-Ziels melden (Anzeige am Regler folgt) |
 
 - `blocks.<name>(werte, ctx)` bekommt alle Feldwerte (Variablen schon eingesetzt); `ctx.run` kennzeichnet den laufenden Ablauf (für `audio`).
   Rückgabe `{ save: … }` landet in der Variable aus dem Feld `save`, `{ vars: { name: wert } }` setzt weitere Variablen.

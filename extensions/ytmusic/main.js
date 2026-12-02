@@ -128,8 +128,21 @@ function info(st) {
   };
 }
 
+// ---------- Drehregler: Lautstärke (nur der letzte Wert wird gesendet)
+const knobVol = { want: null, busy: false, last: 0, sent: null };
+async function knobVolFlush() {
+  if (knobVol.busy || knobVol.want === null) return;
+  const wait = 150 - (Date.now() - knobVol.last);
+  if (wait > 0) { setTimeout(knobVolFlush, wait); return; }
+  const n = knobVol.want; knobVol.want = null; knobVol.busy = true;
+  try { await setVolume(n); } catch (e) { bl0kz.log('Drehregler: ' + e.message); }
+  knobVol.busy = false; knobVol.last = Date.now();
+  if (knobVol.want !== null) knobVolFlush();
+}
+
 function onState(st) {
   state = st; stateAt = Date.now();
+  { const p = (st && st.player) || {}; if (typeof p.volume === 'number') { const vv = Math.round(p.volume); if (vv !== knobVol.sent) { knobVol.sent = vv; bl0kz.knobValue('volume', vv); } } }
   const v = (st && st.video) || {};
   if (v.id && v.metadataFilled !== false && v.id !== lastSong) {
     const first = !lastSong; lastSong = v.id;
@@ -216,6 +229,15 @@ bl0kz.register({
     openSock();
   },
   stop() { stopped = true; closeSock(); },
+
+  knobs: {
+    async volume(op, v) {
+      if (op === 'get') { if (knobVol.want !== null) return knobVol.want; const st = await getState(); return Math.round(((st && st.player) || {}).volume || 0); }
+      if (op === 'set') { knobVol.want = Math.max(0, Math.min(100, Math.round(Number(v) || 0))); knobVolFlush(); return true; }
+      if (op === 'mute') { const st = await getState(); const on = !((st && st.player) || {}).muted; await cmd(on ? 'mute' : 'unmute'); return on; }
+      return null;
+    },
+  },
 
   actions: {
     connect: connect,

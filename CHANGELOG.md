@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 51 – 03.12.2026
+- Decks › Drehregler: Extensions können jetzt eigene Ziele unter „Was wird gedreht?“ anbieten. Ist die Extension aus, verschwindet das Ziel; eingerichtete Regler behalten ihre Einstellung und zeigen einen Hinweis
+- Extensions › Spotify (v1.2.0): Drehregler-Ziel „Spotify: Lautstärke“ – dreht die Spotify-Lautstärke direkt (Premium nötig), lange drücken schaltet stumm und wieder laut. Der Regler holt sich den echten Wert aus Spotify
+- Extensions › YouTube Music (v1.1.0): Drehregler-Ziel „YouTube Music: Lautstärke“ für YouTube Music Desktop, lange drücken schaltet stumm. Ändert man die Lautstärke in der App, folgt der Regler sofort
+
 ## Build 50 – 03.12.2026
 - Popout-Deck › Drehregler: Beim Drehen ruckelt nichts mehr, und der Regler springt nicht mehr hin und her. Fährt man beim Drehen mehrmals hin und her (auch über andere Regler), passen Anzeige und echter Wert jetzt immer zusammen
 - Decks › Drehregler: Kabel zu einem Wave-Link-Regler laufen nicht mehr davon – vorher konnte ein mitgedrehter Regler (z. B. OBS-Quelle 0–100) bei einer kurzen Bewegung schon bei 100 % sein, obwohl der Haupt-Regler kaum gedreht hatte

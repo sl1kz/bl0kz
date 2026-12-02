@@ -9,98 +9,402 @@
     "color": "#ff4e45",
     "bg": "#5a1d1a",
     "emoji": "🎶",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "author": "bl0kz"
   },
   "permissions": {
     "hosts": [],
-    "local": [9863]
+    "local": [
+      9863
+    ]
   },
   "settings": [
-    { "type": "header", "label": "Verbindung" },
-    { "type": "info", "label": "So verbindest du YouTube Music (einmalig)", "desc": "1. „YouTube Music Desktop“ installieren (Button unten) und dort mit deinem Google-Konto anmelden. 2. In YouTube Music Desktop: Einstellungen (Zahnrad) › Integrations › „Companion server“ einschalten und darunter „Enable companion authorization“ einschalten. 3. Hier auf „Verbinden“ klicken. YouTube Music Desktop öffnet ein Fenster mit einem 4-stelligen Code – prüfen, ob er mit dem Code hier übereinstimmt, dann „Allow“ klicken. Danach schaltet YouTube Music Desktop die Freigabe von selbst wieder aus." },
-    { "type": "action", "key": "download", "label": "YouTube Music Desktop", "desc": "Öffnet ytmdesktop.app im Browser (kostenlos, für Windows, Linux und macOS)", "button": "Download-Seite" },
-    { "type": "action", "key": "connect", "label": "Mit YouTube Music verbinden", "desc": "Du hast danach 30 Sekunden Zeit, in YouTube Music Desktop zu bestätigen", "button": "Verbinden", "primary": true },
-    { "type": "action", "key": "disconnect", "label": "Abmelden", "desc": "Vergisst die Verbindung in bl0kz", "button": "Abmelden" },
-    { "type": "infoDyn", "extDyn": "now" },
-    { "type": "header", "label": "Trigger" },
-    { "type": "toggle", "key": "trig", "label": "Trigger „Song gewechselt“", "desc": "Bei jedem neuen Song wird der Trigger „Extension-Trigger“ mit dem Namen „Song gewechselt“ ausgelöst. Variablen: title, artist, album, cover, url, duration", "def": true }
+    {
+      "type": "header",
+      "label": "Verbindung"
+    },
+    {
+      "type": "info",
+      "label": "So verbindest du YouTube Music (einmalig)",
+      "desc": "1. „YouTube Music Desktop“ installieren (Button unten) und dort mit deinem Google-Konto anmelden. 2. In YouTube Music Desktop: Einstellungen (Zahnrad) › Integrations › „Companion server“ einschalten und darunter „Enable companion authorization“ einschalten. 3. Hier auf „Verbinden“ klicken. YouTube Music Desktop öffnet ein Fenster mit einem 4-stelligen Code – prüfen, ob er mit dem Code hier übereinstimmt, dann „Allow“ klicken. Danach schaltet YouTube Music Desktop die Freigabe von selbst wieder aus."
+    },
+    {
+      "type": "action",
+      "key": "download",
+      "label": "YouTube Music Desktop",
+      "desc": "Öffnet ytmdesktop.app im Browser (kostenlos, für Windows, Linux und macOS)",
+      "button": "Download-Seite"
+    },
+    {
+      "type": "action",
+      "key": "connect",
+      "label": "Mit YouTube Music verbinden",
+      "desc": "Du hast danach 30 Sekunden Zeit, in YouTube Music Desktop zu bestätigen",
+      "button": "Verbinden",
+      "primary": true
+    },
+    {
+      "type": "action",
+      "key": "disconnect",
+      "label": "Abmelden",
+      "desc": "Vergisst die Verbindung in bl0kz",
+      "button": "Abmelden"
+    },
+    {
+      "type": "infoDyn",
+      "extDyn": "now"
+    },
+    {
+      "type": "header",
+      "label": "Trigger"
+    },
+    {
+      "type": "toggle",
+      "key": "trig",
+      "label": "Trigger „Song gewechselt“",
+      "desc": "Bei jedem neuen Song wird der Trigger „Extension-Trigger“ mit dem Namen „Song gewechselt“ ausgelöst. Variablen: title, artist, album, cover, url, duration",
+      "def": true
+    }
   ],
   "blocks": {
     "ytmusic.playPause": {
-      "name": "Play / Pause", "de": "Abspielen, pausieren oder umschalten", "sub": "Wiedergabe", "kw": "play pause abspielen anhalten stop",
-      "fields": [{ "key": "mode", "label": "Aktion", "type": "select", "options": ["Umschalten", "Play", "Pause"], "def": "Umschalten" }]
-    },
-    "ytmusic.next": { "name": "Next", "de": "Nächster Song", "sub": "Wiedergabe", "kw": "weiter skip nächster", "fields": [] },
-    "ytmusic.previous": { "name": "Back", "de": "Vorheriger Song", "sub": "Wiedergabe", "kw": "zurück previous", "fields": [] },
-    "ytmusic.volume": {
-      "name": "Set Volume", "de": "Lautstärke setzen – lässt sich an einen Drehregler hängen", "sub": "Wiedergabe", "kw": "lautstärke volume",
+      "name": "Play / Pause",
+      "de": "Abspielen, pausieren oder umschalten",
+      "sub": "Wiedergabe",
+      "kw": "play pause abspielen anhalten stop",
       "fields": [
-        { "key": "mode", "label": "Art", "type": "select", "options": ["Setzen", "Lauter um", "Leiser um"], "def": "Setzen" },
-        { "key": "vol", "label": "Lautstärke %", "type": "number", "def": "40", "knob": { "min": 0, "max": 100 } }
+        {
+          "key": "mode",
+          "label": "Aktion",
+          "type": "select",
+          "options": [
+            "Umschalten",
+            "Play",
+            "Pause"
+          ],
+          "def": "Umschalten"
+        }
+      ]
+    },
+    "ytmusic.next": {
+      "name": "Next",
+      "de": "Nächster Song",
+      "sub": "Wiedergabe",
+      "kw": "weiter skip nächster",
+      "fields": []
+    },
+    "ytmusic.previous": {
+      "name": "Back",
+      "de": "Vorheriger Song",
+      "sub": "Wiedergabe",
+      "kw": "zurück previous",
+      "fields": []
+    },
+    "ytmusic.volume": {
+      "name": "Set Volume",
+      "de": "Lautstärke setzen – lässt sich an einen Drehregler hängen",
+      "sub": "Wiedergabe",
+      "kw": "lautstärke volume",
+      "fields": [
+        {
+          "key": "mode",
+          "label": "Art",
+          "type": "select",
+          "options": [
+            "Setzen",
+            "Lauter um",
+            "Leiser um"
+          ],
+          "def": "Setzen"
+        },
+        {
+          "key": "vol",
+          "label": "Lautstärke %",
+          "type": "number",
+          "def": "40",
+          "knob": {
+            "min": 0,
+            "max": 100
+          }
+        }
       ]
     },
     "ytmusic.mute": {
-      "name": "Mute", "de": "Stumm schalten", "sub": "Wiedergabe", "kw": "stumm mute ton",
-      "fields": [{ "key": "mode", "label": "Aktion", "type": "select", "options": ["Umschalten", "Stumm", "Ton an"], "def": "Umschalten" }]
+      "name": "Mute",
+      "de": "Stumm schalten",
+      "sub": "Wiedergabe",
+      "kw": "stumm mute ton",
+      "fields": [
+        {
+          "key": "mode",
+          "label": "Aktion",
+          "type": "select",
+          "options": [
+            "Umschalten",
+            "Stumm",
+            "Ton an"
+          ],
+          "def": "Umschalten"
+        }
+      ]
     },
     "ytmusic.seek": {
-      "name": "Seek", "de": "An eine Stelle im Song springen", "sub": "Wiedergabe", "kw": "springen spulen position",
+      "name": "Seek",
+      "de": "An eine Stelle im Song springen",
+      "sub": "Wiedergabe",
+      "kw": "springen spulen position",
       "fields": [
-        { "key": "mode", "label": "Art", "type": "select", "options": ["Gehe zu Sekunde", "Vor um", "Zurück um"], "def": "Gehe zu Sekunde" },
-        { "key": "sec", "label": "Sekunden", "type": "number", "def": "0" }
+        {
+          "key": "mode",
+          "label": "Art",
+          "type": "select",
+          "options": [
+            "Gehe zu Sekunde",
+            "Vor um",
+            "Zurück um"
+          ],
+          "def": "Gehe zu Sekunde"
+        },
+        {
+          "key": "sec",
+          "label": "Sekunden",
+          "type": "number",
+          "def": "0"
+        }
       ]
     },
     "ytmusic.repeat": {
-      "name": "Repeat", "de": "Wiederholen einstellen", "sub": "Wiedergabe", "kw": "wiederholen repeat schleife",
-      "fields": [{ "key": "mode", "label": "Wiederholen", "type": "select", "options": ["Aus", "Alle wiederholen", "Diesen Song wiederholen"], "def": "Aus" }]
+      "name": "Repeat",
+      "de": "Wiederholen einstellen",
+      "sub": "Wiedergabe",
+      "kw": "wiederholen repeat schleife",
+      "fields": [
+        {
+          "key": "mode",
+          "label": "Wiederholen",
+          "type": "select",
+          "options": [
+            "Aus",
+            "Alle wiederholen",
+            "Diesen Song wiederholen"
+          ],
+          "def": "Aus"
+        }
+      ]
     },
-    "ytmusic.shuffle": { "name": "Shuffle", "de": "Warteschlange mischen", "sub": "Wiedergabe", "kw": "mischen zufall shuffle", "fields": [] },
+    "ytmusic.shuffle": {
+      "name": "Shuffle",
+      "de": "Warteschlange mischen",
+      "sub": "Wiedergabe",
+      "kw": "mischen zufall shuffle",
+      "fields": []
+    },
     "ytmusic.like": {
-      "name": "Like", "de": "Aktuellen Song liken oder disliken (umschalten)", "sub": "Bibliothek", "kw": "like daumen favorit gefällt",
-      "fields": [{ "key": "mode", "label": "Aktion", "type": "select", "options": ["Like umschalten", "Dislike umschalten"], "def": "Like umschalten" }]
+      "name": "Like",
+      "de": "Aktuellen Song liken oder disliken (umschalten)",
+      "sub": "Bibliothek",
+      "kw": "like daumen favorit gefällt",
+      "fields": [
+        {
+          "key": "mode",
+          "label": "Aktion",
+          "type": "select",
+          "options": [
+            "Like umschalten",
+            "Dislike umschalten"
+          ],
+          "def": "Like umschalten"
+        }
+      ]
     },
     "ytmusic.playSong": {
-      "name": "Play Song", "de": "Einen bestimmten Song oder eine Playlist per Link abspielen", "sub": "Wiedergabe", "kw": "song abspielen link lied", "timeout": 1800,
-      "outputs": { "title": "Titel", "artist": "Künstler", "album": "Album", "url": "Link (music.youtube.com)", "id": "Video-ID", "cover": "Cover-Bild (groß)", "duration": "Länge (z. B. 3:32)", "durationSec": "Länge in Sekunden" },
+      "name": "Play Song",
+      "de": "Einen bestimmten Song oder eine Playlist per Link abspielen",
+      "sub": "Wiedergabe",
+      "kw": "song abspielen link lied",
+      "timeout": 1800,
+      "outputs": {
+        "title": "Titel",
+        "artist": "Künstler",
+        "album": "Album",
+        "url": "Link (music.youtube.com)",
+        "id": "Video-ID",
+        "cover": "Cover-Bild (groß)",
+        "duration": "Länge (z. B. 3:32)",
+        "durationSec": "Länge in Sekunden"
+      },
       "fields": [
-        { "key": "song", "label": "Link oder Video-ID", "type": "text", "def": "", "wide": true, "placeholder": "https://music.youtube.com/watch?v=…" },
-        { "key": "start", "label": "Start ab Sekunde", "type": "number", "def": "0" },
-        { "key": "vol", "label": "Lautstärke % (leer = unverändert)", "type": "number", "def": "" },
-        { "key": "wait", "label": "Ablauf wartet", "type": "select", "options": ["Bis der Song startet", "Bis der Song zu Ende ist"], "def": "Bis der Song startet" },
-        { "key": "save", "label": "Speichern als (Variable)", "type": "text", "def": "song" }
+        {
+          "key": "song",
+          "label": "Link oder Video-ID",
+          "type": "text",
+          "def": "",
+          "wide": true,
+          "placeholder": "https://music.youtube.com/watch?v=…"
+        },
+        {
+          "key": "start",
+          "label": "Start ab Sekunde",
+          "type": "number",
+          "def": "0"
+        },
+        {
+          "key": "vol",
+          "label": "Lautstärke % (leer = unverändert)",
+          "type": "number",
+          "def": ""
+        },
+        {
+          "key": "wait",
+          "label": "Ablauf wartet",
+          "type": "select",
+          "options": [
+            "Bis der Song startet",
+            "Bis der Song zu Ende ist"
+          ],
+          "def": "Bis der Song startet"
+        },
+        {
+          "key": "save",
+          "label": "Speichern als (Variable)",
+          "type": "text",
+          "def": "song"
+        }
       ]
     },
     "ytmusic.playPlaylist": {
-      "name": "Play Playlist", "de": "Eine deiner Playlists abspielen", "sub": "Bibliothek", "kw": "playlist abspielen liste",
+      "name": "Play Playlist",
+      "de": "Eine deiner Playlists abspielen",
+      "sub": "Bibliothek",
+      "kw": "playlist abspielen liste",
       "fields": [
-        { "key": "playlist", "label": "Playlist", "type": "select", "extDyn": "playlistsBlock", "def": "" },
-        { "key": "shuffle", "label": "Gemischt", "type": "select", "options": ["Nein", "Ja"], "def": "Nein" }
+        {
+          "key": "playlist",
+          "label": "Playlist",
+          "type": "select",
+          "extDyn": "playlistsBlock",
+          "def": ""
+        },
+        {
+          "key": "shuffle",
+          "label": "Gemischt",
+          "type": "select",
+          "options": [
+            "Nein",
+            "Ja"
+          ],
+          "def": "Nein"
+        }
       ]
     },
     "ytmusic.queueAdd": {
-      "name": "Add To Queue", "de": "Song oder Playlist per Link zur Warteschlange", "sub": "Warteschlange", "kw": "warteschlange queue hinzufügen songwunsch request",
+      "name": "Add To Queue",
+      "de": "Song oder Playlist per Link zur Warteschlange",
+      "sub": "Warteschlange",
+      "kw": "warteschlange queue hinzufügen songwunsch request",
       "fields": [
-        { "key": "song", "label": "Link oder Video-ID", "type": "text", "def": "", "wide": true },
-        { "key": "pos", "label": "Position", "type": "select", "options": ["Als Nächstes", "Ans Ende"], "def": "Als Nächstes" }
+        {
+          "key": "song",
+          "label": "Link oder Video-ID",
+          "type": "text",
+          "def": "",
+          "wide": true
+        },
+        {
+          "key": "pos",
+          "label": "Position",
+          "type": "select",
+          "options": [
+            "Als Nächstes",
+            "Ans Ende"
+          ],
+          "def": "Als Nächstes"
+        }
       ]
     },
     "ytmusic.waitEnd": {
-      "name": "Wait For Song End", "de": "Warten, bis der aktuelle Song zu Ende ist (oder ein anderer läuft)", "sub": "Wiedergabe", "kw": "warten song ende", "timeout": 3600,
-      "fields": [{ "key": "timeout", "label": "Höchstens warten (Sekunden, leer = ohne)", "type": "number", "def": "" }]
+      "name": "Wait For Song End",
+      "de": "Warten, bis der aktuelle Song zu Ende ist (oder ein anderer läuft)",
+      "sub": "Wiedergabe",
+      "kw": "warten song ende",
+      "timeout": 3600,
+      "fields": [
+        {
+          "key": "timeout",
+          "label": "Höchstens warten (Sekunden, leer = ohne)",
+          "type": "number",
+          "def": ""
+        }
+      ]
     },
     "ytmusic.track": {
-      "name": "Get Track Info", "de": "Infos zum aktuellen Song als Variablen", "sub": "Infos", "kw": "song titel info cover künstler aktuell",
-      "outputs": { "title": "Titel", "artist": "Künstler", "album": "Album", "url": "Link (music.youtube.com)", "id": "Video-ID", "cover": "Cover-Bild (groß)", "coverSmall": "Cover-Bild (klein)", "duration": "Länge (z. B. 3:32)", "progress": "Bisher gespielt (z. B. 1:05)", "playing": "Läuft gerade (true/false)", "volume": "Lautstärke %", "shuffle": "Gemischt (true/false)", "repeat": "Wiederholen (Aus/Alle/Einer)", "liked": "Geliked (true/false)" },
-      "fields": [{ "key": "save", "label": "Speichern als (Variable)", "type": "text", "def": "song" }]
+      "name": "Get Track Info",
+      "de": "Infos zum aktuellen Song als Variablen",
+      "sub": "Infos",
+      "kw": "song titel info cover künstler aktuell",
+      "outputs": {
+        "title": "Titel",
+        "artist": "Künstler",
+        "album": "Album",
+        "url": "Link (music.youtube.com)",
+        "id": "Video-ID",
+        "cover": "Cover-Bild (groß)",
+        "coverSmall": "Cover-Bild (klein)",
+        "duration": "Länge (z. B. 3:32)",
+        "progress": "Bisher gespielt (z. B. 1:05)",
+        "playing": "Läuft gerade (true/false)",
+        "volume": "Lautstärke %",
+        "shuffle": "Gemischt (true/false)",
+        "repeat": "Wiederholen (Aus/Alle/Einer)",
+        "liked": "Geliked (true/false)"
+      },
+      "fields": [
+        {
+          "key": "save",
+          "label": "Speichern als (Variable)",
+          "type": "text",
+          "def": "song"
+        }
+      ]
     },
     "ytmusic.queue": {
-      "name": "Get Queue", "de": "Die nächsten Songs der Warteschlange als Liste", "sub": "Warteschlange", "kw": "warteschlange queue liste",
-      "fields": [{ "key": "save", "label": "Speichern als (Variable)", "type": "text", "def": "queue" }]
+      "name": "Get Queue",
+      "de": "Die nächsten Songs der Warteschlange als Liste",
+      "sub": "Warteschlange",
+      "kw": "warteschlange queue liste",
+      "fields": [
+        {
+          "key": "save",
+          "label": "Speichern als (Variable)",
+          "type": "text",
+          "def": "queue"
+        }
+      ]
     },
     "ytmusic.playlists": {
-      "name": "Get Playlists", "de": "Deine Playlists als Liste", "sub": "Bibliothek", "kw": "playlists liste",
-      "fields": [{ "key": "save", "label": "Speichern als (Variable)", "type": "text", "def": "playlists" }]
+      "name": "Get Playlists",
+      "de": "Deine Playlists als Liste",
+      "sub": "Bibliothek",
+      "kw": "playlists liste",
+      "fields": [
+        {
+          "key": "save",
+          "label": "Speichern als (Variable)",
+          "type": "text",
+          "def": "playlists"
+        }
+      ]
+    }
+  },
+  "knobs": {
+    "volume": {
+      "name": "Lautstärke",
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "step": 2,
+      "mute": true,
+      "desc": "Ändert die Lautstärke in YouTube Music Desktop. Lange drücken schaltet stumm und wieder laut."
     }
   }
 }

@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 51,
+  "title": "Build 51",
+  "date": "03.12.2026",
+  "items": [
+   "Decks › Drehregler: Extensions können jetzt eigene Ziele unter „Was wird gedreht?“ anbieten. Ist die Extension aus, verschwindet das Ziel; eingerichtete Regler behalten ihre Einstellung und zeigen einen Hinweis",
+   "Extensions › Spotify (v1.2.0): Drehregler-Ziel „Spotify: Lautstärke“ – dreht die Spotify-Lautstärke direkt (Premium nötig), lange drücken schaltet stumm und wieder laut. Der Regler holt sich den echten Wert aus Spotify",
+   "Extensions › YouTube Music (v1.1.0): Drehregler-Ziel „YouTube Music: Lautstärke“ für YouTube Music Desktop, lange drücken schaltet stumm. Ändert man die Lautstärke in der App, folgt der Regler sofort"
+  ]
+ },
+ {
   "build": 50,
   "title": "Build 50",
   "date": "03.12.2026",

@@ -9,7 +9,7 @@
     "color": "#1ed760",
     "bg": "#1d4a2c",
     "emoji": "🎵",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "author": "bl0kz"
   },
   "permissions": {
@@ -619,6 +619,17 @@
       "rename": {
         "uri": "song"
       }
+    }
+  },
+  "knobs": {
+    "volume": {
+      "name": "Lautstärke",
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "step": 2,
+      "mute": true,
+      "desc": "Ändert die Spotify-Lautstärke auf dem gerade spielenden Gerät (Spotify Premium nötig). Lange drücken schaltet stumm und wieder laut."
     }
   }
 }

@@ -155,6 +155,19 @@ async function waitEnd(maxMs) {
   }
 }
 
+// ---------- Drehregler: Lautstärke (nur der letzte Wert wird gesendet, höchstens ~4× pro Sekunde)
+const knobVol = { want: null, busy: false, last: 0, muted: null };
+async function knobVolFlush() {
+  if (knobVol.busy || knobVol.want === null) return;
+  const wait = 250 - (Date.now() - knobVol.last);
+  if (wait > 0) { setTimeout(knobVolFlush, wait); return; }
+  const n = knobVol.want; knobVol.want = null; knobVol.busy = true;
+  try { await api('PUT', '/me/player/volume?volume_percent=' + n); } catch (e) { bl0kz.log('Drehregler: ' + e.message); }
+  knobVol.busy = false; knobVol.last = Date.now();
+  if (knobVol.want !== null) knobVolFlush();
+}
+async function currentVolume() { const r = await api('GET', '/me/player'); return r && r.device && typeof r.device.volume_percent === 'number' ? r.device.volume_percent : null; }
+
 // ---------- Registrieren
 bl0kz.register({
   async start() {
@@ -162,6 +175,18 @@ bl0kz.register({
     if (!a || !a.refresh) { bl0kz.status('Nicht verbunden – Client ID eintragen und „Mit Spotify verbinden“ klicken'); return; }
     try { const me = await api('GET', '/me'); bl0kz.status('Verbunden als ' + (me.display_name || me.id) + (me.product && me.product !== 'premium' ? ' – ohne Premium lässt sich die Wiedergabe nicht steuern' : ''), me.product && me.product !== 'premium' ? 'err' : 'ok'); }
     catch (e) { bl0kz.status(e.message, 'err'); }
+  },
+
+  knobs: {
+    async volume(op, v) {
+      if (op === 'get') return knobVol.want !== null ? knobVol.want : await currentVolume();
+      if (op === 'set') { knobVol.want = Math.max(0, Math.min(100, Math.round(Number(v) || 0))); if (knobVol.want > 0) knobVol.muted = null; knobVolFlush(); return true; }
+      if (op === 'mute') {
+        if (knobVol.muted !== null) { const back = knobVol.muted; knobVol.muted = null; await api('PUT', '/me/player/volume?volume_percent=' + back); bl0kz.knobValue('volume', back); return false; }
+        const cur = await currentVolume(); knobVol.muted = cur || 50; await api('PUT', '/me/player/volume?volume_percent=0'); bl0kz.knobValue('volume', 0); return true;
+      }
+      return null;
+    },
   },
 
   actions: {
