@@ -57,6 +57,16 @@ Erst angehen, wenn klar ist, wie OBS Plugins künftig handhabt.
 - Eigene Skins: Grafiken exportieren (Vorlage), anpassen, wieder importieren. Jederzeit zwischen Standard und eigenem Skin wechseln – die Browserquelle aktualisiert sich sofort, ohne neu zu laden.
 - Zwei-PC-Setup (Gaming-PC ≠ Streaming-PC): offen, ob bl0kz zusätzlich auf dem Gaming-PC läuft oder ein kleines Zusatzprogramm/Plugin dort nur die Gamepads abgreift und an bl0kz schickt.
 
+## Soundboards (Idee von Kevin)
+- Soundboards anlegen wie Decks – mit Popout-Fenster und eigener URL (z. B. für Handy/Tablet oder OBS-Dock).
+- Raster mit Sound-Buttons, die man bearbeiten kann. Die Buttons sehen aus wie echte Knöpfe (Vorlage: `design/vorlagen/soundboard-knopf.png` – runder, glänzender Knopf in Türkis).
+- Im Sound-Button gibt es Blöcke, um Sounds direkt aus einem Ordner hinzuzufügen. Mehrere Sound-Blöcke in einem Button = mehrere Töne gleichzeitig.
+- Einmal drücken oder gedrückt halten. Beim Halten als Option pro Button:
+  - Sound läuft komplett zu Ende (und überlagert sich bei erneutem Drücken), oder
+  - Sound spielt nur, solange der Knopf gedrückt ist.
+- Sound-Buttons bekommen IDs und Gruppen-IDs, damit Warteschlangen funktionieren (z. B. nur ein Sound der Gruppe gleichzeitig, der Rest wartet).
+- Über die ID lassen sich Sound-Buttons auch aus normalen Decks/Buttons mit dem Block „Trigger Button“ auslösen.
+
 ## Moderation und Bot-Konto (Idee von Kevin)
 - Eigener Bereich „Moderation“: Einstellungen für das verbundene Bot-Konto (z. B. Begrüßung, Filter, Timeouts, Spam-Schutz).
 - Später prüfen: eigenes Bot-Konto, das von Twitch als Chat-Bot verifiziert ist (mehr Rechte, höhere Nachrichten-Limits).
