@@ -12,6 +12,8 @@ use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{Emitter, Manager, WindowEvent};
 
+mod sys;
+
 /// „Beim Schließen in den Infobereich minimieren“ (wird von der Oberfläche gesetzt)
 static CLOSE_TO_TRAY: AtomicBool = AtomicBool::new(false);
 /// true, wenn wirklich beendet werden soll (Menü „Beenden“, Update)
@@ -133,6 +135,10 @@ fn log_append(app: tauri::AppHandle, day: String, lines: Vec<String>) -> Result<
 }
 
 /// Ordner, in dem bl0kz seine gespeicherten Einstellungen ablegt.
+/// Ordner von bl0kz (neben bl0kz.exe bzw. Benutzerordner)
+fn app_root(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    Ok(app_paths_inner(app)?.root.clone())
+}
 fn data_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     Ok(app_paths_inner(app)?.data.clone())
 }
@@ -2138,6 +2144,15 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, shortcut, event| {
+                    if event.state() == tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                        sys::hotkey_fired(app, shortcut.id());
+                    }
+                })
+                .build(),
+        )
         .setup(|app| {
             let show = MenuItem::with_id(app, "show", "bl0kz öffnen", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Beenden", true, None::<&str>)?;
@@ -2188,6 +2203,32 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             app_version,
             perf_delete,
+            sys::ufile_read,
+            sys::ufile_write,
+            sys::ufile_delete,
+            sys::ufile_copy,
+            sys::ufile_open_folder,
+            sys::ufile_download,
+            sys::watch_scan,
+            sys::sys_exec,
+            sys::sys_cmd,
+            sys::proc_list,
+            sys::proc_running,
+            sys::proc_kill,
+            sys::win_find,
+            sys::win_action,
+            sys::win_place,
+            sys::win_active,
+            sys::kb_send,
+            sys::kb_state,
+            sys::mouse_move,
+            sys::mouse_click,
+            sys::sys_volume,
+            sys::sys_app_volume,
+            sys::hook_start,
+            sys::hook_stop,
+            sys::lan_addr,
+            sys::hotkeys_set,
             sd_start,
             sd_stop,
             sd_plugin_open,

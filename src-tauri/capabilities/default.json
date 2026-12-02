@@ -12,6 +12,7 @@
     "opener:default",
     "dialog:default",
     "clipboard-manager:allow-write-text",
+    "clipboard-manager:allow-read-text",
     "core:webview:allow-create-webview-window",
     "core:window:allow-close",
     "core:window:allow-destroy",

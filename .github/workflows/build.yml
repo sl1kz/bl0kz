@@ -84,7 +84,7 @@ jobs:
             echo ""
             echo "**Extensions:** die \`.bl0k\`-Dateien in bl0kz unter Extensions › Importieren einspielen."
             echo ""
-            echo "**Stream Deck:** in bl0kz unter Einstellungen › Decks › „Plugin installieren“ – oder \`bl0kz.streamDeckPlugin\` herunterladen und doppelklicken."
+            echo "**Stream Deck:** in bl0kz unter Extensions › Stream Deck › „Installieren“ – oder \`bl0kz.streamDeckPlugin\` herunterladen und doppelklicken."
             echo ""
             echo "Windows zeigt eine SmartScreen-Warnung, weil die App noch nicht signiert ist: **Weitere Informationen › Trotzdem ausführen**."
             echo ""
