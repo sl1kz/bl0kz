@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 40 – 02.12.2026
+- OBS Studio: „OBS installieren“ hat jetzt ein Download-Symbol und klappt ein Fenster auf – dort die Version wählen und „Ausgewählte Version installieren“
+- OBS-Performance (Live-Werte): bl0kz merkt sich, wie lange ein Button gelaufen ist. Klick auf einen Button in der Ereignis-Liste zeigt seine ganze Laufzeit als lila Fläche im Verlauf (mit Name und Dauer), die OBS-Änderungen dieses Buttons werden hervorgehoben; nochmal klicken hebt die Auswahl auf. Ohne Auswahl sieht man wie bisher nur den Startzeitpunkt
+- OBS-Performance: In der Ereignis-Liste steht bei Buttons die Dauer („dauerte 50,0 s“)
+- Sprung zum Block (Pfeil ↗ in den Live-Werten und Klick im Event Log): bl0kz wartet jetzt, bis der Block-Editor gezeichnet ist, scrollt direkt zur ausgelösten Zeile und lässt sie kurz aufleuchten – vorher landete man bei langen Buttons oft nur oben im Button
+
 ## Build 39 – 02.12.2026
 - OBS Studio: „OBS-Performance“ heißt jetzt „OBS Studio“ und ist in Tabs aufgeteilt – Übersicht, Live-Werte, Logs, Plugins, Exportieren; beim Öffnen startet immer die Übersicht
 - OBS Studio: Oben rechts „OBS installieren“ (frisches, portables OBS in einen gewählten Ordner – wird danach automatisch geladen) und „OBS & Medien importieren“; das Feld OBS-Ordner bleibt immer sichtbar und hat neben „Neu einlesen“ den Knopf „Entladen“
