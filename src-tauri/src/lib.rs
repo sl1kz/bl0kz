@@ -13,11 +13,14 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::{Emitter, Manager, WindowEvent};
 
 mod sys;
+mod wavelink;
 
 /// „Beim Schließen in den Infobereich minimieren“ (wird von der Oberfläche gesetzt)
 static CLOSE_TO_TRAY: AtomicBool = AtomicBool::new(false);
 /// true, wenn wirklich beendet werden soll (Menü „Beenden“, Update)
 static QUITTING: AtomicBool = AtomicBool::new(false);
+/// Beim Beenden erst nachfragen (läuft eine Performance-Session oder ein Stream)
+static QUIT_GUARD: AtomicBool = AtomicBool::new(false);
 
 /// Liefert die App-Version (aus Cargo.toml) an die Oberfläche.
 #[tauri::command]
@@ -420,6 +423,28 @@ fn env_appdata() -> String {
 }
 
 // ------------------------------------------------------------------ Infobereich
+
+#[tauri::command]
+fn quit_guard(on: bool) {
+    QUIT_GUARD.store(on, Ordering::SeqCst);
+}
+
+/// Wirklich beenden (nach der Nachfrage)
+#[tauri::command]
+fn app_quit(app: tauri::AppHandle) {
+    QUITTING.store(true, Ordering::SeqCst);
+    app.exit(0);
+}
+
+/// Beenden gewünscht: entweder nachfragen (Fenster zeigen + Ereignis) oder direkt beenden
+fn ask_quit(app: &tauri::AppHandle) -> bool {
+    if QUIT_GUARD.load(Ordering::SeqCst) && !QUITTING.load(Ordering::SeqCst) {
+        show_main(app);
+        let _ = app.emit("quit-ask", ());
+        return true;
+    }
+    false
+}
 
 #[tauri::command]
 fn set_close_to_tray(on: bool) {
@@ -2164,8 +2189,10 @@ pub fn run() {
             tray.on_menu_event(|app, ev| match ev.id.as_ref() {
                 "show" => show_main(app),
                 "quit" => {
-                    QUITTING.store(true, Ordering::SeqCst);
-                    app.exit(0);
+                    if !ask_quit(app) {
+                        QUITTING.store(true, Ordering::SeqCst);
+                        app.exit(0);
+                    }
                 }
                 _ => {}
             })
@@ -2191,6 +2218,9 @@ pub fn run() {
                     if CLOSE_TO_TRAY.load(Ordering::SeqCst) && !QUITTING.load(Ordering::SeqCst) {
                         api.prevent_close();
                         let _ = window.hide();
+                    } else if QUIT_GUARD.load(Ordering::SeqCst) && !QUITTING.load(Ordering::SeqCst) {
+                        api.prevent_close();
+                        let _ = window.app_handle().emit("quit-ask", ());
                     }
                 }
                 WindowEvent::Destroyed => {
@@ -2203,6 +2233,13 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             app_version,
             perf_delete,
+            quit_guard,
+            app_quit,
+            wavelink::wl_detect,
+            wavelink::wl_connect,
+            wavelink::wl_send,
+            wavelink::wl_close,
+            wavelink::wl_launch,
             sys::ufile_read,
             sys::ufile_write,
             sys::ufile_delete,
