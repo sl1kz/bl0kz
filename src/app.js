@@ -611,6 +611,7 @@
       KEEP.forEach((k) => { if (k in saved.state) comp.state[k] = saved.state[k]; });
       if (typeof saved.uid === 'number' && saved.uid > comp.uid) comp.uid = saved.uid;
     }
+    if (comp.state.tg && comp.state.tg.quitWarn === undefined) comp.state.tg = Object.assign({}, comp.state.tg, { quitWarn: true }); // neu seit Build 44: Standard an
     // Twitch-Anmeldungen (nur lokal auf diesem PC, nie im Export ohne Schalter)
     if (saved && saved.secrets) {
       if (saved.secrets.tw) comp.tw = saved.secrets.tw;
@@ -624,6 +625,19 @@
     const net = netDeck(comp);
     const sdk = sdApi(comp);
     sysHost(comp);
+    // Wave Link (Extension): Verbindung läuft im Rust-Teil, die Logik in der Oberfläche
+    if (invoke && T && T.event) {
+      comp.wlx = {
+        detect: (dir) => invoke('wl_detect', { dir: dir || null }),
+        connect: (ver) => invoke('wl_connect', { ver: ver }),
+        send: (text) => invoke('wl_send', { text: text }),
+        close: () => invoke('wl_close'),
+        launch: (ver, exe) => invoke('wl_launch', { ver: ver, exe: exe || null }),
+      };
+      T.event.listen('wl-msg', (ev) => { try { comp.wlMsg(String(ev.payload || '')); } catch (e) {} });
+      T.event.listen('wl-closed', () => { try { comp.wlClosed(); } catch (e) {} });
+      setTimeout(() => { comp.wlTick && comp.wlTick(); setInterval(() => { comp.wlTick && comp.wlTick(); }, 5000); }, 2500);
+    }
     const inp = sysInputs(comp);
     const rv = comp.renderVals;
     comp.renderVals = function () {
@@ -672,7 +686,10 @@
       busy = false;
       if (again) { again = false; save(); }
     }
-    let trayOn = null;
+    let trayOn = null; let quitOn = null;
+    comp.saveNow = async () => { if (timer) { clearTimeout(timer); timer = null; } lastSaveAt = 0; await save(); };
+    comp.quitApp = async () => { try { if (comp.perfFinish) await comp.perfFinish(); } catch (e) {} try { await comp.saveNow(); } catch (e) {} if (invoke) invoke('app_quit').catch(() => window.close()); };
+    if (T && T.event) T.event.listen('quit-ask', () => { comp.setState({ quitDlg: { dont: false } }); });
     rt.onRender((s) => {
       pop.sync();
       deck.sync();
@@ -681,6 +698,9 @@
       inp.sync();
       const tr = !!(s.tg && s.tg.minimize);
       if (invoke && tr !== trayOn) { trayOn = tr; invoke('set_close_to_tray', { on: tr }).catch(() => {}); }
+      // Beenden-Nachfrage: nur wenn eine Performance-Session läuft oder gestreamt wird
+      const P = comp.perf || {}; const qg = !!(s.tg && s.tg.quitWarn !== false) && !!(P.sess || (P.liveMs && Date.now() - (P.liveAt || 0) < 5000));
+      if (invoke && qg !== quitOn) { quitOn = qg; invoke('quit_guard', { on: qg }).catch(() => {}); }
       let changed = false;
       const sec = secretsJson(); if (sec !== lastSec) { lastSec = sec; changed = true; }
       for (const k of KEEP) { if (s[k] !== last[k]) { last[k] = s[k]; changed = true; } }

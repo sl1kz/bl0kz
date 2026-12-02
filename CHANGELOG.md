@@ -3,6 +3,15 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 45 – 02.12.2026
+- Extensions: neue eingebaute Extension „Wave Link“ für Elgato Wave Link 2 und 3 (Version wählbar oder automatisch). Erkennt, ob Wave Link installiert ist – wenn nicht, ist die Extension aus und bietet den Download bzw. die Ordner-Angabe an. Zeigt alle Kanäle, Mixe, Ausgabegeräte und Sounds mit ihren aktuellen Werten
+- Blöcke Wave Link: Set Channel Volume (setzen oder um ± ändern, für alle Mixe oder einen, mit Überblenden), Mute Channel, Set Mix Volume, Mute Mix, Channel Effect, Set Output Device, Switch Monitoring (nur Wave Link 2), Play Sound und Add Focused App to Channel (nur Wave Link 3), Get Volume
+- Trigger Wave Link: Verbunden/getrennt, Kanal stumm/laut, Kanal-Lautstärke geändert, Mix stumm/laut, Mix-Lautstärke geändert, Effekt an/aus, Ausgabe gewechselt – gleich für Wave Link 2 und 3
+- OBS Studio › Live-Werte: Die ganze Session ist im Graphen zu sehen, auch bei 24-Stunden-Streams (Live-Ansicht jetzt ebenfalls 24 Stunden). Nach 24 Stunden geht es automatisch in einer neuen Session weiter („Teil 2“)
+- OBS Studio › Live-Werte: Stürzt bl0kz ab oder wird neu gestartet, während der Stream weiterläuft, macht bl0kz in derselben Session weiter (auch bei einer manuellen Session, wenn der Neustart keine 30 Minuten her ist). Die Lücke ist im Graphen schraffiert („keine Daten“) und als Ereignis markiert
+- OBS Studio › Live-Werte: Zeigt an, wie lange der Stream schon läuft (kommt direkt von OBS)
+- Beenden: Läuft eine Performance-Session oder bist du live, fragt bl0kz vor dem Beenden nach (Fenster schließen oder „Beenden“ im Infobereich). Abschalten per Haken „Nicht mehr fragen“ oder unter Einstellungen › Allgemeines › „Vor dem Beenden fragen“. Beim Beenden wird die Session sauber gespeichert
+
 ## Build 44 – 02.12.2026
 - OBS Studio › Live-Werte: Die Live-Ansicht merkt sich jetzt die letzten 6 Stunden statt nur 1 Stunde. Eine laufende Session hält bis zu 24 Stunden (vorher knapp 14) und wird wie bisher jede Minute gespeichert
 - OBS Studio › Live-Werte: Während einer Session kann man auch mit „1 Std“ oder „3 Std“ (neu) bis zum Anfang der Session zurückscrollen
