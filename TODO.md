@@ -69,7 +69,7 @@ Erst angehen, wenn klar ist, wie OBS Plugins künftig handhabt.
 - Über die ID lassen sich Sound-Buttons auch aus normalen Decks/Buttons mit dem Block „Trigger Button“ auslösen.
 
 ## Moderation und Bot-Konto (Idee von Kevin)
-- Platz in der App: eigener Menüpunkt „Moderation“ in der Seitenleiste direkt unter „Dashboard“.
+- Platz in der App: eigenes Fenster/eigene Seite „Moderation“ – erreichbar über einen Menüpunkt in der Seitenleiste direkt unter „Dashboard“ (kein Reiter innerhalb des Dashboards).
 - Eigener Bereich „Moderation“: Einstellungen für das verbundene Bot-Konto (z. B. Begrüßung, Filter, Timeouts, Spam-Schutz).
 - Später prüfen: eigenes Bot-Konto, das von Twitch als Chat-Bot verifiziert ist (mehr Rechte, höhere Nachrichten-Limits).
 - Verbundene Konten (Bot/Chat) sollen den Stream-Chat zusammenfassen können – per Gemini-Extension, später ChatGPT.
