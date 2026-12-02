@@ -1,0 +1,41 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "object",
+	"properties": {
+		"outputDeviceId": {
+			"type": "string",
+			"x-method": "getMixOutputDeviceList",
+			"description": "Id of the output device, or the special value \"mainOutput\" meaning \"always follow the current main output device\". Always call getMixOutputDeviceList first to look up available devices — never guess or reuse an id from earlier in the conversation."
+		},
+		"outputId": {
+			"type": "string",
+			"x-method": "getOutputList",
+			"description": "Id of the output on the chosen outputDeviceId. Always call getOutputList with that outputDeviceId first to look up available outputs — never guess. If outputDeviceId is \"mainOutput\", set this to \"mainOutput\" as well instead of calling getOutputList."
+		},
+		"mixId1": {
+			"type": "string",
+			"x-method": "getMixList",
+			"description": "Id of the first mix option. Always call getMixList first to look up available mixes — never guess."
+		},
+		"mixId2": {
+			"type": "string",
+			"x-method": "getMixList",
+			"description": "Id of the second mix option (only used when actionSubtype is \"Toggle\"). Always call getMixList first to look up available mixes — never guess. Must differ from mixId1."
+		},
+		"actionSubtype": {
+			"type": "string",
+			"description": "\"Toggle\" alternates the output between mixId1 and mixId2 on each press. \"Set\" routes the output to mixId1 when pressed, and back to its previous mix when pressed again."
+		},
+		"multiActionState": {
+			"type": "number"
+		}
+	},
+	"required": [
+		"outputDeviceId",
+		"outputId",
+		"mixId1",
+		"mixId2",
+		"actionSubtype"
+	],
+	"additionalProperties": false
+}

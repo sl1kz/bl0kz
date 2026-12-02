@@ -1,0 +1,15 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "object",
+	"properties": {
+		"channelId": {
+			"type": "string",
+			"x-method": "getChannelList",
+			"description": "Id of the software channel to add the currently focused app to. Always call getChannelList with type: \"Software\" first to look up available channels (only software channels can receive apps) — never guess or reuse an id from earlier in the conversation."
+		}
+	},
+	"required": [
+		"channelId"
+	],
+	"additionalProperties": false
+}

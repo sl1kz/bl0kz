@@ -1,0 +1,56 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "object",
+	"properties": {
+		"outputDeviceId": {
+			"type": "string",
+			"x-method": "getAllOutputDeviceList",
+			"description": "Id of the output device (Wave or third-party). Always call getAllOutputDeviceList first to look up available devices — never guess or reuse an id from earlier in the conversation."
+		},
+		"outputId": {
+			"type": "string",
+			"x-method": "getOutputList",
+			"description": "Id of the output on the chosen outputDeviceId (e.g. Monitor, Stream Mix). Always call getOutputList with that outputDeviceId first to look up available outputs — never guess."
+		},
+		"actionSubtype": {
+			"type": "string",
+			"description": "\"Toggle\" mutes/unmutes the output (keys only). \"Set\" applies setValue directly. \"Adjust\" increments/decrements the volume by adjustValue."
+		},
+		"actionStyle": {
+			"type": "string",
+			"enum": [
+				"Static",
+				"SliderHorizontal",
+				"SliderVertical",
+				"LevelmeterHorizontal",
+				"LevelmeterVertical",
+				"SliderAndLevelmeterHorizontal",
+				"SliderAndLevelmeterVertical"
+			],
+			"description": "Only relevant when actionSubtype is \"Adjust\"; controls the slider/levelmeter image shown (direction based on the sign of adjustValue). Valid values differ by controller: on a key, choose one of \"Static\", \"SliderHorizontal\", \"SliderVertical\", \"SliderAndLevelmeterHorizontal\", \"SliderAndLevelmeterVertical\" (never \"LevelmeterHorizontal\"/\"LevelmeterVertical\", which are dial-only); on a dial, choose one of \"SliderHorizontal\", \"LevelmeterHorizontal\", \"SliderAndLevelmeterHorizontal\" (never \"Static\" or any \"Vertical\" style, which are key-only). Defaults to \"Static\" on a key and \"SliderAndLevelmeterHorizontal\" on a dial when omitted."
+		},
+		"setValue": {
+			"type": "number",
+			"description": "Volume level to apply when actionSubtype is \"Set\". Defaults to 100 when omitted."
+		},
+		"fadeInterval": {
+			"type": "number",
+			"description": "Fade duration in milliseconds for the volume change; 0 disables fading (change is instant). Defaults to 0 when omitted."
+		},
+		"adjustValue": {
+			"type": "integer",
+			"minimum": -9,
+			"maximum": 10,
+			"description": "Step when actionSubtype is \"Adjust\". On a key, a positive value raises the volume by that amount (1 to 10), while a negative step is stored offset by one: to lower the volume by N, use -(N - 1). So -4 lowers it by 5, 0 lowers it by 1 and -9 lowers it by 10. On a dial, the volume changes by this amount per tick (1 to 5), without offset. Defaults to 5 when omitted."
+		},
+		"multiActionState": {
+			"type": "number"
+		}
+	},
+	"required": [
+		"outputDeviceId",
+		"outputId",
+		"actionSubtype"
+	],
+	"additionalProperties": false
+}

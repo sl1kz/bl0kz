@@ -109,7 +109,7 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
 ## Wave Link (Idee von Kevin)
 - Eingebaute Extension „Wave Link“ mit Schalter für **Version 2** und **Version 3** (viele sind bei Wave Link 2 geblieben).
 - Wave Link 2: Schnittstelle bekannt – siehe `docs/wavelink-api.md`, Plugin-Code (2.0.3) als Vorlage in `docs/wavelink2-plugin/`.
-- Wave Link 3: Schnittstelle noch herausfinden (Kevin schickt die neuesten Plugin-Daten).
+- Wave Link 3 (3.5.0): Schnittstelle ausgelesen – siehe `docs/wavelink-api.md`, Plugin-Code und Elgato-Beschreibungen in `docs/wavelink3-plugin/`. Wave Link 3 hat auch ein eigenes Soundboard (`triggerSound`) – passt zu den bl0kz-Soundboards.
 - Blöcke: Kanal-Lautstärke (Monitor/Stream/beide, fest oder ±, Überblenden), Kanal stumm, Ausgang-Lautstärke/stumm, Monitor-Ausgabe umschalten, Effekte an/aus, Mikrofon (Gain, Mute …), Werte abfragen.
 - Drehregler (auch Stream Deck +), Trigger aus den Wave-Link-Meldungen (z. B. Kanal stummgeschaltet), Anzeige auf Stream-Deck-Tasten.
 - Vielleicht zusätzlich ein eigenes Stream-Deck-Plugin dafür.

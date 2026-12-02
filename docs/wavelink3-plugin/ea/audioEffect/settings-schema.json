@@ -1,0 +1,39 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "object",
+	"properties": {
+		"inputDeviceId": {
+			"type": "string",
+			"x-method": "getInputDeviceList",
+			"description": "Id of the Wave input device. Always call getInputDeviceList first to look up available devices — never guess or reuse an id from earlier in the conversation."
+		},
+		"inputId": {
+			"type": "string",
+			"x-method": "getInputList",
+			"description": "Id of the input on the chosen inputDeviceId (e.g. Microphone, Line In). Always call getInputList with that inputDeviceId first to look up available inputs — never guess."
+		},
+		"effectId": {
+			"type": "string",
+			"x-method": "getInputEffectList",
+			"description": "Id of the hardware (DSP) or software effect to toggle on the chosen input. Always call getInputEffectList with inputDeviceId/inputId first — never guess; each result is tagged type: \"Hardware\" or \"Software\"."
+		},
+		"actionSubtype": {
+			"type": "string",
+			"enum": [
+				"Toggle",
+				"Hold"
+			],
+			"description": "\"Toggle\" turns the effect on/off on each key press. \"Hold\" enables the effect only while the key is held down."
+		},
+		"multiActionState": {
+			"type": "number"
+		}
+	},
+	"required": [
+		"inputDeviceId",
+		"inputId",
+		"effectId",
+		"actionSubtype"
+	],
+	"additionalProperties": false
+}

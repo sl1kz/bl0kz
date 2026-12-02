@@ -1,0 +1,47 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "object",
+	"properties": {
+		"outputDeviceId1": {
+			"type": "string",
+			"x-method": "getAllOutputDeviceList",
+			"description": "Id of the first output device option. Always call getAllOutputDeviceList first to look up available devices — never guess or reuse an id from earlier in the conversation."
+		},
+		"outputId1": {
+			"type": "string",
+			"x-method": "getOutputList",
+			"description": "Id of the output on outputDeviceId1. Always call getOutputList with that outputDeviceId first to look up available outputs — never guess."
+		},
+		"outputDeviceName1": {
+			"type": "string"
+		},
+		"outputDeviceId2": {
+			"type": "string",
+			"x-method": "getAllOutputDeviceList",
+			"description": "Id of the second output device option (only used when actionSubtype is \"Toggle\"). Always call getAllOutputDeviceList first to look up available devices — never guess. Must differ from outputDeviceId1."
+		},
+		"outputDeviceName2": {
+			"type": "string"
+		},
+		"outputId2": {
+			"type": "string",
+			"x-method": "getOutputList",
+			"description": "Id of the output on outputDeviceId2. Always call getOutputList with that outputDeviceId first to look up available outputs — never guess."
+		},
+		"actionSubtype": {
+			"type": "string",
+			"description": "\"Toggle\" alternates the system's main output between outputDeviceId1/outputId1 and outputDeviceId2/outputId2 on each press. \"Set\" always routes the main output to outputDeviceId1/outputId1 when pressed."
+		},
+		"multiActionState": {
+			"type": "number"
+		}
+	},
+	"required": [
+		"outputDeviceId1",
+		"outputId1",
+		"outputDeviceId2",
+		"outputId2",
+		"actionSubtype"
+	],
+	"additionalProperties": false
+}

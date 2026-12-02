@@ -1,0 +1,38 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "object",
+	"properties": {
+		"channelId": {
+			"type": "string",
+			"x-method": "getChannelList",
+			"description": "Id of the mixer channel. Always call getChannelList first to look up available channels — never guess or reuse an id from earlier in the conversation."
+		},
+		"effectId": {
+			"type": "string",
+			"x-method": "getChannelEffectList",
+			"description": "Id of the audio effect on the chosen channelId. Always call getChannelEffectList with that channelId first to look up available effects — never guess."
+		},
+		"actionSubtype": {
+			"type": "string",
+			"description": "\"Toggle\" enables/disables the effect."
+		},
+		"multiActionState": {
+			"type": "number"
+		},
+		"titleOverflow": {
+			"type": "string",
+			"enum": [
+				"Truncate",
+				"Scroll",
+				"ScrollAndFade"
+			],
+			"description": "How an effect name wider than the key is shown: \"Truncate\" cuts it with an ellipsis, \"Scroll\" scrolls it endlessly, \"ScrollAndFade\" scrolls to its end and fades back to the start. Defaults to \"Scroll\" when omitted."
+		}
+	},
+	"required": [
+		"channelId",
+		"effectId",
+		"actionSubtype"
+	],
+	"additionalProperties": false
+}
