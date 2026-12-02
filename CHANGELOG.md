@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 49 – 03.12.2026
+- Decks › Drehregler: Kabel haben jetzt vier feste Anschlüsse – links in der oberen Hälfte, rechts in der unteren Hälfte, oben rechts und unten links. So sind Kabel auch zwischen Nachbarn lang genug zum Anfassen. Das + erscheint nur in der Nähe dieser Anschlüsse
+- Decks › Drehregler: Kabel abziehen – am Ende des Kabels (beim mitgedrehten Regler) anfassen und wegziehen. Auf einem anderen Regler loslassen steckt es um, irgendwo anders loslassen entfernt es. Am Anfang des Kabels lässt sich nichts abziehen
+- Decks › Drehregler: Das × zum Löschen erscheint nur noch beim Drüberfahren über ein Kabel, mittig auf dem Richtungspfeil. Die hellen Punkte im Kabel sind weg
+- Decks › Drehregler: neuer Aufbau – Name oben, darunter der Regler, dann die Schrittweite und ganz unten das Feld mit Kanal/Block. Das Feld wird bei kleinen Buttons deutlich schmaler. Gilt auch im Popout-Deck
+- Decks: Die Lauf-Anzeige macht beim Zurückkommen dort weiter, wo der Button gerade ist (z. B. nach 4 von 10 Sekunden bei 40 %), statt neu anzufangen – im Deck, im Popout-Deck und beim Test-Knopf im Button
+
 ## Build 48 – 02.12.2026
 - Decks › Drehregler: Der „+“-Punkt für Kabel läuft jetzt auf der Kontur des Reglers entlang und erscheint nur ganz am Rand – über Schrittweite und Ziel-Leiste kommt er nicht mehr. Das + sitzt mittig im Kreis
 - Decks › Drehregler: Der Name des Ziels unter dem Regler läuft langsam hin und her, wenn er nicht ganz hineinpasst (Maus drüber hält ihn an)

@@ -112,6 +112,8 @@
     if (p.title) document.title = p.title;
     curVals = revive(p.vals || {});
     view.render(curVals);
+    // Lauf-Anzeige: läuft ein Button schon länger, dort weitermachen statt bei 0 anzufangen
+    requestAnimationFrame(() => document.querySelectorAll('.ring[data-rs]').forEach((el) => { const rs = el.getAttribute('data-rs'); if (!rs || el._rs === rs + '|' + el.style.animationName) return; el._rs = rs + '|' + el.style.animationName; el.style.setProperty('animation-delay', '-' + Math.max(0, Date.now() - Number(rs)) + 'ms', 'important'); }));
   }
   let lastJson = ''; let errShown = false; let lastChange = 0;
   function poll() {
