@@ -48,6 +48,20 @@ Erst angehen, wenn klar ist, wie OBS Plugins künftig handhabt.
 - Lokale Signale zwischen Buttons („Send/Wait For Local Signal“), UDP senden, Datei-Ende mitlesen (File Tail).
 - Weitere Plattformen/Dienste: YouTube (Chat, Super Chat, Mitglieder), Kick, Streamlabs, Ko-fi (geht über Webhook + Tunnel), Voicemod, VTube Studio.
 
+## Gamepad / Controller-Overlay (Idee von Kevin)
+- Gamepad als Trigger (Tasten, Sticks, Schultertasten) – wie bei SAMMI/Streamer.bot.
+- Controller-Overlay als Adresse (URL) für eine OBS-Browserquelle: zeigt live, welche Tasten gedrückt sind.
+- Gängige Controller als Standard-Skins (Xbox, PlayStation, Switch Pro, …).
+- Eigene Skins: Grafiken exportieren (Vorlage), anpassen, wieder importieren. Jederzeit zwischen Standard und eigenem Skin wechseln – die Browserquelle aktualisiert sich sofort, ohne neu zu laden.
+- Zwei-PC-Setup (Gaming-PC ≠ Streaming-PC): offen, ob bl0kz zusätzlich auf dem Gaming-PC läuft oder ein kleines Zusatzprogramm/Plugin dort nur die Gamepads abgreift und an bl0kz schickt.
+
+## Moderation und Bot-Konto (Idee von Kevin)
+- Eigener Bereich „Moderation“: Einstellungen für das verbundene Bot-Konto (z. B. Begrüßung, Filter, Timeouts, Spam-Schutz).
+- Später prüfen: eigenes Bot-Konto, das von Twitch als Chat-Bot verifiziert ist (mehr Rechte, höhere Nachrichten-Limits).
+- Verbundene Konten (Bot/Chat) sollen den Stream-Chat zusammenfassen können – per Gemini-Extension, später ChatGPT.
+- Buttons, die mit {message} arbeiten, sollen sich die Nachrichten merken und ebenfalls zusammenfassen können.
+- Kevin schickt dazu noch weitere Infos.
+
 ## Import aus SAMMI und Streamer.bot (großes Projekt)
 - Decks/Buttons aus SAMMI (.json-Decks) und Actions/Sub-Actions aus Streamer.bot (Export-Text) einlesen und in bl0kz-Blöcke und -Trigger übersetzen.
 - Braucht eine Übersetzungstabelle für jeden Befehl, Variablen-Schreibweisen ($var$, %var%, {var}) und Hinweise für alles, was es in bl0kz nicht gibt.
