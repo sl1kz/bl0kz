@@ -1,6 +1,22 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 43,
+  "title": "Build 43",
+  "date": "02.12.2026",
+  "items": [
+   "Trigger OBS (neue Kategorie): Verbunden/getrennt, Stream gestartet/beendet, Aufnahme (gestartet, beendet, pausiert, fortgesetzt – mit Dateipfad), Replay-Puffer (gespeichert, gestartet, beendet), Virtuelle Kamera, Studio-Modus und Vorschau, Quelle ein-/ausgeblendet, Filter an/aus, Audio stumm/laut, Lautstärke geändert, Medium (gestartet, zu Ende, pausiert …), Szenenübergang, Screenshot gespeichert, Szenensammlung/Profil gewechselt, OBS wird beendet und „Beliebiges OBS-Ereignis“ für alles andere. „Szene gewechselt“ ist dorthin umgezogen. Bei mehreren OBS lässt sich jeder Trigger auf eine Verbindung beschränken",
+   "Trigger System & Eingaben (neue Kategorie): Tastenkürzel (funktioniert überall in Windows, auch im Spiel), MIDI (Noten, Regler, Programmwechsel), Webhook (Aufruf einer Adresse, Werte aus Adresse und JSON werden Variablen), Programm gestartet/beendet, Datei/Ordner geändert, Zwischenablage geändert",
+   "Trigger Twitch: „Erste Nachricht eines Zuschauers“ (in diesem Stream oder zum ersten Mal überhaupt). „Chat-Nachricht“ liefert jetzt auch {msgId} und {channel} und kann Nachrichten aus beigetretenen Kanälen annehmen",
+   "Einstellungen: neuer Bereich „Eingänge“ – Webhooks an/aus (nur dieser PC oder Heimnetz), Adressen zum Kopieren, Übersicht der Tastenkürzel (mit Hinweis, wenn ein anderes Programm sie schon belegt), MIDI-Geräte und letzte MIDI-Nachricht zum Nachsehen der Nummern",
+   "Datei-Blöcke (File, INI, CSV) schreiben und lesen jetzt echte Dateien. Ohne Ordner-Angabe liegt die Datei neben bl0kz.exe, z. B. „punkte.txt“ oder „stats.ini“. Neu: „File: Folder Exists“, bei „Append Text“ der Haken „Danach neue Zeile“, bei „Copy File“ „Vorhandenes Ziel ersetzen“",
+   "Blöcke, die bisher nur so taten: Execute Program, Command Line (mit Ausgabe und Zeitlimit), HTTP Download File (ohne Ziel in den Ordner „Downloads“ neben bl0kz.exe), Open Folder, Window: Find / Action / Set Position/Size / Get Active, Process: Is Running / Kill, System: Set Master Volume / Mute / Application Audio Level, Keyboard Simulate Press (auch in Spielen), Check/Wait For Keyboard Button Status, Mouse Simulate Click / Change Position funktionieren jetzt wirklich",
+   "Neuer Block „MIDI: Send Message“ – z. B. Lämpchen am MIDI-Controller schalten",
+   "Twitch-Blöcke, die vorher fehlten: Pin / Unpin / Update / Get Pinned Chat Message, Join / Leave Channel (Chat eines anderen Kanals mitlesen), Get Custom Power-ups, Create EventSub Subscription",
+   "Load Clipboard liest die Zwischenablage jetzt auch, wenn bl0kz nicht im Vordergrund ist"
+  ]
+ },
+ {
   "build": 41,
   "title": "Build 41",
   "date": "02.12.2026",

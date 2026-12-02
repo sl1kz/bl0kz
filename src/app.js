@@ -16,7 +16,7 @@
     'handleColorHex', 'hoverColorHex', 'hlColorHex', 'qiColorHex',
     'sideW', 'vars', 'tg', 'val', 'seTok', 'pkeys', 'pvars', 'cmdCounts', 'cmdUCounts',
     'stats', 'obsConns', 'favs0', 'knobVals', 'knobMuted', 'knobTgt', 'logFilter',
-    'extRemoved', 'obsCfg', 'view', 'trigTab', 'setTab', 'libMini', 'dashShow', 'ttPins', 'updDone', 'extInst', 'extSet', 'extStore', 'extKnown', 'extKnownTrig', 'bvSize', 'extPh', 'lgHide'
+    'extRemoved', 'obsCfg', 'view', 'trigTab', 'setTab', 'libMini', 'dashShow', 'ttPins', 'updDone', 'extInst', 'extSet', 'extStore', 'extKnown', 'extKnownTrig', 'bvSize', 'extPh', 'lgHide', 'chatEver'
   ];
   const FILE_VERSION = 1;
   window.BL0KZ_KEEP = KEEP; // für Backups
@@ -228,6 +228,136 @@
         if (busy) return;
         if (on && !running) { busy = true; invoke('net_start', { port: PORT, key: key }).then((addr) => { running = addr; comp._netInfo = { addr: addr, err: '' }; busy = false; comp.log && comp.log('System', 'Deck-Fernbedienung an: http://' + addr + '/deck'); comp.forceUpdate(); }).catch((e) => { busy = false; comp._netInfo = { addr: '', err: String(e) }; comp.notify && comp.notify('Fernbedienung: ' + e); comp.setState((st) => ({ tg: Object.assign({}, st.tg, { remote: false }) })); }); }
         else if (!on && running) { running = null; comp._netInfo = null; invoke('net_stop').catch(() => {}); comp.forceUpdate(); }
+      },
+    };
+  }
+
+
+  // ---- Echte System-Befehle für Blöcke (Dateien, Programme, Fenster, Tastatur, Maus, Lautstärke)
+  function sysHost(comp) {
+    if (!invoke) return;
+    comp.ufs = {
+      read: (path, stat) => invoke('ufile_read', { path: String(path == null ? '' : path), stat: !!stat }),
+      write: (path, text, append) => invoke('ufile_write', { path: String(path == null ? '' : path), text: String(text), append: !!append }),
+      del: (path) => invoke('ufile_delete', { path: String(path == null ? '' : path) }),
+      copy: (from, to, overwrite) => invoke('ufile_copy', { from: String(from == null ? '' : from), to: String(to == null ? '' : to), overwrite: !!overwrite }),
+    };
+    comp.sysx = {
+      exec: (file, args, show) => invoke('sys_exec', { file: file, args: args, show: show }),
+      cmd: (cmd, timeoutMs) => invoke('sys_cmd', { cmd: cmd, timeoutMs: timeoutMs }),
+      download: (url, path) => invoke('ufile_download', { url: url, path: path }),
+      openFolder: (path) => invoke('ufile_open_folder', { path: path }),
+      winFind: (by, q) => invoke('win_find', { by: by, q: q }),
+      winActive: () => invoke('win_active'),
+      winAction: (win, act) => invoke('win_action', { win: win, act: act }),
+      winPlace: (win, x, y, w, h) => invoke('win_place', { win: win, x: x, y: y, w: w, h: h }),
+      running: (name) => invoke('proc_running', { name: name }),
+      kill: (name) => invoke('proc_kill', { name: name }),
+      volume: (volume, mute) => invoke('sys_volume', { volume: volume, mute: mute }),
+      appVolume: (process, volume) => invoke('sys_app_volume', { process: process, volume: volume }),
+      keys: (vks, holdMs) => invoke('kb_send', { vks: vks, holdMs: holdMs }),
+      kbState: (vk) => invoke('kb_state', { vk: vk }),
+      click: (btn, holdMs) => invoke('mouse_click', { btn: btn, holdMs: holdMs }),
+      move: (x, y) => invoke('mouse_move', { x: x, y: y }),
+      clipRead: () => invoke('plugin:clipboard-manager|read_text'),
+    };
+  }
+
+  // ---- Eingangs-Trigger: Tastenkürzel, Webhooks, Programme, Dateien, Zwischenablage, MIDI
+  function sysInputs(comp) {
+    if (!invoke || !T.event) return { sync() {} };
+    const lc = (x) => String(x == null ? '' : x).trim().toLowerCase();
+    let hkSig = null; let hkBusy = false;
+    comp._hkErr = []; comp._hkList = [];
+    T.event.listen('hotkey', (ev) => {
+      const acc = String(ev.payload || '');
+      const n = comp.fireTrig('in.hotkey', { combo: acc }, 'Tastenkürzel', null, (x) => { const c = comp.hkCanon((x.values || {}).combo); return c.acc === acc; });
+      if (!n) comp.dbg && comp.dbg('System', 'Tastenkürzel ' + acc + ' gedrückt – kein Button reagiert');
+    });
+    // Webhooks
+    let hookKey = ''; try { hookKey = localStorage.getItem('bl0kz.hookkey') || ''; } catch (e) {}
+    const newKey = () => { const a = '23456789abcdefghjkmnpqrstuvwxyz'; const r = new Uint32Array(20); crypto.getRandomValues(r); let k = ''; r.forEach((x) => { k += a[x % a.length]; }); return k; };
+    if (!hookKey) { hookKey = newKey(); try { localStorage.setItem('bl0kz.hookkey', hookKey); } catch (e) {} }
+    let hookRun = 0, hookLan = null, hookBusy = false, lanIp = '';
+    invoke('lan_addr').then((a) => { lanIp = a; }).catch(() => {});
+    comp.hookInfo = () => ({ port: hookRun, key: hookKey, lan: !!hookLan, ip: lanIp, err: comp._hookErr || '' });
+    comp.hookNewKey = () => { hookKey = newKey(); try { localStorage.setItem('bl0kz.hookkey', hookKey); } catch (e) {} if (hookRun) invoke('hook_start', { port: hookRun, key: hookKey, lan: !!hookLan }).catch(() => {}); comp.forceUpdate(); };
+    T.event.listen('hook-req', (ev) => {
+      const p = ev.payload || {};
+      const data = { name: String(p.name || ''), method: String(p.method || 'GET'), body: String(p.body || ''), query: String(p.query || '') };
+      try { new URLSearchParams(data.query).forEach((v, k) => { if (k !== 'k' && !(k in data)) data[k] = v; }); } catch (e) {}
+      try { const j = data.body.trim() ? JSON.parse(data.body) : null; if (j && typeof j === 'object' && !Array.isArray(j)) Object.keys(j).forEach((k) => { if (!(k in data)) data[k] = j[k] && typeof j[k] === 'object' ? JSON.stringify(j[k]) : j[k]; }); } catch (e) {}
+      let n = 0;
+      try { n = comp.fireTrig('in.webhook', data, 'Webhook', null, (x) => lc((x.values || {}).name) === lc(data.name)); } catch (e) {}
+      comp.log && comp.log('System', 'Webhook „' + data.name + '“ (' + data.method + ')' + (n ? ' → ' + n + ' Button' + (n === 1 ? '' : 's') : ' – kein Button hat diesen Webhook-Trigger'));
+      invoke('net_reply', { id: p.id, body: JSON.stringify({ ok: true, name: data.name, buttons: n }) }).catch(() => {});
+    });
+    // Programme, Dateien, Zwischenablage: alle 2 s nachsehen (nur wenn ein Trigger das braucht)
+    let want = { proc: [], file: [], clip: false };
+    let procPrev = null, filePrev = {}, clipPrev = null, ticking = false;
+    const tick = async () => {
+      if (ticking) return; ticking = true;
+      try {
+        if (want.proc.length) {
+          const L = await invoke('proc_list'); const now = {}; L.forEach((n) => { now[lc(n)] = n; });
+          if (procPrev) {
+            const fire = (name, kind) => comp.fireTrig('in.process', { process: name, kind: kind }, 'Programm', null, (x) => { const q = lc((x.values || {}).proc).replace(/\.exe$/, ''); return q && q === lc(name).replace(/\.exe$/, ''); });
+            Object.keys(now).forEach((k) => { if (!procPrev[k]) fire(now[k], 'Gestartet'); });
+            Object.keys(procPrev).forEach((k) => { if (!now[k]) fire(procPrev[k], 'Beendet'); });
+          }
+          procPrev = now;
+        } else procPrev = null;
+        if (want.file.length) {
+          const R = await invoke('watch_scan', { paths: want.file });
+          want.file.forEach((path, i) => {
+            const cur = {}; (R[i] || []).forEach((e) => { cur[e[0]] = e[1] + ':' + e[2]; });
+            const old = filePrev[path];
+            if (old) {
+              const fire = (file, kind) => comp.fireTrig('in.file', { file: file, path: path, kind: kind }, 'Datei', null, (x) => lc((x.values || {}).path) === lc(path));
+              Object.keys(cur).forEach((f) => { if (!(f in old)) fire(f, 'Neu'); else if (old[f] !== cur[f]) fire(f, 'Geändert'); });
+              Object.keys(old).forEach((f) => { if (!(f in cur)) fire(f, 'Gelöscht'); });
+            }
+            filePrev[path] = cur;
+          });
+        }
+        if (want.clip) {
+          let t = null; try { t = await invoke('plugin:clipboard-manager|read_text'); } catch (e) { t = null; }
+          if (t != null && clipPrev != null && t !== clipPrev) comp.fireTrig('in.clip', { text: t }, 'Zwischenablage');
+          if (t != null) clipPrev = t;
+        } else clipPrev = null;
+      } catch (e) { comp.dbg && comp.dbg('System', 'Beobachten: ' + (e && e.message || e)); }
+      ticking = false;
+    };
+    let timer = null;
+    let lastDecks = null, lastTg = null;
+    return {
+      sync() {
+        const s = comp.state;
+        // Webhooks an/aus
+        const tg = s.tg || {}; const on = !!tg.hooks; const lan = !!tg.hooksLan;
+        if (!hookBusy) {
+          if (on && (!hookRun || hookLan !== lan)) {
+            hookBusy = true;
+            const start = () => invoke('hook_start', { port: 47830, key: hookKey, lan: lan }).then((pt) => { hookRun = pt; hookLan = lan; comp._hookErr = ''; hookBusy = false; comp.log && comp.log('System', 'Webhooks an (Port ' + pt + (lan ? ', auch im Heimnetz' : ', nur dieser PC') + ')'); comp.forceUpdate(); }).catch((e) => { hookBusy = false; comp._hookErr = String(e); hookRun = 0; comp.forceUpdate(); });
+            if (hookRun) { invoke('hook_stop').catch(() => {}); hookRun = 0; setTimeout(start, 800); } else start();
+          } else if (!on && hookRun) { hookRun = 0; invoke('hook_stop').catch(() => {}); comp.forceUpdate(); }
+        }
+        if (s.decks === lastDecks && s.tg === lastTg) return;
+        lastDecks = s.decks; lastTg = s.tg;
+        const I = comp.inTrigs ? comp.inTrigs() : null; if (!I) return;
+        // Tastenkürzel
+        const accs = []; I.hotkey.forEach((h) => { if (h.acc && accs.indexOf(h.acc) < 0) accs.push(h.acc); });
+        comp._hkList = I.hotkey;
+        const sig = accs.join('|');
+        if (sig !== hkSig && hkBusy) lastDecks = null; // später nochmal
+        if (sig !== hkSig && !hkBusy) { hkSig = sig; hkBusy = true; invoke('hotkeys_set', { keys: accs }).then((errs) => { comp._hkErr = errs || []; hkBusy = false; if (errs && errs.length) comp.log && comp.log('System', 'Tastenkürzel nicht möglich: ' + errs.join(' · ')); comp.forceUpdate(); }).catch((e) => { hkBusy = false; comp._hkErr = [String(e)]; }); }
+        // Beobachten
+        want = { proc: I.proc, file: I.file.filter((x, i, a) => a.indexOf(x) === i), clip: I.clip };
+        Object.keys(filePrev).forEach((p) => { if (want.file.indexOf(p) < 0) delete filePrev[p]; });
+        const need = want.proc.length || want.file.length || want.clip;
+        if (need && !timer) { timer = setInterval(tick, 2000); tick(); }
+        else if (!need && timer) { clearInterval(timer); timer = null; }
+        if (I.midi && comp.midiOn && !comp._midiP) comp.midiOn().catch((e) => comp.log && comp.log('System', String(e && e.message || e)));
       },
     };
   }
@@ -493,6 +623,8 @@
     const deck = deckWin(comp);
     const net = netDeck(comp);
     const sdk = sdApi(comp);
+    sysHost(comp);
+    const inp = sysInputs(comp);
     const rv = comp.renderVals;
     comp.renderVals = function () {
       const v = rv.call(this) || {};
@@ -546,6 +678,7 @@
       deck.sync();
       net.sync();
       sdk.sync();
+      inp.sync();
       const tr = !!(s.tg && s.tg.minimize);
       if (invoke && tr !== trayOn) { trayOn = tr; invoke('set_close_to_tray', { on: tr }).catch(() => {}); }
       let changed = false;

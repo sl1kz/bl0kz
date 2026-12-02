@@ -31,42 +31,31 @@ Erst angehen, wenn klar ist, wie OBS Plugins künftig handhabt.
 - ZIP-Auswahl (`plugAsset`) an die neuen Dateinamen anpassen (`-programdata`, `-OBS33`, `-legacy` …).
 - Linux: Plugins aus .deb/.tar.xz nach `~/.config/obs-studio/plugins/<name>/bin/64bit` entpacken; Flatpak-Hinweis.
 
-## Blöcke, die noch nicht wirklich funktionieren
-- **Datei-Blöcke** (File: Write/Append, INI: Save, CSV: Save …) schreiben nur in einen internen Speicher,
-  nicht als echte Datei auf die Festplatte. → echte Dateien.
-- **14 Platzhalter:** Execute Program, Command Line, Open Folder, HTTP Download File,
-  Keyboard Simulate Press, Wait For Keyboard Button Status, Mouse Simulate Click, Mouse Change Position,
-  Window: Find / Action / Set Position, Process: Kill, System: Set Master Volume / Mute / Application Audio Level.
-- **8 Twitch-Blöcke** als „noch nicht umgesetzt“ markiert: Pin/Unpin/Update/Get Pinned Message,
-  Join/Leave Channel, Custom Power-ups, Create EventSub Subscription (für Pins gibt es evtl. gar keine Twitch-Schnittstelle).
+## Build 42 auf echtem PC testen (Windows)
+- Datei-Blöcke (File, INI, CSV): Dateien ohne Ordner landen neben bl0kz.exe – prüfen, auch bei Installation unter C:\Program Files (dann im Benutzerordner).
+- Programm starten / Kommandozeile (Umlaute in der Ausgabe), Download, Ordner öffnen.
+- Fenster finden/steuern/verschieben, Programm beenden, Tastendruck in Spielen (Scancodes), Mausklick.
+- Windows-Lautstärke, Stumm, Programm-Lautstärke (auch mit Wave Link / mehreren Ausgabegeräten).
+- Trigger: Tastenkürzel im Spiel, Webhook (lokal und im Heimnetz, Windows-Firewall-Frage), MIDI-Erlaubnis in der App, Programm gestartet/beendet, Datei geändert, Zwischenablage.
+- Alle neuen OBS-Trigger mit echtem OBS; Twitch: Anpinnen, Join Channel, Power-ups, EventSub-Abo.
+
+## Noch offen nach dem Vergleich mit Streamer.bot und SAMMI
+- Gamepad/Controller als Trigger (SAMMI, Streamer.bot).
+- Sprachbefehle (Voice Control) als Trigger.
+- Zeitplan-Trigger (Cron: „jeden Freitag um 20 Uhr“).
+- Trigger beim Beenden von bl0kz, Deck an/aus, Stream-Deck-App verbunden.
+- Zitate (!quote), Punktesystem/Leaderboard für Zuschauer, Gruppen von Zuschauern.
+- Lokale Signale zwischen Buttons („Send/Wait For Local Signal“), UDP senden, Datei-Ende mitlesen (File Tail).
+- Weitere Plattformen/Dienste: YouTube (Chat, Super Chat, Mitglieder), Kick, Streamlabs, Ko-fi (geht über Webhook + Tunnel), Voicemod, VTube Studio.
+
+## Import aus SAMMI und Streamer.bot (großes Projekt)
+- Decks/Buttons aus SAMMI (.json-Decks) und Actions/Sub-Actions aus Streamer.bot (Export-Text) einlesen und in bl0kz-Blöcke und -Trigger übersetzen.
+- Braucht eine Übersetzungstabelle für jeden Befehl, Variablen-Schreibweisen ($var$, %var%, {var}) und Hinweise für alles, was es in bl0kz nicht gibt.
 
 ## Trigger, die fehlen oder nicht auslösen
 - StreamElements (Extension): Store-Einlösung mit echtem Konto prüfen.
-- OBS-Ereignisse: Stream/Aufnahme start/stopp, Replay gespeichert, Quelle ein/aus, Medium zu Ende,
-  Filter an/aus, Stummschalten (bisher nur „Szene gewechselt“).
-- Tastatur-Hotkey (global), MIDI, Webhook/HTTP von außen.
-- YouTube (Chat, Super Chat, Mitglieder), Streamlabs, Ko-fi, Voicemod.
-- Twitch: erste Nachricht eines Zuschauers, Chat betreten/verlassen.
+- Twitch „Erste Nachricht überhaupt“ zählt erst, seit bl0kz mitliest (Twitch liefert über EventSub kein „first-msg“).
 
-## OBS-Export/-Import (neu seit Build 26)
-- Mit echtem OBS testen: Export mit/ohne Programm, Import in eigenen Ordner, Import in „mein OBS“, Schriften-Installation, Plugins im neuen Aufbau (ProgramData).
-- Bekannt: Plugins im neuen Aufbau werden beim Import in den alten Aufbau des OBS-Ordners gelegt; Zusatz-DLLs mancher Plugins (z. B. onnxruntime) kommen nur mit, wenn das OBS-Programm mit eingepackt ist.
-
-## Deck-/Button-Pakete
-Export (Build 33) und Import (Build 34) sind neu.
-- Mit echtem OBS testen: Paket exportieren → bei einem Freund/zweiten PC importieren (Pfade, Shader, Plugins, Schriften, Leiste „Nachholen“ nach OBS-Neustart, Rückgängig).
-- Gruppen werden als verschachtelte Szene angelegt (OBS erlaubt kein Anlegen von Gruppen von außen).
-- Gerätequellen (Kamera, Mikrofon): betroffene Felder in Blöcken rot umrandet und pulsierend, bis man das Gerät einmal auswählt.
-- Extension-Marktplatz: Platzhalter „Zur Seite“ zeigt bis dahin nur einen Hinweis.
-- Auswahl pro Deck merken; Versionsnummer für Paket-Updates.
-
-## Counter pro Twitch-Kategorie (später)
-- Gespeicherte Variable, z. B. `deathcounter`, mit einem Eintrag pro Twitch-Kategorie: „Grand Theft Auto VI“ → `deathcounter.grandtheftautovi` (klein, ohne Leer- und Sonderzeichen, „é“ → „e“).
-- Allgemeiner Block „Counter“: +1, −1, setzen, zurücksetzen, Schalter „pro Kategorie zählen“ – für Tode, Siege, Rage-Quits usw.
-
-## Sonstiges
-- Ziehen ohne Windows-Drag&Drop (eigene Lösung) – nur nötig, wenn Ziehen mit Mouse without Borders funktionieren soll.
-- **Linux:** Ordner/Backups/Exporte auf echtem Linux testen; AppImage-Selbstupdate; Autostart; Tray-Hinweis.
 - Release-Tags: Vorschlag `test-011` statt `build-11` (bessere Sortierung auf GitHub) – nur auf Wunsch.
 
 
