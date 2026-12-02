@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 44 – 02.12.2026
+- OBS Studio › Live-Werte: Die Live-Ansicht merkt sich jetzt die letzten 6 Stunden statt nur 1 Stunde. Eine laufende Session hält bis zu 24 Stunden (vorher knapp 14) und wird wie bisher jede Minute gespeichert
+- OBS Studio › Live-Werte: Während einer Session kann man auch mit „1 Std“ oder „3 Std“ (neu) bis zum Anfang der Session zurückscrollen
+- OBS Studio › Live-Werte: Lange Zeiträume werden schneller gezeichnet – Spitzen bleiben dabei sichtbar
+
 ## Build 43 – 02.12.2026
 - Trigger OBS (neue Kategorie): Verbunden/getrennt, Stream gestartet/beendet, Aufnahme (gestartet, beendet, pausiert, fortgesetzt – mit Dateipfad), Replay-Puffer (gespeichert, gestartet, beendet), Virtuelle Kamera, Studio-Modus und Vorschau, Quelle ein-/ausgeblendet, Filter an/aus, Audio stumm/laut, Lautstärke geändert, Medium (gestartet, zu Ende, pausiert …), Szenenübergang, Screenshot gespeichert, Szenensammlung/Profil gewechselt, OBS wird beendet und „Beliebiges OBS-Ereignis“ für alles andere. „Szene gewechselt“ ist dorthin umgezogen. Bei mehreren OBS lässt sich jeder Trigger auf eine Verbindung beschränken
 - Trigger System & Eingaben (neue Kategorie): Tastenkürzel (funktioniert überall in Windows, auch im Spiel), MIDI (Noten, Regler, Programmwechsel), Webhook (Aufruf einer Adresse, Werte aus Adresse und JSON werden Variablen), Programm gestartet/beendet, Datei/Ordner geändert, Zwischenablage geändert

@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 44,
+  "title": "Build 44",
+  "date": "02.12.2026",
+  "items": [
+   "OBS Studio › Live-Werte: Die Live-Ansicht merkt sich jetzt die letzten 6 Stunden statt nur 1 Stunde. Eine laufende Session hält bis zu 24 Stunden (vorher knapp 14) und wird wie bisher jede Minute gespeichert",
+   "OBS Studio › Live-Werte: Während einer Session kann man auch mit „1 Std“ oder „3 Std“ (neu) bis zum Anfang der Session zurückscrollen",
+   "OBS Studio › Live-Werte: Lange Zeiträume werden schneller gezeichnet – Spitzen bleiben dabei sichtbar"
+  ]
+ },
+ {
   "build": 43,
   "title": "Build 43",
   "date": "02.12.2026",
