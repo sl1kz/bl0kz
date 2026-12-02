@@ -31,6 +31,44 @@ Erst angehen, wenn klar ist, wie OBS Plugins künftig handhabt.
 - ZIP-Auswahl (`plugAsset`) an die neuen Dateinamen anpassen (`-programdata`, `-OBS33`, `-legacy` …).
 - Linux: Plugins aus .deb/.tar.xz nach `~/.config/obs-studio/plugins/<name>/bin/64bit` entpacken; Flatpak-Hinweis.
 
+## Aus „Offene Punkte für die echte App“ (Stand 02.12.2026)
+Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
+
+**Verbindungen**
+- [ ] YouTube anbinden (Google-Cloud-App, YouTube-Daten-API und Analytics, Tageskontingent, Google-Prüfung)
+- [ ] Kick anbinden (Kick Developer App, Login mit PKCE, Lösung für Follower/Followage)
+
+**Blöcke und Ausführung**
+- [ ] Add/Remove Suspicious User mit echtem Twitch testen
+- [ ] Signale zwischen Buttons (Send / Wait For Local Signal)
+- [ ] Trigger, Commands und Timer an-/ausschalten; Warteschlange leeren/pausieren
+- [ ] UDP senden
+- [ ] Zufälligen Sound aus einem Ordner abspielen
+- [ ] Später prüfen: Zitate, Punkte-System, Sprachsteuerung, eigener Code
+
+**Trigger**
+- [ ] Commands auch auf YouTube und Kick (eigene Antwort pro Plattform)
+- [ ] „Testen“ bei Commands wahlweise echt in den Chat schreiben
+- [ ] Warteschlange und Gruppen-ID bei Buttons wirklich umsetzen (Schalter da, ohne Wirkung) – hängt mit den Soundboard-Warteschlangen zusammen
+- [ ] Dashboard: Entfolgungen per Follower-Abgleich, Download-Rate des PCs messen
+
+**Speichern und Export**
+- [ ] Prüfen: Trigger und Commands nutzen nur den gespeicherten Stand
+- [ ] Prüfen: Profil und PC beim Export in der App getrennt
+- [ ] Später: Zugangsdaten mit Passwort verschlüsselt mitexportieren (AES-256)
+
+**Import, Sprache, Sonstiges**
+- [ ] SAMMI-Import (siehe Abschnitt „Import aus SAMMI und Streamer.bot“)
+- [ ] Streamer.bot-Import (siehe dort)
+- [ ] Oberfläche übersetzbar machen (Sprachdateien, Blocknamen bleiben englisch)
+- [ ] .bl0k-Datei per Doppelklick mit bl0kz öffnen
+- [ ] Button-Sperre mit Passwort absichern; später Kopierschutz für verkaufte Extensions
+- [ ] Entwicklermodus für Extensions (Baukasten, signierte Pakete)
+- [ ] Autostart mit Windows wirklich umsetzen (Schalter da, ohne Wirkung)
+- [ ] Endgültiger App-Name (Markenrecht) und App-Icon
+- [ ] Dokumentation für alles schreiben
+- [ ] Block-Auswahl als Vollbild mit Vorschaubildern (wie in FL Studio)
+
 ## Build 42 auf echtem PC testen (Windows)
 - Datei-Blöcke (File, INI, CSV): Dateien ohne Ordner landen neben bl0kz.exe – prüfen, auch bei Installation unter C:\Program Files (dann im Benutzerordner).
 - Programm starten / Kommandozeile (Umlaute in der Ausgabe), Download, Ordner öffnen.
