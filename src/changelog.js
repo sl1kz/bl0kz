@@ -1,6 +1,22 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 48,
+  "title": "Build 48",
+  "date": "02.12.2026",
+  "items": [
+   "Decks › Drehregler: Der „+“-Punkt für Kabel läuft jetzt auf der Kontur des Reglers entlang und erscheint nur ganz am Rand – über Schrittweite und Ziel-Leiste kommt er nicht mehr. Das + sitzt mittig im Kreis",
+   "Decks › Drehregler: Der Name des Ziels unter dem Regler läuft langsam hin und her, wenn er nicht ganz hineinpasst (Maus drüber hält ihn an)",
+   "Decks › Drehregler: Wave Link „beide Mixe“ dreht jetzt beide Mix-Regler gemeinsam (wie bei Wave Link 2), jeden von seinem eigenen Stand aus – nicht mehr den dritten Kanal-Regler. Gilt auch für den Block Set Channel Volume mit „Ändern um“",
+   "Decks › Drehregler: Ring-Farbe lässt sich jetzt auch in den Button-Einstellungen unter „Aussehen“ wählen",
+   "Decks › Drehregler: „Klick auf den Regler“ ist bei globalen Variablen nicht mehr leer",
+   "Decks: Das Menü auf einem leeren Feld schließt sich bei einem Klick irgendwo daneben",
+   "Decks: Lauf-Anzeige (Kontur füllt sich im Uhrzeigersinn) läuft jetzt auch, wenn „Animationen“ ausgeschaltet ist",
+   "Button-Einstellungen: „Optionen“ steht im Menü und bei den Reitern jetzt an erster Stelle. Das Namensfeld hat einen Hintergrund, damit man sieht, dass man es ändern kann",
+   "Einstellungen: Schalter, die in neueren Builds dazugekommen sind (z. B. Glow beim Ausführen), bekommen beim Start ihren Standardwert, wenn sie in den gespeicherten Daten noch fehlen"
+  ]
+ },
+ {
   "build": 47,
   "title": "Build 47",
   "date": "02.12.2026",

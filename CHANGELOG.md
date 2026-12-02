@@ -3,6 +3,17 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 48 – 02.12.2026
+- Decks › Drehregler: Der „+“-Punkt für Kabel läuft jetzt auf der Kontur des Reglers entlang und erscheint nur ganz am Rand – über Schrittweite und Ziel-Leiste kommt er nicht mehr. Das + sitzt mittig im Kreis
+- Decks › Drehregler: Der Name des Ziels unter dem Regler läuft langsam hin und her, wenn er nicht ganz hineinpasst (Maus drüber hält ihn an)
+- Decks › Drehregler: Wave Link „beide Mixe“ dreht jetzt beide Mix-Regler gemeinsam (wie bei Wave Link 2), jeden von seinem eigenen Stand aus – nicht mehr den dritten Kanal-Regler. Gilt auch für den Block Set Channel Volume mit „Ändern um“
+- Decks › Drehregler: Ring-Farbe lässt sich jetzt auch in den Button-Einstellungen unter „Aussehen“ wählen
+- Decks › Drehregler: „Klick auf den Regler“ ist bei globalen Variablen nicht mehr leer
+- Decks: Das Menü auf einem leeren Feld schließt sich bei einem Klick irgendwo daneben
+- Decks: Lauf-Anzeige (Kontur füllt sich im Uhrzeigersinn) läuft jetzt auch, wenn „Animationen“ ausgeschaltet ist
+- Button-Einstellungen: „Optionen“ steht im Menü und bei den Reitern jetzt an erster Stelle. Das Namensfeld hat einen Hintergrund, damit man sieht, dass man es ändern kann
+- Einstellungen: Schalter, die in neueren Builds dazugekommen sind (z. B. Glow beim Ausführen), bekommen beim Start ihren Standardwert, wenn sie in den gespeicherten Daten noch fehlen
+
 ## Build 47 – 02.12.2026
 - Decks › Drehregler: Kabel zwischen Drehreglern. Fährt man mit der Maus an den Rand eines Drehreglers, erscheint ein kleiner „+“-Punkt. Den zieht man als Kabel heraus (es wackelt beim Ziehen) und lässt es auf einem anderen Drehregler los – in der Nähe rastet es ein und spannt sich beim Verbinden. Mehrere Kabel reihen sich an einer Seite auf, ein Pfeil zeigt die Richtung. Ist ein Drehregler markiert, werden die anderen Kabel abgedunkelt. Kabel löschen: Maus über das Kabel und auf das × klicken
 - Decks › Drehregler: Verbundene Drehregler drehen mit – um denselben Prozentwert, jeder von seinem eigenen Stand aus, zwischen 0 und 100. Dreht man einen „mitgedrehten“ Regler selbst, bewegt sich nur dieser
