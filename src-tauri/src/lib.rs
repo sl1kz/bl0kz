@@ -881,13 +881,17 @@ fn copy_dir(src: &Path, dst: &Path) -> std::io::Result<()> {
 /// alte Programmordner (bin, data, obs-plugins) zur Seite legen, neue Version entpacken,
 /// eigene Plugins (keep = Modulnamen) wieder zurückkopieren. Einstellungen (config) bleiben unberührt.
 #[tauri::command]
-fn obs_update_portable(app: tauri::AppHandle, id: String, url: String, root: String, keep: Vec<String>) -> Result<(), String> {
+fn obs_update_portable(app: tauri::AppHandle, id: String, url: String, root: String, keep: Vec<String>, fresh: Option<bool>) -> Result<(), String> {
+    let fresh = fresh.unwrap_or(false);
     let root = fix_path(&root);
     if !url.starts_with("https://github.com/obsproject/obs-studio/releases/download/") || !url.to_lowercase().ends_with(".zip") {
         return Err("Nur die offizielle OBS-ZIP-Datei von GitHub wird installiert".into());
     }
     let root_p = PathBuf::from(&root);
-    if !root_p.join("bin").is_dir() {
+    if fresh {
+        if root_p.join("bin").exists() { return Err(format!("In {root} liegt schon ein OBS – dann bitte „OBS-Ordner wählen“ und dort updaten")); }
+        fs::create_dir_all(&root_p).map_err(|e| format!("Ordner kann nicht angelegt werden: {e}"))?;
+    } else if !root_p.join("bin").is_dir() {
         return Err(format!("In {root} liegt kein OBS (Ordner bin fehlt)"));
     }
     if obs_running() {
@@ -960,10 +964,14 @@ fn obs_update_portable(app: tauri::AppHandle, id: String, url: String, root: Str
                 let d2 = root_p.join("data/obs-plugins").join(&safe);
                 if s2.is_dir() && !d2.exists() { let _ = copy_dir(&s2, &d2); }
             }
+            if fresh {
+                let _ = fs::write(root_p.join("portable_mode.txt"), "");
+                let _ = fs::remove_dir(&old);
+            }
             Ok(n_all)
         })();
         match result {
-            Ok(n) => emit(serde_json::json!({ "id": id, "finished": true, "files": n, "backup": old.to_string_lossy() })),
+            Ok(n) => emit(serde_json::json!({ "id": id, "finished": true, "files": n, "backup": if fresh { String::new() } else { old.to_string_lossy().to_string() }, "fresh": fresh })),
             Err(e) => {
                 // zurückrollen, falls schon etwas verschoben wurde
                 for d in moved.borrow().iter() {

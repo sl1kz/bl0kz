@@ -1,6 +1,21 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 39,
+  "title": "Build 39",
+  "date": "02.12.2026",
+  "items": [
+   "OBS Studio: „OBS-Performance“ heißt jetzt „OBS Studio“ und ist in Tabs aufgeteilt – Übersicht, Live-Werte, Logs, Plugins, Exportieren; beim Öffnen startet immer die Übersicht",
+   "OBS Studio: Oben rechts „OBS installieren“ (frisches, portables OBS in einen gewählten Ordner – wird danach automatisch geladen) und „OBS & Medien importieren“; das Feld OBS-Ordner bleibt immer sichtbar und hat neben „Neu einlesen“ den Knopf „Entladen“",
+   "OBS Studio › Übersicht: große Versionsnummer mit der Update-Funktion, darunter Szenen, Quellen, Filter, Audioquellen, Docks, Leinwand und Szenensammlung (auch ohne OBS-Verbindung, direkt aus dem OBS-Ordner) und „Dein PC“",
+   "OBS Studio › Live-Werte: Im Hinweis ohne OBS-Verbindung gibt es jetzt den Knopf „OBS verbinden“",
+   "OBS Studio › Logs: Jede Auswertung lässt sich auf- und zuklappen (die neueste ist offen); Logs der letzten 24 Stunden stehen oben, ältere unter „Weitere Log-Auswertungen“ in 5er-Schritten",
+   "OBS Studio › Logs: Meldungen lassen sich ausblenden – sie zählen dann in keinem Log mehr in die Bewertung; oben steht, was ausgeblendet ist, ein Klick blendet es wieder ein",
+   "OBS Studio › Plugins: alle Plugins sind direkt sichtbar; neuer Knopf „Alle updaten“ installiert alle verfügbaren Updates nacheinander (OBS muss geschlossen sein)",
+   "OBS Studio › Exportieren: aufgeräumt wie in OBS – Schalter „Einstellungen“ mit den OBS-Seiten (Allgemein, Stream, Ausgabe, Audio, Video …) und ihren Abschnitten (Updates, Quellenausrichtung …), jeweils mit eigenem Schalter und aufklappbar mit allen Werten; danach Szenen und Quellen, Docks und Sonstiges. Die Namen kommen aus den Sprachdateien von OBS. Ausgeschaltete Abschnitte landen nicht in der Export-Datei"
+  ]
+ },
+ {
   "build": 38,
   "title": "Build 38",
   "date": "02.12.2026",
