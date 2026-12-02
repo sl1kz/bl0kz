@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 50,
+  "title": "Build 50",
+  "date": "03.12.2026",
+  "items": [
+   "Popout-Deck › Drehregler: Beim Drehen ruckelt nichts mehr, und der Regler springt nicht mehr hin und her. Fährt man beim Drehen mehrmals hin und her (auch über andere Regler), passen Anzeige und echter Wert jetzt immer zusammen",
+   "Decks › Drehregler: Kabel zu einem Wave-Link-Regler laufen nicht mehr davon – vorher konnte ein mitgedrehter Regler (z. B. OBS-Quelle 0–100) bei einer kurzen Bewegung schon bei 100 % sein, obwohl der Haupt-Regler kaum gedreht hatte",
+   "Decks › Drehregler: Ist ein Regler markiert, sieht man alle vier Kabel-Anschlüsse. Beim Drüberfahren mit der Maus sind sie schon durchsichtig zu sehen"
+  ]
+ },
+ {
   "build": 49,
   "title": "Build 49",
   "date": "03.12.2026",

@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 50 – 03.12.2026
+- Popout-Deck › Drehregler: Beim Drehen ruckelt nichts mehr, und der Regler springt nicht mehr hin und her. Fährt man beim Drehen mehrmals hin und her (auch über andere Regler), passen Anzeige und echter Wert jetzt immer zusammen
+- Decks › Drehregler: Kabel zu einem Wave-Link-Regler laufen nicht mehr davon – vorher konnte ein mitgedrehter Regler (z. B. OBS-Quelle 0–100) bei einer kurzen Bewegung schon bei 100 % sein, obwohl der Haupt-Regler kaum gedreht hatte
+- Decks › Drehregler: Ist ein Regler markiert, sieht man alle vier Kabel-Anschlüsse. Beim Drüberfahren mit der Maus sind sie schon durchsichtig zu sehen
+
 ## Build 49 – 03.12.2026
 - Decks › Drehregler: Kabel haben jetzt vier feste Anschlüsse – links in der oberen Hälfte, rechts in der unteren Hälfte, oben rechts und unten links. So sind Kabel auch zwischen Nachbarn lang genug zum Anfassen. Das + erscheint nur in der Nähe dieser Anschlüsse
 - Decks › Drehregler: Kabel abziehen – am Ende des Kabels (beim mitgedrehten Regler) anfassen und wegziehen. Auf einem anderen Regler loslassen steckt es um, irgendwo anders loslassen entfernt es. Am Anfang des Kabels lässt sich nichts abziehen

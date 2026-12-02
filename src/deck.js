@@ -50,7 +50,7 @@
     const flush = () => { tmr = null; if (last !== sent) { sent = last; remote('move', last); } };
     remote('start');
     return {
-      step(d) { const s2 = d > 0 ? Math.floor(d / px) : Math.ceil(d / px); if (s2 === last) return; last = s2; const v = Math.min(+o.kMx, Math.max(+o.kMn, v0 + s2 * st)); drag.v = Math.round(v * 10000) / 10000; knobLook(o, drag.v); if (curVals) view.render(curVals); if (!tmr) tmr = setTimeout(flush, 40); },
+      step(d) { const s2 = d > 0 ? Math.floor(d / px) : Math.ceil(d / px); if (s2 === last) return; last = s2; const v = Math.min(+o.kMx, Math.max(+o.kMn, v0 + s2 * st)); drag.v = Math.round(v * 10000) / 10000; knobLook(o, drag.v); const cur = curVals && (curVals.popTiles || []).find((t) => t && t.kId === drag.id); if (cur && cur !== o) knobLook(cur, drag.v); if (curVals) view.render(curVals); if (!tmr) tmr = setTimeout(flush, 40); },
       end() { clearTimeout(tmr); flush(); remote('end'); setTimeout(() => { drag = null; }, NET ? 600 : 150); },
     };
   };
