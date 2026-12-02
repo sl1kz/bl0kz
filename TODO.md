@@ -106,6 +106,14 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
 - Sound-Buttons bekommen IDs und Gruppen-IDs, damit Warteschlangen funktionieren (z. B. nur ein Sound der Gruppe gleichzeitig, der Rest wartet).
 - Über die ID lassen sich Sound-Buttons auch aus normalen Decks/Buttons mit dem Block „Trigger Button“ auslösen.
 
+## Wave Link (Idee von Kevin)
+- Eingebaute Extension „Wave Link“ mit Schalter für **Version 2** und **Version 3** (viele sind bei Wave Link 2 geblieben).
+- Wave Link 2: Schnittstelle bekannt – siehe `docs/wavelink-api.md`, Plugin-Code (2.0.3) als Vorlage in `docs/wavelink2-plugin/`.
+- Wave Link 3: Schnittstelle noch herausfinden (Kevin schickt die neuesten Plugin-Daten).
+- Blöcke: Kanal-Lautstärke (Monitor/Stream/beide, fest oder ±, Überblenden), Kanal stumm, Ausgang-Lautstärke/stumm, Monitor-Ausgabe umschalten, Effekte an/aus, Mikrofon (Gain, Mute …), Werte abfragen.
+- Drehregler (auch Stream Deck +), Trigger aus den Wave-Link-Meldungen (z. B. Kanal stummgeschaltet), Anzeige auf Stream-Deck-Tasten.
+- Vielleicht zusätzlich ein eigenes Stream-Deck-Plugin dafür.
+
 ## Moderation und Bot-Konto (Idee von Kevin)
 - Platz in der App: eigenes Fenster/eigene Seite „Moderation“ – erreichbar über einen Menüpunkt in der Seitenleiste direkt unter „Dashboard“ (kein Reiter innerhalb des Dashboards).
 - Eigener Bereich „Moderation“: Einstellungen für das verbundene Bot-Konto (z. B. Begrüßung, Filter, Timeouts, Spam-Schutz).
