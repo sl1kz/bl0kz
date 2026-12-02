@@ -1,6 +1,21 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 47,
+  "title": "Build 47",
+  "date": "02.12.2026",
+  "items": [
+   "Decks › Drehregler: Kabel zwischen Drehreglern. Fährt man mit der Maus an den Rand eines Drehreglers, erscheint ein kleiner „+“-Punkt. Den zieht man als Kabel heraus (es wackelt beim Ziehen) und lässt es auf einem anderen Drehregler los – in der Nähe rastet es ein und spannt sich beim Verbinden. Mehrere Kabel reihen sich an einer Seite auf, ein Pfeil zeigt die Richtung. Ist ein Drehregler markiert, werden die anderen Kabel abgedunkelt. Kabel löschen: Maus über das Kabel und auf das × klicken",
+   "Decks › Drehregler: Verbundene Drehregler drehen mit – um denselben Prozentwert, jeder von seinem eigenen Stand aus, zwischen 0 und 100. Dreht man einen „mitgedrehten“ Regler selbst, bewegt sich nur dieser",
+   "Decks › Drehregler: neue Ziele „Wave Link: Kanal“ und „Wave Link: Mix“ (nur bei eingeschalteter Wave-Link-Extension). Klick wechselt beim Kanal zwischen beiden Mixen, Monitor- und Stream-Mix, lange drücken schaltet stumm",
+   "Decks › Drehregler: Verknüpfungs-Symbol jetzt auch bei Wave-Link-Blöcken, Windows- und Programm-Lautstärke und Set Variable",
+   "Decks › Drehregler: Option „live beim Drehen“ – die Blöcke laufen schon während des Drehens, nicht erst am Ende",
+   "Trigger: Ist eine Extension (z. B. Twitch) ausgeschaltet, lösen ihre Trigger nicht mehr aus. Die Twitch-Extension-Seite erklärt, was dann ruht",
+   "Variablen: neue Zeit-Variablen time (HH:mm), time_hour, time_minute und time_seconds",
+   "Globale Variablen: Fenster ist breiter"
+  ]
+ },
+ {
   "build": 45,
   "title": "Build 45",
   "date": "02.12.2026",

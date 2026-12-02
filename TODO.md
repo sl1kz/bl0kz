@@ -107,7 +107,7 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
 - Über die ID lassen sich Sound-Buttons auch aus normalen Decks/Buttons mit dem Block „Trigger Button“ auslösen.
 
 ## Wave Link (Idee von Kevin)
-- ~~Eingebaute Extension „Wave Link“ mit Schalter für Version 2 und 3~~ – gebaut in Build 45. Noch offen: mit echtem Wave Link 2 und 3 testen (Verbindung, Origin-Header, Lautstärke, Trigger), Drehregler-Anbindung, eigenes Stream-Deck-Plugin, Mikrofon-Einstellungen (Gain, Low Cut …).
+- ~~Eingebaute Extension „Wave Link“ mit Schalter für Version 2 und 3~~ – gebaut in Build 45. Noch offen: mit echtem Wave Link 2 und 3 testen (Verbindung, Origin-Header, Lautstärke, Trigger), eigenes Stream-Deck-Plugin, Mikrofon-Einstellungen (Gain, Low Cut …).
 - Wave Link 2: Schnittstelle bekannt – siehe `docs/wavelink-api.md`, Plugin-Code (2.0.3) als Vorlage in `docs/wavelink2-plugin/`.
 - Wave Link 3 (3.5.0): Schnittstelle ausgelesen – siehe `docs/wavelink-api.md`, Plugin-Code und Elgato-Beschreibungen in `docs/wavelink3-plugin/`. Wave Link 3 hat auch ein eigenes Soundboard (`triggerSound`) – passt zu den bl0kz-Soundboards.
 - Blöcke: Kanal-Lautstärke (Monitor/Stream/beide, fest oder ±, Überblenden), Kanal stumm, Ausgang-Lautstärke/stumm, Monitor-Ausgabe umschalten, Effekte an/aus, Mikrofon (Gain, Mute …), Werte abfragen.

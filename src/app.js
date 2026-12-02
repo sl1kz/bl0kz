@@ -417,9 +417,9 @@
           if (body.do === 'press') comp.run(b.id, 'Stream Deck');
           else if (body.do === 'down') { comp.popStop(b.id); comp.run(b.id, 'Stream Deck · gehalten'); }
           else if (body.do === 'up') comp.popStop(b.id);
-          else if (body.do === 'turn') { const k = comp.knobCfg(b); const before = comp.knobVal(b); const after = comp.knobSet(b, before + (Number(body.ticks) || 0) * k.st * Math.max(1, Number(body.mult) || 1)); const w = knobW[b.id] || (knobW[b.id] = { d: 0, t: null }); w.d += after - before; clearTimeout(w.t); w.t = setTimeout(() => { const d = w.d; w.d = 0; if (d) comp.knobEnd(b, d, 'turn'); }, 400); }
+          else if (body.do === 'turn') { const k = comp.knobCfg(b); const before = comp.knobVal(b); const after = comp.knobSet(b, before + (Number(body.ticks) || 0) * k.st * Math.max(1, Number(body.mult) || 1), true); const w = knobW[b.id] || (knobW[b.id] = { d: 0, t: null }); w.d += after - before; clearTimeout(w.t); w.t = setTimeout(() => { const d = w.d; w.d = 0; if (d) comp.knobEnd(b, d, 'turn'); }, 400); }
           else if (body.do === 'click') comp.knobClick(b);
-          else if (body.do === 'reset') { const k = comp.knobCfg(b); comp.knobSet(b, k.sv); comp.knobEnd(b, 0, 'reset'); }
+          else if (body.do === 'reset') { if (comp.knobLong) comp.knobLong(b); else { const k = comp.knobCfg(b); comp.knobSet(b, k.sv); comp.knobEnd(b, 0, 'reset'); } }
           reply({ ok: true }); return;
         }
         reply({ error: 'Unbekannt' });
