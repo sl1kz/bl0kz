@@ -49,8 +49,10 @@ Erst angehen, wenn klar ist, wie OBS Plugins künftig handhabt.
 - Weitere Plattformen/Dienste: YouTube (Chat, Super Chat, Mitglieder), Kick, Streamlabs, Ko-fi (geht über Webhook + Tunnel), Voicemod, VTube Studio.
 
 ## Gamepad / Controller-Overlay (Idee von Kevin)
-- Gamepad als Trigger (Tasten, Sticks, Schultertasten) – wie bei SAMMI/Streamer.bot.
-- Controller-Overlay als Adresse (URL) für eine OBS-Browserquelle: zeigt live, welche Tasten gedrückt sind.
+- Pro Gamepad einstellbar, wofür es genutzt wird: als Trigger, als Overlay für Zuschauer oder beides.
+- Gamepad als Trigger: einzelne Tasten oder Tastenkombinationen (z. B. LB+RB+A) lösen Buttons aus; auch Sticks und Schultertasten – wie bei SAMMI/Streamer.bot.
+- Controller-Profile (ähnlich wie die bl0kz-Profile): mehrere anlegen und aktivieren; jedes Profil hat seine eigene URL und seinen eigenen Skin – so lassen sich verschiedene Controller-Overlays nutzen (z. B. pro Spiel oder pro Controller).
+- Controller-Overlay als Adresse (URL) für eine OBS-Browserquelle: Zuschauer sehen live, welche Tasten im Spiel gedrückt werden.
 - Gängige Controller als Standard-Skins (Xbox, PlayStation, Switch Pro, …).
 - Eigene Skins: Grafiken exportieren (Vorlage), anpassen, wieder importieren. Jederzeit zwischen Standard und eigenem Skin wechseln – die Browserquelle aktualisiert sich sofort, ohne neu zu laden.
 - Zwei-PC-Setup (Gaming-PC ≠ Streaming-PC): offen, ob bl0kz zusätzlich auf dem Gaming-PC läuft oder ein kleines Zusatzprogramm/Plugin dort nur die Gamepads abgreift und an bl0kz schickt.
