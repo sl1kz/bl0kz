@@ -49,6 +49,7 @@ Erst angehen, wenn klar ist, wie OBS Plugins künftig handhabt.
 - Weitere Plattformen/Dienste: YouTube (Chat, Super Chat, Mitglieder), Kick, Streamlabs, Ko-fi (geht über Webhook + Tunnel), Voicemod, VTube Studio.
 
 ## Gamepad / Controller-Overlay (Idee von Kevin)
+- Platz in der App: eigener Reiter „Gamepads“ auf der Seite OBS Studio (neben Übersicht, Live-Werte, Logs, Plugins, Exportieren).
 - Pro Gamepad einstellbar, wofür es genutzt wird: als Trigger, als Overlay für Zuschauer oder beides.
 - Gamepad als Trigger: einzelne Tasten oder Tastenkombinationen (z. B. LB+RB+A) lösen Buttons aus; auch Sticks und Schultertasten – wie bei SAMMI/Streamer.bot.
 - Controller-Profile (ähnlich wie die bl0kz-Profile): mehrere anlegen und aktivieren; jedes Profil hat seine eigene URL und seinen eigenen Skin – so lassen sich verschiedene Controller-Overlays nutzen (z. B. pro Spiel oder pro Controller).
@@ -68,6 +69,7 @@ Erst angehen, wenn klar ist, wie OBS Plugins künftig handhabt.
 - Über die ID lassen sich Sound-Buttons auch aus normalen Decks/Buttons mit dem Block „Trigger Button“ auslösen.
 
 ## Moderation und Bot-Konto (Idee von Kevin)
+- Platz in der App: eigener Menüpunkt „Moderation“ in der Seitenleiste direkt unter „Dashboard“.
 - Eigener Bereich „Moderation“: Einstellungen für das verbundene Bot-Konto (z. B. Begrüßung, Filter, Timeouts, Spam-Schutz).
 - Später prüfen: eigenes Bot-Konto, das von Twitch als Chat-Bot verifiziert ist (mehr Rechte, höhere Nachrichten-Limits).
 - Verbundene Konten (Bot/Chat) sollen den Stream-Chat zusammenfassen können – per Gemini-Extension, später ChatGPT.
