@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><link rel="stylesheet" href="pi.css"></head><body>
+<div id="status" class="status"><span class="dot"></span><span class="stxt">Verbinde mit bl0kz …</span><span style="flex:1"></span><button type="button" onclick="piLoad()">Neu laden</button></div>
+<div class="row"><label for="name">Name</label><div class="ctl"><input type="text" id="name" placeholder="1"></div></div>
+<div class="hint">Auf einer Taste löst das in bl0kz den Trigger „Taste gedrückt“ mit diesem Namen aus, auf einem Regler (Stream Deck +) den Trigger „Drehregler“ – mit „Drücken“, „Nach links“ oder „Nach rechts“. Jeder bl0kz-Button mit so einem Trigger und gleichem Namen startet.</div>
+<div class="hint">Reagiert kein Button, zeigt die Taste ein Warnzeichen.</div>
+<script src="pi.js"></script>
+<script>
+function draw() { $('name').value = PI.s.name || ''; }
+PI.onSettings = draw;
+$('name').oninput = (e) => save({ name: e.target.value });
+draw();
+</script>
+</body></html>

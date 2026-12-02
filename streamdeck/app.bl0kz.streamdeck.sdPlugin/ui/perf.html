@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><link rel="stylesheet" href="pi.css"></head><body>
+<div id="status" class="status"><span class="dot"></span><span class="stxt">Verbinde mit bl0kz …</span><span style="flex:1"></span><button type="button" onclick="piLoad()">Neu laden</button></div>
+<div class="row"><label for="v">Wert</label><div class="ctl"><select id="v">
+<optgroup label="OBS (über bl0kz)">
+<option value="cpu">OBS CPU (%)</option>
+<option value="fps">FPS</option>
+<option value="render">Renderzeit (ms)</option>
+<option value="kbps">Upload (kbit/s)</option>
+<option value="net">Verlorene Frames – Netz (%)</option>
+<option value="lag">Verlorene Frames – Rendern (%)</option>
+<option value="enc">Verlorene Frames – Encoder (%)</option>
+<option value="cong">Netz-Stau (%)</option>
+<option value="mem">OBS-Arbeitsspeicher (MB)</option>
+<option value="live">Stream live / offline</option>
+</optgroup>
+<optgroup label="Dieser PC">
+<option value="pccpu">PC CPU gesamt (%)</option>
+<option value="gpu">Grafikkarte – Auslastung (%)</option>
+<option value="gtemp">Grafikkarte – Temperatur (°C, nur NVIDIA)</option>
+<option value="ram">PC-Arbeitsspeicher (%)</option>
+</optgroup></select></div></div>
+<div id="info" class="hint"></div>
+<div class="row"><label for="label">Beschriftung</label><div class="ctl"><input type="text" id="label" maxlength="14"></div></div>
+<div class="row"><label for="warn">Warnen ab</label><div class="ctl"><input type="text" id="warn"></div></div>
+<div class="hint" id="warnHint">Wird der Wert erreicht, färbt sich die Taste rot. Leer = Standard.</div>
+<div class="row"><label for="graph">Verlauf</label><div class="ctl"><select id="graph"><option value="on">Kleine Kurve anzeigen</option><option value="off">Nur die Zahl</option></select></div></div>
+<div class="row"><label for="color">Hintergrund</label><div class="ctl"><input type="color" id="color" value="#1a1335"><button type="button" id="colorReset">Standard</button></div></div>
+<div class="sep"></div>
+<div class="row"><label for="btn">Beim Drücken</label><div class="ctl"><select id="btn"></select></div></div>
+<div class="hint">Optional: Die Taste löst beim Drücken einen bl0kz-Button aus.</div>
+<script src="pi.js"></script>
+<script>
+const INFO = {
+  cpu: ['OBS CPU', 'Wie stark OBS den Prozessor auslastet.', '85'],
+  fps: ['FPS', 'Bilder pro Sekunde, die OBS wirklich schafft. Warnt, wenn es weniger wird.', '90 % vom Ziel'],
+  render: ['Render', 'So lange braucht die Grafikkarte für ein Bild in OBS – der beste Hinweis, ob die Grafikkarte für OBS reicht.', '80 % der Bildzeit'],
+  kbps: ['Upload', 'Datenmenge, die gerade zu Twitch geht – nur während du live bist.', ''],
+  net: ['Frames Netz', 'Bilder, die unterwegs zu Twitch verloren gingen.', '1'],
+  lag: ['Frames Render', 'Bilder, die die Grafikkarte nicht rechtzeitig fertig bekam.', '1'],
+  enc: ['Frames Encoder', 'Bilder, die der Encoder nicht schnell genug umwandeln konnte.', '1'],
+  cong: ['Netz-Stau', 'Wie voll die Leitung zu Twitch gerade ist.', '30'],
+  mem: ['OBS RAM', 'Arbeitsspeicher, den OBS belegt.', ''],
+  live: ['Stream', 'Zeigt LIVE (rot) oder offline.', ''],
+  pccpu: ['PC CPU', 'Auslastung des ganzen Prozessors – alle Programme zusammen.', '90'],
+  gpu: ['GPU', 'Auslastung der Grafikkarte (3D), alle Programme zusammen. NVIDIA über nvidia-smi, andere Karten über Windows.', '95'],
+  gtemp: ['GPU Temp', 'Temperatur der Grafikkarte. Geht nur mit NVIDIA-Karten.', '83'],
+  ram: ['PC RAM', 'Belegter Arbeitsspeicher des PCs.', '90'],
+};
+function draw() { const s = PI.s; const v = INFO[s.v] ? s.v : 'cpu'; const I = INFO[v];
+  $('v').value = v; $('info').textContent = I[1]; $('label').placeholder = I[0]; $('label').value = s.label || '';
+  $('warn').placeholder = I[2] ? 'Standard: ' + I[2] : 'keine Warnung'; $('warn').value = s.warn || '';
+  $('warn').parentNode.parentNode.classList.toggle('hidden', v === 'live'); $('warnHint').classList.toggle('hidden', v === 'live');
+  $('graph').value = s.graph === false ? 'off' : 'on'; $('color').value = s.color || '#1a1335';
+  if (PI.list) fillButtons($('btn'), PI.list, s.btn || '', (b) => !b.knob, '– nichts auslösen –'); }
+PI.onSettings = draw; PI.onList = draw;
+$('v').onchange = (e) => { save({ v: e.target.value, warn: '' }); draw(); };
+$('label').oninput = (e) => save({ label: e.target.value });
+$('warn').oninput = (e) => save({ warn: e.target.value });
+$('graph').onchange = (e) => save({ graph: e.target.value !== 'off' });
+$('color').oninput = (e) => save({ color: e.target.value });
+$('colorReset').onclick = () => { save({ color: '' }); draw(); };
+$('btn').onchange = (e) => save({ btn: e.target.value });
+draw();
+</script>
+</body></html>

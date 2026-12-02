@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 41 – 02.12.2026
+- Stream Deck: ist jetzt eine eingebaute Extension (Extensions › Stream Deck) mit eigenem An/Aus-Schalter, Status und „Plugin installieren“. Die Decks-Einstellungen sind wieder nur für die bl0kz-Decks da
+- Stream Deck: neue Aktion „bl0kz-Leistung“ – zeigt OBS-Werte (OBS CPU, FPS, Renderzeit, verlorene Frames für Netz/Rendern/Encoder, Upload, Netz-Stau, OBS-Speicher, Stream live/offline) und PC-Werte (CPU gesamt, Grafikkarten-Auslastung, Grafikkarten-Temperatur bei NVIDIA, Arbeitsspeicher) mit kleiner Verlaufskurve; ab einer einstellbaren Grenze wird die Taste rot
+- Stream Deck: neue Aktion „bl0kz-Trigger“ – löst die Trigger „Taste gedrückt“ und „Drehregler“ (Drücken, links, rechts) über einen frei wählbaren Namen aus. Diese beiden Trigger funktionieren damit jetzt wirklich
+- Trigger „Drehregler“: Aktion „Alle“ dazu (reagiert auf Drücken und Drehen); die Variablen dir und ticks sagen, was passiert ist
+- Stream-Deck-Plugin: Version 1.1 – in bl0kz unter Extensions › Stream Deck einmal neu installieren
+
 ## Build 40 – 02.12.2026
 - OBS Studio: „OBS installieren“ hat jetzt ein Download-Symbol und klappt ein Fenster auf – dort die Version wählen und „Ausgewählte Version installieren“
 - OBS-Performance (Live-Werte): bl0kz merkt sich, wie lange ein Button gelaufen ist. Klick auf einen Button in der Ereignis-Liste zeigt seine ganze Laufzeit als lila Fläche im Verlauf (mit Name und Dauer), die OBS-Änderungen dieses Buttons werden hervorgehoben; nochmal klicken hebt die Auswahl auf. Ohne Auswahl sieht man wie bisher nur den Startzeitpunkt

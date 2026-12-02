@@ -266,9 +266,20 @@
             if (it.t === 'btn' || it.t === 'knob') { const h = byId(it.id); if (!h) return; const b = h.b;
               if (it.t === 'btn') out['btn:' + it.id] = { label: b.label || '', color: b.color || '', running: !!rings[b.id], off: b.active === false || h.d.active === false, hold: (b.opts || {}).press === 'long' };
               else { const k = comp.knobCfg(b); const v = comp.knobVal(b); out['knob:' + it.id] = { label: b.label || '', value: v, min: k.mn, max: k.mx, text: comp.knobFmt(v) + (k.unit ? ' ' + k.unit : ''), muted: !!(comp.state.knobMuted || {})[b.id], ring: k.ring || '' }; } }
+            if (it.t === 'obs' && !out.obs) { const P = comp.perf || {}; const B = P.buf || []; const L = B[B.length - 1] || null; const W = comp.obsW || {}; const con = Object.keys(W).some((k) => W[k] && W[k].ok);
+              out.obs = { con: con, fresh: !!(L && Date.now() - L.t < 5000), s: L ? { cpu: L.cpu, mem: L.mem, fps: L.fps, render: L.render, lag: L.lag, enc: L.enc, net: L.net, kbps: L.kbps, live: L.live, cong: L.cong } : null, target: comp.perfTarget ? comp.perfTarget(B.slice(-120)) : 60 }; }
             if (it.t === 'var') { const L = varsOf(it.b); const x = L.find((y) => y.name === it.name); out['var:' + it.b + ':' + it.name] = { value: x ? x.value : '' }; }
           });
           reply({ items: out }); return;
+        }
+        if (p.path === '/api/act' && (body.do === 'trig' || body.do === 'dial')) {
+          const lc = (x) => String(x == null ? '' : x).trim().toLowerCase(); const name = String(body.name == null ? '' : body.name).trim() || '1';
+          let n = 0;
+          if (body.do === 'trig') n = comp.fireTrig('sd.key', { key: name }, 'Stream Deck', null, (x) => lc((x.values || {}).key == null ? '1' : x.values.key) === lc(name));
+          else { const dir = body.dir === 'left' ? 'Nach links' : body.dir === 'right' ? 'Nach rechts' : 'Drücken';
+            n = comp.fireTrig('sd.dial', { dial: name, dir: dir, ticks: Number(body.ticks) || 0 }, 'Stream Deck', null, (x) => { const v = x.values || {}; const d = v.dir || 'Drücken'; return lc(v.dial == null ? '1' : v.dial) === lc(name) && (d === 'Alle' || d === dir); }); }
+          if (!n) comp.log && comp.log('System', 'Stream Deck: kein Button reagiert auf ' + (body.do === 'trig' ? '„Taste gedrückt“' : '„Drehregler“') + ' mit dem Namen „' + name + '“');
+          reply({ ok: true, n: n }); return;
         }
         if (p.path === '/api/act') {
           const h = byId(body.id); if (!h) { reply({ error: 'Button ' + body.id + ' gibt es nicht' }); return; } const b = h.b;
@@ -295,7 +306,7 @@
     };
     return {
       sync() {
-        const on = !(comp.state.tg && comp.state.tg.streamdeck === false);
+        const on = !(comp.extOff && comp.extOff('Elgato Stream Deck'));
         if (busy) return;
         if (on && !running) { busy = true; invoke('sd_start', { port: PORT, key: key }).then((pt) => { running = pt; busy = false; comp._sdErr = ''; comp.log && comp.log('System', 'Stream-Deck-Schnittstelle an (Port ' + pt + ', nur dieser PC)'); comp.forceUpdate(); }).catch((e) => { busy = false; running = -1; comp._sdErr = String(e); comp.log && comp.log('System', 'Stream-Deck-Schnittstelle: ' + e); comp.forceUpdate(); }); }
         else if (!on && running) { running = 0; invoke('sd_stop').catch(() => {}); comp.forceUpdate(); }

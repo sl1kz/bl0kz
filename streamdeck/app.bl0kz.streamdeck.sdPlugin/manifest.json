@@ -1,9 +1,9 @@
 {
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "Name": "bl0kz",
-  "Version": "1.0.0.0",
+  "Version": "1.1.0.0",
   "Author": "sl1kz",
-  "Description": "Buttons, Variablen und Drehregler aus bl0kz auf dem Stream Deck",
+  "Description": "Buttons, Variablen, Trigger, Leistungswerte und Drehregler aus bl0kz auf dem Stream Deck",
   "UUID": "app.bl0kz.streamdeck",
   "Icon": "imgs/plugin",
   "Category": "bl0kz",
@@ -19,8 +19,14 @@
     "MinimumVersion": "6.5"
   },
   "OS": [
-    { "Platform": "windows", "MinimumVersion": "10" },
-    { "Platform": "mac", "MinimumVersion": "12" }
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": "12"
+    }
   ],
   "Actions": [
     {
@@ -29,9 +35,15 @@
       "Tooltip": "Löst einen bl0kz-Button aus (kurz oder lang drücken)",
       "Icon": "imgs/action-button",
       "PropertyInspectorPath": "ui/button.html",
-      "Controllers": ["Keypad"],
+      "Controllers": [
+        "Keypad"
+      ],
       "States": [
-        { "Image": "imgs/key-button", "TitleAlignment": "bottom", "FontSize": 12 }
+        {
+          "Image": "imgs/key-button",
+          "TitleAlignment": "bottom",
+          "FontSize": 12
+        }
       ]
     },
     {
@@ -40,9 +52,60 @@
       "Tooltip": "Zeigt den Wert einer bl0kz-Variable live an, z. B. „Tode: 42“",
       "Icon": "imgs/action-variable",
       "PropertyInspectorPath": "ui/variable.html",
-      "Controllers": ["Keypad"],
+      "Controllers": [
+        "Keypad"
+      ],
       "States": [
-        { "Image": "imgs/key-variable", "TitleAlignment": "middle", "FontSize": 14 }
+        {
+          "Image": "imgs/key-variable",
+          "TitleAlignment": "middle",
+          "FontSize": 14
+        }
+      ]
+    },
+    {
+      "UUID": "app.bl0kz.streamdeck.perf",
+      "Name": "bl0kz-Leistung",
+      "Tooltip": "Zeigt OBS- und PC-Werte live an: CPU, FPS, Renderzeit, verlorene Frames, Upload, GPU, RAM …",
+      "Icon": "imgs/action-perf",
+      "PropertyInspectorPath": "ui/perf.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key-perf",
+          "TitleAlignment": "bottom",
+          "FontSize": 12,
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "app.bl0kz.streamdeck.trigger",
+      "Name": "bl0kz-Trigger",
+      "Tooltip": "Löst in bl0kz den Trigger „Taste gedrückt“ bzw. „Drehregler“ mit einem Namen aus",
+      "Icon": "imgs/action-trigger",
+      "PropertyInspectorPath": "ui/trigger.html",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1",
+        "Icon": "imgs/action-trigger",
+        "TriggerDescription": {
+          "Rotate": "Trigger „Drehregler“ (links/rechts)",
+          "Push": "Trigger „Drehregler“ (Drücken)",
+          "Touch": "Trigger „Drehregler“ (Drücken)"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/key-trigger",
+          "TitleAlignment": "bottom",
+          "FontSize": 12
+        }
       ]
     },
     {
@@ -51,7 +114,9 @@
       "Tooltip": "Steuert einen bl0kz-Drehregler (Stream Deck +)",
       "Icon": "imgs/action-knob",
       "PropertyInspectorPath": "ui/knob.html",
-      "Controllers": ["Encoder"],
+      "Controllers": [
+        "Encoder"
+      ],
       "Encoder": {
         "layout": "$B1",
         "Icon": "imgs/action-knob",
@@ -63,7 +128,9 @@
         }
       },
       "States": [
-        { "Image": "imgs/key-knob" }
+        {
+          "Image": "imgs/key-knob"
+        }
       ]
     }
   ]

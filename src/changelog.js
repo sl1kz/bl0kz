@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 41,
+  "title": "Build 41",
+  "date": "02.12.2026",
+  "items": [
+   "Stream Deck: ist jetzt eine eingebaute Extension (Extensions › Stream Deck) mit eigenem An/Aus-Schalter, Status und „Plugin installieren“. Die Decks-Einstellungen sind wieder nur für die bl0kz-Decks da",
+   "Stream Deck: neue Aktion „bl0kz-Leistung“ – zeigt OBS-Werte (OBS CPU, FPS, Renderzeit, verlorene Frames für Netz/Rendern/Encoder, Upload, Netz-Stau, OBS-Speicher, Stream live/offline) und PC-Werte (CPU gesamt, Grafikkarten-Auslastung, Grafikkarten-Temperatur bei NVIDIA, Arbeitsspeicher) mit kleiner Verlaufskurve; ab einer einstellbaren Grenze wird die Taste rot",
+   "Stream Deck: neue Aktion „bl0kz-Trigger“ – löst die Trigger „Taste gedrückt“ und „Drehregler“ (Drücken, links, rechts) über einen frei wählbaren Namen aus. Diese beiden Trigger funktionieren damit jetzt wirklich",
+   "Trigger „Drehregler“: Aktion „Alle“ dazu (reagiert auf Drücken und Drehen); die Variablen dir und ticks sagen, was passiert ist",
+   "Stream-Deck-Plugin: Version 1.1 – in bl0kz unter Extensions › Stream Deck einmal neu installieren"
+  ]
+ },
+ {
   "build": 40,
   "title": "Build 40",
   "date": "02.12.2026",

@@ -5,7 +5,7 @@ Offene Punkte, die wir später angehen. Erledigtes wandert in `CHANGELOG.md`.
 ## Extensions auf das neue System umziehen
 Das Extension-System mit eigenem Code steht (Build 19, Anleitung: `extensions/README.md`, erstes Beispiel: Spotify).
 Erledigt: Spotify, ElevenLabs (Build 20), YouTube Music, Gemini, StreamElements (Build 22).
-Neu als Extension: ChatGPT, Elgato Stream Deck, Elgato Wave Link, YouTube, Streamlabs, Ko-fi, Voicemod.
+Neu als Extension: ChatGPT, Elgato Wave Link, YouTube, Streamlabs, Ko-fi, Voicemod.
 - YouTube Music: noch ungetestet mit der echten Desktop-App; ggf. auch Pear Desktop (API-Server-Plugin) unterstützen. StreamElements-Token ist jetzt für alle Profile gleich (vorher pro Profil).
 - ElevenLabs: Ausgabe über OBS-Medienquelle / Overlay fehlt noch (war vorher auch nur angedeutet).
 - Spotify auf echtem Konto testen (Premium nötig; Regeln für Entwickler-Apps seit Februar 2026 eingeschränkt).
@@ -41,7 +41,7 @@ Erst angehen, wenn klar ist, wie OBS Plugins künftig handhabt.
   Join/Leave Channel, Custom Power-ups, Create EventSub Subscription (für Pins gibt es evtl. gar keine Twitch-Schnittstelle).
 
 ## Trigger, die fehlen oder nicht auslösen
-- Elgato Stream Deck: Taste / Drehregler – nur in der Liste, lösen nie aus. StreamElements (Extension): Store-Einlösung mit echtem Konto prüfen.
+- StreamElements (Extension): Store-Einlösung mit echtem Konto prüfen.
 - OBS-Ereignisse: Stream/Aufnahme start/stopp, Replay gespeichert, Quelle ein/aus, Medium zu Ende,
   Filter an/aus, Stummschalten (bisher nur „Szene gewechselt“).
 - Tastatur-Hotkey (global), MIDI, Webhook/HTTP von außen.
@@ -71,5 +71,6 @@ Export (Build 33) und Import (Build 34) sind neu.
 
 
 ## Stream Deck (seit Build 38)
-- Mit echter Stream-Deck-App testen (Windows): Installation per Knopf, Kopplung, Tasten/Variable/Drehregler, Verhalten wenn bl0kz zu ist.
+- Mit echter Stream-Deck-App testen (Windows): Installation per Knopf, Kopplung, Tasten/Variable/Drehregler/Trigger, Verhalten wenn bl0kz zu ist.
+- bl0kz-Leistung (Build 41): GPU-Werte auf echtem PC prüfen (NVIDIA über nvidia-smi, andere Karten über Windows-Leistungsindikatoren).
 - Ideen: Command auslösen, Deck wechseln, Doppelt drücken (auf Wunsch).
