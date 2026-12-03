@@ -141,7 +141,7 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
 - [ ] Blöcke „Stop / Block / Modify Button/Group“ auch mit Gruppen-ID: Gibt es keinen Button mit der eingetragenen ID, wirkt der Block auf alle Buttons dieser Gruppe (wie in SAMMI) – z. B. alle Alerts stoppen, alle Sound-Buttons sperren oder umfärben
 - [ ] Signale zwischen Buttons: Block „Send Signal“ (Name, optional Wert), Block „Wait For Signal“ (wartet mit Zeitgrenze, Wert landet in einer Variable) und Trigger „Signal empfangen“ – z. B. Raid-Ansage wartet, bis die Intro-Animation in einem anderen Button fertig ist
 
-## Clips, VODs und Seite „Streams“ (Idee von Kevin, besprochen am 03.12.2026 – großes Projekt)
+## Content Creator: Clips und VODs (Idee von Kevin, besprochen am 03.12.2026 – großes Projekt)
 Reihenfolge: 1 → 2 → 3 → 4 → 5/5b → 6. Schnitt-Fenster zuerst im Design-Entwurf zeigen.
 
 **1. Clip-Blöcke**
@@ -157,7 +157,7 @@ Reihenfolge: 1 → 2 → 3 → 4 → 5/5b → 6. Schnitt-Fenster zuerst im Desig
 - Beim Stream-Start setzt bl0kz den Aufnahmeordner in OBS: `Aufnahmen/<Datum> – <Streamtitel>/VOD/` und `…/Clips/`.
 - OBS speichert standardmäßig .mkv – das kann die Vorschau nicht abspielen: verlustfrei in MP4 umwandeln (Sekunden) oder Hinweis, OBS auf (Hybrid-)MP4 zu stellen.
 
-**3. Neue Seite „Streams“ (neben Dashboard)**
+**3. Neue Seite „Content Creator“ (Seitenleiste: Dashboard · Streams · Content Creator · OBS Studio)**
 - Durch die eigenen Streams blättern; je Stream: VOD + alle Clips (lokal und Twitch).
 - VODs: Liste von Twitch (Titel, Datum, Länge, Vorschaubild, „auf Twitch öffnen“). Herunterladen von Twitch geht offiziell nicht → stattdessen die lokale Aufnahme vom selben Stream daneben anzeigen.
 - Clips: Umschalter Twitch / Lokal; Twitch-Clips auflisten und herunterladen (offiziell möglich).
@@ -185,4 +185,18 @@ Reihenfolge: 1 → 2 → 3 → 4 → 5/5b → 6. Schnitt-Fenster zuerst im Desig
 - Haken: mehr Grafikkarten-Last (eigener Encoder je Quelle), Ton nur komplett oder eine Spur (Ton aus der Hauptaufnahme nehmen), vereinzelt Probleme zusammen mit Aitum.
 
 **6. Zusammenfassung nach dem Stream**
-- Noch zu besprechen: wie die Clips eines Streams auf der Seite „Streams“ als Zusammenfassung vorgestellt werden.
+- Noch zu besprechen: wie die Clips eines Streams als Zusammenfassung vorgestellt werden (auf „Content Creator“ bzw. verknüpft mit dem Stream auf „Streams“).
+
+## Seite „Streams“ mit eigenen Statistiken (Idee von Kevin, besprochen am 04.12.2026 – Ideen werden weiter gesammelt)
+- Keine zweite Seite: die bestehende Seite „Statistiken“ (Letzte Streams, meistgenutzte Buttons/Commands, Auslösungen pro Deck, Kanalpunkte) wird zu „Streams“ ausgebaut. Name noch offen („Streams“ oder „Statistiken“).
+- Daten, die bl0kz selbst sammelt (Twitch zeigt sie so nicht):
+  - Top-Chatter: Nachrichten pro Nutzer, pro Stream und insgesamt.
+  - Watchtime: alle paar Minuten abfragen, wer im Chat ist, und Zeit pro Nutzer aufaddieren.
+  - Erstbesucher pro Stream (Liste gibt es schon in Daten/Chatter/<Profil>.json).
+  - Pro Stream: Zuschauerverlauf mit Höchstwert, neue Follower, Subs, Bits, Raids rein/raus, meistgenutzte Commands, Kanalpunkte, gemachte Clips (Verknüpfung zu „Content Creator“).
+  - Top-Listen: Spender (Bits/Subs), Raider.
+- Import, damit bei langjährigen Streamern nichts verloren geht (einmalig, danach zählt bl0kz selbst weiter):
+  - StreamElements: Watchtime und Punkte (Bestenlisten abrufbar, Token kennt bl0kz schon); Nachrichtenzahlen pro Nutzer noch prüfen.
+  - WizeBot: noch prüfen, was die Schnittstelle hergibt.
+  - Weitere Bots/Dienste später ergänzen.
+- Ideen sammeln: was noch alles aufgezeichnet werden soll.
