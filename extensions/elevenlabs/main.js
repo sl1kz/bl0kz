@@ -104,10 +104,10 @@ async function getMaster() { if (master === null) { const m = await bl0kz.store.
 function setMaster(n) { master = Math.max(0, Math.min(100, Math.round(Number(n) || 0))); if (masterSave) clearTimeout(masterSave); masterSave = setTimeout(() => { masterSave = null; bl0kz.store.set('master', master); }, 600); }
 
 async function play(A, v, ctx) {
-  const out = v.out === 'OBS-Medienquelle' ? 'obs' : v.out === 'Overlay (Browserquelle)' ? 'overlay' : 'device';
+  const out = v.out === 'OBS-Medienquelle' ? 'obs' : /Browserquelle/.test(String(v.out || '')) ? 'overlay' : 'device';
   const wait = v.wait === 'Nicht warten' ? 'none' : v.wait === 'Bis die Ansage startet' ? 'start' : 'end';
   bl0kz.log('Spiele Ansage ab (' + A.voice + ')');
-  const r = await bl0kz.audio.play({ base64: A.base64, mime: A.mime, file: A.file || '' }, { volume: Math.round((num(v.vol) == null ? 100 : num(v.vol)) * (await getMaster()) / 100), device: v.dev || '', out: out, obs: v.obs || '', source: v.source || '', wait: wait, run: ctx && ctx.run });
+  const r = await bl0kz.audio.play({ base64: A.base64, mime: A.mime, file: A.file || '' }, { volume: Math.round((num(v.vol) == null ? 100 : num(v.vol)) * (await getMaster()) / 100), out: out, obs: v.obs || '', source: v.source || '', wait: wait, run: ctx && ctx.run });
   if (wait === 'end') bl0kz.log('Ansage fertig');
   return { save: r && r.ms != null ? r.ms : 0 };
 }

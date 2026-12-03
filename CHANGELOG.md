@@ -3,6 +3,16 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 57 – 03.12.2026
+- Einstellungen › „Mit Windows starten“ funktioniert jetzt: bl0kz startet beim Anmelden und geht gleich klein in die Taskleiste (bzw. in den Infobereich, wenn „Beim Schließen in den Infobereich minimieren“ an ist)
+- Blöcke: neu „Enable/Disable Triggers“ – Trigger oder Timer von Buttons (per Button-ID oder Gruppen-ID), einzelne Commands oder ganze Command-Gruppen an-, aus- oder umschalten. In den Button-Optionen gibt es dazu „Trigger pausiert“ und „Timer pausiert“
+- Blöcke: neu „Queue Control“ – Warteschlange leeren, pausieren oder fortsetzen. Pausieren lässt den laufenden Button zu Ende laufen, neue warten. In „Aktive Trigger“ gibt es dafür auch einen Knopf
+- Blöcke: neu „Send UDP“ (Text oder Hex) und „Play Random Sound“ (zufälliger Sound aus einem Ordner, auf Wunsch mit Unterordnern; nie zweimal derselbe hintereinander)
+- Twitch › „Erste Nachricht überhaupt“: Wer schon im Chat geschrieben hat, steht jetzt in einer eigenen Datei pro Profil (Daten/Chatter/…json); die bisherige Liste wird übernommen
+- Extensions spielen immer auf dem Audiogerät aus den App-Einstellungen. Neu: Ausgabe als Browserquelle – Adresse unter Einstellungen › Decks & Docks („Audio-Ausgabe“)
+- Extensions › ElevenLabs (v2.3.0): Ausgabe „Audiogerät (App-Einstellung)“, „OBS-Medienquelle“ oder „Browserquelle (Overlay)“; eigenes Ausgabegerät im Block entfällt
+- Aktive Trigger › Warteschlangen: „Wartet seit …“ entfernt
+
 ## Build 56 – 03.12.2026
 - Decks › Drehregler: Der Regler, den man in der App dreht, ruckelt nicht mehr – er und seine per Kabel verbundenen Regler werden beim Drehen direkt gezeichnet, der Rest der App nur noch ungefähr 9-mal pro Sekunde
 - Decks › Drehregler: Mitgedrehte Regler folgen direkter (kürzerer Übergang)

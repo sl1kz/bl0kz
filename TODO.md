@@ -7,7 +7,6 @@ Das Extension-System mit eigenem Code steht (Build 19, Anleitung: `extensions/RE
 Erledigt: Spotify, ElevenLabs (Build 20), YouTube Music, Gemini, StreamElements (Build 22).
 Neu als Extension: ChatGPT, Elgato Wave Link, YouTube, Streamlabs, Ko-fi, Voicemod.
 - YouTube Music: noch ungetestet mit der echten Desktop-App; ggf. auch Pear Desktop (API-Server-Plugin) unterstützen. StreamElements-Token ist jetzt für alle Profile gleich (vorher pro Profil).
-- ElevenLabs: Ausgabe über OBS-Medienquelle / Overlay fehlt noch (war vorher auch nur angedeutet).
 - Spotify auf echtem Konto testen (Premium nötig; Regeln für Entwickler-Apps seit Februar 2026 eingeschränkt).
 
 ## Plugin-System sauber neu aufbauen
@@ -41,9 +40,6 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
 **Blöcke und Ausführung**
 - [ ] Add/Remove Suspicious User mit echtem Twitch testen
 - [ ] Signale zwischen Buttons (Send / Wait For Local Signal)
-- [ ] Trigger, Commands und Timer an-/ausschalten; Warteschlange leeren/pausieren
-- [ ] UDP senden
-- [ ] Zufälligen Sound aus einem Ordner abspielen
 - [ ] Später prüfen: Zitate, Punkte-System, Sprachsteuerung, eigener Code
 
 **Trigger**
@@ -63,7 +59,6 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
 - [ ] .bl0k-Datei per Doppelklick mit bl0kz öffnen
 - [ ] Button-Sperre mit Passwort absichern; später Kopierschutz für verkaufte Extensions
 - [ ] Entwicklermodus für Extensions (Baukasten, signierte Pakete)
-- [ ] Autostart mit Windows wirklich umsetzen (Schalter da, ohne Wirkung)
 - [ ] Endgültiger App-Name (Markenrecht) und App-Icon
 - [ ] Dokumentation für alles schreiben
 - [ ] Block-Auswahl als Vollbild mit Vorschaubildern (wie in FL Studio)

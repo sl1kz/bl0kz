@@ -223,6 +223,8 @@
       const reply = (o) => invoke('net_reply', { id: p.id, body: JSON.stringify(o) }).catch(() => {});
       try {
         if (p.path === '/api/dock' || p.path === '/api/dockact') { dockReq(p, q, reply); return; }
+        if (p.path === '/api/audio') { reply({ items: comp.ovPoll ? comp.ovPoll(q.get('c') || 'x') : [] }); return; }
+        if (p.path === '/api/audiodone') { const b = JSON.parse(p.body || '{}'); if (comp.ovDone) comp.ovDone(String(b.id || ''), b.ev); reply({ ok: true }); return; }
         const c = client(q.get('c') || 'x', q.get('d'));
         const W = Number(q.get('w')) || 400, H = Number(q.get('h')) || 600;
         if (p.path === '/api/state') {
@@ -270,11 +272,13 @@
       read: (path, stat) => invoke('ufile_read', { path: String(path == null ? '' : path), stat: !!stat }),
       write: (path, text, append) => invoke('ufile_write', { path: String(path == null ? '' : path), text: String(text), append: !!append }),
       del: (path) => invoke('ufile_delete', { path: String(path == null ? '' : path) }),
+      list: (root) => invoke('fs_list', { root: String(root == null ? '' : root), skip: [] }),
       copy: (from, to, overwrite) => invoke('ufile_copy', { from: String(from == null ? '' : from), to: String(to == null ? '' : to), overwrite: !!overwrite }),
     };
     comp.sysx = {
       exec: (file, args, show) => invoke('sys_exec', { file: file, args: args, show: show }),
       cmd: (cmd, timeoutMs) => invoke('sys_cmd', { cmd: cmd, timeoutMs: timeoutMs }),
+      udp: (host, port, msg, hex) => invoke('udp_send', { host: String(host), port: port, msg: String(msg), hex: !!hex }),
       download: (url, path) => invoke('ufile_download', { url: url, path: path }),
       openFolder: (path) => invoke('ufile_open_folder', { path: path }),
       winFind: (by, q) => invoke('win_find', { by: by, q: q }),
@@ -698,6 +702,11 @@
     try { rt = DC.mount({ template: window.BL0KZ_TEMPLATE, host: host, component: comp, onSlow: onSlow }); }
     catch (e) { showError('Die Oberfläche konnte nicht starten. Deine Daten sind sicher (Ordner „Daten“ neben bl0kz). Bitte diesen Text als Screenshot schicken:\n\n' + (e && e.stack || e)); throw e; }
 
+    // Liste „schon mal im Chat geschrieben“ des aktiven Profils laden
+    try { if (comp.ceLoad) comp.ceLoad(); } catch (e) {}
+    // Von Windows beim Anmelden gestartet: gleich klein machen (bzw. in den Infobereich, wenn so eingestellt)
+    if (invoke) invoke('started_by_autostart').then((yes) => { if (!yes || !T.window || !T.window.getCurrentWindow) return; const W = T.window.getCurrentWindow(); comp.log && comp.log('System', 'Mit Windows gestartet'); ((comp.state.tg || {}).minimize ? W.hide() : W.minimize()).catch(() => {}); }).catch(() => {});
+
     // ---- automatisch speichern (gebündelt, höchstens alle 0,8 s)
     let last = {}; KEEP.forEach((k) => { last[k] = comp.state[k]; });
     let lastSec = secretsJson();
@@ -721,7 +730,7 @@
       busy = false;
       if (again) { again = false; save(); }
     }
-    let trayOn = null; let quitOn = null;
+    let trayOn = null; let quitOn = null; let autoOn = null;
     comp.saveNow = async () => { if (timer) { clearTimeout(timer); timer = null; } lastSaveAt = 0; await save(); };
     comp.quitApp = async () => { try { if (comp.perfFinish) await comp.perfFinish(); } catch (e) {} try { await comp.saveNow(); } catch (e) {} if (invoke) invoke('app_quit').catch(() => window.close()); };
     if (T && T.event) T.event.listen('quit-ask', () => { comp.setState({ quitDlg: { dont: false } }); });
@@ -733,6 +742,9 @@
       inp.sync();
       const tr = !!(s.tg && s.tg.minimize);
       if (invoke && tr !== trayOn) { trayOn = tr; invoke('set_close_to_tray', { on: tr }).catch(() => {}); }
+      // Mit Windows starten (Eintrag wird bei jedem Start erneuert, damit der Pfad nach Updates stimmt)
+      const au = !!(s.tg && s.tg.autostart);
+      if (invoke && au !== autoOn) { autoOn = au; invoke('autostart_set', { on: au }).then(() => { if (au) comp.log && comp.log('System', 'bl0kz startet jetzt mit Windows'); }).catch((e) => { comp.notify && comp.notify('Mit Windows starten: ' + e); comp.log && comp.log('System', 'Autostart fehlgeschlagen: ' + e); }); }
       // Beenden-Nachfrage: nur wenn eine Performance-Session läuft oder gestreamt wird
       const P = comp.perf || {}; const qg = !!(s.tg && s.tg.quitWarn !== false) && !!(P.sess || (P.liveMs && Date.now() - (P.liveAt || 0) < 5000));
       if (invoke && qg !== quitOn) { quitOn = qg; invoke('quit_guard', { on: qg }).catch(() => {}); }

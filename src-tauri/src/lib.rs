@@ -446,6 +446,61 @@ fn ask_quit(app: &tauri::AppHandle) -> bool {
     false
 }
 
+/// Mit Windows starten: Eintrag unter HKCU\…\Run (ohne Adminrechte). Gestartet wird mit --autostart.
+#[tauri::command]
+fn autostart_set(on: bool) -> Result<bool, String> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let key = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+        let out = if on {
+            let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+            let val = format!("\"{}\" --autostart", exe.display());
+            std::process::Command::new("reg")
+                .args(["add", key, "/v", "bl0kz", "/t", "REG_SZ", "/d", &val, "/f"])
+                .creation_flags(CREATE_NO_WINDOW)
+                .output()
+        } else {
+            std::process::Command::new("reg")
+                .args(["delete", key, "/v", "bl0kz", "/f"])
+                .creation_flags(CREATE_NO_WINDOW)
+                .output()
+        };
+        match out {
+            Ok(o) if o.status.success() || !on => Ok(on),
+            Ok(o) => Err(String::from_utf8_lossy(&o.stderr).trim().to_string()),
+            Err(e) => Err(e.to_string()),
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = on;
+        Err("Mit dem System starten gibt es nur unter Windows".into())
+    }
+}
+
+/// Wurde bl0kz von Windows beim Anmelden gestartet?
+#[tauri::command]
+fn started_by_autostart() -> bool {
+    std::env::args().any(|a| a == "--autostart")
+}
+
+/// UDP-Nachricht senden (z. B. an andere Programme oder Geräte im Netzwerk)
+#[tauri::command]
+fn udp_send(host: String, port: u16, msg: String, hex: Option<bool>) -> Result<usize, String> {
+    let data: Vec<u8> = if hex.unwrap_or(false) {
+        let clean: String = msg.chars().filter(|c| c.is_ascii_hexdigit()).collect();
+        if clean.len() % 2 != 0 { return Err("Hex-Text hat eine ungerade Anzahl Zeichen".into()); }
+        (0..clean.len()).step_by(2).map(|i| u8::from_str_radix(&clean[i..i + 2], 16).unwrap_or(0)).collect()
+    } else {
+        msg.into_bytes()
+    };
+    let sock = std::net::UdpSocket::bind("0.0.0.0:0").map_err(|e| e.to_string())?;
+    let _ = sock.set_broadcast(true);
+    sock.send_to(&data, (host.as_str(), port)).map_err(|e| format!("{host}:{port}: {e}"))
+}
+
 #[tauri::command]
 fn set_close_to_tray(on: bool) {
     CLOSE_TO_TRAY.store(on, Ordering::SeqCst);
@@ -1137,8 +1192,8 @@ fn net_handle(app: &tauri::AppHandle, mut req: tiny_http::Request) {
     let header = |k: &str, v: &str| tiny_http::Header::from_bytes(k.as_bytes(), v.as_bytes()).unwrap();
     // Seiten und Dateien (nur was das Deck braucht)
     if !path.starts_with("/api/") {
-        let asset = if path == "/" || path == "/deck" || path.starts_with("/deck/") { "deck.html".to_string() } else if path == "/triggerlist" || path == "/eventlog" || path == "/triggerlist/" || path == "/eventlog/" { "dock.html".to_string() } else { path.trim_start_matches('/').to_string() };
-        let allowed = asset == "deck.html" || asset == "deck.js" || asset == "dock.html" || asset == "dock.js" || asset == "winbar.js" || asset == "runtime/dc.js" || asset == "ui/template.js" || asset.starts_with("fonts/");
+        let asset = if path == "/" || path == "/deck" || path.starts_with("/deck/") { "deck.html".to_string() } else if path == "/triggerlist" || path == "/eventlog" || path == "/triggerlist/" || path == "/eventlog/" { "dock.html".to_string() } else if path == "/audio" || path == "/audio/" { "audio.html".to_string() } else { path.trim_start_matches('/').to_string() };
+        let allowed = asset == "deck.html" || asset == "deck.js" || asset == "dock.html" || asset == "dock.js" || asset == "audio.html" || asset == "audio.js" || asset == "winbar.js" || asset == "runtime/dc.js" || asset == "ui/template.js" || asset.starts_with("fonts/");
         if allowed {
             if let Some(a) = app.asset_resolver().get(asset.clone()) {
                 let _ = req.respond(tiny_http::Response::from_data(a.bytes).with_header(header("Content-Type", mime_of(&asset))).with_header(header("Cache-Control", "no-cache")));
@@ -2232,6 +2287,9 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             app_version,
+            autostart_set,
+            started_by_autostart,
+            udp_send,
             perf_delete,
             quit_guard,
             app_quit,

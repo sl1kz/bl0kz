@@ -9,7 +9,7 @@
     "color": "#ffb86b",
     "bg": "#5a3b16",
     "emoji": "🗣️",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "author": "bl0kz"
   },
   "permissions": {
@@ -149,10 +149,11 @@
           "label": "Ausgabe",
           "type": "select",
           "options": [
-            "Audiogerät (direkt)",
-            "OBS-Medienquelle"
+            "Audiogerät (App-Einstellung)",
+            "OBS-Medienquelle",
+            "Browserquelle (Overlay)"
           ],
-          "def": "Audiogerät (direkt)"
+          "def": "Audiogerät (App-Einstellung)"
         },
         {
           "key": "obs",
@@ -178,20 +179,6 @@
             "out",
             [
               "OBS-Medienquelle"
-            ]
-          ]
-        },
-        {
-          "key": "dev",
-          "label": "Ausgabegerät",
-          "type": "select",
-          "dyn": "audioOut",
-          "options": [],
-          "def": "Standard (Einstellungen)",
-          "when": [
-            "out",
-            [
-              "Audiogerät (direkt)"
             ]
           ]
         },
@@ -466,10 +453,11 @@
           "label": "Ausgabe",
           "type": "select",
           "options": [
-            "Audiogerät (direkt)",
-            "OBS-Medienquelle"
+            "Audiogerät (App-Einstellung)",
+            "OBS-Medienquelle",
+            "Browserquelle (Overlay)"
           ],
-          "def": "Audiogerät (direkt)"
+          "def": "Audiogerät (App-Einstellung)"
         },
         {
           "key": "obs",
@@ -495,20 +483,6 @@
             "out",
             [
               "OBS-Medienquelle"
-            ]
-          ]
-        },
-        {
-          "key": "dev",
-          "label": "Ausgabegerät",
-          "type": "select",
-          "dyn": "audioOut",
-          "options": [],
-          "def": "Standard (Einstellungen)",
-          "when": [
-            "out",
-            [
-              "Audiogerät (direkt)"
             ]
           ]
         }
