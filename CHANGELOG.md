@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 56 – 03.12.2026
+- Decks › Drehregler: Der Regler, den man in der App dreht, ruckelt nicht mehr – er und seine per Kabel verbundenen Regler werden beim Drehen direkt gezeichnet, der Rest der App nur noch ungefähr 9-mal pro Sekunde
+- Decks › Drehregler: Mitgedrehte Regler folgen direkter (kürzerer Übergang)
+
 ## Build 55 – 03.12.2026
 - Buttons › Warteschlange: funktioniert jetzt. Ohne Gruppen-ID wartet ein Button auf sich selbst; Buttons mit derselben Gruppen-ID und eingeschalteter Warteschlange laufen nacheinander in der Reihenfolge, in der sie ausgelöst wurden. Beim Testen im Ablauf wird nicht gewartet
 - Aktive Trigger: neue Reiter „Warteschlangen“, „Buttons“ und „Commands“ mit Zähler. Jede Warteschlange (Name = Gruppen-ID) zeigt den laufenden Button und alle wartenden in der richtigen Reihenfolge – mit Stopp, Entfernen und „Leeren“

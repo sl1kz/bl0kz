@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 56,
+  "title": "Build 56",
+  "date": "03.12.2026",
+  "items": [
+   "Decks › Drehregler: Der Regler, den man in der App dreht, ruckelt nicht mehr – er und seine per Kabel verbundenen Regler werden beim Drehen direkt gezeichnet, der Rest der App nur noch ungefähr 9-mal pro Sekunde",
+   "Decks › Drehregler: Mitgedrehte Regler folgen direkter (kürzerer Übergang)"
+  ]
+ },
+ {
   "build": 55,
   "title": "Build 55",
   "date": "03.12.2026",
