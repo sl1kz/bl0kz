@@ -12,7 +12,7 @@ extensions/<name>/
   main.js         der Code
 ```
 
-Packen: `node tools/build-ext.js <name>` → `dist-ext/<name>.bl0k`
+Packen: `node tools/build-ext.js <name>` → `dist-ext/<name>-<version>.bl0k`
 
 ## manifest.json
 

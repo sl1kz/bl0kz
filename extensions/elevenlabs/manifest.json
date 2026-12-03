@@ -9,7 +9,7 @@
     "color": "#ffb86b",
     "bg": "#5a3b16",
     "emoji": "🗣️",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "author": "bl0kz"
   },
   "permissions": {
@@ -538,6 +538,18 @@
           "def": ""
         }
       ]
+    }
+  },
+  "knobs": {
+    "volume": {
+      "name": "Lautstärke (alle Ansagen)",
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "step": 2,
+      "mute": true,
+      "start": 100,
+      "desc": "Gesamt-Lautstärke für alle ElevenLabs-Ansagen. Sie wird mit der Lautstärke im Block verrechnet: Block 80 % und Regler 50 % ergibt 40 %. Gilt ab der nächsten Ansage. Lange drücken schaltet alle Ansagen stumm und wieder laut."
     }
   }
 }

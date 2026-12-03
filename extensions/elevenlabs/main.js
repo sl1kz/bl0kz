@@ -98,11 +98,16 @@ function stamp() {
   if (t === lastStamp) { stampN++; return t + '_' + (stampN + 1); } lastStamp = t; stampN = 0; return t;
 }
 
+// ---------- Drehregler: Gesamt-Lautstärke für alle Ansagen (wird mit der Lautstärke im Block verrechnet)
+let master = null, masterMuted = null, masterSave = null;
+async function getMaster() { if (master === null) { const m = await bl0kz.store.get('master'); master = typeof m === 'number' ? m : 100; } return master; }
+function setMaster(n) { master = Math.max(0, Math.min(100, Math.round(Number(n) || 0))); if (masterSave) clearTimeout(masterSave); masterSave = setTimeout(() => { masterSave = null; bl0kz.store.set('master', master); }, 600); }
+
 async function play(A, v, ctx) {
   const out = v.out === 'OBS-Medienquelle' ? 'obs' : v.out === 'Overlay (Browserquelle)' ? 'overlay' : 'device';
   const wait = v.wait === 'Nicht warten' ? 'none' : v.wait === 'Bis die Ansage startet' ? 'start' : 'end';
   bl0kz.log('Spiele Ansage ab (' + A.voice + ')');
-  const r = await bl0kz.audio.play({ base64: A.base64, mime: A.mime, file: A.file || '' }, { volume: num(v.vol) == null ? 100 : num(v.vol), device: v.dev || '', out: out, obs: v.obs || '', source: v.source || '', wait: wait, run: ctx && ctx.run });
+  const r = await bl0kz.audio.play({ base64: A.base64, mime: A.mime, file: A.file || '' }, { volume: Math.round((num(v.vol) == null ? 100 : num(v.vol)) * (await getMaster()) / 100), device: v.dev || '', out: out, obs: v.obs || '', source: v.source || '', wait: wait, run: ctx && ctx.run });
   if (wait === 'end') bl0kz.log('Ansage fertig');
   return { save: r && r.ms != null ? r.ms : 0 };
 }
@@ -112,6 +117,18 @@ bl0kz.register({
     const k = String((await bl0kz.settings.get('apiKey')) || '').trim();
     if (!k) { bl0kz.status('Noch kein API-Schlüssel eingetragen'); return; }
     try { await load(true); } catch (e) { bl0kz.status(e.message, 'err'); }
+  },
+
+  knobs: {
+    async volume(op, v) {
+      if (op === 'get') return await getMaster();
+      if (op === 'set') { setMaster(v); if (master > 0) masterMuted = null; return true; }
+      if (op === 'mute') {
+        if (masterMuted !== null) { setMaster(masterMuted); masterMuted = null; bl0kz.knobValue('volume', master); bl0kz.log('Ansagen wieder laut (' + master + ' %)'); return false; }
+        masterMuted = (await getMaster()) || 100; setMaster(0); bl0kz.knobValue('volume', 0); bl0kz.log('Ansagen stumm'); return true;
+      }
+      return null;
+    },
   },
 
   actions: {
