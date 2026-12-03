@@ -179,5 +179,10 @@ Reihenfolge: 1 → 2 → 3 → 4 → 5/5b → 6. Schnitt-Fenster zuerst im Desig
 **Vorlagen (für alles)**
 - Jede Einstellung lässt sich als Template speichern und wieder laden: Ausschnitte, Logo, Namensfeld, Schrift/Effekte, Untertitel-Stil, Exportformat – getrennt für horizontal und vertikal. Ziel: Clips mit einem Klick fertig machen.
 
+**Später (evtl. Beta): getrennte Quellen mit „Source Record“**
+- Erst normale Aufnahme bauen und optimieren. Später optional: Plugin „Source Record“ (Exeldro) nimmt z. B. Kamera und Gameplay als eigene Dateien auf, mit eigenem Replay-Puffer pro Quelle; steuerbar über obs-websocket (vendor `source-record`: record_start/stop, replay_buffer_start/stop/save).
+- Nutzen: saubere Ausschnitte in voller Auflösung ohne Overlays, v. a. für vertikal; Vorlage legt fest, welche Datei in welchen Bereich kommt.
+- Haken: mehr Grafikkarten-Last (eigener Encoder je Quelle), Ton nur komplett oder eine Spur (Ton aus der Hauptaufnahme nehmen), vereinzelt Probleme zusammen mit Aitum.
+
 **6. Zusammenfassung nach dem Stream**
 - Noch zu besprechen: wie die Clips eines Streams auf der Seite „Streams“ als Zusammenfassung vorgestellt werden.
