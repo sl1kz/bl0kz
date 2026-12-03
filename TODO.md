@@ -10,7 +10,7 @@ Neu als Extension: ChatGPT, Elgato Wave Link, YouTube, Streamlabs, Ko-fi, Voicem
 - Spotify auf echtem Konto testen (Premium nötig; Regeln für Entwickler-Apps seit Februar 2026 eingeschränkt).
 
 ## Plugin-System sauber neu aufbauen
-- [ ] **OBS-Export/-Import:** Das Plugin „Shaderfilter“ (obs-shaderfilter) wurde beim Test von Kevin nicht mitkopiert. Prüfen, warum es beim Export fehlt oder beim Import übersprungen wird (Ordneraufbau, Erkennung im OBS-Log, eigene Shader-Dateien im data-Ordner).
+- [ ] **OBS-Export/-Import:** Das Plugin „Shaderfilter“ (obs-shaderfilter) wurde beim Test von Kevin nicht mitkopiert: Es steht in der Export-Liste und ist markiert, beim Import kommt ein Fehler. Kevin schickt das Plugin bzw. den Filter noch. Prüfen: Ordneraufbau in der ZIP, Zielpfad beim Entpacken, eigene Shader-Dateien im data-Ordner.
 Erst angehen, wenn klar ist, wie OBS Plugins künftig handhabt.
 
 - **Neuer Plugin-Aufbau ab OBS 33:** `plugins\<name>\<name>.dll` + `plugins\<name>\data\…`
