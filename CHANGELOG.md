@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 54 – 03.12.2026
+- Einstellungen › Allgemeines: „Lokale Dateien – Ordner freigeben“ entfernt. Dateien werden über ihren vollen Pfad gefunden (z. B. C:\…\sound.mp3); alte Freigaben werden vergessen, und der Start ist bei großen Ordnern schneller
+
 ## Build 53 – 03.12.2026
 - Buttons und Commands › Cooldowns: „Nachricht bei Cooldown“ – schreibt in den Twitch-Chat, wer noch warten muss, mit Variablen wie {user}, {cooldown.seconds}, {cooldown.time}, {cooldown.type}, {cooldown.name} und allen globalen Variablen. Pro Person höchstens einmal je Cooldown
 - Buttons und Commands › Cooldowns: „Ohne Cooldown“ für Broadcaster, Moderatoren, VIPs oder Subscriber und eine eigene Cooldown-Liste: Whitelisted haben nie einen Cooldown, Blacklisted immer

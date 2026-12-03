@@ -537,7 +537,8 @@
     };
 
     // Lokale Dateien
-    let roots = []; try { roots = JSON.parse(get(LSK.local) || '[]') || []; } catch (e) { roots = []; }
+    // Freigegebene Ordner sind entfernt (Build 54): nur noch volle Pfade. Alte Freigaben werden vergessen.
+    const roots = []; try { put(LSK.local, ''); } catch (e) {}
     const isAbs = (p) => /^[a-zA-Z]:[\\/]|^\\\\/.test(p);
     const clean = (p) => String(p || '').trim().replace(/^"|"$/g, '').replace(/^file:\/\/\/?/i, '');
     async function showRoots() {
@@ -563,7 +564,7 @@
       await showRoots();
       comp.log('System', 'Ordner freigegeben: ' + path); comp.notify('Ordner freigegeben');
     };
-    comp.localClear = () => { roots = []; put(LSK.local, ''); comp.setState({ localN: 0, localRootsTxt: '' }); comp.notify('Freigaben entfernt'); };
+    comp.localClear = () => { roots.length = 0; put(LSK.local, ''); comp.setState({ localN: 0, localRootsTxt: '' }); comp.notify('Freigaben entfernt'); };
     // gibt ein „Datei“-Objekt zurück; ob es sie wirklich gibt, klärt localUrl/localPull
     comp.localFind = (p) => { const q = clean(p); return q ? { path: q, text: async () => { const a = await resolve(q); if (!a) throw new Error('nicht gefunden'); return invoke('fs_read_text', { path: a }); } } : null; };
     comp.localUrl = async (f) => {

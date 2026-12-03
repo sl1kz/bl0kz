@@ -137,3 +137,7 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
 - Mit echter Stream-Deck-App testen (Windows): Installation per Knopf, Kopplung, Tasten/Variable/Drehregler/Trigger, Verhalten wenn bl0kz zu ist.
 - bl0kz-Leistung (Build 41): GPU-Werte auf echtem PC prüfen (NVIDIA über nvidia-smi, andere Karten über Windows-Leistungsindikatoren).
 - Ideen: Command auslösen, Deck wechseln, Doppelt drücken (auf Wunsch).
+
+## Suchordner für Dateien (in Build 54 entfernt – erst wieder bei echtem Bedarf)
+- [ ] Früher „Ordner freigeben“ unter Einstellungen › Allgemeines. Idee: Ordner als Suchorte, damit kurze Pfade (z. B. `sounds/hug.mp3`) reichen und Decks/Extensions von einem anderen PC ihre Dateien trotzdem finden (Abgleich über den Ordnernamen)
+- [ ] Nur wieder einbauen, wenn es einen echten Anwendungsfall gibt (z. B. Deck-Austausch zwischen PCs); dann ohne Datei-Zählung beim Start (kostet bei großen Ordnern Zeit)

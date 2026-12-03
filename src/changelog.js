@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 54,
+  "title": "Build 54",
+  "date": "03.12.2026",
+  "items": [
+   "Einstellungen › Allgemeines: „Lokale Dateien – Ordner freigeben“ entfernt. Dateien werden über ihren vollen Pfad gefunden (z. B. C:\\…\\sound.mp3); alte Freigaben werden vergessen, und der Start ist bei großen Ordnern schneller"
+  ]
+ },
+ {
   "build": 53,
   "title": "Build 53",
   "date": "03.12.2026",
