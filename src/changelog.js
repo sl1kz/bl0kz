@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 60,
+  "title": "Build 60",
+  "date": "04.12.2026",
+  "items": [
+   "Einstellungen › Content Creator: neuer Schalter „Stream mit OBS aufnehmen (lokales VOD)“ – startet die Aufnahme in OBS beim Live-Gehen automatisch im Stream-Ordner und stoppt sie danach, damit das VOD genau zum Chat passt. Aus = bl0kz fasst die Aufnahme nicht an (spart Speicherplatz). Ersetzt „OBS-Aufnahmeordner automatisch verwalten“",
+   "Einstellungen › Content Creator: „Chat und Ereignisse aufzeichnen“ ist jetzt ein eigener Schalter für alles rund um Chat, Ereignisse, Buttons und Commands – bei Problemen abschaltbar, Clips funktionieren weiter"
+  ]
+ },
+ {
   "build": 59,
   "title": "Build 59",
   "date": "04.12.2026",

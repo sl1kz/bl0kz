@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 60 – 04.12.2026
+- Einstellungen › Content Creator: neuer Schalter „Stream mit OBS aufnehmen (lokales VOD)“ – startet die Aufnahme in OBS beim Live-Gehen automatisch im Stream-Ordner und stoppt sie danach, damit das VOD genau zum Chat passt. Aus = bl0kz fasst die Aufnahme nicht an (spart Speicherplatz). Ersetzt „OBS-Aufnahmeordner automatisch verwalten“
+- Einstellungen › Content Creator: „Chat und Ereignisse aufzeichnen“ ist jetzt ein eigener Schalter für alles rund um Chat, Ereignisse, Buttons und Commands – bei Problemen abschaltbar, Clips funktionieren weiter
+
 ## Build 59 – 04.12.2026
 - Neu: Einstellungen › Content Creator – Streams automatisch aufzeichnen. Beim Live-Gehen (Twitch oder OBS) legt bl0kz im Content-Ordner einen Ordner pro Stream an (Datum, Uhrzeit, Titel) mit VOD, Clips, stream.json und chat.jsonl
 - Content Creator: Der ganze Chat wird mit Uhrzeit aufgezeichnet (Farbe, Abzeichen, Emotes, Antworten); gelöschte Nachrichten, Timeouts und Banns werden markiert. Dazu alle Ereignisse (Follows, Subs, Bits, Raids, Kanalpunkte, Hype Train …), ausgelöste Buttons und Commands
