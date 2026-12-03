@@ -135,3 +135,7 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
 ## Suchordner für Dateien (in Build 54 entfernt – erst wieder bei echtem Bedarf)
 - [ ] Früher „Ordner freigeben“ unter Einstellungen › Allgemeines. Idee: Ordner als Suchorte, damit kurze Pfade (z. B. `sounds/hug.mp3`) reichen und Decks/Extensions von einem anderen PC ihre Dateien trotzdem finden (Abgleich über den Ordnernamen)
 - [ ] Nur wieder einbauen, wenn es einen echten Anwendungsfall gibt (z. B. Deck-Austausch zwischen PCs); dann ohne Datei-Zählung beim Start (kostet bei großen Ordnern Zeit)
+
+## Gruppen-IDs und Signale (besprochen am 03.12.2026, noch nicht freigegeben)
+- [ ] Blöcke „Stop / Block / Modify Button/Group“ auch mit Gruppen-ID: Gibt es keinen Button mit der eingetragenen ID, wirkt der Block auf alle Buttons dieser Gruppe (wie in SAMMI) – z. B. alle Alerts stoppen, alle Sound-Buttons sperren oder umfärben
+- [ ] Signale zwischen Buttons: Block „Send Signal“ (Name, optional Wert), Block „Wait For Signal“ (wartet mit Zeitgrenze, Wert landet in einer Variable) und Trigger „Signal empfangen“ – z. B. Raid-Ansage wartet, bis die Intro-Animation in einem anderen Button fertig ist
