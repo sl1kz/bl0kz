@@ -144,12 +144,9 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
 ## Content Creator: Clips, VODs und Chat (Idee von Kevin, besprochen 03./04.12.2026 – großes Projekt, Bau erst nach Kevins Go)
 Grundprinzip: alles wird mit der echten Uhrzeit gespeichert → Chat, Ereignisse, lokales VOD, Twitch-VOD und Clips passen immer zusammen.
 
-**A. Aufzeichnung (zuerst, damit ab sofort Daten gesammelt werden)**
-- Content-Ordner in den Einstellungen (Vorschlag: aktueller OBS-Aufnahmeordner). Schalter „Ordner automatisch verwalten“: beim Stream-Start stellt bl0kz den OBS-Aufnahmeordner auf den Stream-Ordner um, danach zurück. Nicht kopieren. Aitum-Vertical-Ordner prüfen (sonst Dateien verschieben). OBS auf anderem PC → Hinweis / Netzwerkordner.
-- Ordner: `<Content>/Emotes/` (gemeinsamer Bilder-Speicher) und `<Content>/<Datum> – <Titel>/` mit `stream.json` (Start, Ende, Titel, Spiele, Twitch-VOD-ID, Statistiken), `chat.jsonl` (jede Nachricht + jedes Ereignis mit Uhrzeit, eine Zeile pro Eintrag), `VOD/`, `Clips/` (Video + .json mit von–bis, wer, horizontal/vertikal), `Exporte/`.
-- Chat aufzeichnen: Name, Farbe, Abzeichen, Emotes (Twitch + BTTV + FFZ + 7TV), gelöschte Nachrichten markiert. Ereignisse: Kanalpunkte, Commands/Buttons, Hype Train, Subs, Gift-Subs, Bits, Follows, Raids, Donations, !clip, Spiel-/Titelwechsel.
-- Emotes/Abzeichen: Listen beim Stream-Start holen (900+ 7TV-Emotes kein Problem), Bilder nur für tatsächlich benutzte Emotes einmal in Emotes/ speichern (auch animierte) → alter Chat sieht immer aus wie damals.
-- Blöcke „Save Clip“ (lokal, siehe 1. unten) und „Create Twitch Clip“.
+**A. Aufzeichnung – erledigt in Build 59.** Offen daraus:
+- Aitum-Vertical-Aufnahmeordner automatisch umstellen (prüfen, ob per Vendor-Request möglich); bis dahin gibt man den Ordner im Block „Save Clip“ an.
+- Auf echtem PC testen: SetRecordDirectory (OBS 30+), Verschieben der Aufnahme, Emote-Abruf von 7TV/BTTV/FFZ, ffmpeg-Download und Kürzen.
 
 **B. Seite „Content Creator“**
 - Links Liste der Streams (Vorschaubild, Datum, Titel, Spiel, Länge, Anzahl Clips, lokal/Twitch). Oben Speicherplatz + Ordner-Einstellung. Rechts Reiter VOD · Clips · Chat · Momente.
@@ -162,15 +159,6 @@ Grundprinzip: alles wird mit der echten Uhrzeit gespeichert → Chat, Ereignisse
 - VOD-Funktionen: Clip aus VOD schneiden (Schnitt-Fenster), Kapitelliste als Text exportieren (z. B. für YouTube), MKV verlustfrei → MP4, alte VODs nach X Tagen löschen (Clips bleiben, mit Bestätigung), archivieren (verschieben). Später: YouTube-Upload.
 - Chat-Export als JSON (möglichst im Format von TwitchDownloader), optional Chat als eigenes Video (transparent) rendern.
 - Pro Stream: Länge, Spiele mit Zeitabschnitten, Höchstzahl Zuschauer, Chat-Nachrichten, neue Follower/Subs, Clips, Dateigröße. Pro Clip: Titel, Länge, ausgelöst von, horizontal/vertikal, Status roh/bearbeitet/exportiert.
-
-**1. Clip-Blöcke (Details)**
-- „Save Clip“ (lokal): speichert den OBS-Replay-Puffer und auf Wunsch gleichzeitig den vertikalen von Aitum Vertical (CallVendorRequest `aitum-vertical-canvas` / `save_backtrack`).
-  - Länge pro Block frei einstellbar, ohne feste Obergrenze (jeder macht anderen Content und hat andere Hardware). Der Replay-Puffer in OBS muss mindestens so lang sein – Hinweis, wenn nicht; bl0kz schneidet die letzten X Sekunden heraus.
-  - Titel aus dem Chat (`!clip Kevin baut einen Unfall`) wird zum Dateinamen; Ablage im Clips-Ordner des aktuellen Streams.
-- „Create Twitch Clip“: Titel + Länge (5–60 s, Twitch-Grenze), Link als Variable, optional automatisch herunterladen.
-- Beispiel: `!clip` startet zwei Buttons – lokal (horizontal + vertikal) und Twitch-Clip 60 s mit Titel.
-- Evtl. Einzelblöcke „Datei umbenennen/verschieben“ und „Video kürzen“.
-- Neue Twitch-Rechte (Clips erstellen/herunterladen) → Twitch einmal neu verbinden.
 
 **C. Schnitt-Fenster (Popup) – horizontal**
 - Vorschau läuft, Timeline mit Griffen links/rechts, Schnitte in der Mitte setzen, Export als MP4.

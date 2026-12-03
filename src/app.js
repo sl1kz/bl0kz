@@ -16,7 +16,7 @@
     'handleColorHex', 'hoverColorHex', 'hlColorHex', 'qiColorHex',
     'sideW', 'vars', 'tg', 'val', 'seTok', 'pkeys', 'pvars', 'cmdCounts', 'cmdUCounts', 'cdStore',
     'stats', 'obsConns', 'favs0', 'knobVals', 'knobMuted', 'knobTgt', 'logFilter',
-    'extRemoved', 'obsCfg', 'view', 'trigTab', 'setTab', 'libMini', 'dashShow', 'ttPins', 'updDone', 'extInst', 'extSet', 'extStore', 'extKnown', 'extKnownTrig', 'bvSize', 'extPh', 'lgHide', 'chatEver'
+    'extRemoved', 'ccLive', 'obsCfg', 'view', 'trigTab', 'setTab', 'libMini', 'dashShow', 'ttPins', 'updDone', 'extInst', 'extSet', 'extStore', 'extKnown', 'extKnownTrig', 'bvSize', 'extPh', 'lgHide', 'chatEver'
   ];
   const FILE_VERSION = 1;
   window.BL0KZ_KEEP = KEEP; // für Backups
@@ -274,6 +274,9 @@
       del: (path) => invoke('ufile_delete', { path: String(path == null ? '' : path) }),
       list: (root) => invoke('fs_list', { root: String(root == null ? '' : root), skip: [] }),
       copy: (from, to, overwrite) => invoke('ufile_copy', { from: String(from == null ? '' : from), to: String(to == null ? '' : to), overwrite: !!overwrite }),
+      move: (from, to) => invoke('ufile_move', { from: String(from == null ? '' : from), to: String(to == null ? '' : to) }),
+      mkdir: (path) => invoke('ufile_mkdir', { path: String(path == null ? '' : path) }),
+      newest: (dir, sinceMs, exts) => invoke('ufile_newest', { dir: String(dir == null ? '' : dir), sinceMs: +sinceMs || 0, exts: exts || [] }),
     };
     comp.sysx = {
       exec: (file, args, show) => invoke('sys_exec', { file: file, args: args, show: show }),
@@ -704,6 +707,8 @@
 
     // Liste „schon mal im Chat geschrieben“ des aktiven Profils laden
     try { if (comp.ceLoad) comp.ceLoad(); } catch (e) {}
+    // Content Creator: laufende Stream-Aufzeichnung nach einem Neustart fortsetzen
+    try { if (comp.ccResume) comp.ccResume(); } catch (e) {}
     // Von Windows beim Anmelden gestartet: gleich klein machen (bzw. in den Infobereich, wenn so eingestellt)
     if (invoke) invoke('started_by_autostart').then((yes) => { if (!yes || !T.window || !T.window.getCurrentWindow) return; const W = T.window.getCurrentWindow(); comp.log && comp.log('System', 'Mit Windows gestartet'); ((comp.state.tg || {}).minimize ? W.hide() : W.minimize()).catch(() => {}); }).catch(() => {});
 

@@ -538,6 +538,125 @@ fn update_dir() -> PathBuf {
     std::env::temp_dir().join("bl0kz-update")
 }
 
+/// ffmpeg (Video-Werkzeug für Clips): liegt in „Tools/ffmpeg“ neben bl0kz
+fn ffmpeg_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    Ok(app_root(app)?.join("Tools").join("ffmpeg"))
+}
+fn ffmpeg_exe(app: &tauri::AppHandle, tool: &str) -> Result<PathBuf, String> {
+    let name = if cfg!(windows) { format!("{tool}.exe") } else { tool.to_string() };
+    Ok(ffmpeg_dir(app)?.join(name))
+}
+
+/// Pfad zu ffmpeg, wenn schon geladen (sonst leer)
+#[tauri::command]
+fn ffmpeg_path(app: tauri::AppHandle) -> Result<String, String> {
+    let p = ffmpeg_exe(&app, "ffmpeg")?;
+    Ok(if p.is_file() { p.to_string_lossy().to_string() } else { String::new() })
+}
+
+/// ffmpeg einmalig von GitHub laden (FFmpeg-Builds). Fortschritt kommt als Ereignis „ffmpeg-progress“.
+#[tauri::command]
+async fn ffmpeg_get(app: tauri::AppHandle) -> Result<String, String> {
+    let dir = ffmpeg_dir(&app)?;
+    let exe = ffmpeg_exe(&app, "ffmpeg")?;
+    if exe.is_file() {
+        return Ok(exe.to_string_lossy().to_string());
+    }
+    let app2 = app.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
+        fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        let client = reqwest::blocking::Client::builder()
+            .user_agent("bl0kz")
+            .timeout(Duration::from_secs(1800))
+            .build()
+            .map_err(|e| e.to_string())?;
+        let urls = [
+            "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip",
+            "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip",
+        ];
+        let mut resp = None;
+        let mut last_err = String::new();
+        for u in urls {
+            match client.get(u).send() {
+                Ok(r) if r.status().is_success() => { resp = Some(r); break; }
+                Ok(r) => last_err = format!("HTTP {}", r.status()),
+                Err(e) => last_err = e.to_string(),
+            }
+        }
+        let mut resp = resp.ok_or_else(|| format!("ffmpeg konnte nicht geladen werden ({last_err})"))?;
+        let total = resp.content_length().unwrap_or(0);
+        let zpath = dir.join("ffmpeg-download.zip");
+        {
+            let mut file = fs::File::create(&zpath).map_err(|e| e.to_string())?;
+            let mut buf = vec![0u8; 256 * 1024];
+            let mut done: u64 = 0;
+            let mut last = Instant::now();
+            loop {
+                let n = resp.read(&mut buf).map_err(|e| format!("Download abgebrochen: {e}"))?;
+                if n == 0 { break; }
+                file.write_all(&buf[..n]).map_err(|e| e.to_string())?;
+                done += n as u64;
+                if last.elapsed() > Duration::from_millis(200) {
+                    last = Instant::now();
+                    let _ = app2.emit("ffmpeg-progress", serde_json::json!({ "done": done, "total": total }));
+                }
+            }
+            file.flush().map_err(|e| e.to_string())?;
+        }
+        let f = fs::File::open(&zpath).map_err(|e| e.to_string())?;
+        let mut z = zip::ZipArchive::new(f).map_err(|e| format!("ffmpeg-Paket beschädigt: {e}"))?;
+        let mut got = 0;
+        for i in 0..z.len() {
+            let mut e = z.by_index(i).map_err(|e| e.to_string())?;
+            let name = e.name().replace('\\', "/");
+            let base = name.rsplit('/').next().unwrap_or("").to_lowercase();
+            if name.contains("/bin/") && (base == "ffmpeg.exe" || base == "ffprobe.exe") {
+                let mut out = fs::File::create(dir.join(&base)).map_err(|e| e.to_string())?;
+                std::io::copy(&mut e, &mut out).map_err(|e| e.to_string())?;
+                got += 1;
+            }
+        }
+        let _ = fs::remove_file(&zpath);
+        if got == 0 {
+            return Err("Im ffmpeg-Paket wurde keine ffmpeg.exe gefunden".into());
+        }
+        let _ = app2.emit("ffmpeg-progress", serde_json::json!({ "finished": true }));
+        Ok(dir.join(if cfg!(windows) { "ffmpeg.exe" } else { "ffmpeg" }).to_string_lossy().to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// ffmpeg oder ffprobe ausführen (ohne Fenster). Gibt die Ausgabe zurück; bei Fehler die letzten Zeilen.
+#[tauri::command]
+async fn ffmpeg_run(app: tauri::AppHandle, tool: String, args: Vec<String>) -> Result<String, String> {
+    let tool = if tool == "ffprobe" { "ffprobe" } else { "ffmpeg" };
+    let exe = ffmpeg_exe(&app, tool)?;
+    if !exe.is_file() {
+        return Err("ffmpeg ist noch nicht geladen".into());
+    }
+    tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
+        let mut cmd = std::process::Command::new(&exe);
+        cmd.args(&args);
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0800_0000);
+        }
+        let out = cmd.output().map_err(|e| format!("ffmpeg konnte nicht starten: {e}"))?;
+        let mut txt = String::from_utf8_lossy(&out.stdout).to_string();
+        let err = String::from_utf8_lossy(&out.stderr).to_string();
+        if !out.status.success() {
+            let tail: String = err.chars().rev().take(700).collect::<Vec<_>>().into_iter().rev().collect();
+            return Err(format!("ffmpeg-Fehler: {}", tail.trim()));
+        }
+        if txt.trim().is_empty() { txt = err; }
+        Ok(txt)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// Installer von GitHub laden. Fortschritt kommt als Ereignis „update-progress“.
 #[tauri::command]
 fn update_download(app: tauri::AppHandle, url: String) -> Result<(), String> {
@@ -2319,6 +2438,9 @@ pub fn run() {
             sys::ufile_read,
             sys::ufile_write,
             sys::ufile_delete,
+            sys::ufile_move,
+            sys::ufile_mkdir,
+            sys::ufile_newest,
             sys::ufile_copy,
             sys::ufile_open_folder,
             sys::ufile_download,
@@ -2347,6 +2469,9 @@ pub fn run() {
             sd_plugin_open,
             ext_file_write,
             import_file_write,
+            ffmpeg_path,
+            ffmpeg_get,
+            ffmpeg_run,
             local_http,
             fs_stat,
             import_write,

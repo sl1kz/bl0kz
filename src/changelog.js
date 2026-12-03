@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 59,
+  "title": "Build 59",
+  "date": "04.12.2026",
+  "items": [
+   "Neu: Einstellungen › Content Creator – Streams automatisch aufzeichnen. Beim Live-Gehen (Twitch oder OBS) legt bl0kz im Content-Ordner einen Ordner pro Stream an (Datum, Uhrzeit, Titel) mit VOD, Clips, stream.json und chat.jsonl",
+   "Content Creator: Der ganze Chat wird mit Uhrzeit aufgezeichnet (Farbe, Abzeichen, Emotes, Antworten); gelöschte Nachrichten, Timeouts und Banns werden markiert. Dazu alle Ereignisse (Follows, Subs, Bits, Raids, Kanalpunkte, Hype Train …), ausgelöste Buttons und Commands",
+   "Content Creator: Emotes von Twitch, BTTV, FFZ und 7TV sowie Abzeichen werden beim Stream-Start gemerkt; Bilder benutzter Emotes landen einmal im Ordner „Emotes“",
+   "Content Creator: OBS nimmt auf Wunsch direkt in den Stream-Ordner auf und bekommt danach den alten Ordner zurück; läuft die Aufnahme schon vorher, wird die Datei danach verschoben",
+   "Blöcke: neu „Save Clip“ – speichert den Replay-Puffer mit Titel (z. B. aus „!clip …“) und eigener Länge in den Clips-Ordner des Streams, auf Wunsch auch den vertikalen Puffer von Aitum Vertical. Zum Kürzen lädt bl0kz einmalig ffmpeg (ca. 100 MB)",
+   "Blöcke: „Create Clip“ (Twitch) hat jetzt Titel und Länge (5–60 Sekunden)"
+  ]
+ },
+ {
   "build": 58,
   "title": "Build 58",
   "date": "03.12.2026",

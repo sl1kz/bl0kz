@@ -87,6 +87,71 @@ pub fn ufile_write(app: tauri::AppHandle, path: String, text: String, append: Op
     Ok(full)
 }
 
+/// Datei verschieben/umbenennen (gleiches Laufwerk: sofort; sonst kopieren + löschen). Gibt den Zielpfad zurück; vorhandene Ziele bekommen „ (2)“ usw.
+#[tauri::command]
+pub async fn ufile_move(app: tauri::AppHandle, from: String, to: String) -> Result<String, String> {
+    let a = user_path(&app, &from)?;
+    let mut b = user_path(&app, &to)?;
+    if !a.is_file() {
+        return Err(format!("Datei „{}“ nicht gefunden", a.display()));
+    }
+    if b.is_dir() {
+        if let Some(n) = a.file_name() { b = b.join(n); }
+    }
+    if let Some(d) = b.parent() {
+        fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
+    }
+    if b.exists() {
+        let stem = b.file_stem().map(|x| x.to_string_lossy().to_string()).unwrap_or_default();
+        let ext = b.extension().map(|x| format!(".{}", x.to_string_lossy())).unwrap_or_default();
+        let dir = b.parent().map(|x| x.to_path_buf()).unwrap_or_default();
+        let mut n = 2;
+        loop {
+            let c = dir.join(format!("{stem} ({n}){ext}"));
+            if !c.exists() { b = c; break; }
+            n += 1;
+        }
+    }
+    let (a2, b2) = (a.clone(), b.clone());
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        if fs::rename(&a2, &b2).is_ok() { return Ok(()); }
+        fs::copy(&a2, &b2).map_err(|e| format!("{}: {e}", b2.display()))?;
+        fs::remove_file(&a2).map_err(|e| format!("{}: {e}", a2.display()))?;
+        Ok(())
+    }).await.map_err(|e| e.to_string())??;
+    Ok(b.to_string_lossy().to_string())
+}
+
+/// Ordner anlegen (auch verschachtelt)
+#[tauri::command]
+pub fn ufile_mkdir(app: tauri::AppHandle, path: String) -> Result<String, String> {
+    let p = user_path(&app, &path)?;
+    fs::create_dir_all(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+    Ok(p.to_string_lossy().to_string())
+}
+
+/// Neueste Datei in einem Ordner (ohne Unterordner), die nach `since_ms` (Unix-Zeit in ms) geändert wurde – optional nur bestimmte Endungen
+#[tauri::command]
+pub fn ufile_newest(app: tauri::AppHandle, dir: String, since_ms: f64, exts: Option<Vec<String>>) -> Result<String, String> {
+    let d = user_path(&app, &dir)?;
+    let ex: Vec<String> = exts.unwrap_or_default().into_iter().map(|x| x.trim_start_matches('.').to_lowercase()).collect();
+    let mut best: Option<(u128, PathBuf)> = None;
+    if let Ok(rd) = fs::read_dir(&d) {
+        for e in rd.flatten() {
+            let p = e.path();
+            if !p.is_file() { continue; }
+            if !ex.is_empty() {
+                let x = p.extension().map(|x| x.to_string_lossy().to_lowercase()).unwrap_or_default();
+                if !ex.contains(&x) { continue; }
+            }
+            let m = e.metadata().ok().and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|t| t.as_millis()).unwrap_or(0);
+            if (m as f64) < since_ms { continue; }
+            if best.as_ref().map(|b| m > b.0).unwrap_or(true) { best = Some((m, p)); }
+        }
+    }
+    Ok(best.map(|b| b.1.to_string_lossy().to_string()).unwrap_or_default())
+}
+
 /// Datei löschen (false, wenn es sie nicht gab)
 #[tauri::command]
 pub fn ufile_delete(app: tauri::AppHandle, path: String) -> Result<bool, String> {
