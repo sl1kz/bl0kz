@@ -141,51 +141,53 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
 - [ ] Blöcke „Stop / Block / Modify Button/Group“ auch mit Gruppen-ID: Gibt es keinen Button mit der eingetragenen ID, wirkt der Block auf alle Buttons dieser Gruppe (wie in SAMMI) – z. B. alle Alerts stoppen, alle Sound-Buttons sperren oder umfärben
 - [ ] Signale zwischen Buttons: Block „Send Signal“ (Name, optional Wert), Block „Wait For Signal“ (wartet mit Zeitgrenze, Wert landet in einer Variable) und Trigger „Signal empfangen“ – z. B. Raid-Ansage wartet, bis die Intro-Animation in einem anderen Button fertig ist
 
-## Content Creator: Clips und VODs (Idee von Kevin, besprochen am 03.12.2026 – großes Projekt)
-Reihenfolge: 1 → 2 → 3 → 4 → 5/5b → 6. Schnitt-Fenster zuerst im Design-Entwurf zeigen.
+## Content Creator: Clips, VODs und Chat (Idee von Kevin, besprochen 03./04.12.2026 – großes Projekt, Bau erst nach Kevins Go)
+Grundprinzip: alles wird mit der echten Uhrzeit gespeichert → Chat, Ereignisse, lokales VOD, Twitch-VOD und Clips passen immer zusammen.
 
-**1. Clip-Blöcke**
-- Neuer Block „Save Clip“ (lokal): speichert den OBS-Replay-Puffer und auf Wunsch gleichzeitig den vertikalen Puffer von Aitum Vertical (CallVendorRequest `aitum-vertical-canvas` / `save_backtrack`).
-  - Länge pro Block frei einstellbar, ohne feste Obergrenze (jeder macht anderen Content und hat andere Hardware; 5 Minuten war nur ein Beispiel). Der Replay-Puffer in OBS muss mindestens so lang sein – bl0kz zeigt einen Hinweis, wenn die eingestellte Länge länger als der Puffer ist; bl0kz schneidet die letzten X Sekunden heraus.
-  - Titel aus dem Chat (`!clip Kevin baut einen Unfall`) wird zum Dateinamen; Ablage im Clip-Ordner des aktuellen Streams.
-- Neuer Block „Create Twitch Clip“: Titel + Länge (5–60 s, Twitch-Grenze), Link als Variable (z. B. für den Chat), optional automatisch herunterladen (offizieller Clip-Download).
-  - Braucht neue Twitch-Rechte → Twitch einmal neu verbinden.
-- Beispiel: `!clip` startet zwei Buttons – einer lokal (horizontal + vertikal), einer Twitch-Clip 60 s mit Titel.
-- Evtl. zusätzlich Einzelblöcke „Datei umbenennen/verschieben“ und „Video kürzen“ (gibt es noch nicht).
+**A. Aufzeichnung (zuerst, damit ab sofort Daten gesammelt werden)**
+- Content-Ordner in den Einstellungen (Vorschlag: aktueller OBS-Aufnahmeordner). Schalter „Ordner automatisch verwalten“: beim Stream-Start stellt bl0kz den OBS-Aufnahmeordner auf den Stream-Ordner um, danach zurück. Nicht kopieren. Aitum-Vertical-Ordner prüfen (sonst Dateien verschieben). OBS auf anderem PC → Hinweis / Netzwerkordner.
+- Ordner: `<Content>/Emotes/` (gemeinsamer Bilder-Speicher) und `<Content>/<Datum> – <Titel>/` mit `stream.json` (Start, Ende, Titel, Spiele, Twitch-VOD-ID, Statistiken), `chat.jsonl` (jede Nachricht + jedes Ereignis mit Uhrzeit, eine Zeile pro Eintrag), `VOD/`, `Clips/` (Video + .json mit von–bis, wer, horizontal/vertikal), `Exporte/`.
+- Chat aufzeichnen: Name, Farbe, Abzeichen, Emotes (Twitch + BTTV + FFZ + 7TV), gelöschte Nachrichten markiert. Ereignisse: Kanalpunkte, Commands/Buttons, Hype Train, Subs, Gift-Subs, Bits, Follows, Raids, Donations, !clip, Spiel-/Titelwechsel.
+- Emotes/Abzeichen: Listen beim Stream-Start holen (900+ 7TV-Emotes kein Problem), Bilder nur für tatsächlich benutzte Emotes einmal in Emotes/ speichern (auch animierte) → alter Chat sieht immer aus wie damals.
+- Blöcke „Save Clip“ (lokal, siehe 1. unten) und „Create Twitch Clip“.
 
-**2. Ordner pro Stream**
-- Beim Stream-Start setzt bl0kz den Aufnahmeordner in OBS: `Aufnahmen/<Datum> – <Streamtitel>/VOD/` und `…/Clips/`.
-- OBS speichert standardmäßig .mkv – das kann die Vorschau nicht abspielen: verlustfrei in MP4 umwandeln (Sekunden) oder Hinweis, OBS auf (Hybrid-)MP4 zu stellen.
+**B. Seite „Content Creator“**
+- Links Liste der Streams (Vorschaubild, Datum, Titel, Spiel, Länge, Anzahl Clips, lokal/Twitch). Oben Speicherplatz + Ordner-Einstellung. Rechts Reiter VOD · Clips · Chat · Momente.
+- Eigener Player (kein Twitch-Design) mit Chat-Bereich rechts wie bei Twitch (Abzeichen, alle Emotes grafisch).
+- Umschalter Lokal / Twitch an derselben Stelle (Qualitätsvergleich). Twitch-Wiedergabe: offizieller Twitch-Player unsichtbar ohne eigene Bedienelemente im bl0kz-Rahmen, gesteuert über bl0kz-Knöpfe (Einbetten in der App testen; Plan B: auf Twitch öffnen). Inoffizielle Wege (Download/Stream-Adresse) nicht nutzen.
+- Timeline mit Spuren: Chat-Kurve, Ereignisse (je Art eine Spur, Filter-Knöpfe), Clips als farbige Bereiche (Klick öffnet Clip), Knopf „Highlights“ springt zu Stellen mit viel Aktivität.
+- Clips-Reiter: Umschalter Twitch / Lokal; Twitch-Clips auflisten und herunterladen (offiziell). Clips zeigen ihren Chat, auch nach dem Schneiden.
+- VOD-Funktionen: Clip aus VOD schneiden (Schnitt-Fenster), Kapitelliste als Text exportieren (z. B. für YouTube), MKV verlustfrei → MP4, alte VODs nach X Tagen löschen (Clips bleiben, mit Bestätigung), archivieren (verschieben). Später: YouTube-Upload.
+- Chat-Export als JSON (möglichst im Format von TwitchDownloader), optional Chat als eigenes Video (transparent) rendern.
+- Pro Stream: Länge, Spiele mit Zeitabschnitten, Höchstzahl Zuschauer, Chat-Nachrichten, neue Follower/Subs, Clips, Dateigröße. Pro Clip: Titel, Länge, ausgelöst von, horizontal/vertikal, Status roh/bearbeitet/exportiert.
 
-**3. Neue Seite „Content Creator“ (Seitenleiste: Dashboard · Streams · Content Creator · OBS Studio)**
-- Durch die eigenen Streams blättern; je Stream: VOD + alle Clips (lokal und Twitch).
-- VODs: Liste von Twitch (Titel, Datum, Länge, Vorschaubild, „auf Twitch öffnen“). Herunterladen von Twitch geht offiziell nicht → stattdessen die lokale Aufnahme vom selben Stream daneben anzeigen.
-- Clips: Umschalter Twitch / Lokal; Twitch-Clips auflisten und herunterladen (offiziell möglich).
+**1. Clip-Blöcke (Details)**
+- „Save Clip“ (lokal): speichert den OBS-Replay-Puffer und auf Wunsch gleichzeitig den vertikalen von Aitum Vertical (CallVendorRequest `aitum-vertical-canvas` / `save_backtrack`).
+  - Länge pro Block frei einstellbar, ohne feste Obergrenze (jeder macht anderen Content und hat andere Hardware). Der Replay-Puffer in OBS muss mindestens so lang sein – Hinweis, wenn nicht; bl0kz schneidet die letzten X Sekunden heraus.
+  - Titel aus dem Chat (`!clip Kevin baut einen Unfall`) wird zum Dateinamen; Ablage im Clips-Ordner des aktuellen Streams.
+- „Create Twitch Clip“: Titel + Länge (5–60 s, Twitch-Grenze), Link als Variable, optional automatisch herunterladen.
+- Beispiel: `!clip` startet zwei Buttons – lokal (horizontal + vertikal) und Twitch-Clip 60 s mit Titel.
+- Evtl. Einzelblöcke „Datei umbenennen/verschieben“ und „Video kürzen“.
+- Neue Twitch-Rechte (Clips erstellen/herunterladen) → Twitch einmal neu verbinden.
 
-**4. Schnitt-Fenster (Popup) – horizontal**
-- Vorschau läuft, Timeline mit Griffen links/rechts, Schnitte in der Mitte setzen (Stücke entfernen), Export als MP4.
-- Werkzeug: ffmpeg (kostenlos, ca. 80–100 MB), beim ersten Benutzen einmal herunterladen; Export über die Grafikkarte (NVENC), wenn vorhanden.
+**C. Schnitt-Fenster (Popup) – horizontal**
+- Vorschau läuft, Timeline mit Griffen links/rechts, Schnitte in der Mitte setzen, Export als MP4.
+- Werkzeug: ffmpeg (kostenlos, ca. 80–100 MB), beim ersten Benutzen herunterladen; Export über Grafikkarte (NVENC), wenn vorhanden.
 
-**5. Vertikal**
-- Umschalter horizontal / vertikal; vertikal: 9:16-Vorschau mit zwei Ausschnitten (z. B. Kamera oben, Spiel unten), verschieben und größer/kleiner ziehen, zusammen immer 9:16.
-- Ausschnitte als Vorlage speichern (z. B. „Gaming“, „Just Chatting“), damit jeder Clip sofort passt.
-
-**5b. Extras – in horizontal UND vertikal**
-- Logo als Ebene platzieren (verschieben, Größe ändern).
-- Namensfeld / Textfelder mit wählbarer Hintergrund- und Textfarbe, verschiedenen Schriftarten und Effekten (Kontur, Schatten, Leuchten o. Ä.).
-- Alles in der Timeline von–bis einstellbar.
-- Untertitel: whisper.cpp (frei, läuft offline auf dem PC, versteht Deutsch; Sprachmodell 75 MB–1,5 GB einmal laden) → eigene Spur in der Timeline, Text und Timing bearbeitbar; beim Export eingebrannt (Schriftart, Farbe, Kontur/Effekte, Position; optional TikTok-Stil mit hervorgehobenem Wort).
-
-**Vorlagen (für alles)**
-- Jede Einstellung lässt sich als Template speichern und wieder laden: Ausschnitte, Logo, Namensfeld, Schrift/Effekte, Untertitel-Stil, Exportformat – getrennt für horizontal und vertikal. Ziel: Clips mit einem Klick fertig machen.
+**D. Vertikal, Extras und Vorlagen**
+- Umschalter horizontal / vertikal; vertikal: 9:16-Vorschau mit zwei Ausschnitten (z. B. Kamera oben, Spiel unten), verschieben/Größe ändern, zusammen immer 9:16.
+- Extras in horizontal UND vertikal: Logo als Ebene; Namensfeld/Textfelder mit Hintergrund- und Textfarbe, verschiedenen Schriftarten und Effekten (Kontur, Schatten, Leuchten); in der Timeline von–bis.
+- Untertitel: whisper.cpp (frei, offline, versteht Deutsch; Sprachmodell 75 MB–1,5 GB einmal laden) → eigene Spur, Text und Timing bearbeitbar; eingebrannt mit Schriftart, Farbe, Kontur/Effekten, Position; optional TikTok-Stil.
+- Vorlagen für alles (Ausschnitte, Logo, Namensfeld, Schrift/Effekte, Untertitel-Stil, Exportformat), getrennt für horizontal und vertikal. Ziel: Clips mit einem Klick fertig.
 
 **Später (evtl. Beta): getrennte Quellen mit „Source Record“**
 - Erst normale Aufnahme bauen und optimieren. Später optional: Plugin „Source Record“ (Exeldro) nimmt z. B. Kamera und Gameplay als eigene Dateien auf, mit eigenem Replay-Puffer pro Quelle; steuerbar über obs-websocket (vendor `source-record`: record_start/stop, replay_buffer_start/stop/save).
-- Nutzen: saubere Ausschnitte in voller Auflösung ohne Overlays, v. a. für vertikal; Vorlage legt fest, welche Datei in welchen Bereich kommt.
-- Haken: mehr Grafikkarten-Last (eigener Encoder je Quelle), Ton nur komplett oder eine Spur (Ton aus der Hauptaufnahme nehmen), vereinzelt Probleme zusammen mit Aitum.
+- Nutzen: saubere Ausschnitte in voller Auflösung ohne Overlays, v. a. für vertikal.
+- Haken: mehr Grafikkarten-Last, Ton nur komplett oder eine Spur, vereinzelt Probleme zusammen mit Aitum.
 
-**6. Zusammenfassung nach dem Stream**
-- Noch zu besprechen: wie die Clips eines Streams als Zusammenfassung vorgestellt werden (auf „Content Creator“ bzw. verknüpft mit dem Stream auf „Streams“).
+**Später: Zusammenfassung nach dem Stream** – noch zu besprechen.
+
+**Später (Idee): eingebaute Extension „Emotes“** – BTTV, FFZ und 7TV als eigene Extension mit Blöcken für Emote-Effekte.
 
 ## Seite „Streams“ mit eigenen Statistiken (Idee von Kevin, besprochen am 04.12.2026 – Ideen werden weiter gesammelt)
 - Keine zweite Seite: die bestehende Seite „Statistiken“ (Letzte Streams, meistgenutzte Buttons/Commands, Auslösungen pro Deck, Kanalpunkte) wird zu „Streams“ ausgebaut. Name noch offen („Streams“ oder „Statistiken“).
