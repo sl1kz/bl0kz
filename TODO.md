@@ -148,17 +148,13 @@ Grundprinzip: alles wird mit der echten Uhrzeit gespeichert → Chat, Ereignisse
 - Aitum-Vertical-Aufnahmeordner automatisch umstellen (prüfen, ob per Vendor-Request möglich); bis dahin gibt man den Ordner im Block „Save Clip“ an.
 - Auf echtem PC testen: SetRecordDirectory (OBS 30+), Verschieben der Aufnahme, Emote-Abruf von 7TV/BTTV/FFZ, ffmpeg-Download und Kürzen.
 
-**B. Seite „Content Creator“**
-- Links Liste der Streams (Vorschaubild, Datum, Titel, Spiel, Länge, Anzahl Clips, lokal/Twitch). Oben Speicherplatz + Ordner-Einstellung. Rechts Reiter VOD · Clips · Chat · Momente.
-- Eigener Player (kein Twitch-Design) mit Chat-Bereich rechts wie bei Twitch (Abzeichen, alle Emotes grafisch).
-- Umschalter Lokal / Twitch an derselben Stelle (Qualitätsvergleich).
-- Twitch-Wiedergabe MUSS in bl0kz funktionieren (die meisten haben keine lokalen VODs): offizieller Twitch-Player ohne eigene Bedienelemente im bl0kz-Rahmen, gesteuert über bl0kz-Knöpfe (Embed-API: seek, getCurrentTime, getQualities/setQuality). Twitch verlangt `parent`; localhost ist von der SSL-Pflicht ausgenommen (jeder Port) → Player-Seite über den bl0kz-Server auf http://localhost:8765 ausliefern (parent=localhost). Die App selbst läuft auf tauri.localhost → als Erstes testen: Player-Seite als oberste Seite im eigenen Webview/Fenster bzw. parent=localhost+tauri.localhost mit https-Schema. Inoffizielle Wege (Download/Stream-Adresse) nicht nutzen. Hinweis: auf Twitch stummgeschaltete Musikstellen bleiben stumm.
-- Timeline mit Spuren: Leistung (CPU, verlorene Frames, Render-Verzögerung aus den bl0kz-Leistungsdaten), Chat-Kurve, Ereignisse (je Art eine Spur, Filter-Knöpfe), Clips als farbige Bereiche (Klick öffnet Clip), Knopf „Highlights“ springt zu Stellen mit viel Aktivität.
-- Link „Zum VOD“: Überall, wo bl0kz etwas mit Uhrzeit zeigt (Event Log, ausgelöste Buttons/Commands, Leistungs-Statistik), gibt es neben „zum Button-Block“ einen Knopf, der den Player an genau dieser Stelle öffnet (lokal oder Twitch) → im Nachgang prüfen, ob ein Button den Stream beeinträchtigt hat.
-- Clips-Reiter: Umschalter Twitch / Lokal; Twitch-Clips auflisten und herunterladen (offiziell). Clips zeigen ihren Chat, auch nach dem Schneiden.
-- VOD-Funktionen: Clip aus VOD schneiden (Schnitt-Fenster), Kapitelliste als Text exportieren (z. B. für YouTube), MKV verlustfrei → MP4, alte VODs nach X Tagen löschen (Clips bleiben, mit Bestätigung), archivieren (verschieben). Später: YouTube-Upload.
-- Chat-Export als JSON (möglichst im Format von TwitchDownloader), optional Chat als eigenes Video (transparent) rendern.
-- Pro Stream: Länge, Spiele mit Zeitabschnitten, Höchstzahl Zuschauer, Chat-Nachrichten, neue Follower/Subs, Clips, Dateigröße. Pro Clip: Titel, Länge, ausgelöst von, horizontal/vertikal, Status roh/bearbeitet/exportiert.
+**B. Seite „Content Creator“ – erledigt in Build 61.** Offen daraus:
+- Auf echtem PC testen: Twitch-Player im App-Fenster (parent=localhost + tauri.localhost) und im Popout; Spulen im lokalen VOD; Twitch-Clip-Download.
+- Leistungs-Spur (CPU, verlorene Frames) in der Timeline aus den bl0kz-Leistungsdaten.
+- Speicherplatz-Anzeige, VODs nach X Tagen löschen, Archivieren; Hinweis, wann das Twitch-VOD abläuft.
+- Chat als JSON (TwitchDownloader-Format) oder als Video exportieren.
+- „Zum VOD“ auch bei ausgelösten Buttons/Commands und in der Leistungs-Statistik.
+- Aufzeichnung automatisch erweiterbar: alles, was neu in bl0kz dazukommt (z. B. Sound-Buttons/Soundboards), soll ohne Extra-Arbeit in chat.jsonl und in der Timeline landen (eine zentrale Melde-Funktion für neue Funktionen).
 
 **C. Schnitt-Fenster (Popup) – horizontal**
 - Vorschau läuft, Timeline mit Griffen links/rechts, Schnitte in der Mitte setzen, Export als MP4.

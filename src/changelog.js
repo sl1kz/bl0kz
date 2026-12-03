@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 61,
+  "title": "Build 61",
+  "date": "04.12.2026",
+  "items": [
+   "Neu: Seite „Content Creator“ in der Seitenleiste – alle aufgezeichneten Streams mit eigenem Player: lokales VOD oder Twitch-VOD (Umschalter Lokal/Twitch an derselben Stelle), daneben der aufgezeichnete Chat mit Abzeichen und allen Emotes (Twitch, BTTV, FFZ, 7TV); gelöschte Nachrichten werden durchgestrichen",
+   "Content Creator: Timeline mit Spuren für Chat-Aktivität, Subs & Bits, Follows, Raids, Kanalpunkte, Hype Train, Moderation, Buttons & Commands und Clips – zum An- und Ausschalten; Klick springt an die Stelle, „Highlight“ springt zu Stellen mit viel Aktivität",
+   "Content Creator: Reiter „Clips“ mit lokalen Clips (auch vertikal) und Twitch-Clips des Streams; Twitch-Clips lassen sich in den Clips-Ordner laden",
+   "Content Creator: Popout-Fenster, Vollbild, Chat ein- und ausklappen (Taste C), Kapitelliste kopieren (z. B. für YouTube), Ordner öffnen; MKV-Aufnahmen lassen sich verlustfrei in MP4 umwandeln",
+   "Event Log: neuer Knopf „Zum VOD“ öffnet den Player genau an der Stelle des Eintrags"
+  ]
+ },
+ {
   "build": 60,
   "title": "Build 60",
   "date": "04.12.2026",

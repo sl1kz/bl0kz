@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <title>bl0kz – Player</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/fonts/fonts.css" />
+  <style>
+    :root{--bg:#0b0820;--panel:#140f2e;--panel2:#1b1540;--line:#2c2252;--line2:#43356f;--txt:#ecebff;--sub:#a49fcf;--dim:#6f6a9c;--hl:#ff0082;--ok:#e4ff00}
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,"Segoe UI",sans-serif;font-size:13px;overflow:hidden}
+    button{font:inherit;color:inherit;cursor:pointer}
+    .app{display:flex;height:100%}
+    /* Stream-Liste */
+    .side{width:290px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel)}
+    .side h2{margin:0;padding:16px 16px 6px;font-family:Montserrat,sans-serif;font-weight:900;font-size:18px}
+    .side .meta{padding:0 16px 10px;color:var(--sub);font-size:12px}
+    .disk{margin:0 16px 10px;height:6px;border-radius:3px;background:#251d4a;overflow:hidden}
+    .disk>i{display:block;height:100%;background:var(--hl)}
+    .list{flex:1;overflow:auto;padding:4px 8px 12px}
+    .st{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:10px;border-radius:12px;border:1px solid transparent;background:transparent;margin-bottom:4px}
+    .st:hover{background:var(--panel2)}
+    .st.on{background:#221d48;border-color:var(--hl)}
+    .st .ic{flex:none;width:42px;height:42px;border-radius:10px;background:#251d4a;display:flex;align-items:center;justify-content:center;font-size:18px}
+    .st b{display:block;font-size:13px;line-height:1.3;max-height:34px;overflow:hidden}
+    .st small{display:block;color:var(--sub);font-size:11.5px;margin-top:3px}
+    .tag{display:inline-block;padding:1px 6px;border-radius:6px;font-size:10.5px;font-weight:700;margin-right:4px;background:#2b2152;color:#c9c4ef}
+    .tag.live{background:var(--hl);color:#fff}
+    .empty{padding:30px 18px;color:var(--sub);line-height:1.5}
+    /* Hauptbereich */
+    .main{flex:1;min-width:0;display:flex;flex-direction:column}
+    .top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);min-height:60px}
+    .top h1{margin:0;flex:1;min-width:0;font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top h1 small{display:block;font-size:12px;font-weight:500;color:var(--sub);margin-top:2px}
+    .seg{display:flex;padding:3px;border-radius:10px;background:#120d29;border:1px solid var(--line)}
+    .seg button{border:0;background:transparent;padding:6px 12px;border-radius:7px;font-weight:700;color:var(--sub)}
+    .seg button.on{background:#2a2456;color:#fff}
+    .seg button:disabled{opacity:.35;cursor:not-allowed}
+    .btn{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:9px;border:1px solid var(--line2);background:#1c1640;font-weight:700}
+    .btn:hover{border-color:#6a5aa8}
+    .btn.pri{background:var(--hl);border-color:var(--hl);color:#fff}
+    .ib{width:34px;height:34px;padding:0;justify-content:center}
+    .stage{flex:1;min-height:0;display:flex;background:#000}
+    .vid{flex:1;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;background:#000}
+    .vid video,.vid iframe,.vid #tw{width:100%;height:100%;border:0;background:#000}
+    .vid .msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;text-align:center;color:var(--sub);line-height:1.5}
+    .vid .msg b{color:#fff;font-size:15px}
+    .chat{width:340px;flex:none;display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--line)}
+    .chat.off{display:none}
+    .chat header{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:800;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--sub)}
+    .chat header span{flex:1}
+    .cl{flex:1;overflow-y:auto;padding:8px 10px;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+    .m{padding:2px 4px;border-radius:6px}
+    .m .ts{color:var(--dim);font-size:11px;margin-right:4px;font-variant-numeric:tabular-nums}
+    .m .bd{height:16px;width:16px;vertical-align:-3px;margin-right:2px}
+    .m .nm{font-weight:800}
+    .m img.em{height:26px;vertical-align:middle;margin:-4px 1px}
+    .m.del .tx{color:var(--dim);text-decoration:line-through}
+    .m .re{display:block;font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .m.hi{background:rgba(255,0,130,.10)}
+    .ev{margin:4px 0;padding:6px 8px;border-radius:8px;background:#221a45;border-left:3px solid var(--c,#7c6cff);font-size:12.5px}
+    .ev b{font-weight:800}
+    .sys{margin:4px 0;color:var(--dim);font-size:11.5px;text-align:center}
+    /* Steuerleiste + Timeline */
+    .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line);background:var(--panel)}
+    .bar .time{font-variant-numeric:tabular-nums;color:var(--sub);min-width:150px}
+    .bar .sp{flex:1}
+    .bar input[type=range]{accent-color:var(--hl)}
+    .tl{position:relative;padding:8px 12px 10px;background:var(--panel);border-top:1px solid var(--line);user-select:none}
+    .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
+    .chip{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line2);background:#120d29;font-size:11.5px;font-weight:700;color:var(--sub)}
+    .chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+    .chip.on{color:#fff;border-color:var(--c)}
+    .lanes{position:relative;cursor:pointer}
+    .lane{position:relative;height:18px;margin:3px 0 3px 92px;border-radius:5px;background:#120d29}
+    .lane label{position:absolute;right:100%;margin-right:8px;top:1px;width:84px;text-align:right;font-size:11px;color:var(--dim);white-space:nowrap}
+    .lane .bar2{position:absolute;bottom:0;background:#5b4ba0;border-radius:2px 2px 0 0}
+    .lane .dot{position:absolute;top:4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #120d29}
+    .lane .rg{position:absolute;top:2px;bottom:2px;border-radius:4px;background:rgba(255,0,130,.45);border:1px solid var(--hl)}
+    .lane .rg.tw{background:rgba(145,70,255,.45);border-color:#9146ff}
+    .lane .src{position:absolute;top:5px;bottom:5px;border-radius:3px;background:#3a3070}
+    .head{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 6px #fff;pointer-events:none}
+    .tip{position:fixed;z-index:9;pointer-events:none;padding:6px 9px;border-radius:8px;background:#05030f;border:1px solid var(--line2);font-size:12px;max-width:320px;display:none}
+    /* Clips */
+    .clips{flex:1;overflow:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-content:start}
+    .card{border-radius:12px;background:var(--panel);border:1px solid var(--line);overflow:hidden;text-align:left;padding:0}
+    .card:hover{border-color:var(--hl)}
+    .card .th{aspect-ratio:16/9;background:#000;position:relative}
+    .card .th video,.card .th img{width:100%;height:100%;object-fit:cover;display:block}
+    .card .th .dur{position:absolute;right:6px;bottom:6px;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.75);font-size:11px;font-weight:700}
+    .card .bd2{padding:9px 10px 10px}
+    .card b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .card small{color:var(--sub);font-size:11.5px}
+    .card .acts{display:flex;gap:6px;margin-top:8px}
+    .card .acts .btn{padding:4px 8px;font-size:11.5px}
+    .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:#221d48;border:1px solid var(--hl);font-weight:700;display:none;z-index:10}
+    body.pop .side{display:none}
+    body.pop .popin{display:none}
+    .stagewrap{flex:1;min-height:0;display:flex;flex-direction:column}
+    .stagewrap:fullscreen{background:#000}
+    .hidden{display:none!important}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <h2>Content Creator</h2>
+      <div class="meta" id="baseInfo">…</div>
+      <div class="disk hidden" id="disk"><i></i></div>
+      <div class="list" id="list"></div>
+    </aside>
+    <section class="main">
+      <div class="top">
+        <h1 id="title">Kein Stream gewählt<small id="subtitle"></small></h1>
+        <div class="seg" id="tabs"><button data-t="vod" class="on">VOD</button><button data-t="clips">Clips</button></div>
+        <div class="seg" id="srcSeg"><button data-s="local">Lokal</button><button data-s="twitch">Twitch</button></div>
+        <button class="btn ib" id="btnFolder" title="Ordner öffnen" aria-label="Ordner öffnen">📁</button>
+        <button class="btn ib" id="btnChapters" title="Kapitelliste kopieren (z. B. für YouTube)" aria-label="Kapitelliste kopieren">🔖</button>
+        <button class="btn popin" id="btnPop" title="Player in eigenem Fenster öffnen">⧉ Popout</button>
+      </div>
+      <div class="stagewrap" id="stagewrap">
+        <div class="stage" id="stage">
+          <div class="vid" id="vid"><div class="msg"><b>Wähle links einen Stream</b>Hier läuft dein VOD – lokal oder von Twitch – mit deinem aufgezeichneten Chat daneben.</div></div>
+          <div class="chat" id="chat">
+            <header><span>Chat</span><button class="btn ib" id="chatClose" title="Chat einklappen" aria-label="Chat einklappen" style="width:26px;height:26px">›</button></header>
+            <div class="cl" id="cl"></div>
+          </div>
+        </div>
+        <div class="bar" id="bar">
+          <button class="btn ib" id="bPlay" aria-label="Abspielen">▶</button>
+          <button class="btn ib" id="bBack" title="10 s zurück" aria-label="10 Sekunden zurück">⟲</button>
+          <button class="btn ib" id="bFwd" title="10 s vor" aria-label="10 Sekunden vor">⟳</button>
+          <span class="time" id="time">–</span>
+          <select class="btn" id="speed" aria-label="Geschwindigkeit"><option value="1">1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="0.5">0,5×</option></select>
+          <span class="sp"></span>
+          <span aria-hidden="true">🔊</span><input type="range" id="vol" min="0" max="1" step="0.05" value="1" aria-label="Lautstärke" />
+          <select class="btn hidden" id="quality" aria-label="Qualität"></select>
+          <button class="btn" id="bHi" title="Zur nächsten Stelle mit viel Aktivität springen">✨ Highlight</button>
+          <button class="btn ib" id="bChat" title="Chat ein-/ausklappen" aria-label="Chat ein- oder ausklappen">💬</button>
+          <button class="btn ib" id="bFull" title="Vollbild" aria-label="Vollbild">⛶</button>
+        </div>
+        <div class="tl" id="tl">
+          <div class="chips" id="chips"></div>
+          <div class="lanes" id="lanes"></div>
+        </div>
+      </div>
+      <div class="clips hidden" id="clips"></div>
+    </section>
+  </div>
+  <div class="tip" id="tip"></div>
+  <div class="toast" id="toast"></div>
+  <script src="/player.js"></script>
+</body>
+</html>

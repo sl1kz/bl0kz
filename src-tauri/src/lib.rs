@@ -12,6 +12,7 @@ use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{Emitter, Manager, WindowEvent};
 
+mod ccplay;
 mod sys;
 mod wavelink;
 
@@ -2470,6 +2471,7 @@ pub fn run() {
             ext_file_write,
             import_file_write,
             ffmpeg_path,
+            ccplay::cc_serve,
             ffmpeg_get,
             ffmpeg_run,
             local_http,

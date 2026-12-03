@@ -105,6 +105,19 @@
     };
   }
 
+  // ---- Content Creator: Player-Server (nur dieser PC) und Player-Fenster
+  function ccHost(comp) {
+    if (!invoke) return;
+    const a = '23456789abcdefghjkmnpqrstuvwxyz'; let key = ''; const r = new Uint32Array(20); crypto.getRandomValues(r); r.forEach((x) => { key += a[x % a.length]; });
+    let port = 0; let win = null;
+    comp.ccServe = () => invoke('cc_serve', { base: String((comp.state.val || {}).ccDir || ''), key: key }).then((p) => { port = p; return 'http://localhost:' + p + '/player?k=' + key; });
+    comp.ccPopWin = (url) => {
+      const WV = T && T.webviewWindow && T.webviewWindow.WebviewWindow; if (!WV) { window.open(url, '_blank'); return; }
+      if (win) { try { win.close(); } catch (e) {} win = null; }
+      try { win = new WV('ccplayer', { url: url, title: 'bl0kz – Player', width: 1280, height: 760, resizable: true, focus: true, dragDropEnabled: false }); win.once('tauri://destroyed', () => { win = null; }); win.once('tauri://error', (e) => { console.error('[bl0kz] Player-Fenster', e); win = null; comp.notify && comp.notify('Player-Fenster ging nicht auf'); }); } catch (e) { console.error(e); }
+    };
+  }
+
   // ---- Popout-Deck als eigenes Windows-Fenster
   function deckWin(comp) {
     const WV = T && T.webviewWindow && T.webviewWindow.WebviewWindow;
@@ -222,6 +235,7 @@
       const q = new URLSearchParams((p.url || '').split('?')[1] || '');
       const reply = (o) => invoke('net_reply', { id: p.id, body: JSON.stringify(o) }).catch(() => {});
       try {
+        if (String(p.path || '').indexOf('/api/cc/') === 0) { Promise.resolve(comp.ccApi ? comp.ccApi(p.path.slice(8), q, p.body) : { error: 'nicht bereit' }).then((o) => reply(o || {})).catch((e) => reply({ error: String(e && e.message || e) })); return; }
         if (p.path === '/api/dock' || p.path === '/api/dockact') { dockReq(p, q, reply); return; }
         if (p.path === '/api/audio') { reply({ items: comp.ovPoll ? comp.ovPoll(q.get('c') || 'x') : [] }); return; }
         if (p.path === '/api/audiodone') { const b = JSON.parse(p.body || '{}'); if (comp.ovDone) comp.ovDone(String(b.id || ''), b.ev); reply({ ok: true }); return; }
@@ -667,6 +681,7 @@
     const net = netDeck(comp);
     const sdk = sdApi(comp);
     sysHost(comp);
+    ccHost(comp);
     // Wave Link (Extension): Verbindung läuft im Rust-Teil, die Logik in der Oberfläche
     if (invoke && T && T.event) {
       comp.wlx = {

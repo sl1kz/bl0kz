@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 61 – 04.12.2026
+- Neu: Seite „Content Creator“ in der Seitenleiste – alle aufgezeichneten Streams mit eigenem Player: lokales VOD oder Twitch-VOD (Umschalter Lokal/Twitch an derselben Stelle), daneben der aufgezeichnete Chat mit Abzeichen und allen Emotes (Twitch, BTTV, FFZ, 7TV); gelöschte Nachrichten werden durchgestrichen
+- Content Creator: Timeline mit Spuren für Chat-Aktivität, Subs & Bits, Follows, Raids, Kanalpunkte, Hype Train, Moderation, Buttons & Commands und Clips – zum An- und Ausschalten; Klick springt an die Stelle, „Highlight“ springt zu Stellen mit viel Aktivität
+- Content Creator: Reiter „Clips“ mit lokalen Clips (auch vertikal) und Twitch-Clips des Streams; Twitch-Clips lassen sich in den Clips-Ordner laden
+- Content Creator: Popout-Fenster, Vollbild, Chat ein- und ausklappen (Taste C), Kapitelliste kopieren (z. B. für YouTube), Ordner öffnen; MKV-Aufnahmen lassen sich verlustfrei in MP4 umwandeln
+- Event Log: neuer Knopf „Zum VOD“ öffnet den Player genau an der Stelle des Eintrags
+
 ## Build 60 – 04.12.2026
 - Einstellungen › Content Creator: neuer Schalter „Stream mit OBS aufnehmen (lokales VOD)“ – startet die Aufnahme in OBS beim Live-Gehen automatisch im Stream-Ordner und stoppt sie danach, damit das VOD genau zum Chat passt. Aus = bl0kz fasst die Aufnahme nicht an (spart Speicherplatz). Ersetzt „OBS-Aufnahmeordner automatisch verwalten“
 - Einstellungen › Content Creator: „Chat und Ereignisse aufzeichnen“ ist jetzt ein eigener Schalter für alles rund um Chat, Ereignisse, Buttons und Commands – bei Problemen abschaltbar, Clips funktionieren weiter
