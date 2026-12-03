@@ -14,7 +14,7 @@
     'decks', 'deckId', 'profiles', 'activePid', 'lastPid', 'setup',
     'cmdGroups', 'cgId', 'catColors', 'handleColor', 'hoverColor', 'hlColor', 'qiColor',
     'handleColorHex', 'hoverColorHex', 'hlColorHex', 'qiColorHex',
-    'sideW', 'vars', 'tg', 'val', 'seTok', 'pkeys', 'pvars', 'cmdCounts', 'cmdUCounts',
+    'sideW', 'vars', 'tg', 'val', 'seTok', 'pkeys', 'pvars', 'cmdCounts', 'cmdUCounts', 'cdStore',
     'stats', 'obsConns', 'favs0', 'knobVals', 'knobMuted', 'knobTgt', 'logFilter',
     'extRemoved', 'obsCfg', 'view', 'trigTab', 'setTab', 'libMini', 'dashShow', 'ttPins', 'updDone', 'extInst', 'extSet', 'extStore', 'extKnown', 'extKnownTrig', 'bvSize', 'extPh', 'lgHide', 'chatEver'
   ];
@@ -144,7 +144,7 @@
       try { T.event.emit('deck-data', { vals: plain(v, '', 0), vars: vars(), title: 'bl0kz – ' + (v.popDeck.name || 'Deck') }); } catch (e) { console.error(e); }
     }
     function open(P) {
-      const w = new WV('deck', { url: 'deck.html', title: 'bl0kz – Deck', width: Math.max(260, P.w || 520), height: Math.max(240, P.h || 420), resizable: true, focus: true, dragDropEnabled: false });
+      const w = new WV('deck', { url: 'deck.html', title: 'bl0kz – Deck', decorations: false, shadow: true, width: Math.max(260, P.w || 520), height: Math.max(240, P.h || 420), resizable: true, focus: true, dragDropEnabled: false });
       const r = { w: w, closing: false };
       w.once('tauri://error', (e) => { console.error('[bl0kz] Deck-Fenster', e); rec = null; comp.notify && comp.notify('Deck-Fenster ging nicht auf'); comp.setState((st) => ({ pop: st.pop ? Object.assign({}, st.pop, { win: false, x: 80, y: 80 }) : null })); });
       w.once('tauri://destroyed', () => {
@@ -599,6 +599,7 @@
     const saved = await loadSaved();
     try { window.BL0KZ_VERSION = invoke ? await invoke('app_version') : 'Browser'; } catch (e) { window.BL0KZ_VERSION = '?'; }
     try { window.BL0KZ_BUILD = invoke ? (await invoke('app_build')) || '' : ''; } catch (e) { window.BL0KZ_BUILD = ''; }
+    try { if (window.bl0kzBar) window.bl0kzBar.setSub('Version ' + window.BL0KZ_VERSION + (window.BL0KZ_BUILD ? ' · Build ' + window.BL0KZ_BUILD : '')); } catch (e) {}
     try { if (invoke) { const o = await invoke('os_info'); window.BL0KZ_OS = o.os; window.BL0KZ_SEP = o.sep; } } catch (e) {}
     // Ordner von bl0kz (normalerweise neben bl0kz.exe: Daten, Backups, Exporte)
     try { if (invoke) window.BL0KZ_PATHS = await invoke('app_paths'); } catch (e) { console.error('[bl0kz] Ordner', e); }

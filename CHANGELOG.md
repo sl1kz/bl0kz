@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 53 – 03.12.2026
+- Buttons und Commands › Cooldowns: „Nachricht bei Cooldown“ – schreibt in den Twitch-Chat, wer noch warten muss, mit Variablen wie {user}, {cooldown.seconds}, {cooldown.time}, {cooldown.type}, {cooldown.name} und allen globalen Variablen. Pro Person höchstens einmal je Cooldown
+- Buttons und Commands › Cooldowns: „Ohne Cooldown“ für Broadcaster, Moderatoren, VIPs oder Subscriber und eine eigene Cooldown-Liste: Whitelisted haben nie einen Cooldown, Blacklisted immer
+- Cooldowns: Lange Cooldowns (ab 30 Sekunden) überstehen jetzt einen Neustart von bl0kz
+- Blöcke › Wait For: neuer Modus „Block“ – wartet, bis ein anderer Block im Ablauf fertig ist. Auswahl als „#Zeile – Blockname“; verschiebt man Blöcke, passt sich die Zeilennummer an
+- Fenster: Eigene Fensterleiste im bl0kz-Design (Symbol, Name, Version, Minimieren, Maximieren, Schließen) – im Hauptfenster und im Popout-Deck. Doppelklick auf die Leiste maximiert
+- Oberfläche: „by sl1kz“ neben dem Logo entfernt; Einstellungen › Über zeigt jetzt Version, Entwickler, Releases, Speicherort der Daten, Verbindungen und Lizenzen
+
 ## Build 52 – 03.12.2026
 - Decks › Drehregler: Ring und Punkt gleiten jetzt weich zum neuen Wert, statt zu springen – in der App, im Popout-Deck und bei allen mitgedrehten Reglern. Der Regler, den man gerade anfasst, folgt der Maus weiterhin ohne Verzögerung
 - Decks › Drehregler: Beim Drehen zeichnet die App höchstens einmal pro Bild neu statt bei jeder Mausbewegung, und das Popout-Deck bekommt währenddessen die Werte deutlich öfter

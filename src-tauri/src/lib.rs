@@ -1138,7 +1138,7 @@ fn net_handle(app: &tauri::AppHandle, mut req: tiny_http::Request) {
     // Seiten und Dateien (nur was das Deck braucht)
     if !path.starts_with("/api/") {
         let asset = if path == "/" || path == "/deck" || path.starts_with("/deck/") { "deck.html".to_string() } else { path.trim_start_matches('/').to_string() };
-        let allowed = asset == "deck.html" || asset == "deck.js" || asset == "runtime/dc.js" || asset == "ui/template.js" || asset.starts_with("fonts/");
+        let allowed = asset == "deck.html" || asset == "deck.js" || asset == "winbar.js" || asset == "runtime/dc.js" || asset == "ui/template.js" || asset.starts_with("fonts/");
         if allowed {
             if let Some(a) = app.asset_resolver().get(asset.clone()) {
                 let _ = req.respond(tiny_http::Response::from_data(a.bytes).with_header(header("Content-Type", mime_of(&asset))).with_header(header("Cache-Control", "no-cache")));

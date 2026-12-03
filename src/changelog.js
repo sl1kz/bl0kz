@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 53,
+  "title": "Build 53",
+  "date": "03.12.2026",
+  "items": [
+   "Buttons und Commands › Cooldowns: „Nachricht bei Cooldown“ – schreibt in den Twitch-Chat, wer noch warten muss, mit Variablen wie {user}, {cooldown.seconds}, {cooldown.time}, {cooldown.type}, {cooldown.name} und allen globalen Variablen. Pro Person höchstens einmal je Cooldown",
+   "Buttons und Commands › Cooldowns: „Ohne Cooldown“ für Broadcaster, Moderatoren, VIPs oder Subscriber und eine eigene Cooldown-Liste: Whitelisted haben nie einen Cooldown, Blacklisted immer",
+   "Cooldowns: Lange Cooldowns (ab 30 Sekunden) überstehen jetzt einen Neustart von bl0kz",
+   "Blöcke › Wait For: neuer Modus „Block“ – wartet, bis ein anderer Block im Ablauf fertig ist. Auswahl als „#Zeile – Blockname“; verschiebt man Blöcke, passt sich die Zeilennummer an",
+   "Fenster: Eigene Fensterleiste im bl0kz-Design (Symbol, Name, Version, Minimieren, Maximieren, Schließen) – im Hauptfenster und im Popout-Deck. Doppelklick auf die Leiste maximiert",
+   "Oberfläche: „by sl1kz“ neben dem Logo entfernt; Einstellungen › Über zeigt jetzt Version, Entwickler, Releases, Speicherort der Daten, Verbindungen und Lizenzen"
+  ]
+ },
+ {
   "build": 52,
   "title": "Build 52",
   "date": "03.12.2026",

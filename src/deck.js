@@ -103,7 +103,7 @@
   }
 
   let lastSize = '';
-  const sendSize = () => { const s = window.innerWidth + 'x' + window.innerHeight; if (s !== lastSize) { lastSize = s; send('__size', [window.innerWidth, window.innerHeight]); } };
+  const sendSize = () => { const bh = window.bl0kzBar ? window.bl0kzBar.height : 0; const ih = window.innerHeight - bh; const s = window.innerWidth + 'x' + ih; if (s !== lastSize) { lastSize = s; send('__size', [window.innerWidth, ih]); } };
   window.addEventListener('resize', sendSize);
 
   let curVals = null;
