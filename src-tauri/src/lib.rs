@@ -189,6 +189,24 @@ fn ext_file_write(app: tauri::AppHandle, ext: String, rel: String, base64: Strin
     Ok(p.to_string_lossy().to_string())
 }
 
+/// Per Drag & Drop gezogene Import-Datei in den Ordner „Importe“ schreiben (in Stücken, gibt den Pfad zurück)
+#[tauri::command]
+fn import_file_write(app: tauri::AppHandle, name: String, base64: String, append: Option<bool>) -> Result<String, String> {
+    let clean: String = name.chars().map(|c| if c == '\\' || c == '/' || c == ':' || c.is_control() || "*?\"<>|".contains(c) { '_' } else { c }).collect();
+    let clean = clean.trim().trim_matches('.').to_string();
+    let clean = if clean.is_empty() { "Import".to_string() } else { clean };
+    let dir = app_paths_inner(&app)?.root.join("Importe");
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let p = dir.join(&clean);
+    let data = b64_decode(&base64)?;
+    if append.unwrap_or(false) {
+        use std::io::Write;
+        let mut f = fs::OpenOptions::new().append(true).open(&p).map_err(|e| e.to_string())?;
+        f.write_all(&data).map_err(|e| e.to_string())?;
+    } else { fs::write(&p, data).map_err(|e| e.to_string())?; }
+    Ok(p.to_string_lossy().to_string())
+}
+
 /// Gespeicherte Performance-Session löschen (nur .json-Dateien im Ordner OBS-Performance)
 #[tauri::command]
 fn perf_delete(app: tauri::AppHandle, path: String) -> Result<(), String> {
@@ -2328,6 +2346,7 @@ pub fn run() {
             sd_stop,
             sd_plugin_open,
             ext_file_write,
+            import_file_write,
             local_http,
             fs_stat,
             import_write,

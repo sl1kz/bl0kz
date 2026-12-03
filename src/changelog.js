@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 58,
+  "title": "Build 58",
+  "date": "03.12.2026",
+  "items": [
+   "Paket importieren: nimmt jetzt .bl0kz- und .json-Dateien (Deck, Paket oder einzelner Button) – auch per Ziehen aus einem Ordner",
+   "Paket importieren: In der Übersicht steht unter jedem Deck eine Vorschau mit allen Buttons; oben kann man direkt eine andere Datei hineinziehen. „Dein OBS-Ordner“ erscheint nur noch, wenn das Paket OBS-Teile enthält",
+   "OBS-Import: Die Sicherung kann jetzt auch einfach in das Feld gezogen werden",
+   "Button aus JSON einfügen: neue Fläche zum Hineinziehen oder Auswählen einer .json-Datei; Text einfügen geht weiterhin"
+  ]
+ },
+ {
   "build": 57,
   "title": "Build 57",
   "date": "03.12.2026",

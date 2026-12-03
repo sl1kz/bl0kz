@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 58 – 03.12.2026
+- Paket importieren: nimmt jetzt .bl0kz- und .json-Dateien (Deck, Paket oder einzelner Button) – auch per Ziehen aus einem Ordner
+- Paket importieren: In der Übersicht steht unter jedem Deck eine Vorschau mit allen Buttons; oben kann man direkt eine andere Datei hineinziehen. „Dein OBS-Ordner“ erscheint nur noch, wenn das Paket OBS-Teile enthält
+- OBS-Import: Die Sicherung kann jetzt auch einfach in das Feld gezogen werden
+- Button aus JSON einfügen: neue Fläche zum Hineinziehen oder Auswählen einer .json-Datei; Text einfügen geht weiterhin
+
 ## Build 57 – 03.12.2026
 - Einstellungen › „Mit Windows starten“ funktioniert jetzt: bl0kz startet beim Anmelden und geht gleich klein in die Taskleiste (bzw. in den Infobereich, wenn „Beim Schließen in den Infobereich minimieren“ an ist)
 - Blöcke: neu „Enable/Disable Triggers“ – Trigger oder Timer von Buttons (per Button-ID oder Gruppen-ID), einzelne Commands oder ganze Command-Gruppen an-, aus- oder umschalten. In den Button-Optionen gibt es dazu „Trigger pausiert“ und „Timer pausiert“
