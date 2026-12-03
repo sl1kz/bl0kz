@@ -157,7 +157,7 @@
     return {
       sync() {
         const P = comp.state.pop;
-        if (P && P.win) { if (!rec) open(P); else if (!sendT) sendT = setTimeout(() => { sendT = null; send(); }, 60); }
+        if (P && P.win) { if (!rec) open(P); else if (!sendT) sendT = setTimeout(() => { sendT = null; send(); }, comp._kBusy && Date.now() - comp._kBusy < 600 ? 16 : 60); }
         else if (rec) { const r = rec; rec = null; r.closing = true; try { r.w.close(); } catch (e) {} }
       },
     };

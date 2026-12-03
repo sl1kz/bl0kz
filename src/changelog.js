@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 52,
+  "title": "Build 52",
+  "date": "03.12.2026",
+  "items": [
+   "Decks › Drehregler: Ring und Punkt gleiten jetzt weich zum neuen Wert, statt zu springen – in der App, im Popout-Deck und bei allen mitgedrehten Reglern. Der Regler, den man gerade anfasst, folgt der Maus weiterhin ohne Verzögerung",
+   "Decks › Drehregler: Beim Drehen zeichnet die App höchstens einmal pro Bild neu statt bei jeder Mausbewegung, und das Popout-Deck bekommt währenddessen die Werte deutlich öfter",
+   "Extensions › ElevenLabs (v2.2.0): Drehregler-Ziel „ElevenLabs: Lautstärke (alle Ansagen)“ – wird mit der Lautstärke im Block verrechnet, lange drücken schaltet alle Ansagen stumm",
+   "Extensions: Die Extension-Dateien im Release tragen jetzt die Versionsnummer im Namen (z. B. spotify-1.2.0.bl0k)"
+  ]
+ },
+ {
   "build": 51,
   "title": "Build 51",
   "date": "03.12.2026",

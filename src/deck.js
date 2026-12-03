@@ -42,7 +42,7 @@
     const pt = (deg, r) => { const t = (deg - 90) * Math.PI / 180; return [Math.round((50 + r * Math.cos(t)) * 100) / 100, Math.round((50 + r * Math.sin(t)) * 100) / 100]; };
     const arc = (d0, d1) => { const x = pt(d0, 43), y = pt(d1, 43); return 'M' + x[0] + ' ' + x[1] + ' A43 43 0 ' + (d1 - d0 > 180 ? 1 : 0) + ' 1 ' + y[0] + ' ' + y[1]; };
     const dot = pt(a, 25); const txt = o.kMuted ? 'stumm' : String(Math.round(v * 1000) / 1000).replace('.', ',') + (o.kPctU ? '%' : '');
-    o.kArc = arc(A0, Math.max(A0 + 0.5, a)); o.kArcOp = p > 0.002 ? '1' : '0'; o.kDotX = String(dot[0]); o.kDotY = String(dot[1]); o.kText = txt; o.kTextSz = txt.length > 6 ? '11cqmin' : txt.length > 4 ? '13cqmin' : '15cqmin';
+    o.kArc = arc(A0, Math.max(A0 + 0.5, a)); o.kDash = (Math.round(p * 10000) / 100) + ' 100'; o.kRot = String(Math.round((a - A0) * 100) / 100); o.kTrA = 'none'; o.kTrB = 'none'; o.kArcOp = p > 0.002 ? '1' : '0'; o.kDotX = String(dot[0]); o.kDotY = String(dot[1]); o.kText = txt; o.kTextSz = txt.length > 6 ? '11cqmin' : txt.length > 4 ? '13cqmin' : '15cqmin';
   };
   const knobDrag = (o, remote, px) => {
     const v0 = +o.kVal, st = +o.kSt || 1; let last = 0, sent = 0, tmr = null;

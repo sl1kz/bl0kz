@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 52 – 03.12.2026
+- Decks › Drehregler: Ring und Punkt gleiten jetzt weich zum neuen Wert, statt zu springen – in der App, im Popout-Deck und bei allen mitgedrehten Reglern. Der Regler, den man gerade anfasst, folgt der Maus weiterhin ohne Verzögerung
+- Decks › Drehregler: Beim Drehen zeichnet die App höchstens einmal pro Bild neu statt bei jeder Mausbewegung, und das Popout-Deck bekommt währenddessen die Werte deutlich öfter
+- Extensions › ElevenLabs (v2.2.0): Drehregler-Ziel „ElevenLabs: Lautstärke (alle Ansagen)“ – wird mit der Lautstärke im Block verrechnet, lange drücken schaltet alle Ansagen stumm
+- Extensions: Die Extension-Dateien im Release tragen jetzt die Versionsnummer im Namen (z. B. spotify-1.2.0.bl0k)
+
 ## Build 51 – 03.12.2026
 - Decks › Drehregler: Extensions können jetzt eigene Ziele unter „Was wird gedreht?“ anbieten. Ist die Extension aus, verschwindet das Ziel; eingerichtete Regler behalten ihre Einstellung und zeigen einen Hinweis
 - Extensions › Spotify (v1.2.0): Drehregler-Ziel „Spotify: Lautstärke“ – dreht die Spotify-Lautstärke direkt (Premium nötig), lange drücken schaltet stumm und wieder laut. Der Regler holt sich den echten Wert aus Spotify
