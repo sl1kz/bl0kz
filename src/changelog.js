@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 55,
+  "title": "Build 55",
+  "date": "03.12.2026",
+  "items": [
+   "Buttons › Warteschlange: funktioniert jetzt. Ohne Gruppen-ID wartet ein Button auf sich selbst; Buttons mit derselben Gruppen-ID und eingeschalteter Warteschlange laufen nacheinander in der Reihenfolge, in der sie ausgelöst wurden. Beim Testen im Ablauf wird nicht gewartet",
+   "Aktive Trigger: neue Reiter „Warteschlangen“, „Buttons“ und „Commands“ mit Zähler. Jede Warteschlange (Name = Gruppen-ID) zeigt den laufenden Button und alle wartenden in der richtigen Reihenfolge – mit Stopp, Entfernen und „Leeren“",
+   "Docks: „Aktive Trigger“ und „Event Log“ gibt es jetzt als Link für OBS-Docks, Handy oder Browser (…:8765/triggerlist und …:8765/eventlog, mit Zugangsschlüssel). Link-Knopf oben im jeweiligen Fenster. Der Log-Export speichert die Datei auf dem Gerät, auf dem das Log offen ist",
+   "Einstellungen: „Decks“ heißt jetzt „Decks & Docks“ mit neuer Beschreibung, „Deck-Fernbedienung im Netzwerk“ heißt „Fernbedienung im Netzwerk“; dort stehen auch die Links zu den Docks",
+   "Seitenleiste: Suche über den Decks – findet Decks, Command-Gruppen und Soundboards über ihren Namen, Button-Namen, Button-IDs, Gruppen-IDs sowie Text und Variablen von Commands",
+   "Seitenleiste: Bereich „Soundboards“ unter den Commands (noch ohne Funktion – kommt bald)"
+  ]
+ },
+ {
   "build": 54,
   "title": "Build 54",
   "date": "03.12.2026",

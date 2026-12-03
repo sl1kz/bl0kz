@@ -499,6 +499,8 @@ Statistiken
 </button>
 </div>
 <div class="sidescroll" style="flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;margin:0 -14px;padding:0 14px 48px;-webkit-mask-image:{{sideMask}};mask-image:{{sideMask}}">
+<div style="position:relative;display:flex;align-items:center;margin:0 4px 12px 2px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#8d87c0" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:11px;pointer-events:none"><circle cx="6" cy="6" r="4.2"></circle><path d="M9.2 9.2l3 3"></path></svg><input class="fld" type="search" aria-label="Decks, Commands und Soundboards durchsuchen" value="{{sideQ}}" onChange="{{setSideQ}}" onInput="{{setSideQ}}" placeholder="Suchen – Name, Button-ID, Gruppen-ID, Command-Text …" style="width:100%;box-sizing:border-box;padding:8px 30px 8px 32px;font-size:13px"><sc-if value="{{sideQOn}}" hint-placeholder-val="{{false}}"><button class="tb" onClick="{{clearSideQ}}" aria-label="Suche leeren" style="position:absolute;right:4px;width:24px;height:24px"><svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg></button></sc-if></div>
+<sc-if value="{{sideNoHit}}" hint-placeholder-val="{{false}}"><div style="padding:6px 8px 14px;font-size:12px;color:#8d87c0;line-height:1.45">Nichts gefunden. Gesucht wird in Namen von Decks, Command-Gruppen und Soundboards, in Button-Namen, Button-IDs und Gruppen-IDs sowie im Text und in den Variablen von Commands.</div></sc-if>
 <div style="position:relative;z-index:{{plusZ}};display:flex;justify-content:space-between;align-items:center;padding:0 6px 10px 0">
 <button onClick="{{toggleDecksSec}}" aria-expanded="{{decksSecAria}}" style="display:flex;align-items:center;gap:7px;padding:4px 6px;border:0;background:transparent;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a49fcf"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" style="transform:{{decksChev}};transition:transform .15s" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"></path></svg>Decks<span style="font-size:11px;letter-spacing:0;color:#8d87c0;font-weight:600">{{deckCount}}</span></button>
 <button onClick="{{togglePlus}}" aria-label="Deck hinzufügen" style="width:32px;height:32px;border-radius:9px;border:1px solid #43356f;background:#261d4a;color:#ecebff;cursor:pointer;display:grid;place-items:center">
@@ -587,6 +589,13 @@ Statistiken
 </div>
 </sc-for>
 </sc-if>
+<div style="position:relative;display:flex;justify-content:space-between;align-items:center;padding:14px 6px 10px 0">
+<button onClick="{{toggleSbSec}}" aria-expanded="{{sbSecAria}}" style="display:flex;align-items:center;gap:7px;padding:4px 6px;border:0;background:transparent;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a49fcf"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" style="transform:{{sbChev}};transition:transform .15s" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"></path></svg>Soundboards<span style="font-size:11px;letter-spacing:0;color:#8d87c0;font-weight:600">0</span></button>
+<button onClick="{{sbAdd}}" aria-label="Soundboard hinzufügen (kommt bald)" title="Kommt bald" style="width:32px;height:32px;border-radius:9px;border:1px solid #43356f;background:#261d4a;color:#ecebff;cursor:pointer;display:grid;place-items:center;opacity:.55">
+<svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 2v10M2 7h10"></path></svg>
+</button>
+</div>
+<sc-if value="{{sbSecOpen}}" hint-placeholder-val="{{true}}"><div style="margin:0 6px 4px 6px;padding:12px;border-radius:12px;border:1px dashed #3a2f66;font-size:12px;color:#8d87c0;line-height:1.45">Soundboards kommen bald – hier erscheinen sie dann wie Decks und Command-Gruppen.</div></sc-if>
 </div>
 <div style="flex:none;padding-top:6px;border-top:1px solid #2c2252;margin:0 -14px;padding-left:14px;padding-right:14px">
 <button class="nav {{extNavOnCls}}" onClick="{{openExtensions}}" style="width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:0;box-shadow:inset 0 0 0 2px {{extNavBorder}};background:{{extNavBg}};color:#ecebff;font-size:14px;font-weight:600;cursor:pointer;text-align:left;margin-top:6px">
@@ -2336,19 +2345,38 @@ Icon-Bild auswählen (PNG mit transparentem Hintergrund ideal)
 <div style="display:flex;align-items:center;gap:10px;padding:14px 14px 8px 16px">
 <span style="width:8px;height:8px;border-radius:50%;background:{{trigDot}};box-shadow:0 0 8px {{trigDot}}"></span>
 <span style="font-size:15px;font-weight:700;flex:1">Aktive Trigger <span style="font-size:12px;font-weight:500;color:#a49fcf">· live</span></span>
-<button class="tb" onClick="{{toggleTrig}}" aria-label="Aktive Trigger schließen"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg></button>
+<button class="tb dockhide" onClick="{{trigLink}}" aria-label="Link für OBS-Dock kopieren" title="{{trigLinkTitle}}"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h4v4M12 2L6.5 7.5M10.5 8.5V11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1h2.5"></path></svg></button>
+<button class="tb dockhide" onClick="{{toggleTrig}}" aria-label="Aktive Trigger schließen"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg></button>
 </div>
 <div role="tablist" style="display:flex;gap:4px;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.08)">
 <sc-for list="{{trigTabs}}" as="tt" hint-placeholder-count="2"><button role="tab" aria-selected="{{tt.ariaOn}}" onClick="{{tt.pick}}" style="display:flex;align-items:center;gap:7px;padding:9px 10px;border:0;border-bottom:2px solid {{tt.border}};background:transparent;color:{{tt.color}};font-size:13px;font-weight:600;cursor:pointer">{{tt.name}}<span style="font-size:11px;font-weight:700;background:#262050;color:#ecebff;padding:1px 7px;border-radius:999px">{{tt.count}}</span></button></sc-for>
 </div>
 <div style="flex:1;overflow-y:auto;padding:8px">
+<sc-if value="{{qOn}}" hint-placeholder-val="{{false}}"><sc-for list="{{qList}}" as="q" hint-placeholder-count="1">
+<div style="margin-bottom:10px;padding:10px 8px 4px;border-radius:14px;background:#120d29;border:1px solid #2c2252">
+<div style="display:flex;align-items:center;gap:8px;padding:0 4px 8px"><span style="font-size:13px;font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{q.name}} <span style="font-size:11px;font-weight:600;color:#8d87c0">· {{q.kind}}</span></span><span style="font-size:11px;font-weight:700;background:#262050;color:#ecebff;padding:1px 7px;border-radius:999px">{{q.count}}</span><sc-if value="{{q.canClear}}" hint-placeholder-val="{{false}}"><button onClick="{{q.clear}}" title="Alle wartenden entfernen" style="padding:3px 9px;border-radius:8px;border:1px solid #43356f;background:transparent;color:#c9c4ef;font-size:11px;font-weight:700;cursor:pointer">Leeren</button></sc-if></div>
+<sc-for list="{{q.items}}" as="qi" hint-placeholder-count="2">
+<div class="panel" style="display:flex;flex-direction:column;gap:7px;padding:10px 12px;margin-bottom:6px;border-radius:12px;background:{{qi.bg}};box-shadow:inset 0 0 0 1px {{qi.border}}">
+<div style="display:flex;align-items:center;gap:10px">
+<span style="flex:none;min-width:18px;font-size:11px;font-weight:800;color:#8d87c0;text-align:right">#{{qi.pos}}</span><span style="width:12px;height:12px;border-radius:4px;background:{{qi.color}};box-shadow:0 0 8px {{qi.color}};flex:none"></span>
+<span style="font-size:14px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:{{qi.font}}">{{qi.label}}</span>
+<span style="font-size:11px;color:#a49fcf;white-space:nowrap">{{qi.stepLabel}}</span>
+<button onClick="{{qi.stop}}" title="{{qi.stopTitle}}" aria-label="{{qi.label}}: {{qi.stopTitle}}" style="padding:4px 9px;border-radius:8px;border:1px solid #5a2a44;background:transparent;color:#ff8fa6;font-size:11px;font-weight:700;cursor:pointer">{{qi.stopLabel}}</button>
+</div>
+<span style="font-size:12px;color:#c9c4ef">{{qi.current}}</span>
+<div style="height:4px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden"><div style="height:100%;width:{{qi.pct}};background:{{qi.color}};border-radius:999px;transition:width .3s"></div></div>
+<span style="font-size:11px;color:#8d87c0">{{qi.source}}</span>
+</div>
+</sc-for>
+</div>
+</sc-for></sc-if>
 <sc-for list="{{runList}}" as="ru" hint-placeholder-count="2">
 <div class="panel" style="display:flex;flex-direction:column;gap:7px;padding:10px 12px;margin-bottom:6px;border-radius:12px;background:{{ru.bg}};box-shadow:inset 0 0 0 1px {{ru.border}}">
 <div style="display:flex;align-items:center;gap:10px">
 <span style="width:12px;height:12px;border-radius:4px;background:{{ru.color}};box-shadow:0 0 8px {{ru.color}};flex:none"></span>
 <span style="font-size:14px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:{{ru.font}}">{{ru.label}}</span>
 <span style="font-size:11px;color:#a49fcf;white-space:nowrap">{{ru.stepLabel}}</span>
-<button onClick="{{ru.stop}}" title="Abbrechen" aria-label="{{ru.label}} abbrechen" style="padding:4px 9px;border-radius:8px;border:1px solid #5a2a44;background:transparent;color:#ff8fa6;font-size:11px;font-weight:700;cursor:pointer">Stopp</button>
+<button onClick="{{ru.stop}}" title="{{ru.stopTitle}}" aria-label="{{ru.label}}: {{ru.stopTitle}}" style="padding:4px 9px;border-radius:8px;border:1px solid #5a2a44;background:transparent;color:#ff8fa6;font-size:11px;font-weight:700;cursor:pointer">{{ru.stopLabel}}</button>
 </div>
 <span style="font-size:12px;color:#c9c4ef">{{ru.current}}</span>
 <div style="height:4px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden"><div style="height:100%;width:{{ru.pct}};background:{{ru.color}};border-radius:999px;transition:width .3s"></div></div>
@@ -2366,7 +2394,8 @@ Icon-Bild auswählen (PNG mit transparentem Hintergrund ideal)
 <span style="width:8px;height:8px;border-radius:50%;background:#ff5c7a;box-shadow:0 0 8px #ff5c7a"></span>
 <span style="font-size:15px;font-weight:700;flex:1">Event Log <span style="font-size:12px;font-weight:500;color:#a49fcf">· live</span></span>
 <button onClick="{{clearLog}}" style="padding:5px 10px;border-radius:8px;border:1px solid #43356f;background:transparent;color:#c9c4ef;font-size:12px;font-weight:600;cursor:pointer">Leeren</button>
-<button class="tb" onClick="{{toggleLog}}" aria-label="Event Log schließen"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg></button>
+<button class="tb dockhide" onClick="{{logLink}}" aria-label="Link für OBS-Dock kopieren" title="{{logLinkTitle}}"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h4v4M12 2L6.5 7.5M10.5 8.5V11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1h2.5"></path></svg></button>
+<button class="tb dockhide" onClick="{{toggleLog}}" aria-label="Event Log schließen"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg></button>
 </div>
 <sc-if value="{{logStatOn}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:center;gap:10px;margin:0 14px 10px 16px;padding:8px 10px;border-radius:10px;background:#120d29;border:1px solid #2c2252"><span style="flex:1;font-size:12px;color:#a49fcf;line-height:1.4">{{logStatTxt}}</span><button type="button" onClick="{{logFileOpen}}" style="flex:none;padding:5px 10px;border-radius:8px;border:1px solid #43356f;background:#261d4a;color:#ecebff;font-size:12px;font-weight:700;cursor:pointer">Log-Ordner</button></div></sc-if>
 <div style="display:flex;flex-wrap:wrap;gap:5px;padding:0 14px 10px 16px">
@@ -3033,7 +3062,7 @@ this.TABS = [
 { id: 'obs', name: 'OBS verbinden', desc: 'Ein oder mehrere OBS-Programme über WebSocket verbinden, z. B. Streaming- und Aufnahme-PC' },
 { id: 'audio', name: 'Audio', desc: 'Ein- und Ausgabegerät sowie Standards für Sounds und Text to Speech' },
 { id: 'general', name: 'Allgemeines', desc: 'OBS-Ordner, lokale Dateien, Sprache und Start' },
-{ id: 'decks', name: 'Decks', desc: 'Fernbedienung im Netzwerk (Handy, Tablet, OBS-Dock)' },
+{ id: 'decks', name: 'Decks & Docks', desc: 'Decks, Aktive Trigger und Event Log auf Handy, Tablet oder als Dock in OBS – über einen Link im Heimnetz' },
 { id: 'inputs', name: 'Eingänge', desc: 'Webhooks, Tastenkürzel und MIDI – damit lösen andere Programme und Geräte deine Buttons aus' },
 { id: 'interface', name: 'Interface', desc: 'Aussehen der App' },
 { id: 'backup', name: 'Backups', desc: 'Sicherungen deiner Profile, Decks und Buttons' },
@@ -3066,7 +3095,7 @@ this.drag = null;
 this.state = {
 decks: decks, deckId: 'd1', btnId: null, over: null, runId: null, litIds: {}, fadeIds: {}, view: 'dash', perfSessions: [], perfSum: null, editorOpen: false, shrinkBlocked: false,
 obsLive: {}, obsConns: [{ id: 'o1', name: 'Streaming-PC', host: 'localhost', port: '4455', pass: '', connected: false, auto: true }], obsOpen: null,
-secOpen: { decks: true, cmds: true }, handleColor: '#ffffff', hoverColor: '#e4ff00', hlColor: '#ff0082', qiColor: '#ffffff', activeRuns: [], trigOpen: false, trigTab: 'buttons',
+secOpen: { decks: true, cmds: true }, handleColor: '#ffffff', hoverColor: '#e4ff00', hlColor: '#ff0082', qiColor: '#ffffff', activeRuns: [], queues: {}, trigOpen: false, trigTab: 'buttons',
 clip: null, blockSet: null, search: null, sel: [], libOpen: {}, libMini: false, catColors: {}, editSnap: '', btnMenu: null, bm: null, trigPick: false, trigCat: 1, hexText: '', rewardsLoading: false,
 rewards: [], rewardsReal: false,
 profiles: [], activePid: null, lastPid: null, openPid: null, setup: { step: 1, name: '', avatar: '', backup: true },
@@ -3125,15 +3154,21 @@ this.dbg(src, '← ' + r.status + ' ' + (r.statusText || '') + ' · ' + (Date.no
 r.bodyText = txt; return r;
 }
 logShown() { const sel = this.state.logSel || []; const L = this.state.logs; if (!sel.length) return L.filter((l) => this.logGroup(l.type) !== 'Debug'); if (sel.indexOf('Debug') >= 0) return L; return L.filter((l) => sel.indexOf(this.logGroup(l.type)) >= 0); }
-exportLog() { const L = this.logShown(); if (!L.length) { this.notify('Keine Einträge zum Exportieren'); return; } const sel = this.state.logSel || [];
-const txt = ['bl0kz Event Log · exportiert ' + new Date().toLocaleString('de-DE') + ' · Filter: ' + (sel.length ? sel.join(', ') : 'Alle') + ' · ' + L.length + ' Einträge', ''].concat(L.slice().reverse().map((l) => '[' + (l.ts ? new Date(l.ts).toLocaleString('de-DE') + '.' + String(new Date(l.ts).getMilliseconds()).padStart(3, '0') : l.time) + '] ' + l.type.toUpperCase() + ' · ' + l.msg + (l.detail ? '\n    ' + String(l.detail).split('\n').join('\n    ') : ''))).join('\n');
+logExportText() { const L = this.logShown(); const sel = this.state.logSel || []; if (!L.length) return null; return { n: L.length, name: 'bl0kz-log-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.txt', txt: ['bl0kz Event Log · exportiert ' + new Date().toLocaleString('de-DE') + ' · Filter: ' + (sel.length ? sel.join(', ') : 'Alle') + ' · ' + L.length + ' Einträge', ''].concat(L.slice().reverse().map((l) => '[' + (l.ts ? new Date(l.ts).toLocaleString('de-DE') + '.' + String(new Date(l.ts).getMilliseconds()).padStart(3, '0') : l.time) + '] ' + l.type.toUpperCase() + ' · ' + l.msg + (l.detail ? '\n    ' + String(l.detail).split('\n').join('\n    ') : ''))).join('\n') }; }
+exportLog() { const X = this.logExportText(); if (!X) { this.notify('Keine Einträge zum Exportieren'); return; } const L = { length: X.n }; const txt = X.txt;
 try { const blob = new Blob([txt], { type: 'text/plain' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'bl0kz-log-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.txt'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); this.notify(L.length + ' Einträge exportiert'); } catch (e) { this.notify('Export fehlgeschlagen: ' + e.message); } }
 activeProfile() { return this.state.profiles.find((x) => x.id === this.state.activePid) || null; }
 updProfile(id, patch) { this.setState((st) => ({ profiles: st.profiles.map((x) => (x.id === id ? Object.assign({}, x, patch) : x)) })); }
 cg() { return this.state.cmdGroups.find((g) => g.id === this.state.cgId) || this.state.cmdGroups[0] || null; }
 setCmds(gid, fn) { this.setState((st) => ({ cmdGroups: st.cmdGroups.map((g) => (g.id === gid ? Object.assign({}, g, { cmds: fn(g.cmds) }) : g)) })); }
 updCmd(gid, cid, patch) { this.setCmds(gid, (a) => a.map((x) => (x.id === cid ? Object.assign({}, x, patch) : x))); }
-deckLinkCopy(d) { const u = this.netUrl ? this.netUrl(d) : ''; if (!u) { this.notify('Für den Deck-Link zuerst unter Einstellungen › Decks „Deck-Fernbedienung im Netzwerk“ einschalten'); return; } this.copyText(u); this.notify('Link zu „' + d.name + '“ kopiert'); this.log('System', 'Deck-Link für „' + d.name + '“: ' + u); }
+sideHit(kind, o, q) { const t = String(q || '').trim().toLowerCase(); if (!t || !o) return true; const has = (x) => String(x == null ? '' : x).toLowerCase().indexOf(t) >= 0;
+  if (kind === 'deck') return has(o.name) || (o.slots || []).some((b) => b && (has(b.label) || has((b.opts || {}).btnId) || has((b.opts || {}).groupId)));
+  if (kind === 'cg') { if (has(o.name)) return true; return (o.cmds || []).some((c) => { try { return has(JSON.stringify(c)); } catch (e) { return false; } }); }
+  if (kind === 'sb') return has(o.name) || (o.slots || o.sounds || []).some((b) => b && (has(b.label) || has(b.name) || has((b.opts || {}).btnId) || has((b.opts || {}).groupId)));
+  return true; }
+dockLinkCopy(v) { const nm = v === 'eventlog' ? 'Event Log' : 'Aktive Trigger'; const u = this.dockUrl ? this.dockUrl(v) : ''; if (!u) { this.notify(this.dockUrl ? 'Für den Link zuerst unter Einstellungen › Decks & Docks „Fernbedienung im Netzwerk“ einschalten' : 'Links gibt es nur in der App'); return; } this.copyText(u); this.notify('Link zu „' + nm + '“ kopiert'); this.log('System', 'Dock-Link für „' + nm + '“: ' + u); }
+deckLinkCopy(d) { const u = this.netUrl ? this.netUrl(d) : ''; if (!u) { this.notify('Für den Deck-Link zuerst unter Einstellungen › Decks & Docks „Fernbedienung im Netzwerk“ einschalten'); return; } this.copyText(u); this.notify('Link zu „' + d.name + '“ kopiert'); this.log('System', 'Deck-Link für „' + d.name + '“: ' + u); }
 copyFlash(ctx, t) { if (!t) return; this.copyText(t); this.notify('Schlüssel kopiert'); this.setState({ keyCopied: ctx }); clearTimeout(this._cpyT); this._cpyT = setTimeout(() => { if (this.state.keyCopied === ctx) this.setState({ keyCopied: '' }); }, 1800); }
 copyText(t) { const TA = typeof window !== 'undefined' && window.__TAURI__; if (TA && TA.core && !this._clipNo) { TA.core.invoke('plugin:clipboard-manager|write_text', { text: String(t) }).catch(() => { this._clipNo = true; this.copyText(t); }); return; } const fb = () => { try { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } catch (x) {} }; try { const p = navigator.clipboard && navigator.clipboard.writeText(t); if (p && p.catch) p.catch(fb); else if (!p) fb(); } catch (x) { fb(); } }
 componentWillUnmount() { clearTimeout(this.timer); clearTimeout(this.tt); clearTimeout(this.rt); }
@@ -4612,7 +4647,7 @@ popModeLabel: flow ? 'Vertikal · ' + n + (n === 1 ? ' Spalte' : ' Spalten') : '
 popDeckName: (d.iconType === 'emoji' && d.emoji ? d.emoji + ' ' : '') + d.name, popDeckSub: 'Deck ' + (idx + 1) + ' von ' + decks.length + (d.active === false ? ' · deaktiviert' : ''), popDeckSubColor: d.active === false ? '#ff8fa6' : '#8d87c0',
 popNoNav: decks.length < 2 ? 'true' : 'false', popNavOp: decks.length < 2 ? '.35' : '1', popPrev: () => go(-1), popNext: () => go(1),
 popGTC: 'repeat(' + (flow ? n : d.cols) + ',minmax(0,1fr))', popGTR: flow ? 'none' : 'repeat(' + d.rows + ',minmax(0,1fr))', popGAR: flow ? cell + 'px' : 'auto', popGridH: flow ? 'auto' : '100%',
-popTiles: tiles, popEmpty: !tiles.length, popNetUrl: (this.netUrl && this.netUrl(d)) || '', popLinkTitle: this.netUrl && this.netUrl(d) ? 'Adresse kopieren: ' + this.netUrl(d) : 'Netzwerk-Adresse kopieren – dafür unter Einstellungen › Decks die Deck-Fernbedienung einschalten', popCopy: () => this.deckLinkCopy(d),
+popTiles: tiles, popEmpty: !tiles.length, popNetUrl: (this.netUrl && this.netUrl(d)) || '', popLinkTitle: this.netUrl && this.netUrl(d) ? 'Adresse kopieren: ' + this.netUrl(d) : 'Netzwerk-Adresse kopieren – dafür unter Einstellungen › Decks & Docks die Fernbedienung im Netzwerk einschalten', popCopy: () => this.deckLinkCopy(d),
 popClose: () => { if (this.popHeld) { const h = this.popHeld; this.popHeld = null; this.popStop(h); } if (this.popWin) { try { this.popWin.close(); } catch (e) {} this.popWin = null; } this.setState({ pop: null }); },
 
 popDrag: (e) => { if (e.button !== 0 || (e.target.closest && e.target.closest('button'))) return; e.preventDefault(); const x0 = e.clientX, y0 = e.clientY, px = P.x, py = P.y; const mv = (ev) => this.setState((st) => ({ pop: st.pop ? Object.assign({}, st.pop, { x: Math.max(0, Math.min(window.innerWidth - 120, px + ev.clientX - x0)), y: Math.max(0, Math.min(window.innerHeight - 40, py + ev.clientY - y0)) }) : null })); const upF = () => { window.removeEventListener('mousemove', mv); window.removeEventListener('mouseup', upF); }; window.addEventListener('mousemove', mv); window.addEventListener('mouseup', upF); },
@@ -4941,6 +4976,14 @@ return { cdFreeList: [['self', 'Du (Broadcaster)'], ['mod', 'Moderator'], ['vip'
 cdDraft: draft, cdSetDraft: (e) => { const v = e.target.value; this.setState((st) => ({ userDraft: Object.assign({}, st.userDraft, { [dk]: v }) })); }, cdKey: (e) => { if (e.key === 'Enter') add(); }, cdAdd: add,
 cdUsers: U.map((u, ui) => ({ name: u.name, mode: u.mode, dot: u.mode === 'Blacklisted' ? '#ff6b81' : '#5fe08a', setMode: (e) => { const v = e.target.value; upd({ cdUsers: U.map((x, xi) => (xi === ui ? Object.assign({}, x, { mode: v }) : x)) }); }, remove: () => upd({ cdUsers: U.filter((x, xi) => xi !== ui) }) })), cdNoUsers: U.length === 0,
 cdMsg: P.cdMsg || '', cdSetMsg: (e) => upd({ cdMsg: e.target.value }), cdOn: (parseFloat(P.gcd) || 0) > 0 || (parseFloat(P.ucd) || 0) > 0 }; }
+qKeyOf(b, source) { const o = (b && b.opts) || {}; if (!o.queue || /test/i.test(String(source || ''))) return ''; const g = String(o.groupId || '').trim(); return g ? 'g:' + g.toLowerCase() : 'b:' + b.id; }
+qName(qk) { if (/^g:/.test(qk)) { let nm = qk.slice(2); (this.state.decks || []).some((d) => (d.slots || []).some((x) => { const g = x && x.opts && String(x.opts.groupId || '').trim(); if (g && g.toLowerCase() === nm) { nm = g; return true; } return false; })); return nm; } const b = this.findBtnAny(qk.slice(2)); return b ? b.label : 'Button'; }
+qNext(qk, doneKey) { const Q = (this.state.queues || {})[qk]; if (!Q) return; if (doneKey && Q.running && Q.running.key !== doneKey) return; const W = Q.waiting.slice(); let nx = null; while (W.length && !nx) { const it = W.shift(); if (this.findBtnAny(it.bid)) nx = it; }
+  if (!nx) { this.setState((st) => { const q = Object.assign({}, st.queues); delete q[qk]; return { queues: q }; }); return; }
+  this.setState((st) => ({ queues: Object.assign({}, st.queues, { [qk]: { running: { key: 'pending', bid: nx.bid, label: nx.label, color: nx.color, source: nx.source, t: Date.now() }, waiting: W } }) }));
+  setTimeout(() => { this._qStarted = null; this.run(nx.bid, nx.source, nx.init || undefined, true); if (!this._qStarted) this.qNext(qk, 'pending'); }, 0); }
+qDrop(qk, id) { this.setState((st) => { const Q = (st.queues || {})[qk]; if (!Q) return null; return { queues: Object.assign({}, st.queues, { [qk]: Object.assign({}, Q, { waiting: Q.waiting.filter((x) => x.id !== id) }) }) }; }); }
+qClear(qk) { const Q = (this.state.queues || {})[qk]; if (!Q) return; this.setState((st) => { const q0 = (st.queues || {})[qk]; if (!q0) return null; return { queues: Object.assign({}, st.queues, { [qk]: Object.assign({}, q0, { waiting: [] }) }) }; }); this.log('Button', 'Warteschlange „' + this.qName(qk) + '“ geleert'); }
 btnAllowed(b, ctx, label) {
 const P = (b.opts || {}).perm || {}; const now = Date.now(); this.bcdG = this.bcdG || {}; this.bcdU = this.bcdU || {};
 if (ctx && ctx.user) { const ul = (P.users || []).find((u) => u.name.toLowerCase() === String(ctx.user).toLowerCase()); if (ul && ul.mode === 'Blacklisted') { this.log('Button', label + ': ' + ctx.user + ' steht auf der Blacklist'); return false; }
@@ -6006,7 +6049,7 @@ clearTimeout(this.flt); this.flt = setTimeout(() => this.setState({ flash: [] })
 updateBlock(id, patch) { this.setBlocks((a) => a.map((x) => (x.id === id ? Object.assign({}, x, patch) : x))); }
 setDraft(patch) { this.setState((s) => ({ modal: Object.assign({}, s.modal, patch) })); }
 readImage(e, fn) { const file = e.target.files && e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = () => fn(r.result); r.readAsDataURL(file); }
-tint(hex, a) { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+tint(hex, a) { const n = parseInt(String(hex || '#7c6cff').slice(1), 16) || 0; return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
 segEnd(arr, idx) { const inside = {}; inside[arr[idx].id] = true; let e = idx + 1; while (e < arr.length && inside[arr[e].parent]) { inside[arr[e].id] = true; e++; } return e; }
 target(arr, key, pos) {
 if (key === 'list-end') return { index: arr.length, parent: null };
@@ -6177,11 +6220,13 @@ return this.moveSeg(arr, dg.id, t);
 });
 this.end();
 }
-run(bid, source, init) {
+run(bid, source, init, qGo) {
 const d = this.deck();
 let b = d.slots.find((x) => x && x.id === (bid || this.state.btnId));
 if (!b) (this.state.decks || []).some((dk) => { b = (dk.slots || []).find((x) => x && x.id === bid); return !!b; });
 if (!b) return;
+const qk = this.qKeyOf(b, source);
+if (qk && !qGo) { const Q = (this.state.queues || {})[qk]; if (Q && Q.running) { const it = { id: 'q' + (this.uid++), bid: b.id, label: b.label, color: b.color, source: source || '', init: init || null, t: Date.now() }; this.setState((st) => { const q0 = (st.queues || {})[qk] || { running: null, waiting: [] }; return { queues: Object.assign({}, st.queues, { [qk]: Object.assign({}, q0, { waiting: q0.waiting.concat([it]) }) }) }; }); this.log('Button', '„' + b.label + '“ wartet in der Warteschlange „' + this.qName(qk) + '“ (Platz ' + (Q.waiting.length + 2) + ')', '', { bid: b.id }); return; } }
 if (this.cool && this.cool[b.id] > Date.now()) { this.log('Button', '„' + b.label + '“ ist noch ' + Math.ceil((this.cool[b.id] - Date.now()) / 1000) + ' s in der Abklingzeit (Overtime)'); return; }
 if (!/test/i.test(String(source || ''))) { const dk0 = (this.state.decks || []).find((x) => (x.slots || []).some((y) => y && y.id === b.id)) || {}; this.statAdd('btn', b.id, { label: b.label, deck: dk0.name || '', deckId: dk0.id || '' }); }
 const byIdR = {}; b.blocks.forEach((x) => { byIdR[x.id] = x; });
@@ -6220,7 +6265,8 @@ this.runKill = this.runKill || {}; if (this.runKill[b.id]) this.runKill[b.id]();
 clearTimeout(this.litT); this.light([]);
 const tok = { dead: false };
 const pev = this.perfMark('Button', b.label, { bid: b.id });
-const entry = { key: 'r' + (this.uid++), kind: 'button', bid: b.id, label: b.label, color: b.color, source: source || 'Test', step: 0, total: total, start: Date.now(), est: estR.unk ? -1 : Math.max(450, estR.end) };
+const entry = { key: 'r' + (this.uid++), kind: 'button', bid: b.id, label: b.label, color: b.color, source: source || 'Test', step: 0, total: total, start: Date.now(), est: estR.unk ? -1 : Math.max(450, estR.end), qk: qk || '' };
+if (qk) { this._qStarted = entry.key; this.setState((st) => { const q0 = (st.queues || {})[qk] || { running: null, waiting: [] }; return { queues: Object.assign({}, st.queues, { [qk]: Object.assign({}, q0, { running: { key: entry.key, bid: b.id, label: b.label, color: b.color, source: source || '', t: Date.now() } }) }) }; }); }
 this.setState((st) => ({ activeRuns: st.activeRuns.filter((x) => !(x.kind === 'button' && x.bid === b.id)).concat([entry]), rings: Object.assign({}, st.rings, { [b.id]: { key: entry.key, est: entry.est, start: entry.start, hold: /gehalten/.test(source || '') } }) }));
 this.log('Button', 'Button „' + b.label + '“ ausgelöst · ' + (source || 'Test'), '', { bid: b.id });
 let finished = false;
@@ -6231,7 +6277,7 @@ const vShow = (x) => { let t; if (x !== null && typeof x === 'object') { try { t
 const flushV = () => { vT = null; if (vDel.length) { const by = {}; vDel.splice(0).forEach((d) => { (by[d.src] = by[d.src] || []).push('{' + d.k + '}'); }); Object.keys(by).forEach((sv) => this.log('Variablen', '„' + b.label + '“ · gelöscht: ' + by[sv].join(', ') + ' · ' + sv)); }
 Object.keys(vSet).forEach((k) => { const e = vSet[k]; delete vSet[k]; const full = vShow(e.val); const short = full.length > 90 ? full.slice(0, 90) + ' …' : full; this.log('Variablen', '„' + b.label + '“ · {' + k + '} ' + (e.isNew ? 'neu' : 'geändert') + ' = ' + short + (e.n > 1 ? ' (' + e.n + '× gesetzt)' : '') + ' · ' + e.src, full.length > 90 ? full : ''); }); };
 varHook = (k, had, v, del) => { if (del) { delete vSet[k]; vDel.push({ k: k, src: curSrc }); } else { const e = vSet[k] || (vSet[k] = { n: 0, isNew: !had, src: curSrc }); e.val = v; e.n++; } snapSoon(); if (!vT) vT = setTimeout(flushV, 150); };
-const finish = () => { if (finished) return; finished = true; if (this._logRef && this._logRef.bid === b.id) this._logRef = null; tok.dead = true; const left = entry.est > 0 ? Math.max(0, entry.start + entry.est - Date.now()) : 0; if (!/gehalten/.test(source || '')) setTimeout(() => this.setState((st) => { if (!st.rings || !st.rings[b.id] || st.rings[b.id].key !== entry.key) return null; const r = Object.assign({}, st.rings); delete r[b.id]; return { rings: r }; }), left + 120); if (this.runKill[b.id] === kill) delete this.runKill[b.id]; snap(); this.setState((st) => ({ activeRuns: st.activeRuns.filter((x) => x.key !== entry.key) })); clearTimeout(this.litT); this.litT = setTimeout(() => { if (!this.state.activeRuns.some((x) => x.kind === 'button' && x.bid === b.id)) this.light([]); }, 150); if (pev) { pev.end = Date.now(); if ((this.state.perfBig || {}) && this.pv().sel === pev.t) this.perfDraw(); } this.log('Button', '„' + b.label + '“ fertig'); };
+const finish = () => { if (finished) return; finished = true; if (this._logRef && this._logRef.bid === b.id) this._logRef = null; tok.dead = true; const left = entry.est > 0 ? Math.max(0, entry.start + entry.est - Date.now()) : 0; if (!/gehalten/.test(source || '')) setTimeout(() => this.setState((st) => { if (!st.rings || !st.rings[b.id] || st.rings[b.id].key !== entry.key) return null; const r = Object.assign({}, st.rings); delete r[b.id]; return { rings: r }; }), left + 120); if (this.runKill[b.id] === kill) delete this.runKill[b.id]; snap(); this.setState((st) => ({ activeRuns: st.activeRuns.filter((x) => x.key !== entry.key) })); if (entry.qk) this.qNext(entry.qk, entry.key); clearTimeout(this.litT); this.litT = setTimeout(() => { if (!this.state.activeRuns.some((x) => x.kind === 'button' && x.bid === b.id)) this.light([]); }, 150); if (pev) { pev.end = Date.now(); if ((this.state.perfBig || {}) && this.pv().sel === pev.t) this.perfDraw(); } this.log('Button', '„' + b.label + '“ fertig'); };
 const kill = () => { tok.dead = true; if (this.askTok === tok) this.askDone(null); finish(); };
 this.runKill[b.id] = kill;
 if (!total) { this.timers[b.id] = setTimeout(finish, 1200); return; }
@@ -6667,7 +6713,7 @@ H('Standard für Sounds'),
 I('soundVol', 'Lautstärke direkter Sounds (%)', 'Gilt für „Sound direkt abspielen“, wenn der Block nichts anderes sagt', 'number', '80')]; }
 if (tab === 'general') { const od = this.obsDirLoad(); return [H('OBS'), A('OBS-Ordner', od ? (od.root || od.cfgName) + (od.root ? (od.portable ? ' · portabel' : ' · installiert') : '') + (od.cfg === 'missing' ? ' · Konfig-Ordner fehlt noch' : '') : 'Hauptordner von OBS mit bin, config, data und obs-plugins. Daraus liest bl0kz Logs, Einstellungen und Plugins.', od ? 'Neu einlesen' : 'Ordner wählen', '', 'primary', () => this.obsDirPick('main')), ...(od && od.root && !od.portable ? [A('OBS-Konfig-Ordner', od.cfg === 'appdata' ? (od.cfgName || '%APPDATA%\\obs-studio') : 'Dein OBS ist nicht portabel – Einstellungen und Logs liegen unter %APPDATA%\\obs-studio. Diesen Ordner einmal wählen.', od.cfg === 'appdata' ? 'Neu einlesen' : 'Ordner wählen', '', od.cfg === 'appdata' ? 'secondary' : 'primary', () => this.obsDirPick('cfg'))] : []), H('Extensions'), (() => { const on = s.tg.extLocal !== false; return row({ isToggle: true, label: 'Extensions dürfen mit Programmen auf diesem PC sprechen', desc: 'Z. B. YouTube Music Desktop. Gilt nur für Extensions, die das beim Import angemeldet haben, und nur für die dort genannten Ports auf 127.0.0.1. Ausschalten nimmt allen Extensions diese Erlaubnis sofort weg.', ariaOn: on ? 'true' : 'false', trackBg: on ? HL : '#43356f', knobBg: '#ffffff', knobLeft: on ? '23px' : '3px', flip: () => { this.setState((st) => ({ tg: Object.assign({}, st.tg, { extLocal: !on }) })); this.log('System', 'Extensions dürfen ' + (on ? 'nicht mehr' : 'wieder') + ' mit Programmen auf diesem PC sprechen'); setTimeout(() => this.extTick(), 50); } }); })(), H('Allgemein'), S('lang', 'Sprache', '', ['Deutsch', 'English', 'Български']), T('autostart', 'Mit Windows starten', ''), T('minimize', 'Beim Schließen in den Infobereich minimieren', 'Das Tool läuft im Hintergrund weiter'), T('quitWarn', 'Vor dem Beenden fragen', 'Nur wenn gerade eine Performance-Session aufgenommen wird oder du live bist'), ...this.gpuRows(row, A)]; }
 if (tab === 'inputs') return this.inputRows(s, row, T, A, H);
-if (tab === 'decks') return [H('Fernbedienung'), T('remote', 'Deck-Fernbedienung im Netzwerk', 'Buttons vom Handy, Tablet oder als OBS-Dock drücken – im selben WLAN/Netzwerk. Windows fragt beim ersten Mal, ob bl0kz ins Netzwerk darf: „Private Netzwerke“ erlauben.'), ...((s.tg || {}).remote ? (() => { const NI = this._netInfo || {}; if (!this.netUrl) return [row({ label: 'Nur in der App', desc: 'Im Entwurf gibt es keinen Webserver.' })]; if (!NI.addr) return [row({ label: 'Startet …', desc: NI.err || '' })]; return (s.decks || []).map((d) => { const u = this.netUrl(d); return A('Deck „' + d.name + '“', u, 'Link kopieren', '', 'secondary', () => this.deckLinkCopy(d)); }).concat([A('Neuer Zugangsschlüssel', 'Der Schlüssel (?k=…) in den Adressen schützt deine Decks. Neuer Schlüssel = alle alten Adressen funktionieren nicht mehr.', 'Neu erzeugen', '', 'secondary', () => { this.netNewKey(); this.notify('Neuer Schlüssel – Adressen neu kopieren'); })]); })() : []), ...(!(s.tg || {}).remote ? [row({ label: 'Links zu deinen Decks', desc: 'Schalte die Deck-Fernbedienung ein – dann erscheint hier für jedes Deck ein Link zum Kopieren.' })] : [])];
+if (tab === 'decks') return [H('Fernbedienung'), T('remote', 'Fernbedienung im Netzwerk', 'Macht deine Decks, „Aktive Trigger“ und das Event Log über einen Link erreichbar – zum Drücken auf dem Handy oder Tablet oder als Dock in OBS (Docks › Benutzerdefinierte Browser-Docks). Funktioniert im selben WLAN/Netzwerk. Windows fragt beim ersten Mal, ob bl0kz ins Netzwerk darf: „Private Netzwerke“ erlauben.'), ...((s.tg || {}).remote ? (() => { const NI = this._netInfo || {}; if (!this.netUrl) return [row({ label: 'Nur in der App', desc: 'Im Entwurf gibt es keinen Webserver.' })]; if (!NI.addr) return [row({ label: 'Startet …', desc: NI.err || '' })]; return [H('Docks')].concat([['triggerlist', 'Aktive Trigger', 'Laufende Buttons, Commands und Warteschlangen live'], ['eventlog', 'Event Log', 'Alle Ereignisse live – Export speichert die Datei auf dem Gerät, auf dem das Log offen ist']].map((x) => A(x[1], (this.dockUrl && this.dockUrl(x[0])) || x[2], 'Link kopieren', '', 'secondary', () => this.dockLinkCopy(x[0]))), [H('Decks')], (s.decks || []).map((d) => { const u = this.netUrl(d); return A('Deck „' + d.name + '“', u, 'Link kopieren', '', 'secondary', () => this.deckLinkCopy(d)); }), [H('Sicherheit')]).reduce((a, x) => a.concat(x), []).concat([A('Neuer Zugangsschlüssel', 'Der Schlüssel (?k=…) in den Adressen schützt deine Decks und Docks. Neuer Schlüssel = alle alten Adressen funktionieren nicht mehr.', 'Neu erzeugen', '', 'secondary', () => { this.netNewKey(); this.notify('Neuer Schlüssel – Adressen neu kopieren'); })]); })() : []), ...(!(s.tg || {}).remote ? [row({ label: 'Links zu Decks und Docks', desc: 'Schalte die Fernbedienung im Netzwerk ein – dann erscheinen hier Links für jedes Deck, für „Aktive Trigger“ und für das Event Log.' })] : [])];
 if (tab === 'interface') return [H('Darstellung'), T('glass', 'Glass-Effekt', 'Menüs und Fenster sind leicht durchsichtig, alles dahinter wird weichgezeichnet'), T('anim', 'Animationen', 'Weiche Übergänge beim Hovern, Einblenden und Verschieben. Aus = alles erscheint sofort'), H('Farben'), C('hlColor', 'Highlight-Farbe', 'Speichern, Markierungs-Anzeige, Plus-Symbole und alle Glows beim Auslösen und Erstellen. Die Aktiv-Punkte bleiben immer grün (an) bzw. rot/grau (aus)', '#ff0082'), C('qiColor', 'Text- und Icon-Farbe auf Highlight', 'Symbole der Schnellleiste unter einem Block und Schrift auf „Speichern“ (Hintergrund = Highlight-Farbe)', '#ffffff'), C('hoverColor', 'Hover-Farbe', 'Kontur und Hintergrund beim Drüberfahren – Buttons, Commands, Decks, Menüs', '#e4ff00'), C('handleColor', 'Button Handles', 'Die Griffe an Buttons zum Vergrößern per Ziehen', '#ffffff'), H('Glow-Effekte'), T('glow', 'Auslöse-Glow', 'Buttons leuchten in ihrer eigenen Farbe, sobald ein Trigger sie auslöst; der gerade laufende Block leuchtet mit'), T('newGlow', 'Neue Blöcke leuchten', 'Neu hinzugefügte, eingefügte oder verschobene Blöcke leuchten 1,5 Sekunden in der Highlight-Farbe'), T('selGlow', 'Markierte Blöcke leuchten', 'Markierte Blöcke leuchten in ihrer Kategoriefarbe')];
 if (tab === 'about') { const W = typeof window !== 'undefined' ? window : {}; const ver = (W.BL0KZ_VERSION && W.BL0KZ_VERSION !== 'Browser' ? W.BL0KZ_VERSION : '') ; const bld = W.BL0KZ_BUILD || ''; const P = W.BL0KZ_PATHS || {}; const nE = (this.EXTS || []).filter((e) => e.code).length;
 return [A('bl0kz', (ver ? 'Version ' + ver : 'Entwurf') + (bld ? ' · Build ' + bld : '') + ' · Stream-Steuerung für OBS, Twitch und mehr – eine einfache Alternative zu SAMMI und Streamer.bot', 'Changelog', '', 'secondary', () => this.setState({ setTab: 'changelog' })),
@@ -7137,7 +7183,7 @@ dragStart: this.start('deck', { index: i }),
 dragOver: (e) => { if (!this.drag || this.drag.kind !== 'deck') return; e.preventDefault(); e.stopPropagation(); this.setOver('deck', this.half(e) ? i + 1 : i); },
 drop: (e) => { e.preventDefault(); e.stopPropagation(); this.dropDeck(over ? over.index : i); }
 };
-});
+}).filter((x, i) => this.sideHit('deck', s.decks[i], s.sideQ));
 const bgOf = (b) => this.btnBg(b);
 const runB = {}; const runE = {}; s.activeRuns.forEach((x) => { if (x.kind === 'button') { runB[x.bid] = true; runE[x.bid] = x; } });
 const occ = this.occOf(deck.slots, deck.cols, deck.rows);
@@ -8037,7 +8083,8 @@ remove: () => { this.setState((st) => ({ obsConns: st.obsConns.filter((x) => x.i
 };
 }),
 addObs: () => { const id = 'o' + (this.uid++); this.setState((st) => ({ obsConns: st.obsConns.concat([{ id: id, name: 'OBS ' + (st.obsConns.length + 1), host: '', port: '4455', pass: '', connected: false, auto: false }]), obsOpen: id })); },
-decksSecOpen: s.secOpen.decks, cmdsSecOpen: s.secOpen.cmds,
+decksSecOpen: s.secOpen.decks || !!(s.sideQ || '').trim(), cmdsSecOpen: s.secOpen.cmds || !!(s.sideQ || '').trim(), sbSecOpen: s.secOpen.sb !== false, sbSecAria: s.secOpen.sb !== false ? 'true' : 'false', sbChev: s.secOpen.sb !== false ? 'rotate(90deg)' : 'none', toggleSbSec: () => this.setState((st) => ({ secOpen: Object.assign({}, st.secOpen, { sb: st.secOpen.sb === false }) })), sbAdd: () => this.notify('Soundboards kommen bald – wir planen sie gerade'),
+sideQ: s.sideQ || '', sideQOn: !!(s.sideQ || '').trim(), setSideQ: (e) => this.setState({ sideQ: e.target.value }), clearSideQ: () => this.setState({ sideQ: '' }), sideNoHit: !!(s.sideQ || '').trim() && !s.decks.some((d) => this.sideHit('deck', d, s.sideQ)) && !s.cmdGroups.some((g) => this.sideHit('cg', g, s.sideQ)),
 decksSecAria: s.secOpen.decks ? 'true' : 'false', cmdsSecAria: s.secOpen.cmds ? 'true' : 'false',
 decksChev: s.secOpen.decks ? 'rotate(90deg)' : 'none', cmdsChev: s.secOpen.cmds ? 'rotate(90deg)' : 'none',
 toggleDecksSec: () => this.setState((st) => ({ secOpen: Object.assign({}, st.secOpen, { decks: !st.secOpen.decks }) })),
@@ -8067,25 +8114,28 @@ logCount: this.logCountTxt(s.logs.length), logBadgeRef: this._logBadgeRef || (th
 trigRight: (24 + 392 * ((s.varsOpen ? 1 : 0) + (s.logOpen ? 1 : 0))) + 'px',
 trigOpen: s.trigOpen, toggleTrig: () => this.setState({ trigOpen: !s.trigOpen }),
 trigAria: s.trigOpen ? 'true' : 'false', trigBg: s.trigOpen ? '#2a2456' : '#221a42', trigBorder: s.trigOpen ? 'var(--hl,#ff0082)' : '#35295f',
-trigCount: String(s.activeRuns.length), trigDot: s.activeRuns.length ? '#e4ff00' : '#5a5480',
-trigCountColor: s.activeRuns.length ? '#06081f' : '#c9c4ef', trigCountBg: s.activeRuns.length ? HL : '#262050',
-trigTabs: [['buttons', 'Buttons', 'button'], ['commands', 'Commands', 'command']].map((x) => ({ name: x[1], count: String(s.activeRuns.filter((r) => r.kind === x[2]).length), ariaOn: s.trigTab === x[0] ? 'true' : 'false', border: s.trigTab === x[0] ? 'var(--hl,#ff0082)' : 'transparent', color: s.trigTab === x[0] ? '#ffffff' : '#a49fcf', pick: () => this.setState({ trigTab: x[0] }) })),
-runList: s.activeRuns.filter((r) => r.kind === (s.trigTab === 'buttons' ? 'button' : 'command')).map((r) => ({
-label: r.label, color: r.color, source: r.source, current: r.current || 'Startet …',
-font: r.kind === 'command' ? 'ui-monospace,Consolas,monospace' : 'inherit',
-stepLabel: r.kind === 'button' ? (r.total ? 'Block ' + r.step + '/' + r.total : 'ohne Blöcke') : 'läuft',
-pct: r.kind === 'button' && r.total ? Math.round(r.step / r.total * 100) + '%' : (r.current === 'Antwort wird gesendet …' ? '80%' : '35%'),
-bg: this.tint(r.color, 0.1), border: this.tint(r.color, 0.5),
-stop: () => { this.timers = this.timers || {}; clearTimeout(this.timers[r.kind === 'button' ? r.bid : r.key]); if (r.kind === 'button') ((this.runKill || {})[r.bid] || (() => {}))(); ((this.runT || {})[r.bid] || []).forEach((h) => clearTimeout(h)); this.setState((st) => ({ activeRuns: st.activeRuns.filter((x) => x.key !== r.key), runId: null, litIds: {} })); this.log(r.kind === 'button' ? 'Button' : 'Command', r.label + ' abgebrochen'); }
-})),
-noRuns: s.activeRuns.filter((r) => r.kind === (s.trigTab === 'buttons' ? 'button' : 'command')).length === 0,
-noRunsText: s.trigTab === 'buttons' ? 'Gerade läuft kein Button. Zum Ausprobieren: ⋮ an einem Button → „Trigger simulieren“.' : 'Gerade läuft kein Command. Zum Ausprobieren: ▶ an einem Command in den Commands-Gruppen.',
+...(() => { const QS = s.queues || {}; const qKeys = Object.keys(QS); const qN = qKeys.reduce((a, k) => a + (QS[k].running ? 1 : 0) + QS[k].waiting.length, 0); const qWait = qKeys.reduce((a, k) => a + QS[k].waiting.length, 0); const tab = s.trigTab || 'buttons';
+const runItem = (r) => ({ label: r.label, color: r.color, source: r.source, current: r.current || 'Startet …', font: r.kind === 'command' ? 'ui-monospace,Consolas,monospace' : 'inherit', stepLabel: r.kind === 'button' ? (r.total ? 'Block ' + r.step + '/' + r.total : 'ohne Blöcke') : 'läuft', pct: r.kind === 'button' && r.total ? Math.round(r.step / r.total * 100) + '%' : (r.current === 'Antwort wird gesendet …' ? '80%' : '35%'), bg: this.tint(r.color, 0.1), border: this.tint(r.color, 0.5), stopLabel: 'Stopp', stopTitle: 'Abbrechen',
+  stop: () => { this.timers = this.timers || {}; clearTimeout(this.timers[r.kind === 'button' ? r.bid : r.key]); if (r.kind === 'button') ((this.runKill || {})[r.bid] || (() => {}))(); ((this.runT || {})[r.bid] || []).forEach((h) => clearTimeout(h)); this.setState((st) => ({ activeRuns: st.activeRuns.filter((x) => x.key !== r.key), runId: null, litIds: {} })); this.log(r.kind === 'button' ? 'Button' : 'Command', r.label + ' abgebrochen'); if (r.qk) this.qNext(r.qk, r.key); } });
+const ago = (t) => { const x = Math.max(0, Math.round((Date.now() - t) / 1000)); return x < 60 ? x + ' s' : Math.floor(x / 60) + ' min'; };
+const runs = tab === 'queues' ? [] : s.activeRuns.filter((r) => r.kind === (tab === 'buttons' ? 'button' : 'command'));
+return {
+trigCount: String(s.activeRuns.length + qWait), trigDot: s.activeRuns.length + qWait ? '#e4ff00' : '#5a5480', trigCountColor: s.activeRuns.length + qWait ? '#06081f' : '#c9c4ef', trigCountBg: s.activeRuns.length + qWait ? HL : '#262050',
+trigTabs: [['queues', 'Warteschlangen', qN], ['buttons', 'Buttons', s.activeRuns.filter((r) => r.kind === 'button').length], ['commands', 'Commands', s.activeRuns.filter((r) => r.kind === 'command').length]].map((x) => ({ name: x[1], count: String(x[2]), ariaOn: tab === x[0] ? 'true' : 'false', border: tab === x[0] ? 'var(--hl,#ff0082)' : 'transparent', color: tab === x[0] ? '#ffffff' : '#a49fcf', pick: () => this.setState({ trigTab: x[0] }) })),
+runList: runs.map(runItem), qOn: tab === 'queues',
+qList: tab !== 'queues' ? [] : qKeys.map((k) => { const Q = QS[k]; const R = Q.running ? s.activeRuns.find((x) => x.key === Q.running.key) : null; const items = [];
+  if (Q.running) { const it = R ? runItem(R) : runItem({ kind: 'button', bid: Q.running.bid, key: Q.running.key, label: Q.running.label, color: Q.running.color, source: Q.running.source, total: 0, step: 0, current: 'Startet …', qk: k }); it.pos = '1'; it.stepLabel = 'läuft · ' + it.stepLabel; items.push(it); }
+  Q.waiting.forEach((w, wi) => items.push({ pos: String(wi + (Q.running ? 2 : 1)), label: w.label, color: w.color, source: w.source, current: 'Wartet seit ' + ago(w.t), font: 'inherit', stepLabel: 'wartet', pct: '0%', bg: this.tint(w.color, 0.05), border: this.tint(w.color, 0.3), stopLabel: 'Entfernen', stopTitle: 'Aus der Warteschlange nehmen', stop: () => { this.qDrop(k, w.id); this.log('Button', '„' + w.label + '“ aus der Warteschlange „' + this.qName(k) + '“ genommen'); } }));
+  return { name: this.qName(k), kind: /^g:/.test(k) ? 'Gruppe' : 'nur dieser Button', count: String(items.length), items: items, canClear: Q.waiting.length > 0, clear: () => this.qClear(k) }; }),
+noRuns: tab === 'queues' ? qKeys.length === 0 : runs.length === 0,
+noRunsText: tab === 'queues' ? 'Gerade wartet nichts. Schalte bei Buttons unter Optionen „Warteschlange“ ein – Buttons mit derselben Gruppen-ID laufen dann nacheinander statt gleichzeitig.' : tab === 'buttons' ? 'Gerade läuft kein Button. Zum Ausprobieren: ⋮ an einem Button → „Trigger simulieren“.' : 'Gerade läuft kein Command. Zum Ausprobieren: ▶ an einem Command in den Commands-Gruppen.' }; })(),
 logFilters: !s.logOpen ? [] : (() => { const sel = s.logSel || []; const cnt = (f) => f === 'Debug' ? s.logs.length : s.logs.filter((l) => this.logGroup(l.type) === f).length; return [{ name: 'Alle', on: !sel.length, n: s.logs.filter((l) => this.logGroup(l.type) !== 'Debug').length, pick: () => this.setState({ logSel: [] }) }].concat(['System', 'Button', 'Deck', 'Command', 'Twitch', 'OBS', 'Extensions', 'Variablen', 'Attrappe', 'Debug'].map((f) => ({ name: f, on: sel.indexOf(f) >= 0, n: cnt(f), pick: () => this.setState((st) => { const c = (st.logSel || []).slice(); const i = c.indexOf(f); if (i >= 0) c.splice(i, 1); else c.push(f); return { logSel: c }; }) }))).map((x) => Object.assign(x, { label: x.name + (x.n ? ' ' + x.n : ''), bg: x.on ? 'var(--hl,#ff0082)' : 'transparent', fg: x.on ? 'var(--qi,#ffffff)' : '#ecebff', border: x.on ? 'var(--hl,#ff0082)' : '#43356f', cls: x.on ? 'hlb' : '', aria: x.on ? 'true' : 'false' })); })(),
 ...(() => { if (!s.logOpen) return { logMoreOn: false, logStatTxt: '' }; const all = this.logShown(); const lim = s.logLimit || 150; const tot = this._logTotal || s.logs.length; return { logMoreOn: all.length > lim, logMoreTxt: 'Weitere ' + Math.min(300, all.length - lim) + ' anzeigen (' + (all.length - lim) + ' ausgeblendet)', logMore: () => this.setState({ logLimit: lim + 300 }), logStatTxt: s.logs.length >= 1000 ? 'Hier stehen die letzten 1000 von ' + tot.toLocaleString('de-DE') + ' Einträgen seit dem Start. Alles steht in der Log-Datei.' : '', logStatOn: s.logs.length >= 1000, logFileOpen: () => { const P = (typeof window !== 'undefined' && window.BL0KZ_PATHS) || {}; const TA = typeof window !== 'undefined' && window.__TAURI__; if (!TA || !TA.core || !P.data) { this.notify('Die Log-Dateien gibt es nur in der App'); return; } TA.core.invoke('open_folder', { path: String(P.data).replace(/[\\/]+$/, '') + ((window.BL0KZ_SEP) || '\\') + 'Logs' }).catch((e) => this.notify(String(e))); } }; })(),
 logEntries: (s.logOpen ? this.logShown().slice(0, s.logLimit || 150) : []).map((l) => ({ hasRef: !!l.ref, noRef: !l.ref, go: () => this.logJump(l.ref), refTitle: l.ref ? (l.ref.kid ? 'Zum Block springen' : l.ref.cmd ? 'Zum Command springen' : 'Zum Button springen') : '', time: l.time, type: l.type, msg: l.msg, detail: l.detail || '', hasDetail: !!l.detail, color: { System: '#c3c9df', Button: '#ff8fb3', Deck: '#a99cff', Command: '#7fd1ff', Twitch: '#c59cff', OBS: '#6fd3c1', Debug: '#ffd24d', Variablen: '#8ef0b4', Attrappe: '#ff9a3d', ElevenLabs: '#ffb86b', StreamElements: '#8ea2ff', Gemini: '#7aa7ff' }[l.type] || this.extLogCol(l.type) || '#c3c9df' })),
 noLogs: !s.logOpen || this.logShown().length === 0,
 logExportLabel: !s.logOpen ? '' : (s.logSel || []).length ? 'Auswahl exportieren (' + this.logShown().length + ')' : 'Alles exportieren (' + this.logShown().length + ')',
 exportLog: () => this.exportLog(),
+trigLink: () => this.dockLinkCopy('triggerlist'), logLink: () => this.dockLinkCopy('eventlog'), trigLinkTitle: 'Link kopieren – als OBS-Dock oder im Browser öffnen' + (this.dockUrl ? ': ' + (this.dockUrl('triggerlist') || 'Fernbedienung im Netzwerk ist aus') : ''), logLinkTitle: 'Link kopieren – als OBS-Dock oder im Browser öffnen' + (this.dockUrl ? ': ' + (this.dockUrl('eventlog') || 'Fernbedienung im Netzwerk ist aus') : ''),
 clearLog: () => this.setState({ logs: [] }),
 varQ: s.varQ, setVarQ: (e) => this.setState({ varQ: e.target.value }),
 varCount: s.vars.length + 2,
@@ -8101,7 +8151,7 @@ toggleCplus: () => this.setState({ cplusMenu: !s.cplusMenu, plusMenu: false, pro
 cplusMenu: s.cplusMenu,
 createCmdGroup: () => this.setState({ cplusMenu: false, modal: { mode: 'create', kind: 'cmd', name: '', iconType: 'emoji', emoji: '💬', image: '' } }),
 importCmdGroup: (e) => { const f = e.target.files && e.target.files[0]; this.setState({ cplusMenu: false }); if (!f) return; const id = 'c' + (this.uid++); const nm = f.name.replace(/\.[^.]+$/, ''); this.setState((st) => ({ cmdGroups: st.cmdGroups.concat([{ id: id, name: nm, iconType: 'emoji', emoji: '📥', image: '', active: true, cmds: [] }]), cgId: id, view: 'cmds' })); this.notify('Command-Gruppe „' + nm + '“ importiert'); },
-cmdGroupRows: s.cmdGroups.map((g) => {
+cmdGroupRows: s.cmdGroups.filter((g) => this.sideHit('cg', g, s.sideQ)).map((g) => {
 const on = g.active !== false;
 const act = s.view === 'cmds' && s.cgId === g.id;
 return {

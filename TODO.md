@@ -49,7 +49,6 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
 **Trigger**
 - [ ] Commands auch auf YouTube und Kick (eigene Antwort pro Plattform)
 - [ ] „Testen“ bei Commands wahlweise echt in den Chat schreiben
-- [ ] Warteschlange und Gruppen-ID bei Buttons wirklich umsetzen (Schalter da, ohne Wirkung) – hängt mit den Soundboard-Warteschlangen zusammen
 - [ ] Dashboard: Entfolgungen per Follower-Abgleich, Download-Rate des PCs messen
 
 **Speichern und Export**

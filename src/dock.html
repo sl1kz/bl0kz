@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <title>bl0kz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/fonts/fonts.css" />
+  <style>
+    html,body{margin:0;padding:0;height:100%;background:#06081f;color:#ecebff;font-family:Inter,system-ui,sans-serif;overflow:hidden}
+    #r{height:100%}
+    /* Das Fenster aus der App füllt hier die ganze Seite */
+    [role="dialog"][aria-label="Aktive Trigger"],[role="dialog"][aria-label="Event Log"]{position:fixed!important;inset:0!important;top:0!important;right:0!important;width:100vw!important;height:100vh!important;min-width:0!important;max-width:none!important;max-height:none!important;border-radius:0!important;box-shadow:none!important}
+    .dockhide{display:none!important}
+  </style>
+</head>
+<body>
+  <div id="r"></div>
+  <script src="/runtime/dc.js"></script>
+  <script src="/ui/template.js"></script>
+  <script src="/dock.js"></script>
+</body>
+</html>

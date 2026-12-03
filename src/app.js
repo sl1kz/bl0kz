@@ -189,11 +189,40 @@
       c.at = Date.now();
       return c;
     }
+    // Docks (/triggerlist, /eventlog): dasselbe Stück Oberfläche wie in der App, nur mit den nötigen Werten
+    const dockKeys = {}; const docks = {};
+    function dockVals(vw) {
+      const open = vw === 'eventlog' ? 'logOpen' : 'trigOpen';
+      if (!dockKeys[vw]) { const sec = window.bl0kzDC.sectionIf(window.BL0KZ_TEMPLATE || '', open); const ks = {}; sec.replace(/\{\{\s*([A-Za-z_$][\w$]*)/g, (m, k) => { ks[k] = 1; return m; }); dockKeys[vw] = Object.keys(ks); }
+      const saved = comp.state; let v = {};
+      try { comp.state = Object.assign({}, saved, { [open]: true }); v = (comp._rvRaw || comp.renderVals).call(comp) || {}; } finally { comp.state = saved; }
+      const o = { [open]: true }; dockKeys[vw].forEach((k) => { if (k in v) o[k] = v[k]; }); return o;
+    }
+    function dockReq(p, q, reply) {
+      const vw = q.get('v') === 'eventlog' ? 'eventlog' : 'triggerlist'; const cid = (q.get('c') || 'x') + '|' + vw;
+      const D = docks[cid] || (docks[cid] = {}); D.at = Date.now();
+      if (p.path === '/api/dock') {
+        const ck = netRev + '|' + vw;
+        if (D.body && D.ck === ck && Date.now() - D.bodyAt < 1000) { invoke('net_reply', { id: p.id, body: D.body }).catch(() => {}); return; }
+        D.vals = dockVals(vw);
+        D.body = JSON.stringify({ vals: plain(D.vals, '', 0), vars: vars(), title: 'bl0kz – ' + (vw === 'eventlog' ? 'Event Log' : 'Aktive Trigger') }); D.ck = ck; D.bodyAt = Date.now();
+        invoke('net_reply', { id: p.id, body: D.body }).catch(() => {});
+        return;
+      }
+      const b = JSON.parse(p.body || '{}');
+      if (b.path === 'exportLog') { const X = comp.logExportText ? comp.logExportText() : null; reply(X ? { ok: true, download: X } : { ok: true, toast: 'Keine Einträge zum Exportieren' }); return; }
+      if (b.path === 'toggleTrig' || b.path === 'toggleLog' || b.path === 'trigLink' || b.path === 'logLink') { reply({ ok: true }); return; }
+      if (!D.vals) D.vals = dockVals(vw);
+      let f = D.vals; for (const k of String(b.path || '').split('.')) { if (f == null) break; f = f[k]; }
+      if (typeof f === 'function') { const args = (b.args || []).map((a) => (a && a.__ev ? Object.assign({}, a, { preventDefault() {}, stopPropagation() {}, currentTarget: a.target }) : a)); f.apply(null, args); }
+      D.ck = ''; reply({ ok: true });
+    }
     T.event.listen('net-req', (ev) => {
       const p = ev.payload || {};
       const q = new URLSearchParams((p.url || '').split('?')[1] || '');
       const reply = (o) => invoke('net_reply', { id: p.id, body: JSON.stringify(o) }).catch(() => {});
       try {
+        if (p.path === '/api/dock' || p.path === '/api/dockact') { dockReq(p, q, reply); return; }
         const c = client(q.get('c') || 'x', q.get('d'));
         const W = Number(q.get('w')) || 400, H = Number(q.get('h')) || 600;
         if (p.path === '/api/state') {
@@ -219,14 +248,15 @@
         reply({ error: 'Unbekannt' });
       } catch (e) { console.error('[bl0kz] Netz', e); reply({ error: String(e && e.message || e) }); }
     });
+    comp.dockUrl = (vw) => (running ? 'http://' + running + '/' + vw + '?k=' + key : '');
     comp.netUrl = (deck) => (running ? 'http://' + running + '/deck/' + encodeURIComponent(slugOf(deck || (comp.state.decks || [])[0] || {})) + '?k=' + key : '');
-    comp.netNewKey = () => { key = newKey(); try { localStorage.setItem('bl0kz.netkey', key); } catch (e) {} running = null; Object.keys(clients).forEach((k) => delete clients[k]); comp.forceUpdate(); };
+    comp.netNewKey = () => { key = newKey(); try { localStorage.setItem('bl0kz.netkey', key); } catch (e) {} running = null; Object.keys(clients).forEach((k) => delete clients[k]); Object.keys(docks).forEach((k) => delete docks[k]); comp.forceUpdate(); };
     return {
       sync() {
         netRev++;
         const on = !!(comp.state.tg && comp.state.tg.remote);
         if (busy) return;
-        if (on && !running) { busy = true; invoke('net_start', { port: PORT, key: key }).then((addr) => { running = addr; comp._netInfo = { addr: addr, err: '' }; busy = false; comp.log && comp.log('System', 'Deck-Fernbedienung an: http://' + addr + '/deck'); comp.forceUpdate(); }).catch((e) => { busy = false; comp._netInfo = { addr: '', err: String(e) }; comp.notify && comp.notify('Fernbedienung: ' + e); comp.setState((st) => ({ tg: Object.assign({}, st.tg, { remote: false }) })); }); }
+        if (on && !running) { busy = true; invoke('net_start', { port: PORT, key: key }).then((addr) => { running = addr; comp._netInfo = { addr: addr, err: '' }; busy = false; comp.log && comp.log('System', 'Fernbedienung im Netzwerk an: http://' + addr + '/deck'); comp.forceUpdate(); }).catch((e) => { busy = false; comp._netInfo = { addr: '', err: String(e) }; comp.notify && comp.notify('Fernbedienung: ' + e); comp.setState((st) => ({ tg: Object.assign({}, st.tg, { remote: false }) })); }); }
         else if (!on && running) { running = null; comp._netInfo = null; invoke('net_stop').catch(() => {}); comp.forceUpdate(); }
       },
     };
@@ -644,7 +674,7 @@
       setTimeout(() => { comp.wlTick && comp.wlTick(); setInterval(() => { comp.wlTick && comp.wlTick(); }, 5000); }, 2500);
     }
     const inp = sysInputs(comp);
-    const rv = comp.renderVals;
+    const rv = comp.renderVals; comp._rvRaw = rv;
     comp.renderVals = function () {
       const v = rv.call(this) || {};
       v.appVersion = window.BL0KZ_VERSION + (window.BL0KZ_BUILD ? ' · Build ' + window.BL0KZ_BUILD : '');
