@@ -757,8 +757,8 @@
     if (invoke && comp.ccBase && comp.ccBase() && comp.ccOpen) {
       splash('Player wird geladen …', 92);
       try { comp._ccPreload = true; if (!comp.state.ccUrl) comp.ccOpen(0); } catch (e) {}
-      for (let i = 0; i < 100 && !(comp._ccViewOk && comp._ccPlayerUp) && !comp.state.ccViewFail; i++) await new Promise((ok) => setTimeout(ok, 150));
-      await new Promise((ok) => setTimeout(ok, 800));
+      for (let i = 0; i < 160 && !(comp._ccViewOk && comp._ccPlayerReady) && !comp.state.ccViewFail; i++) await new Promise((ok) => setTimeout(ok, 150));
+      await new Promise((ok) => setTimeout(ok, 600));
     }
     splash('Fertig', 100);
     await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 150)));

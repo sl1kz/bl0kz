@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 78,
+  "title": "Build 78",
+  "date": "04.12.2026",
+  "items": [
+   "Leistung: Datei-, Prozess- und Netzwerk-Befehle von bl0kz laufen jetzt im Hintergrund statt auf dem Fenster-Faden – das Fenster ruckelt und friert nicht mehr ein, wenn bl0kz gerade viel lädt (z. B. kurz nach dem Start)",
+   "Start: der Startbildschirm wartet jetzt, bis der Player wirklich fertig geladen hat (Streams, VODs, erster Stream)"
+  ]
+ },
+ {
   "build": 77,
   "title": "Build 77",
   "date": "04.12.2026",

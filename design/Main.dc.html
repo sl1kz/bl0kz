@@ -5823,6 +5823,7 @@ ccOpenAt(ms) { this.setState({ view: 'cc', editorOpen: false, logOpen: false });
 async ccReadJson(p) { try { const t = await this.ufs.read(p); return JSON.parse(typeof t === 'string' ? t : (t && t.text) || ''); } catch (e) { return null; } }
 async ccApi(p, q, body) {
   if (p === 'info') this._ccPlayerUp = true; // Player ist gestartet (für den Startbildschirm)
+  if (p === 'ready') { this._ccPlayerReady = true; return {}; } // Player hat fertig geladen
   const g = (k) => String(q.get(k) || ''); const H = this.ccTwH(); const base = this.ccBase();
   const durS = (d) => { const m = /(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/.exec(String(d || '')); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; };
   if (p === 'info') return { base: base, sep: this.ccSep(), twitch: H ? { login: H.login } : null };

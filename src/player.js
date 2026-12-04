@@ -74,9 +74,10 @@
     if (!pick && t) pick = out.find((x) => t >= x.start - 60000 && t <= (x.end || Date.now()) + 60000);
     S.range = null; if (pick && pick.start < Date.now() - 7 * 864e5) { const d = new Date(pick.start); S.calY = d.getFullYear(); S.calM = d.getMonth(); const a = new Date(pick.start); a.setHours(0, 0, 0, 0); const e = new Date(a); e.setDate(e.getDate() + 1); S.range = [a.getTime(), e.getTime()]; }
     if (again) return;
+    setTimeout(() => api('ready'), 600); // dem Startbildschirm von bl0kz melden: Player ist fertig
     renderCal(); renderList();
     if (!pick) pick = listed()[0];
-    if (pick) select(pick, t || 0, Q.get('src') || '');
+    if (pick) { try { await select(pick, t || 0, Q.get('src') || ''); } catch (e) {} }
     else if (!out.length) $('vid').innerHTML = '<div class="msg"><b>Noch keine Streams</b>' + (INFO.base ? 'Sobald du live gehst, legt bl0kz hier einen Ordner an.' : 'Lege unter Einstellungen › Content Creator einen Content-Ordner fest.') + '</div>';
   }
   // Woche (Montag 0:00 bis Montag 0:00) zu einem Zeitpunkt

@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 78 – 04.12.2026
+- Leistung: Datei-, Prozess- und Netzwerk-Befehle von bl0kz laufen jetzt im Hintergrund statt auf dem Fenster-Faden – das Fenster ruckelt und friert nicht mehr ein, wenn bl0kz gerade viel lädt (z. B. kurz nach dem Start)
+- Start: der Startbildschirm wartet jetzt, bis der Player wirklich fertig geladen hat (Streams, VODs, erster Stream)
+
 ## Build 77 – 04.12.2026
 - Content Creator: der eigene Bereich für den Player aus Build 75 ist zurückgenommen – er machte die ganze App träge (Seiten wurden halb gezeichnet, Fenster ließ sich schlecht verschieben)
 - Content Creator: gegen das alte Standbild im pausierten Twitch-VOD wird der Twitch-Player beim Springen jetzt kurz aus- und wieder eingeblendet

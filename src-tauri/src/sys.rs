@@ -51,7 +51,7 @@ pub struct UFile {
 }
 
 /// Textdatei lesen (fehlt sie, ist exists = false)
-#[tauri::command]
+#[tauri::command(async)]
 pub fn ufile_read(app: tauri::AppHandle, path: String, stat: Option<bool>) -> Result<UFile, String> {
     let p = user_path(&app, &path)?;
     let full = p.to_string_lossy().to_string();
@@ -69,7 +69,7 @@ pub fn ufile_read(app: tauri::AppHandle, path: String, stat: Option<bool>) -> Re
 }
 
 /// Textdatei schreiben oder Text anhängen. Gibt den vollen Pfad zurück.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn ufile_write(app: tauri::AppHandle, path: String, text: String, append: Option<bool>) -> Result<String, String> {
     let p = user_path(&app, &path)?;
     let full = p.to_string_lossy().to_string();
@@ -128,7 +128,7 @@ pub async fn ufile_move(app: tauri::AppHandle, from: String, to: String) -> Resu
 }
 
 /// Ordner anlegen (auch verschachtelt)
-#[tauri::command]
+#[tauri::command(async)]
 pub fn ufile_mkdir(app: tauri::AppHandle, path: String) -> Result<String, String> {
     let p = user_path(&app, &path)?;
     fs::create_dir_all(&p).map_err(|e| format!("{}: {e}", p.display()))?;
@@ -136,7 +136,7 @@ pub fn ufile_mkdir(app: tauri::AppHandle, path: String) -> Result<String, String
 }
 
 /// Neueste Datei in einem Ordner (ohne Unterordner), die nach `since_ms` (Unix-Zeit in ms) geändert wurde – optional nur bestimmte Endungen
-#[tauri::command]
+#[tauri::command(async)]
 pub fn ufile_newest(app: tauri::AppHandle, dir: String, since_ms: f64, exts: Option<Vec<String>>) -> Result<String, String> {
     let d = user_path(&app, &dir)?;
     let ex: Vec<String> = exts.unwrap_or_default().into_iter().map(|x| x.trim_start_matches('.').to_lowercase()).collect();
@@ -158,7 +158,7 @@ pub fn ufile_newest(app: tauri::AppHandle, dir: String, since_ms: f64, exts: Opt
 }
 
 /// Datei löschen (false, wenn es sie nicht gab)
-#[tauri::command]
+#[tauri::command(async)]
 pub fn ufile_delete(app: tauri::AppHandle, path: String) -> Result<bool, String> {
     let p = user_path(&app, &path)?;
     if !p.is_file() {
@@ -169,7 +169,7 @@ pub fn ufile_delete(app: tauri::AppHandle, path: String) -> Result<bool, String>
 }
 
 /// Datei kopieren. Ist das Ziel ein Ordner, behält die Datei ihren Namen. false = Ziel gab es schon.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn ufile_copy(app: tauri::AppHandle, from: String, to: String, overwrite: Option<bool>) -> Result<bool, String> {
     let a = user_path(&app, &from)?;
     let mut b = user_path(&app, &to)?;
@@ -240,7 +240,7 @@ pub async fn ufile_download(app: tauri::AppHandle, url: String, path: String) ->
 
 /// Dateien/Ordner beobachten: pro Pfad die Einträge (Name, Änderungszeit in ms, Größe).
 /// Bei einer Datei ist es genau ein Eintrag, bei einem Ordner die Dateien direkt darin.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn watch_scan(app: tauri::AppHandle, paths: Vec<String>) -> Vec<Option<Vec<(String, i64, u64)>>> {
     let mt = |m: &fs::Metadata| m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_millis() as i64).unwrap_or(0);
     paths
@@ -278,7 +278,7 @@ fn wide(s: &str) -> Vec<u16> {
 }
 
 /// Programm, Datei oder Verknüpfung starten (wie Doppelklick). show: Normal, Minimiert, Maximiert, Versteckt
-#[tauri::command]
+#[tauri::command(async)]
 pub fn sys_exec(app: tauri::AppHandle, file: String, args: String, show: String, dir: Option<String>) -> Result<(), String> {
     let f = clean(&file);
     if f.is_empty() {
@@ -435,7 +435,7 @@ fn proc_match(name: &str, q: &str) -> bool {
 }
 
 /// Namen aller laufenden Programme (für den Trigger „Programm gestartet/beendet“)
-#[tauri::command]
+#[tauri::command(async)]
 pub fn proc_list() -> Vec<String> {
     let mut v: Vec<String> = procs().into_iter().map(|(_, n)| n).collect();
     v.sort_by_key(|x| x.to_lowercase());
@@ -444,13 +444,13 @@ pub fn proc_list() -> Vec<String> {
 }
 
 /// Läuft das Programm? Gibt die Anzahl passender Prozesse zurück.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn proc_running(name: String) -> usize {
     procs().iter().filter(|(_, n)| proc_match(n, &name)).count()
 }
 
 /// Programm beenden (Name oder PID). Gibt die Anzahl beendeter Prozesse zurück.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn proc_kill(name: String) -> Result<usize, String> {
     let q = clean(&name);
     let pids: Vec<u32> = match q.parse::<u32>() {
@@ -610,7 +610,7 @@ fn win_resolve(q: &str) -> Option<windows_sys::Win32::Foundation::HWND> {
 }
 
 /// Fenster suchen – nach Titel (Teil reicht) oder Programmname (z. B. obs64.exe)
-#[tauri::command]
+#[tauri::command(async)]
 pub fn win_find(by: String, q: String) -> Option<WinInfo> {
     #[cfg(windows)]
     {
@@ -668,7 +668,7 @@ pub fn win_place(win: String, x: Option<i32>, y: Option<i32>, w: Option<i32>, h:
 }
 
 /// Aktives Fenster (Titel, Programm, Handle)
-#[tauri::command]
+#[tauri::command(async)]
 pub fn win_active() -> Option<WinInfo> {
     #[cfg(windows)]
     {
@@ -1018,7 +1018,7 @@ pub fn hook_stop() {
 }
 
 /// IP-Adresse im Heimnetz (für die Webhook-Adresse)
-#[tauri::command]
+#[tauri::command(async)]
 pub fn lan_addr() -> String {
     crate::lan_ip()
 }

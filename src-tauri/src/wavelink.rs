@@ -40,7 +40,7 @@ pub struct WlDetect {
 }
 
 /// Ist Wave Link installiert / gestartet? dir = eigener Ordner für Wave Link 2 (optional)
-#[tauri::command]
+#[tauri::command(async)]
 pub fn wl_detect(dir: Option<String>) -> WlDetect {
     let v3_dir = std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join("Packages").join("Elgato.WaveLink_g54w8ztgkx496"));
     let v3_installed = v3_dir.map(|d| d.is_dir()).unwrap_or(false);
@@ -125,7 +125,7 @@ pub async fn wl_connect(app: tauri::AppHandle, ver: u8) -> Result<u16, String> {
 }
 
 /// Nachricht (JSON-RPC-Text) an Wave Link schicken
-#[tauri::command]
+#[tauri::command(async)]
 pub fn wl_send(text: String) -> Result<(), String> {
     let g = out().lock().map_err(|_| "Sperre".to_string())?;
     match g.as_ref() {

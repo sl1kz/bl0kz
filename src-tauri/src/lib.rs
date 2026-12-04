@@ -117,7 +117,7 @@ fn gpu_mode_set(app: tauri::AppHandle, mode: String) -> Result<(), String> {
 fn app_restart(app: tauri::AppHandle) { app.restart(); }
 
 /// Log-Zeilen an die Tagesdatei in Daten\Logs anhängen (die letzten 14 Tage bleiben)
-#[tauri::command]
+#[tauri::command(async)]
 fn log_append(app: tauri::AppHandle, day: String, lines: Vec<String>) -> Result<(), String> {
     let dir = data_dir(&app)?.join("Logs");
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -177,7 +177,7 @@ fn app_paths(app: tauri::AppHandle) -> Result<PathsOut, String> {
 }
 
 /// Datei einer Extension speichern (z. B. Ansagen als MP3) – nur unter <bl0kz>/Extensions/<ext>/
-#[tauri::command]
+#[tauri::command(async)]
 fn ext_file_write(app: tauri::AppHandle, ext: String, rel: String, base64: String) -> Result<String, String> {
     let ok = |t: &str| !t.is_empty() && t != "." && t != ".." && !t.contains(':') && t.chars().all(|c| c != '\\' && c != '/' && !c.is_control());
     if !ok(ext.as_str()) { return Err("Ungültiger Extension-Name".into()); }
@@ -191,7 +191,7 @@ fn ext_file_write(app: tauri::AppHandle, ext: String, rel: String, base64: Strin
 }
 
 /// Per Drag & Drop gezogene Import-Datei in den Ordner „Importe“ schreiben (in Stücken, gibt den Pfad zurück)
-#[tauri::command]
+#[tauri::command(async)]
 fn import_file_write(app: tauri::AppHandle, name: String, base64: String, append: Option<bool>) -> Result<String, String> {
     let clean: String = name.chars().map(|c| if c == '\\' || c == '/' || c == ':' || c.is_control() || "*?\"<>|".contains(c) { '_' } else { c }).collect();
     let clean = clean.trim().trim_matches('.').to_string();
@@ -209,7 +209,7 @@ fn import_file_write(app: tauri::AppHandle, name: String, base64: String, append
 }
 
 /// Gespeicherte Performance-Session löschen (nur .json-Dateien im Ordner OBS-Performance)
-#[tauri::command]
+#[tauri::command(async)]
 fn perf_delete(app: tauri::AppHandle, path: String) -> Result<(), String> {
     let dir = app_paths_inner(&app)?.root.join("OBS-Performance");
     let p = PathBuf::from(fix_path(&path));
@@ -240,7 +240,7 @@ struct BackupEntry {
 }
 
 /// Backup-Datei schreiben und alte über „keep“ hinaus löschen
-#[tauri::command]
+#[tauri::command(async)]
 fn backup_write(dir: String, name: String, content: String, keep: usize) -> Result<String, String> {
     let dir = PathBuf::from(fix_path(&dir));
     if !name.starts_with("bl0kz-Backup-") || !name.ends_with(".json") || name.contains('/') || name.contains('\\') {
@@ -258,7 +258,7 @@ fn backup_write(dir: String, name: String, content: String, keep: usize) -> Resu
 }
 
 /// Vorhandene Backups, neueste zuerst
-#[tauri::command]
+#[tauri::command(async)]
 fn backup_list(dir: String) -> Result<Vec<BackupEntry>, String> {
     let dir = PathBuf::from(fix_path(&dir));
     let mut v: Vec<BackupEntry> = Vec::new();
@@ -277,7 +277,7 @@ fn backup_list(dir: String) -> Result<Vec<BackupEntry>, String> {
 
 /// Gespeicherten Zustand lesen. Ist die Hauptdatei kaputt oder fehlt sie,
 /// wird die letzte Sicherung (state.bak.json) genommen.
-#[tauri::command]
+#[tauri::command(async)]
 fn load_state(app: tauri::AppHandle) -> Result<Option<String>, String> {
     let dir = data_dir(&app)?;
     for name in ["state.json", "state.bak.json"] {
@@ -293,7 +293,7 @@ fn load_state(app: tauri::AppHandle) -> Result<Option<String>, String> {
 /// Zustand speichern – erst in eine Zwischendatei, dann umbenennen,
 /// damit bei einem Absturz nie eine halbe Datei übrig bleibt.
 /// Die vorherige Fassung bleibt als state.bak.json erhalten.
-#[tauri::command]
+#[tauri::command(async)]
 fn save_state(app: tauri::AppHandle, data: String) -> Result<(), String> {
     serde_json::from_str::<serde_json::Value>(&data).map_err(|e| format!("Ungültige Daten: {e}"))?;
     let dir = data_dir(&app)?;
@@ -309,7 +309,7 @@ fn save_state(app: tauri::AppHandle, data: String) -> Result<(), String> {
 }
 
 /// Pfad des Datenordners (für die Anzeige in den Einstellungen).
-#[tauri::command]
+#[tauri::command(async)]
 fn data_path(app: tauri::AppHandle) -> Result<String, String> {
     Ok(data_dir(&app)?.to_string_lossy().to_string())
 }
@@ -330,7 +330,7 @@ struct OsInfo {
 }
 
 /// Welches System läuft? (windows, linux, macos)
-#[tauri::command]
+#[tauri::command(async)]
 fn os_info() -> OsInfo {
     let home = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_default();
     OsInfo { os: std::env::consts::OS.to_string(), arch: std::env::consts::ARCH.to_string(), sep: std::path::MAIN_SEPARATOR.to_string(), home }
@@ -344,7 +344,7 @@ struct CfgDir {
 }
 
 /// Wo OBS auf diesem System normalerweise seine Einstellungen ablegt
-#[tauri::command]
+#[tauri::command(async)]
 fn obs_config_dirs() -> Vec<CfgDir> {
     let home = std::env::var("HOME").unwrap_or_default();
     let mut v: Vec<(String, PathBuf)> = Vec::new();
@@ -399,7 +399,7 @@ fn walk(base: &Path, dir: &Path, out: &mut Vec<FileEntry>, skip: &[String], limi
 }
 
 /// Alle Dateien eines Ordners (mit Unterordnern) auflisten – ohne sie zu laden.
-#[tauri::command]
+#[tauri::command(async)]
 fn fs_list(root: String, skip: Option<Vec<String>>) -> Result<Vec<FileEntry>, String> {
     let root = fix_path(&root);
     let base = PathBuf::from(&root);
@@ -413,7 +413,7 @@ fn fs_list(root: String, skip: Option<Vec<String>>) -> Result<Vec<FileEntry>, St
 }
 
 /// Datei als Bytes lesen.
-#[tauri::command]
+#[tauri::command(async)]
 fn fs_read(path: String) -> Result<tauri::ipc::Response, String> {
     let path = fix_path(&path);
     let data = fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
@@ -421,7 +421,7 @@ fn fs_read(path: String) -> Result<tauri::ipc::Response, String> {
 }
 
 /// Datei als Text lesen (kaputte Zeichen werden ersetzt).
-#[tauri::command]
+#[tauri::command(async)]
 fn fs_read_text(path: String) -> Result<String, String> {
     let path = fix_path(&path);
     let data = fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
@@ -429,14 +429,14 @@ fn fs_read_text(path: String) -> Result<String, String> {
 }
 
 /// Gibt es diese Datei bzw. diesen Ordner?
-#[tauri::command]
+#[tauri::command(async)]
 fn fs_exists(path: String) -> bool {
     let path = fix_path(&path);
     Path::new(&path).exists()
 }
 
 /// %APPDATA% (Roaming) – dort liegt bei installiertem OBS der Ordner obs-studio.
-#[tauri::command]
+#[tauri::command(async)]
 fn env_appdata() -> String {
     std::env::var("APPDATA").unwrap_or_default()
 }
@@ -506,7 +506,7 @@ fn started_by_autostart() -> bool {
 }
 
 /// UDP-Nachricht senden (z. B. an andere Programme oder Geräte im Netzwerk)
-#[tauri::command]
+#[tauri::command(async)]
 fn udp_send(host: String, port: u16, msg: String, hex: Option<bool>) -> Result<usize, String> {
     let data: Vec<u8> = if hex.unwrap_or(false) {
         let clean: String = msg.chars().filter(|c| c.is_ascii_hexdigit()).collect();
@@ -550,7 +550,7 @@ fn ffmpeg_exe(app: &tauri::AppHandle, tool: &str) -> Result<PathBuf, String> {
 }
 
 /// Pfad zu ffmpeg, wenn schon geladen (sonst leer)
-#[tauri::command]
+#[tauri::command(async)]
 fn ffmpeg_path(app: tauri::AppHandle) -> Result<String, String> {
     let p = ffmpeg_exe(&app, "ffmpeg")?;
     Ok(if p.is_file() { p.to_string_lossy().to_string() } else { String::new() })
@@ -871,7 +871,7 @@ fn update_install(app: tauri::AppHandle, file: String) -> Result<(), String> {
 // ------------------------------------------------------------------ OBS-Plugins
 
 /// Läuft OBS gerade? (dann dürfen Plugin-Dateien nicht ersetzt werden)
-#[tauri::command]
+#[tauri::command(async)]
 fn obs_running() -> bool {
     #[cfg(windows)]
     {
@@ -1047,7 +1047,7 @@ fn plugin_install(app: tauri::AppHandle, id: String, url: String, root: String, 
 // ------------------------------------------------------------------ Dateien schreiben (OBS-Import)
 
 /// Textdatei schreiben. Gibt es sie schon, wird sie vorher nach `backup` kopiert.
-#[tauri::command]
+#[tauri::command(async)]
 fn fs_write_text(path: String, content: String, backup: Option<String>) -> Result<(), String> {
     let path = fix_path(&path);
     let backup = backup.map(|b| fix_path(&b));
@@ -1167,7 +1167,7 @@ struct ForumFile {
 }
 
 /// Dateien eines Plugins im OBS-Forum (z. B. "freeze-filter.950") – für Plugins ohne GitHub-Downloads.
-#[tauri::command]
+#[tauri::command(async)]
 fn forum_files(resource: String) -> Result<Vec<ForumFile>, String> {
     if !resource.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '.' || c == '_') {
         return Err("Ungültiger Name".into());
@@ -1497,7 +1497,7 @@ fn net_handle(app: &tauri::AppHandle, mut req: tiny_http::Request) {
 }
 
 /// Antwort der Oberfläche auf eine Netzwerk-Anfrage
-#[tauri::command]
+#[tauri::command(async)]
 fn net_reply(id: u64, body: String) {
     if let Ok(m) = net_pending().lock() {
         if let Some(tx) = m.get(&id) {
@@ -1736,7 +1736,7 @@ fn pack_walk(base: &Path, rel: &str, skip: &[String], out: &mut Vec<(PathBuf, St
 }
 
 /// Größe eines Ordners in Bytes (ohne die Unterpfade in `skip`, relativ mit „/“)
-#[tauri::command]
+#[tauri::command(async)]
 fn dir_size(path: String, skip: Option<Vec<String>>) -> u64 {
     let skip: Vec<String> = skip.unwrap_or_default().iter().map(|s| s.to_lowercase().trim_matches('/').to_string()).collect();
     let mut v = Vec::new();
@@ -1745,7 +1745,7 @@ fn dir_size(path: String, skip: Option<Vec<String>>) -> u64 {
 }
 
 /// Paket schreiben. Läuft im Hintergrund, Fortschritt kommt als „plugin-progress“ mit derselben id.
-#[tauri::command]
+#[tauri::command(async)]
 fn pack_create(app: tauri::AppHandle, id: String, out: String, password: Option<String>, items: Vec<PackItem>) -> Result<(), String> {
     let out = fix_path(&out);
     std::thread::spawn(move || {
@@ -1844,7 +1844,7 @@ struct PackProbe {
 }
 
 /// Ist die Datei ein ZIP-Paket, und ist es verschlüsselt?
-#[tauri::command]
+#[tauri::command(async)]
 fn pack_probe(path: String) -> Result<PackProbe, String> {
     let path = fix_path(&path);
     let size = fs::metadata(&path).map(|m| m.len()).map_err(|e| format!("{path}: {e}"))?;
@@ -1874,7 +1874,7 @@ fn pack_err(e: zip::result::ZipError) -> String {
 }
 
 /// Eine Text-Datei aus dem Paket lesen (z. B. bl0kz.json)
-#[tauri::command]
+#[tauri::command(async)]
 fn pack_read(path: String, password: Option<String>, name: String) -> Result<String, String> {
     let f = fs::File::open(fix_path(&path)).map_err(|e| e.to_string())?;
     let mut a = zip::ZipArchive::new(std::io::BufReader::new(f)).map_err(|e| e.to_string())?;
@@ -1899,7 +1899,7 @@ struct PackEntry {
 }
 
 /// Inhaltsverzeichnis (Namen sind auch bei verschlüsselten Paketen lesbar)
-#[tauri::command]
+#[tauri::command(async)]
 fn pack_list(path: String) -> Result<Vec<PackEntry>, String> {
     let f = fs::File::open(fix_path(&path)).map_err(|e| e.to_string())?;
     let mut a = zip::ZipArchive::new(std::io::BufReader::new(f)).map_err(|e| e.to_string())?;
@@ -1923,7 +1923,7 @@ struct ExtractRule {
 
 /// Teile des Pakets entpacken: jeder Eintrag, der mit `from` beginnt, landet unter `to` (Rest des Pfads bleibt).
 /// `keep` = vorhandene Dateien nicht überschreiben. Fortschritt als „plugin-progress“.
-#[tauri::command]
+#[tauri::command(async)]
 fn pack_extract(app: tauri::AppHandle, id: String, path: String, password: Option<String>, rules: Vec<ExtractRule>) -> Result<(), String> {
     let path = fix_path(&path);
     std::thread::spawn(move || {
@@ -2036,7 +2036,7 @@ fn programdata_plugins() -> Option<PathBuf> {
 }
 
 /// Dateien der Plugins finden: alter Aufbau (obs-plugins/64bit + data/obs-plugins) und neuer (ProgramData/obs-studio/plugins)
-#[tauri::command]
+#[tauri::command(async)]
 fn obs_plugin_files(root: String, mods: Vec<String>) -> Vec<PlugFiles> {
     let root = PathBuf::from(fix_path(&root));
     let pd = programdata_plugins();
@@ -2106,7 +2106,7 @@ fn font_dirs_inner() -> (PathBuf, PathBuf) {
 }
 
 /// Ordner für Schriften: [für alle, nur für mich]
-#[tauri::command]
+#[tauri::command(async)]
 fn font_dirs() -> Vec<String> {
     let (a, b) = font_dirs_inner();
     vec![a.to_string_lossy().to_string(), b.to_string_lossy().to_string()]
@@ -2246,7 +2246,7 @@ fn font_match_index(idx: &[(String, Vec<String>)], face: &str) -> Vec<String> {
 }
 
 /// Zu Schriftnamen (wie in OBS-Textquellen) die Dateien finden
-#[tauri::command]
+#[tauri::command(async)]
 fn font_find(faces: Vec<String>) -> Vec<FontHit> {
     #[cfg(windows)]
     {
@@ -2343,7 +2343,7 @@ fn font_install(files: Vec<String>) -> Result<Vec<String>, String> {
 // ------------------------------------------------------------------ Pakete (Deck + OBS-Szenen + Dateien)
 
 /// Größe von Dateien (None = gibt es nicht, -1 = Ordner)
-#[tauri::command]
+#[tauri::command(async)]
 fn fs_stat(paths: Vec<String>) -> Vec<Option<i64>> {
     paths
         .iter()
@@ -2386,7 +2386,7 @@ fn b64_decode(s: &str) -> Result<Vec<u8>, String> {
 
 /// Datei aus einem Paket in den Ordner „Importe“ neben bl0kz schreiben.
 /// `rel` ist ein Pfad innerhalb von „Importe“ (ohne „..“). Gibt den vollen Pfad zurück.
-#[tauri::command]
+#[tauri::command(async)]
 fn import_write(app: tauri::AppHandle, rel: String, data: String) -> Result<String, String> {
     let root = app_paths_inner(&app)?.root.join("Importe");
     let mut p = root.clone();
