@@ -156,9 +156,10 @@ Grundprinzip: alles wird mit der echten Uhrzeit gespeichert → Chat, Ereignisse
 - „Zum VOD“ auch bei ausgelösten Buttons/Commands und in der Leistungs-Statistik.
 - Aufzeichnung automatisch erweiterbar: alles, was neu in bl0kz dazukommt (z. B. Sound-Buttons/Soundboards), soll ohne Extra-Arbeit in chat.jsonl und in der Timeline landen (eine zentrale Melde-Funktion für neue Funktionen).
 
-**C. Schnitt-Fenster (Popup) – horizontal**
-- Vorschau läuft, Timeline mit Griffen links/rechts, Schnitte in der Mitte setzen, Export als MP4.
-- Werkzeug: ffmpeg (kostenlos, ca. 80–100 MB), beim ersten Benutzen herunterladen; Export über Grafikkarte (NVENC), wenn vorhanden.
+**C. Schnitt-Fenster – erledigt in Build 68.** Offen daraus:
+- Vorschaubilder-Leiste in der Schnitt-Timeline, Zoom in der Schnitt-Timeline.
+- Bearbeitung speichern und später weiter bearbeiten (Projektdatei).
+- Twitch-VODs selbst werden nicht geschnitten (Entscheidung Kevin) – nur Twitch-Clips (werden geladen).
 
 **D. Vertikal, Extras und Vorlagen**
 - Umschalter horizontal / vertikal; vertikal: 9:16-Vorschau mit zwei Ausschnitten (z. B. Kamera oben, Spiel unten), verschieben/Größe ändern, zusammen immer 9:16.

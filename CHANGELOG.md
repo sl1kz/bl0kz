@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 68 – 04.12.2026
+- Content Creator: neues Schnitt-Fenster – Vorschau, Anfang/Ende mit Griffen ziehen, Schnitte setzen (Taste S), Stücke entfernen oder wieder behalten (Entf), Vorschau überspringt entfernte Stücke; Export als MP4 in den Ordner „Exporte“ des Streams (über die Grafikkarte, wenn möglich) mit Fortschrittsanzeige
+- Content Creator: Schnitt-Fenster erreichbar über ✂ bei lokalen Clips, Exporten und Twitch-Clips (werden vorher automatisch geladen) sowie über „✂ Clip › Schnitt-Fenster“ im lokalen VOD
+- Content Creator: Reiter „Clips“ zeigt jetzt auch die Exporte
+- Content Creator: Ein aus dem Twitch-VOD erstellter Clip wird automatisch geladen, sobald Twitch ihn verarbeitet hat, und erscheint ohne Neustart bei den Clips
+
 ## Build 67 – 04.12.2026
 - Save Clip: vertikale Clips von Aitum Vertical werden jetzt zuverlässig gefunden – bl0kz gibt Aitum einen eigenen Dateinamen mit, holt die Datei aus dem Aitum-Ordner und legt sie als „Titel_vertical.mp4“ in den Clips-Ordner des Streams
 - Einstellungen › Content Creator: neues Feld „Ordner der Aitum-Backtrack-Clips“ (leer = aus den Aitum-Einstellungen lesen); zeigt an, wo bl0kz die Aitum-Einstellungen gesucht hat

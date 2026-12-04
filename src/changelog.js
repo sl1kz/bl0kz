@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 68,
+  "title": "Build 68",
+  "date": "04.12.2026",
+  "items": [
+   "Content Creator: neues Schnitt-Fenster – Vorschau, Anfang/Ende mit Griffen ziehen, Schnitte setzen (Taste S), Stücke entfernen oder wieder behalten (Entf), Vorschau überspringt entfernte Stücke; Export als MP4 in den Ordner „Exporte“ des Streams (über die Grafikkarte, wenn möglich) mit Fortschrittsanzeige",
+   "Content Creator: Schnitt-Fenster erreichbar über ✂ bei lokalen Clips, Exporten und Twitch-Clips (werden vorher automatisch geladen) sowie über „✂ Clip › Schnitt-Fenster“ im lokalen VOD",
+   "Content Creator: Reiter „Clips“ zeigt jetzt auch die Exporte",
+   "Content Creator: Ein aus dem Twitch-VOD erstellter Clip wird automatisch geladen, sobald Twitch ihn verarbeitet hat, und erscheint ohne Neustart bei den Clips"
+  ]
+ },
+ {
   "build": 67,
   "title": "Build 67",
   "date": "04.12.2026",

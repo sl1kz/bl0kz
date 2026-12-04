@@ -5846,8 +5846,9 @@ async ccApi(p, q, body) {
     let url = ''; try { const r = await H.get('/clips/downloads', { editor_id: H.me, broadcaster_id: H.me, clip_id: g('id') }); const d = (r.data || [])[0] || {}; url = d.landscape_download_url || ''; } catch (e) { return { error: /401|403/.test(e.message) ? 'Twitch erlaubt den Download noch nicht – Twitch einmal neu verbinden (Einstellungen › Profile und Accounts)' : 'Download-Adresse: ' + e.message }; }
     if (!url) return { error: 'Twitch liefert für diesen Clip keinen Download' };
     const title = this.ccSan(g('title'), 80) || g('id'); const file = this.ccJ(dir, title + ' (Twitch).mp4'); const st = +g('start') || Date.now(); const du = +g('dur') || 30;
-    this.sysx.download(url, file).then((f) => { const meta = { format: 'bl0kz-clip', version: 1, title: g('title'), by: g('creator'), savedAt: new Date(st + du * 1000).toISOString(), from: new Date(st).toISOString(), to: new Date(st + du * 1000).toISOString(), length: Math.round(du), file: String(f || file).split(/[\\/]/).pop(), vertical: '', trimmed: true, source: 'twitch', twitchId: g('id') }; this.ufs.write(String(f || file).replace(/\.[^.\\/]+$/, '') + '.json', JSON.stringify(meta, null, 2), false); this.log('Content', 'Twitch-Clip geladen: ' + (f || file)); }).catch((e) => this.log('Content', 'Twitch-Clip konnte nicht geladen werden: ' + (e && e.message || e)));
-    return { started: true }; }
+    const jid = 'd' + Date.now(); this._ccJobs = this._ccJobs || {}; const job = this._ccJobs[jid] = { done: false };
+    this.sysx.download(url, file).then((f) => { job.done = true; job.file = String(f || file); const meta = { format: 'bl0kz-clip', version: 1, title: g('title'), by: g('creator'), savedAt: new Date(st + du * 1000).toISOString(), from: new Date(st).toISOString(), to: new Date(st + du * 1000).toISOString(), length: Math.round(du), file: String(f || file).split(/[\\/]/).pop(), vertical: '', trimmed: true, source: 'twitch', twitchId: g('id') }; this.ufs.write(String(f || file).replace(/\.[^.\\/]+$/, '') + '.json', JSON.stringify(meta, null, 2), false); this.log('Content', 'Twitch-Clip geladen: ' + (f || file)); }).catch((e) => { job.done = true; job.error = String(e && e.message || e); this.log('Content', 'Twitch-Clip konnte nicht geladen werden: ' + job.error); });
+    return { started: true, job: jid }; }
   if (p === 'remux') {
     const src = g('p'); if (src.toLowerCase().indexOf(base.toLowerCase()) !== 0 || !/\.(mkv|flv|mov)$/i.test(src)) return { error: 'Diese Datei kann nicht umgewandelt werden' };
     const out = src.replace(/\.[^.\\/]+$/, '.mp4'); const id = 'j' + Date.now(); this._ccJobs = this._ccJobs || {}; this._ccJobs[id] = { done: false };
@@ -5856,6 +5857,26 @@ async ccApi(p, q, body) {
       this._ccJobs[id] = { done: true }; this.log('Content', 'In MP4 umgewandelt: ' + out); } catch (e) { this._ccJobs[id] = { done: true, error: e && e.message || String(e) }; } })();
     return { job: id, out: out }; }
   if (p === 'job') return (this._ccJobs || {})[g('id')] || { done: true, error: 'Unbekannt' };
+  if (p === 'twclipget') { if (!H) return { error: 'Twitch ist nicht verbunden' }; try { const r = await H.get('/clips', { id: g('id') }); const c = (r.data || [])[0]; return c ? { clip: { id: c.id, title: c.title, thumb: c.thumbnail_url, dur: c.duration, start: Date.parse(c.created_at) - (c.duration || 30) * 1000, creator: c.creator_name, views: c.view_count, vodOffset: c.vod_offset == null ? null : c.vod_offset, url: c.url } } : {}; } catch (e) { return { error: e.message }; } }
+  if (p === 'export') {
+    let B = {}; try { B = JSON.parse(body || '{}'); } catch (e) {} const src = String(B.src || ''); if (src.toLowerCase().indexOf(base.toLowerCase()) !== 0) return { error: 'Ungültige Datei' };
+    const segs = (B.segs || []).filter((x) => x && x[1] - x[0] > 0.05).map((x) => [Math.max(0, +x[0]), +x[1]]); if (!segs.length) return { error: 'Nichts zum Exportieren – alle Teile sind entfernt' };
+    const dirName = String(B.dir || '').replace(/[\\/]/g, ''); const title = this.ccSan(B.title, 90) || 'Export'; const outDir = this.ccJ(base, dirName, 'Exporte');
+    const id = 'e' + Date.now(); this._ccJobs = this._ccJobs || {}; const job = this._ccJobs[id] = { done: false, prog: 0 };
+    (async () => { try { await this.ccFf(); await this.ufs.mkdir(outDir); let out = this.ccJ(outDir, title + '.mp4'); for (let n = 2; n < 99; n++) { const ex = await this.ufs.read(out, true).catch(() => null); if (!ex || !ex.exists) break; out = this.ccJ(outDir, title + ' (' + n + ').mp4'); }
+      const total = segs.reduce((a, x) => a + (x[1] - x[0]), 0); const prog = this.ccJ(outDir, '.fortschritt-' + id + '.txt');
+      const a0 = Math.max(0, segs[0][0] - 2); const rel = segs.map((x) => [x[0] - a0, x[1] - a0]); const end = segs[segs.length - 1][1] - a0 + 0.5;
+      let fc = ''; rel.forEach((x, i) => { fc += '[0:v:0]trim=start=' + x[0].toFixed(3) + ':end=' + x[1].toFixed(3) + ',setpts=PTS-STARTPTS[v' + i + '];[0:a:0]atrim=start=' + x[0].toFixed(3) + ':end=' + x[1].toFixed(3) + ',asetpts=PTS-STARTPTS[a' + i + '];'; }); fc += rel.map((x, i) => '[v' + i + '][a' + i + ']').join('') + 'concat=n=' + rel.length + ':v=1:a=1[v][a]';
+      const pre = ['-y', '-hide_banner', '-loglevel', 'error', '-progress', prog, '-ss', a0.toFixed(3), '-t', end.toFixed(3), '-i', src, '-filter_complex', fc, '-map', '[v]', '-map', '[a]'];
+      const post = ['-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out];
+      const tick = setInterval(async () => { const t = await this.ufs.read(prog).catch(() => null); const m = t && t.text ? /out_time_(?:us|ms)=(\d+)/g : null; let last = 0; if (m) { let x; while ((x = m.exec(t.text))) last = +x[1]; } if (last && total) job.prog = Math.min(0.99, last / 1e6 / total); }, 700);
+      try { try { await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: pre.concat(['-c:v', 'h264_nvenc', '-preset', 'p5', '-cq', '21', '-b:v', '0']).concat(post) }); job.enc = 'NVENC'; }
+        catch (e) { job.enc = 'x264'; await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: pre.concat(['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20']).concat(post) }); } }
+      finally { clearInterval(tick); this.ufs.del(prog).catch(() => {}); }
+      const meta = { format: 'bl0kz-export', version: 1, title: B.title || title, source: src, segments: segs, length: Math.round(total * 10) / 10, file: out.split(/[\\/]/).pop(), at: new Date().toISOString(), from: B.from || null };
+      await this.ufs.write(out.replace(/\.mp4$/i, '') + '.json', JSON.stringify(meta, null, 2), false);
+      job.done = true; job.prog = 1; job.file = out; this.log('Content', 'Export fertig (' + job.enc + '): ' + out); } catch (e) { job.done = true; job.error = e && e.message || String(e); this.log('Content', 'Export fehlgeschlagen: ' + job.error); } })();
+    return { job: id }; }
   if (p === 'twchat') { if (!H) return { error: 'Twitch ist nicht verbunden' }; if (!base) return { error: 'Bitte zuerst einen Content-Ordner festlegen' }; const id = 'c' + Date.now(); this._ccJobs = this._ccJobs || {}; this._ccJobs[id] = { done: false, prog: 0, n: 0 }; this.ccTwChat(g('vod'), g('dir').replace(/[\\/]/g, ''), this._ccJobs[id]); return { job: id }; }
   if (p === 'twvodclip') {
     if (!H) return { error: 'Twitch ist nicht verbunden' }; const dur = Math.min(60, Math.max(5, +g('dur') || 30)); const off = Math.max(Math.ceil(dur), Math.round(+g('offset') || 0));

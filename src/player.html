@@ -132,6 +132,25 @@
     .pop{position:fixed;right:20px;bottom:120px;z-index:8;width:340px;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:14px;background:#1a1438;border:1px solid var(--line2);box-shadow:0 12px 40px rgba(0,0,0,.6)}
     .pop label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);font-weight:700}
     .in{padding:8px 10px;border-radius:9px;border:1px solid var(--line2);background:#0e0a22;color:#fff;font:inherit}
+    .ed{position:fixed;inset:0;z-index:20;background:rgba(5,3,15,.78);display:flex;align-items:center;justify-content:center;padding:24px}
+    .edbox{width:min(1200px,100%);height:min(860px,100%);display:flex;flex-direction:column;border-radius:16px;background:var(--panel);border:1px solid var(--line2);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+    .edtop{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+    .edsrc{color:var(--dim);font-size:11.5px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .edvid{flex:1;min-height:0;background:#000;display:flex;align-items:center;justify-content:center}
+    .edvid video{max-width:100%;max-height:100%}
+    .edbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line)}
+    .edbar .time{font-variant-numeric:tabular-nums;color:var(--sub)}
+    .edbar .sp,.edfoot .sp{flex:1}
+    .edtl{position:relative;height:64px;margin:6px 16px 10px;border-radius:10px;background:#120d29;cursor:pointer;user-select:none}
+    .edtrack{position:absolute;inset:8px 0}
+    .esg{position:absolute;top:0;bottom:0;border-radius:6px;background:#5b4ba0;border:1px solid #8d7bd6;box-sizing:border-box}
+    .esg.off{background:repeating-linear-gradient(45deg,#2a1f45,#2a1f45 6px,#1b1438 6px,#1b1438 12px);border-color:#43356f;opacity:.8}
+    .esg.sel{outline:2px solid var(--hl);z-index:1}
+    .esg span{position:absolute;left:6px;top:4px;font-size:10.5px;color:#fff;opacity:.85;white-space:nowrap}
+    .edmask{position:absolute;top:0;bottom:0;background:rgba(0,0,0,.6);pointer-events:none}
+    .edhd{position:absolute;top:2px;bottom:2px;width:2px;background:#fff;box-shadow:0 0 6px #fff;pointer-events:none;z-index:3}
+    .edh{position:absolute;top:0;bottom:0;width:12px;margin-left:-6px;background:var(--ok);border-radius:4px;cursor:ew-resize;z-index:4}
+    .edfoot{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line);color:var(--sub)}
     .clipov{position:absolute;inset:0;width:100%;height:100%;background:#000}
   </style>
 </head>
@@ -192,7 +211,25 @@
     <small id="cpInfo" style="color:#a49fcf;line-height:1.4"></small>
     <label>Titel<input id="cpTitle" class="in" maxlength="140" placeholder="z. B. Kevin baut einen Unfall"></label>
     <label>Länge (Sekunden)<input id="cpDur" class="in" type="number" min="5" max="600" value="30"></label>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="cpLocal">💾 Lokaler Clip</button><button class="btn" id="cpTw" style="border-color:#9146ff">🟣 Twitch-Clip</button><span style="flex:1"></span><button class="btn" id="cpX">Abbrechen</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="cpLocal">💾 Lokaler Clip</button><button class="btn" id="cpEd" title="Den Bereich im Schnitt-Fenster öffnen und genau schneiden">✂ Schnitt-Fenster</button><button class="btn" id="cpTw" style="border-color:#9146ff">🟣 Twitch-Clip</button><span style="flex:1"></span><button class="btn" id="cpX">Abbrechen</button></div>
+  </div>
+  <div class="ed hidden" id="ed" role="dialog" aria-label="Schnitt-Fenster">
+    <div class="edbox">
+      <div class="edtop"><b>✂ Schnitt</b><input id="edTitle" class="in" maxlength="120" placeholder="Titel" style="flex:1"><span id="edSrc" class="edsrc"></span><button class="btn ib" id="edX" title="Schließen (Esc)" aria-label="Schließen">✕</button></div>
+      <div class="edvid"><video id="ev" preload="auto"></video></div>
+      <div class="edbar">
+        <button class="btn ib" id="edPlay" aria-label="Abspielen">▶</button>
+        <span class="time" id="edTime">0:00</span>
+        <span class="sp"></span>
+        <button class="btn" id="edIn" title="Anfang an die aktuelle Stelle (Taste I)">⇤ Anfang hier</button>
+        <button class="btn" id="edCut" title="An der aktuellen Stelle schneiden (Taste S)">✂ Schnitt hier</button>
+        <button class="btn" id="edDel" title="Gewähltes Stück entfernen oder wieder behalten (Entf)">🗑 Stück entfernen</button>
+        <button class="btn" id="edOut" title="Ende an die aktuelle Stelle (Taste O)">Ende hier ⇥</button>
+        <button class="btn" id="edReset" title="Alle Schnitte zurücksetzen">↺</button>
+      </div>
+      <div class="edtl" id="edTl"><div class="edtrack" id="edTrack"></div><div class="edhd" id="edHd"></div><div class="edh l" id="edHL" title="Anfang ziehen"></div><div class="edh r" id="edHR" title="Ende ziehen"></div></div>
+      <div class="edfoot"><span id="edInfo"></span><span class="sp"></span><button class="btn" id="edCancel">Abbrechen</button><button class="btn pri" id="edExport">⬇ Als MP4 exportieren</button></div>
+    </div>
   </div>
   <div class="tip" id="tip"></div>
   <div class="toast" id="toast"></div>

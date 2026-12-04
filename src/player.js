@@ -124,7 +124,7 @@
       if (S.tab === 'clips') renderClips(); else play(S.tw, at ? (at - S.tw.t0) / 1000 : 0);
       return;
     }
-    const [chatTxt, chatTw, em, bd, vodLs, clipLs] = await Promise.all([ftext(J(s.dir, 'chat.jsonl')), ftext(J(s.dir, 'chat-twitch.jsonl')), fjson(J(s.dir, 'emotes.json')), fjson(J(s.dir, 'badges.json')), ls(J(s.dir, 'VOD')), ls(J(s.dir, 'Clips'))]);
+    const [chatTxt, chatTw, em, bd, vodLs, clipLs, expLs] = await Promise.all([ftext(J(s.dir, 'chat.jsonl')), ftext(J(s.dir, 'chat-twitch.jsonl')), fjson(J(s.dir, 'emotes.json')), fjson(J(s.dir, 'badges.json')), ls(J(s.dir, 'VOD')), ls(J(s.dir, 'Clips')), ls(J(s.dir, 'Exporte'))]);
     if (S.cur !== s) return;
     // Chat + Ereignisse
     const items = []; const del = {};
@@ -144,6 +144,7 @@
     S.clips = metas.filter((c) => c && c.format === 'bl0kz-clip').map((c) => ({ kind: 'clip', title: c.title, by: c.by, file: J(s.dir, 'Clips', c.file), vfile: c.vertical ? J(s.dir, 'Clips', c.vertical) : '', to: Date.parse(c.to || c.savedAt), from: Date.parse(c.from || c.savedAt), len: c.length, trimmed: c.trimmed }));
     files.filter((f) => VIDEXT.test(f.n) && !S.clips.some((c) => c.file.endsWith(f.n) || c.vfile.endsWith(f.n))).forEach((f) => S.clips.push({ kind: 'clip', title: f.n.replace(/\.[^.]+$/, ''), by: '', file: J(s.dir, 'Clips', f.n), vfile: '', to: f.m, from: f.m - 30000, len: 0 }));
     S.clips.sort((a, b) => a.to - b.to);
+    S.exports = (expLs || []).filter((f) => !f.d && /\.mp4$/i.test(f.n)).map((f) => ({ title: f.n.replace(/\.mp4$/i, ''), file: J(s.dir, 'Exporte', f.n), m: f.m, size: f.s })).sort((a, b) => b.m - a.m);
     S.twClips = null;
     // Twitch-VOD
     S.tw = s.twVod ? { kind: 'twitch', id: s.twVod.id, t0: s.twVod.start, dur: s.twVod.dur || 0, url: s.twVod.url || '' } : null;
@@ -387,17 +388,31 @@
   // ---------------------------------------------------------------- Clips-Ansicht
   async function renderClips() {
     const box = $('clips'); if (!S.cur) { box.innerHTML = ''; return; }
-    const loc = S.clips.map((c, i) => '<div class="card"><div class="th"><video preload="metadata" muted src="' + esc(furl(c.file)) + '#t=1"></video><span class="dur">' + (c.len ? c.len + ' s' : '') + '</span></div><div class="bd2"><b title="' + esc(c.title) + '">🎬 ' + esc(c.title) + '</b><small>' + clock(c.from) + (c.by ? ' · von ' + esc(c.by) : '') + (c.vfile ? ' · + vertikal' : '') + '</small><div class="acts"><button class="btn pri" data-pl="' + i + '">▶ Abspielen</button>' + (c.vfile ? '<button class="btn" data-plv="' + i + '">▯ Vertikal</button>' : '') + '<button class="btn" data-vod="' + i + '" title="Im VOD an dieser Stelle zeigen">Im VOD</button></div></div></div>').join('');
-    box.innerHTML = '<div style="grid-column:1/-1;display:flex;align-items:center;gap:10px"><b style="font-size:14px">Lokale Clips</b><span style="color:#a49fcf">' + S.clips.length + '</span></div>' + (loc || '<div style="grid-column:1/-1;color:#a49fcf">Keine lokalen Clips in diesem Stream. Lege einen Button mit dem Block „Save Clip“ an, z. B. für <b>!clip</b>.</div>') + '<div style="grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:10px"><b style="font-size:14px">Twitch-Clips</b><span id="twcN" style="color:#a49fcf">lädt …</span></div><div id="twc" style="display:contents"></div>';
+    const loc = S.clips.map((c, i) => '<div class="card"><div class="th"><video preload="metadata" muted src="' + esc(furl(c.file)) + '#t=1"></video><span class="dur">' + (c.len ? c.len + ' s' : '') + '</span></div><div class="bd2"><b title="' + esc(c.title) + '">🎬 ' + esc(c.title) + '</b><small>' + clock(c.from) + (c.by ? ' · von ' + esc(c.by) : '') + (c.vfile ? ' · + vertikal' : '') + '</small><div class="acts"><button class="btn pri" data-pl="' + i + '">▶ Abspielen</button>' + (c.vfile ? '<button class="btn" data-plv="' + i + '">▯ Vertikal</button>' : '') + '<button class="btn" data-ed="' + i + '" title="Im Schnitt-Fenster bearbeiten">✂</button><button class="btn" data-vod="' + i + '" title="Im VOD an dieser Stelle zeigen">Im VOD</button></div></div></div>').join('');
+    const exp = (S.exports || []).map((c, i) => '<div class="card"><div class="th"><video preload="metadata" muted src="' + esc(furl(c.file)) + '#t=1"></video></div><div class="bd2"><b title="' + esc(c.title) + '">⬇ ' + esc(c.title) + '</b><small>' + new Date(c.m).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' · ' + Math.max(1, Math.round(c.size / 1048576)) + ' MB</small><div class="acts"><button class="btn pri" data-xp="' + i + '">▶ Abspielen</button><button class="btn" data-xe="' + i + '" title="Nochmal schneiden">✂</button></div></div></div>').join('');
+    box.innerHTML = '<div style="grid-column:1/-1;display:flex;align-items:center;gap:10px"><b style="font-size:14px">Lokale Clips</b><span style="color:#a49fcf">' + S.clips.length + '</span></div>' + (loc || '<div style="grid-column:1/-1;color:#a49fcf">Keine lokalen Clips in diesem Stream. Lege einen Button mit dem Block „Save Clip“ an, z. B. für <b>!clip</b>.</div>') + (exp ? '<div style="grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:10px"><b style="font-size:14px">Exporte</b><span style="color:#a49fcf">' + S.exports.length + '</span></div>' + exp : '') + '<div style="grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:10px"><b style="font-size:14px">Twitch-Clips</b><span id="twcN" style="color:#a49fcf">lädt …</span></div><div id="twc" style="display:contents"></div>';
     box.querySelectorAll('[data-pl]').forEach((b) => { b.onclick = () => playClip(S.clips[+b.dataset.pl], false); });
     box.querySelectorAll('[data-plv]').forEach((b) => { b.onclick = () => playClip(S.clips[+b.dataset.plv], true); });
+    box.querySelectorAll('[data-ed]').forEach((b) => { b.onclick = () => { const c = S.clips[+b.dataset.ed]; edOpen({ file: c.file, title: c.title, from: c.from }); }; });
+    box.querySelectorAll('[data-xp]').forEach((b) => { b.onclick = () => { const c = S.exports[+b.dataset.xp]; setTab('vod', true); play({ kind: 'clip', file: c.file, to: c.m, t0: 0, dur: 0 }, 0, true); }; });
+    box.querySelectorAll('[data-xe]').forEach((b) => { b.onclick = () => { const c = S.exports[+b.dataset.xe]; edOpen({ file: c.file, title: c.title }); }; });
     box.querySelectorAll('[data-vod]').forEach((b) => { b.onclick = () => { setTab('vod'); const c = S.clips[+b.dataset.vod]; setTimeout(() => seekTo(c.from, true), 300); }; });
     if (!S.twClips) { const s = S.cur; const r = await api('twclips', { from: new Date(S.R0 - 60000).toISOString(), to: new Date(S.R1 + 60000).toISOString() }); if (S.cur !== s) return; S.twClips = (r && r.clips) || []; S.twErr = (r && r.error) || ''; drawTimeline(); }
     const tw = S.twClips || []; const n = $('twcN');
-    $('twc').innerHTML = tw.map((c, i) => '<div class="card"><div class="th"><img src="' + esc(c.thumb) + '" alt=""><span class="dur">' + Math.round(c.dur) + ' s</span></div><div class="bd2"><b title="' + esc(c.title) + '">🟣 ' + esc(c.title) + '</b><small>' + clock(c.start) + ' · von ' + esc(c.creator) + ' · ' + c.views + ' Aufrufe</small><div class="acts"><button class="btn pri" data-tp="' + i + '">▶ Abspielen</button><button class="btn" data-td="' + i + '" title="In den Clips-Ordner dieses Streams laden">⬇ Laden</button></div></div></div>').join('') || '<div style="grid-column:1/-1;color:#a49fcf">Keine Twitch-Clips in diesem Zeitraum.</div>';
+    $('twc').innerHTML = tw.map((c, i) => '<div class="card"><div class="th"><img src="' + esc(c.thumb) + '" alt=""><span class="dur">' + Math.round(c.dur) + ' s</span></div><div class="bd2"><b title="' + esc(c.title) + '">🟣 ' + esc(c.title) + '</b><small>' + clock(c.start) + ' · von ' + esc(c.creator) + ' · ' + c.views + ' Aufrufe</small><div class="acts"><button class="btn pri" data-tp="' + i + '">▶ Abspielen</button><button class="btn" data-td="' + i + '" title="In den Clips-Ordner dieses Streams laden">⬇ Laden</button><button class="btn" data-te="' + i + '" title="Laden und im Schnitt-Fenster bearbeiten">✂</button></div></div></div>').join('') || '<div style="grid-column:1/-1;color:#a49fcf">Keine Twitch-Clips in diesem Zeitraum.</div>';
     $('twc').querySelectorAll('[data-tp]').forEach((b) => { b.onclick = () => { const c = tw[+b.dataset.tp]; setTab('vod'); if (S.tw && c.vodOffset != null) setTimeout(() => play(S.tw, c.vodOffset, true), 200); else setTimeout(() => { stopPlayer(); S.src = { kind: 'none', t0: c.start, dur: c.dur }; S.P = mkNone(); $('vid').innerHTML = '<iframe src="https://clips.twitch.tv/embed?clip=' + encodeURIComponent(c.id) + '&parent=localhost&parent=tauri.localhost&autoplay=true" allowfullscreen></iframe>'; S.P.play(); }, 200); }; });
+    $('twc').querySelectorAll('[data-te]').forEach((b) => { b.onclick = async () => { const c = tw[+b.dataset.te]; if (S.cur.kind !== 'local') { toast('Bearbeiten geht in Streams mit Ordner'); return; } b.disabled = true; b.textContent = '⏳'; const f = await twClipFetch(c); b.disabled = false; b.textContent = '✂'; if (f) { await select(S.cur); setTab('clips'); edOpen({ file: f, title: c.title, from: c.start }); } }; });
     $('twc').querySelectorAll('[data-td]').forEach((b) => { b.onclick = async () => { const c = tw[+b.dataset.td]; b.disabled = true; b.textContent = 'lädt …'; const r = await api('twclipdl', { id: c.id, dir: S.cur.name, title: c.title, start: c.start, dur: c.dur, creator: c.creator }); if (r && r.error) { toast(r.error); b.disabled = false; b.textContent = '⬇ Laden'; return; } toast('Clip wird geladen – er erscheint gleich bei den lokalen Clips'); setTimeout(() => select(S.cur).then(() => setTab('clips')), 6000); }; });
     if (n) n.textContent = S.twErr ? S.twErr : String(tw.length);
+  }
+  async function twClipFetch(c) {
+    const r = await api('twclipdl', { id: c.id, dir: S.cur.name, title: c.title, start: c.start, dur: c.dur, creator: c.creator }); if (r && r.error) { toast(r.error); return ''; }
+    toast('Twitch-Clip wird geladen …'); for (let i = 0; i < 240; i++) { await new Promise((ok) => setTimeout(ok, 1000)); const j = await api('job', { id: r.job }); if (j.done) { if (j.error) { toast('Laden ging nicht: ' + j.error); return ''; } toast('Twitch-Clip geladen'); return j.file || ''; } } return '';
+  }
+  async function twClipWait(id) {
+    const s = S.cur; toast('Twitch verarbeitet den Clip … bl0kz lädt ihn gleich herunter');
+    for (let i = 0; i < 40; i++) { await new Promise((ok) => setTimeout(ok, 5000)); const r = await api('twclipget', { id: id }); if (r && r.clip) { const c = r.clip; if (s.kind !== 'local') { S.twClips = null; if (S.cur === s && S.tab === 'clips') renderClips(); toast('Twitch-Clip „' + c.title + '“ ist da'); return; } const f = await twClipFetch(c); if (f && S.cur === s) { const ms = nowMs(); const was = S.tab; await select(s, ms); if (was === 'clips') setTab('clips'); } return; } }
+    toast('Twitch braucht länger – der Clip erscheint später im Reiter „Clips“');
   }
   function playClip(c, vert) { setTab('vod', true); play({ kind: 'clip', file: vert ? c.vfile : c.file, to: c.to, t0: c.to - (c.len || 30) * 1000, dur: c.len }, 0, true); }
 
@@ -417,13 +432,14 @@
   $('bClip').onclick = () => {
     if (!S.cur || !S.P || !S.src) { toast('Erst einen Stream abspielen'); return; }
     const k = S.src.kind; const p = $('clipPop'); p.classList.toggle('hidden'); if (p.classList.contains('hidden')) return;
-    $('cpLocal').disabled = k !== 'local'; $('cpTw').disabled = k !== 'twitch';
+    $('cpLocal').disabled = k !== 'local'; $('cpEd').disabled = k !== 'local'; $('cpTw').disabled = k !== 'twitch';
     $('cpInfo').textContent = 'Endet an der aktuellen Stelle (' + clock(nowMs(), 1) + ' Uhr). ' + (k === 'local' ? 'Lokal: wird aus deiner Aufnahme geschnitten, Länge frei.' : k === 'twitch' ? 'Twitch: 5–60 Sekunden, landet als Clip auf deinem Kanal.' : 'Clips gehen nur aus einem VOD (lokal oder Twitch).');
     $('cpTitle').focus();
   };
   $('cpX').onclick = () => $('clipPop').classList.add('hidden');
+  $('cpEd').onclick = () => { if (!S.src || S.src.kind !== 'local') return; const dur = Math.max(1, +$('cpDur').value || 30); const t = S.P.cur(); $('clipPop').classList.add('hidden'); edOpen({ file: S.src.file, a: Math.max(0, t - dur), b: t, title: $('cpTitle').value || 'Clip', from: Math.round(nowMs() - dur * 1000) }); };
   $('cpLocal').onclick = async () => { const dur = Math.max(1, +$('cpDur').value || 30); const t = S.P.cur(); const at = Math.max(0, t - dur); const r = await api('localclip', { p: S.src.file, dir: S.cur.name, at: at, dur: Math.min(dur, t), title: $('cpTitle').value, to: Math.round(nowMs()) }); if (r && r.error) { toast(r.error); return; } $('clipPop').classList.add('hidden'); toast('Clip wird geschnitten …'); for (let i = 0; i < 300; i++) { await new Promise((ok) => setTimeout(ok, 1000)); const j = await api('job', { id: r.job }); if (j.done) { toast(j.error ? 'Ging nicht: ' + j.error : 'Clip gespeichert'); if (!j.error) { const ms = nowMs(); await select(S.cur, ms); } return; } } };
-  $('cpTw').onclick = async () => { const dur = Math.min(60, Math.max(5, +$('cpDur').value || 30)); const off = Math.round(S.P.cur()); if (off < dur) { toast('So früh im VOD geht nur ein kürzerer Clip'); return; } const r = await api('twvodclip', { vod: S.tw.id, offset: off, dur: dur, title: $('cpTitle').value || 'Clip' }); if (r && r.error) { toast(r.error); return; } $('clipPop').classList.add('hidden'); toast('Twitch-Clip erstellt – Twitch braucht kurz zum Verarbeiten'); S.twClips = null; };
+  $('cpTw').onclick = async () => { const dur = Math.min(60, Math.max(5, +$('cpDur').value || 30)); const off = Math.round(S.P.cur()); if (off < dur) { toast('So früh im VOD geht nur ein kürzerer Clip'); return; } const r = await api('twvodclip', { vod: S.tw.id, offset: off, dur: dur, title: $('cpTitle').value || 'Clip' }); if (r && r.error) { toast(r.error); return; } $('clipPop').classList.add('hidden'); S.twClips = null; twClipWait(r.id); };
   $('bHi').onclick = () => { if (!S.hi.length) { toast('Keine Highlights gefunden'); return; } const n = nowMs(); const nx = S.hi.find((t) => t > n + 15000) || S.hi[0]; seekTo(nx - 10000, true); toast('Highlight ' + (S.hi.indexOf(nx) + 1) + ' von ' + S.hi.length + ' · ' + clock(nx)); };
   const chatToggle = (on) => { $('chat').classList.toggle('off', !on); try { localStorage.setItem('bl0kz.ccChat', on ? '1' : '0'); } catch (e) {} if (on) renderChat(true); setTimeout(updHead, 50); };
   $('bChat').onclick = () => chatToggle($('chat').classList.contains('off'));
@@ -440,6 +456,61 @@
   };
   document.addEventListener('keydown', (e) => { if (e.target.closest('input,select,textarea')) return; if (e.code === 'Space') { e.preventDefault(); $('bPlay').click(); } else if (e.code === 'ArrowLeft') $('bBack').click(); else if (e.code === 'ArrowRight') $('bFwd').click(); else if (e.key === 'f') $('bFull').click(); else if (e.key === 'c') $('bChat').click(); });
   addEventListener('resize', () => { clearTimeout(S.rz); S.rz = setTimeout(drawTimeline, 120); });
+
+  // ---------------------------------------------------------------- Schnitt-Fenster
+  // E.cuts = Schnittstellen (Sekunden), E.off = entfernte Stücke (Index), E.a/E.b = Anfang/Ende
+  const E = { open: false };
+  const apiPost = (p, o) => fetch('/api/cc/' + p + '?k=' + K, { method: 'POST', body: JSON.stringify(o) }).then((r) => r.json()).catch((e) => ({ error: String(e && e.message || e) }));
+  function edOpen(o) {
+    if (!S.cur || S.cur.kind !== 'local') { toast('Schneiden geht mit Dateien im Stream-Ordner'); return; }
+    if (S.P) S.P.pause();
+    Object.assign(E, { open: true, file: o.file, t0: o.t0 || 0, dur: 0, a: o.a || 0, b: o.b || 0, cuts: [], off: {}, sel: -1, title: o.title || 'Clip', from: o.from || null });
+    $('edTitle').value = E.title; $('edSrc').textContent = String(o.file).split(/[\\/]/).pop(); $('edSrc').title = o.file;
+    const v = $('ev'); v.src = furl(o.file); v.volume = +$('vol').value;
+    v.onloadedmetadata = () => { E.dur = v.duration || 0; if (!E.b || E.b > E.dur) E.b = E.dur; E.a = Math.max(0, Math.min(E.a, E.b - 0.5)); v.currentTime = E.a; edDraw(); };
+    v.onerror = () => toast(/\.(mkv|flv)$/i.test(o.file) ? 'MKV erst im Player „In MP4 umwandeln“, dann schneiden' : 'Video lässt sich nicht öffnen');
+    v.ontimeupdate = edTick; v.onplay = v.onpause = () => { $('edPlay').textContent = v.paused ? '▶' : '❚❚'; };
+    $('ed').classList.remove('hidden'); edDraw();
+  }
+  function edClose() { const v = $('ev'); v.pause(); v.removeAttribute('src'); v.load(); E.open = false; $('ed').classList.add('hidden'); }
+  // Stücke zwischen Anfang, Schnitten und Ende
+  function edSegs() { const pts = [E.a].concat(E.cuts.filter((c) => c > E.a + 0.05 && c < E.b - 0.05).sort((x, y) => x - y)).concat([E.b]); const out = []; for (let i = 0; i < pts.length - 1; i++) out.push({ a: pts[i], b: pts[i + 1], keep: !E.off[pts[i].toFixed(2)] }); return out; }
+  const EX = (t) => (E.dur ? (t / E.dur) * 100 : 0);
+  function edDraw() {
+    const tr = $('edTrack'); const segs = edSegs();
+    tr.innerHTML = '<div class="edmask" style="left:0;width:' + EX(E.a) + '%"></div><div class="edmask" style="left:' + EX(E.b) + '%;right:0"></div>' + segs.map((x, i) => '<div class="esg' + (x.keep ? '' : ' off') + (i === E.sel ? ' sel' : '') + '" data-i="' + i + '" style="left:' + EX(x.a) + '%;width:' + (EX(x.b) - EX(x.a)) + '%"><span>' + hms(x.b - x.a).replace(/^0:0?/, '') + (x.keep ? '' : ' · entfernt') + '</span></div>').join('');
+    $('edHL').style.left = EX(E.a) + '%'; $('edHR').style.left = EX(E.b) + '%';
+    const keep = segs.filter((x) => x.keep).reduce((s2, x) => s2 + (x.b - x.a), 0);
+    $('edInfo').textContent = 'Ergebnis: ' + hms(keep).replace(/^0:/, '') + ' · ' + segs.length + ' Stück' + (segs.length === 1 ? '' : 'e') + (segs.some((x) => !x.keep) ? ', davon ' + segs.filter((x) => !x.keep).length + ' entfernt' : '');
+    $('edDel').textContent = E.sel >= 0 && segs[E.sel] && !segs[E.sel].keep ? '↩ Stück behalten' : '🗑 Stück entfernen'; $('edDel').disabled = E.sel < 0;
+    edTick();
+  }
+  function edTick() {
+    const v = $('ev'); if (!E.open || !E.dur) return; const t = v.currentTime;
+    $('edHd').style.left = 'calc(' + EX(t) + '% - 1px)'; $('edTime').textContent = hms(t).replace(/^0:/, '') + ' / ' + hms(E.dur).replace(/^0:/, '');
+    if (!v.paused) { if (t >= E.b - 0.03) { v.pause(); v.currentTime = E.b; return; } const segs = edSegs(); const cur = segs.find((x) => t >= x.a && t < x.b); if (t < E.a) v.currentTime = E.a; else if (cur && !cur.keep) { const nx = segs.find((x) => x.a >= cur.b && x.keep); if (nx) v.currentTime = nx.a; else { v.pause(); v.currentTime = E.b; } } }
+  }
+  setInterval(() => { if (E.open && !$('ev').paused) edTick(); }, 50);
+  const edT = (e) => { const r = $('edTl').getBoundingClientRect(); return Math.max(0, Math.min(E.dur, ((e.clientX - r.left) / r.width) * E.dur)); };
+  (() => { let drag = null;
+    $('edTl').addEventListener('pointerdown', (e) => { if (!E.dur) return; const h = e.target.id === 'edHL' ? 'a' : e.target.id === 'edHR' ? 'b' : ''; if (h) { drag = h; $('edTl').setPointerCapture(e.pointerId); e.preventDefault(); return; } const sg = e.target.closest('.esg'); if (sg) E.sel = +sg.dataset.i; $('ev').currentTime = edT(e); drag = 'p'; $('edTl').setPointerCapture(e.pointerId); edDraw(); });
+    $('edTl').addEventListener('pointermove', (e) => { if (!drag) return; const t = edT(e); if (drag === 'a') { E.a = Math.min(t, E.b - 0.5); $('ev').currentTime = E.a; } else if (drag === 'b') { E.b = Math.max(t, E.a + 0.5); $('ev').currentTime = E.b; } else $('ev').currentTime = t; edDraw(); });
+    $('edTl').addEventListener('pointerup', () => { drag = null; });
+  })();
+  $('edPlay').onclick = () => { const v = $('ev'); if (v.paused) { if (v.currentTime >= E.b - 0.05 || v.currentTime < E.a) v.currentTime = E.a; v.play().catch(() => {}); } else v.pause(); };
+  $('edIn').onclick = () => { E.a = Math.min($('ev').currentTime, E.b - 0.5); edDraw(); };
+  $('edOut').onclick = () => { E.b = Math.max($('ev').currentTime, E.a + 0.5); edDraw(); };
+  $('edCut').onclick = () => { const t = $('ev').currentTime; if (t <= E.a + 0.05 || t >= E.b - 0.05) { toast('Schnitt nur zwischen Anfang und Ende'); return; } if (!E.cuts.some((c) => Math.abs(c - t) < 0.05)) E.cuts.push(t); const segs = edSegs(); E.sel = segs.findIndex((x) => Math.abs(x.a - t) < 0.06); edDraw(); };
+  $('edDel').onclick = () => { const segs = edSegs(); const x = segs[E.sel]; if (!x) return; const k = x.a.toFixed(2); if (E.off[k]) delete E.off[k]; else { if (segs.filter((y) => y.keep).length <= 1 && x.keep) { toast('Mindestens ein Stück muss bleiben'); return; } E.off[k] = 1; } edDraw(); };
+  $('edReset').onclick = () => { E.cuts = []; E.off = {}; E.sel = -1; E.a = 0; E.b = E.dur; edDraw(); };
+  $('edX').onclick = $('edCancel').onclick = edClose;
+  $('edExport').onclick = async () => {
+    const segs = edSegs().filter((x) => x.keep).map((x) => [x.a, x.b]); if (!segs.length) { toast('Nichts zum Exportieren'); return; }
+    const title = $('edTitle').value.trim() || E.title; const btn = $('edExport'); btn.disabled = true; $('ev').pause();
+    const r = await apiPost('export', { src: E.file, segs: segs, title: title, dir: S.cur.name, from: E.from }); if (r && r.error) { toast(r.error); btn.disabled = false; return; }
+    for (let i = 0; i < 7200; i++) { await new Promise((ok) => setTimeout(ok, 800)); const j = await api('job', { id: r.job }); btn.textContent = 'Exportiert … ' + Math.round((j.prog || 0) * 100) + ' %'; if (j.done) { btn.disabled = false; btn.textContent = '⬇ Als MP4 exportieren'; if (j.error) { toast('Export ging nicht: ' + j.error.slice(0, 160)); return; } toast('Fertig: ' + String(j.file || '').split(/[\\/]/).pop() + ' (Ordner „Exporte“)'); edClose(); select(S.cur).then(() => setTab('clips')); return; } }
+  };
+  document.addEventListener('keydown', (e) => { if (!E.open) return; if (e.target.closest('input,select,textarea')) { if (e.key === 'Escape') e.target.blur(); return; } const v = $('ev'); if (e.key === 'Escape') edClose(); else if (e.code === 'Space') { e.preventDefault(); $('edPlay').click(); } else if (e.key === 's' || e.key === 'S') $('edCut').click(); else if (e.key === 'i' || e.key === 'I') $('edIn').click(); else if (e.key === 'o' || e.key === 'O') $('edOut').click(); else if (e.key === 'Delete' || e.key === 'Backspace') $('edDel').click(); else if (e.code === 'ArrowLeft') v.currentTime = Math.max(0, v.currentTime - (e.shiftKey ? 1 : 1 / 30) * (e.ctrlKey ? 10 : 1) * (e.shiftKey ? 1 : 3)); else if (e.code === 'ArrowRight') v.currentTime = Math.min(E.dur, v.currentTime + (e.shiftKey ? 1 : 1 / 30) * (e.ctrlKey ? 10 : 1) * (e.shiftKey ? 1 : 3)); else return; e.stopImmediatePropagation(); }, true);
 
   // Takt: Zeit, Abspielkopf, Chat
   setInterval(() => {
