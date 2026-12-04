@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 65 – 04.12.2026
+- Content Creator: Twitch-VODs laufen jetzt auch direkt auf der Seite (nicht nur im Popout) – der Player ist dafür eine eigene Ansicht im Fenster
+- Content Creator: Beim Hochziehen des Trenners wachsen die Spuren der Timeline mit (Chat, Video, Ereignisse, Clips)
+- Content Creator: Ohne VOD neuer Schalter „⏭ Clip zu Clip“ – an: springt von Clip zu Clip; aus: die Timeline läuft durch, damit man Chat, Buttons und Ereignisse zwischen den Clips nachverfolgen kann
+- Event Log: eigener Filter „Content Creator“
+- Save Clip: vertikal jetzt als Auswahl „Automatisch, wenn der Backtrack läuft“ (Standard) – speichert den Aitum-Backtrack direkt mit dem Titel als Dateinamen; „Länge“ als Auswahl (kürzen oder ganzen Puffer behalten)
+- Content Creator: Replay-Puffer und Aitum-Backtrack, die bl0kz gestartet hat, werden nach dem Stream wieder gestoppt
+
 ## Build 64 – 04.12.2026
 - Content Creator: Im Kalender sind jetzt nur die Tage mit Streams farbig (auch reine Twitch-VODs); Klick auf einen Tag zeigt die Streams dieses Tages
 - Content Creator: Chat alter Twitch-VODs nachladen („⬇ Chat von Twitch laden“) – mit Abzeichen und Emotes, gespeichert als chat-twitch.jsonl im Stream-Ordner (für reine Twitch-VODs wird ein eigener Ordner angelegt). Die eigene Aufzeichnung wird nie überschrieben; beide Chats ergänzen sich ohne doppelte Nachrichten. Läuft über einen inoffiziellen Twitch-Weg und kann irgendwann aufhören zu funktionieren

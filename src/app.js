@@ -111,6 +111,17 @@
     const a = '23456789abcdefghjkmnpqrstuvwxyz'; let key = ''; const r = new Uint32Array(20); crypto.getRandomValues(r); r.forEach((x) => { key += a[x % a.length]; });
     let port = 0; let win = null;
     comp.ccServe = () => invoke('cc_serve', { base: String((comp.state.val || {}).ccDir || ''), key: key }).then((p) => { port = p; return 'http://localhost:' + p + '/player?k=' + key; });
+    // Player als eigene Webansicht über dem Platzhalter #ccHost (Twitch erlaubt das Einbetten nur, wenn oben „localhost“ steht)
+    let last = '';
+    setInterval(() => {
+      const host = document.getElementById('ccHost'); const url = (comp.state.view === 'cc' && comp.state.ccUrl) || '';
+      const ov = Array.from(document.querySelectorAll('[role="dialog"],[role="menu"],[role="listbox"],[role="alertdialog"]')).some((e) => e.getClientRects().length && !(host && host.contains(e)));
+      const show = !!(host && url && !ov && host.getClientRects().length);
+      const r = show ? host.getBoundingClientRect() : { x: 0, y: 0, width: 0, height: 0 };
+      const k = show ? [url, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join('|') : 'aus';
+      if (k === last) return; last = k;
+      invoke('cc_view', { url: url, x: r.x, y: r.y, w: r.width, h: r.height, show: show }).catch((e) => { console.error('[bl0kz] Player-Ansicht', e); });
+    }, 200);
     comp.ccPopWin = (url) => {
       const WV = T && T.webviewWindow && T.webviewWindow.WebviewWindow; if (!WV) { window.open(url, '_blank'); return; }
       if (win) { try { win.close(); } catch (e) {} win = null; }

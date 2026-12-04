@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 65,
+  "title": "Build 65",
+  "date": "04.12.2026",
+  "items": [
+   "Content Creator: Twitch-VODs laufen jetzt auch direkt auf der Seite (nicht nur im Popout) – der Player ist dafür eine eigene Ansicht im Fenster",
+   "Content Creator: Beim Hochziehen des Trenners wachsen die Spuren der Timeline mit (Chat, Video, Ereignisse, Clips)",
+   "Content Creator: Ohne VOD neuer Schalter „⏭ Clip zu Clip“ – an: springt von Clip zu Clip; aus: die Timeline läuft durch, damit man Chat, Buttons und Ereignisse zwischen den Clips nachverfolgen kann",
+   "Event Log: eigener Filter „Content Creator“",
+   "Save Clip: vertikal jetzt als Auswahl „Automatisch, wenn der Backtrack läuft“ (Standard) – speichert den Aitum-Backtrack direkt mit dem Titel als Dateinamen; „Länge“ als Auswahl (kürzen oder ganzen Puffer behalten)",
+   "Content Creator: Replay-Puffer und Aitum-Backtrack, die bl0kz gestartet hat, werden nach dem Stream wieder gestoppt"
+  ]
+ },
+ {
   "build": 64,
   "title": "Build 64",
   "date": "04.12.2026",

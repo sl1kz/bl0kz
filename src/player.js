@@ -43,7 +43,8 @@
   let filt = {}; try { filt = JSON.parse(localStorage.getItem('bl0kz.ccFilt') || '{}'); } catch (e) {}
   const filtOn = (id) => filt[id] !== false;
 
-  const S = { v0: 0, v1: 1, streams: [], cur: null, items: [], del: {}, em: {}, bd: {}, vods: [], tw: null, clips: [], twClips: null, src: null, P: null, tab: 'vod', R0: 0, R1: 1, shown: -1, hi: [], follow: true };
+  let jump0 = true; try { jump0 = localStorage.getItem('bl0kz.ccJump') !== '0'; } catch (e) {}
+  const S = { jump: jump0, v0: 0, v1: 1, streams: [], cur: null, items: [], del: {}, em: {}, bd: {}, vods: [], tw: null, clips: [], twClips: null, src: null, P: null, tab: 'vod', R0: 0, R1: 1, shown: -1, hi: [], follow: true };
 
   // ---------------------------------------------------------------- Streams laden
   async function boot(again) {
@@ -158,7 +159,7 @@
   }
   function gapMsg() {
     const nx = S.clips.length ? (S.clips.find((c) => clipT0(c) > nowMs()) || null) : null;
-    $('vid').innerHTML = '<div class="msg"><b>' + (S.clips.length ? 'Kein VOD – deine Clips laufen an ihren Stellen' : 'Für diesen Stream gibt es kein Video') + '</b>' + (S.clips.length ? 'Drück ▶: Der Player springt von Clip zu Clip, Chat und Timeline laufen mit.' + (nx ? '<br>Nächster Clip: „' + esc(nx.title) + '“ um ' + clock(clipT0(nx)) : '') : (S.cur && S.cur.meta && S.cur.meta.twitch ? 'Auf Twitch wurde kein VOD gefunden (abgelaufen oder „Vergangene Übertragungen speichern“ ist aus).' : 'Kein lokales VOD und kein Twitch-Konto.') + '<br>Chat und Ereignisse kannst du trotzdem durchgehen – klick in die Timeline und drück ▶.') + '</div>';
+    $('vid').innerHTML = '<div class="msg"><b>' + (S.clips.length ? 'Kein VOD – deine Clips laufen an ihren Stellen' : 'Für diesen Stream gibt es kein Video') + '</b>' + (S.clips.length ? (S.jump ? 'Drück ▶: Der Player springt von Clip zu Clip, Chat und Timeline laufen mit.' : 'Drück ▶: Die Timeline läuft durch, an den Clips siehst du das Video.') + (nx ? '<br>Nächster Clip: „' + esc(nx.title) + '“ um ' + clock(clipT0(nx)) : '') : (S.cur && S.cur.meta && S.cur.meta.twitch ? 'Auf Twitch wurde kein VOD gefunden (abgelaufen oder „Vergangene Übertragungen speichern“ ist aus).' : 'Kein lokales VOD und kein Twitch-Konto.') + '<br>Chat und Ereignisse kannst du trotzdem durchgehen – klick in die Timeline und drück ▶.') + '</div>';
   }
   const clipT0 = (c) => (c.t0 ? c.t0 : c.from || c.to - (c.len || 30) * 1000);
   const clipT1 = (c) => (c.t0 && c.dur ? c.t0 + c.dur * 1000 : c.to);
@@ -167,7 +168,8 @@
     if (!S.src || S.src.kind !== 'none' || !S.clips.length) return;
     const now = nowMs(); const run = !S.P.paused();
     let c = S.clips.find((x) => now >= clipT0(x) - 200 && now < clipT1(x));
-    if (!c && run) { const nx = S.clips.find((x) => clipT0(x) > now); if (nx) { S.P.seek((clipT0(nx) - S.src.t0) / 1000); c = nx; } else { S.P.pause(); toast('Letzter Clip zu Ende'); } }
+    if (!c && run && S.jump) { const nx = S.clips.find((x) => clipT0(x) > now); if (nx) { S.P.seek((clipT0(nx) - S.src.t0) / 1000); c = nx; } else { S.P.pause(); toast('Letzter Clip zu Ende'); } }
+    if (run && now >= S.R1) { S.P.pause(); toast('Ende des Streams'); }
     if (c !== S.cc) {
       S.cc = c || null;
       if (!c) { gapMsg(); return; }
@@ -328,27 +330,28 @@
     list.forEach((it) => { const a = X(it.a); const b = Math.max(a + minPct, X(it.b)); if (b < -1 || a > 101) return; let r = rows.findIndex((end) => end <= a); if (r < 0) { if (rows.length < 5) { rows.push(0); r = rows.length - 1; } else { r = rows.indexOf(Math.min(...rows)); } } rows[r] = b + minPct * 0.3; const a2 = Math.max(0, a), b2 = Math.min(100, b); if (b2 <= a2) return; out.push({ it: it, a: a2, w: b2 - a2, r: r }); });
     return { items: out, rows: Math.max(1, rows.length) };
   }
-  function drawTimeline() {
+  function drawTimeline(K) {
     if (!S.cur) { $('lanes').innerHTML = ''; return; }
-    const lanes = [];
+    const k = K || 1; const RH = 7 * k; const lanes = [];
     const seg = (a, b, extra, title) => { const x0 = Math.max(0, X(a)), x1 = Math.min(100, Math.max(X(a) + 0.3, X(b))); return x1 > x0 ? '<div class="src" title="' + esc(title) + '" style="' + extra + 'left:' + x0 + '%;width:' + (x1 - x0) + '%"></div>' : ''; };
     const cov = S.vods.filter((v) => v.t0).map((v) => seg(v.t0, v.t0 + (v.dur || 0) * 1000, '', 'Lokal: ' + v.name)).join('') + (S.tw && S.tw.t0 ? seg(S.tw.t0, S.tw.t0 + (S.tw.dur || 0) * 1000, 'background:#4b2a8a;top:11px;', 'Twitch-VOD') : '');
-    lanes.push('<div class="lane"><label>Video</label>' + cov + '</div>');
+    lanes.push('<div class="lane" style="height:' + 18 * k + 'px"><label>Video</label>' + cov + '</div>');
     if (filtOn('chat') && S.items.length) {
       const N = 160; const a = V0(), span = V1() - a; const cnt = new Array(N).fill(0); S.items.forEach((o) => { if (o.k !== 'msg') return; const i = Math.floor(((o.t - a) / span) * N); if (i >= 0 && i < N) cnt[i]++; }); const m2 = Math.max(1, ...cnt); const w = 100 / N;
-      lanes.push('<div class="lane" style="height:26px"><label>Chat</label>' + cnt.map((v, i) => (v ? '<div class="bar2" style="left:' + i * w + '%;width:' + w + '%;height:' + Math.max(8, (v / m2) * 100) + '%" data-tip="' + clock(a + (i * span) / N) + ' · ' + v + ' Nachrichten"></div>' : '')).join('') + '</div>');
+      lanes.push('<div class="lane" style="height:' + 26 * k + 'px"><label>Chat</label>' + cnt.map((v, i) => (v ? '<div class="bar2" style="left:' + i * w + '%;width:' + w + '%;height:' + Math.max(8, (v / m2) * 100) + '%" data-tip="' + clock(a + (i * span) / N) + ' · ' + v + ' Nachrichten"></div>' : '')).join('') + '</div>');
     }
     CATS.forEach((c) => {
       if (c.id === 'chat' || c.id === 'clip' || !filtOn(c.id)) return; const its = S.items.filter((o) => catOf(o) === c.id); if (!its.length) return;
       const P = pack(its.map((o) => ({ a: o.t, b: o.t, o: o })), 7);
-      lanes.push('<div class="lane" style="height:' + Math.max(15, 4 + P.rows * 7) + 'px"><label>' + esc(c.name) + '</label>' + P.items.map((x) => { const o = x.it.o; return '<div class="pk" style="--c:' + c.c + ';left:' + x.a + '%;width:' + x.w + '%;top:' + (2 + x.r * 7) + 'px" data-t="' + o.t + '" data-tip="' + esc(clock(o.t, 1) + ' · ' + (o.k === 'ev' ? evText(o).replace(/<[^>]+>/g, '') : o.k === 'run' ? 'Button „' + (o.l || '') + '“' : o.k === 'cmd' ? 'Command ' + (o.tr || '') + (o.u ? ' von ' + o.u : '') : '')) + '"></div>'; }).join('') + '</div>');
+      lanes.push('<div class="lane" style="height:' + Math.max(15 * k, 4 + P.rows * RH) + 'px"><label>' + esc(c.name) + '</label>' + P.items.map((x) => { const o = x.it.o; return '<div class="pk" style="--c:' + c.c + ';left:' + x.a + '%;width:' + x.w + '%;top:' + (2 + x.r * RH) + 'px;height:' + Math.max(5, 5 * k) + 'px" data-t="' + o.t + '" data-tip="' + esc(clock(o.t, 1) + ' · ' + (o.k === 'ev' ? evText(o).replace(/<[^>]+>/g, '') : o.k === 'run' ? 'Button „' + (o.l || '') + '“' : o.k === 'cmd' ? 'Command ' + (o.tr || '') + (o.u ? ' von ' + o.u : '') : '')) + '"></div>'; }).join('') + '</div>');
     });
     if (filtOn('clip') && (S.clips.length || (S.twClips || []).length)) {
       const all = S.clips.map((c, i) => ({ a: clipT0(c), b: clipT1(c), loc: i })).concat((S.twClips || []).map((c, i) => ({ a: c.start, b: c.start + c.dur * 1000, tw: i })));
       all.sort((x, y) => x.a - y.a); const P = pack(all, 6);
-      lanes.push('<div class="lane" style="height:' + Math.max(15, 4 + P.rows * 7) + 'px"><label>Clips</label>' + P.items.map((x) => { const it = x.it; if (it.loc != null) { const c = S.clips[it.loc]; return '<div class="pk" data-clip="' + it.loc + '" style="--c:#ff0082;left:' + x.a + '%;width:' + x.w + '%;top:' + (2 + x.r * 7) + 'px" data-tip="' + esc('🎬 ' + c.title + (c.by ? ' · von ' + c.by : '') + ' · ' + clock(clipT0(c)) + '–' + clock(clipT1(c))) + '"></div>'; } const c = S.twClips[it.tw]; return '<div class="pk" data-twclip="' + it.tw + '" style="--c:#9146ff;left:' + x.a + '%;width:' + x.w + '%;top:' + (2 + x.r * 7) + 'px" data-tip="' + esc('🟣 ' + c.title + ' · ' + c.creator) + '"></div>'; }).join('') + '</div>');
+      lanes.push('<div class="lane" style="height:' + Math.max(15 * k, 4 + P.rows * RH) + 'px"><label>Clips</label>' + P.items.map((x) => { const it = x.it; if (it.loc != null) { const c = S.clips[it.loc]; return '<div class="pk" data-clip="' + it.loc + '" style="--c:#ff0082;left:' + x.a + '%;width:' + x.w + '%;top:' + (2 + x.r * RH) + 'px;height:' + Math.max(5, 5 * k) + 'px" data-tip="' + esc('🎬 ' + c.title + (c.by ? ' · von ' + c.by : '') + ' · ' + clock(clipT0(c)) + '–' + clock(clipT1(c))) + '"></div>'; } const c = S.twClips[it.tw]; return '<div class="pk" data-twclip="' + it.tw + '" style="--c:#9146ff;left:' + x.a + '%;width:' + x.w + '%;top:' + (2 + x.r * RH) + 'px;height:' + Math.max(5, 5 * k) + 'px" data-tip="' + esc('🟣 ' + c.title + ' · ' + c.creator) + '"></div>'; }).join('') + '</div>');
     }
     $('lanes').innerHTML = lanes.join('') + '<div class="head" id="head"></div>';
+    if (!K) { const avail = $('tl').clientHeight - $('chips').offsetHeight - 52; const used = $('lanes').offsetHeight; const f = used > 0 ? Math.min(4, avail / used) : 1; if (f > 1.08) { drawTimeline(f); return; } }
     updHead(); updZoom();
   }
   function updHead() { const h = $('head'); if (!h) return; const lane = $('lanes').querySelector('.lane'); if (!lane) return; const x = X(nowMs()); h.style.display = x < 0 || x > 100 ? 'none' : ''; h.style.left = (lane.offsetLeft + (x / 100) * lane.offsetWidth) + 'px'; }
@@ -377,7 +380,7 @@
   (() => { const sp = $('split'); const tl = $('tl'); let st = null;
     try { const h = +localStorage.getItem('bl0kz.ccTlH'); if (h > 60) tl.style.height = h + 'px'; } catch (e) {}
     sp.addEventListener('pointerdown', (e) => { st = { y: e.clientY, h: tl.offsetHeight }; sp.classList.add('drag'); sp.setPointerCapture(e.pointerId); e.preventDefault(); });
-    sp.addEventListener('pointermove', (e) => { if (!st) return; const max = Math.max(120, $('stagewrap').offsetHeight - 160); const h = Math.min(max, Math.max(70, st.h - (e.clientY - st.y))); tl.style.height = h + 'px'; updHead(); });
+    sp.addEventListener('pointermove', (e) => { if (!st) return; const max = Math.max(120, $('stagewrap').offsetHeight - 160); const h = Math.min(max, Math.max(70, st.h - (e.clientY - st.y))); tl.style.height = h + 'px'; if (!st.raf) st.raf = requestAnimationFrame(() => { if (st) st.raf = 0; drawTimeline(); }); });
     sp.addEventListener('pointerup', () => { if (!st) return; st = null; sp.classList.remove('drag'); try { localStorage.setItem('bl0kz.ccTlH', String(tl.offsetHeight)); } catch (e) {} drawTimeline(); });
   })();
 
@@ -408,6 +411,7 @@
   $('speed').onchange = () => { if (S.P) S.P.rate(+$('speed').value); const cv = $('cv'); if (cv) cv.playbackRate = +$('speed').value; };
   $('vol').oninput = () => { if (S.P) S.P.vol(+$('vol').value); const cv = $('cv'); if (cv) cv.volume = +$('vol').value; };
   $('quality').onchange = () => { if (S.P && S.P.tw) try { S.P.tw.setQuality($('quality').value); } catch (e) {} };
+  $('bJump').onclick = () => { S.jump = !S.jump; try { localStorage.setItem('bl0kz.ccJump', S.jump ? '1' : '0'); } catch (e) {} toast(S.jump ? 'Springt von Clip zu Clip' : 'Läuft durch – auch zwischen den Clips (Chat, Buttons, Ereignisse)'); };
   $('chatDl').onclick = () => { if (S.cur && S.tw) twChatLoad(S.tw.id, S.cur.name); };
   // Clip an der aktuellen Stelle (lokal per ffmpeg oder als Twitch-Clip aus dem VOD)
   $('bClip').onclick = () => {
@@ -435,7 +439,7 @@
     const txt = L.join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(L.length + ' Kapitel kopiert (Zeiten ab Videoanfang)')).catch(() => { prompt('Kapitelliste:', txt); });
   };
   document.addEventListener('keydown', (e) => { if (e.target.closest('input,select,textarea')) return; if (e.code === 'Space') { e.preventDefault(); $('bPlay').click(); } else if (e.code === 'ArrowLeft') $('bBack').click(); else if (e.code === 'ArrowRight') $('bFwd').click(); else if (e.key === 'f') $('bFull').click(); else if (e.key === 'c') $('bChat').click(); });
-  addEventListener('resize', updHead);
+  addEventListener('resize', () => { clearTimeout(S.rz); S.rz = setTimeout(drawTimeline, 120); });
 
   // Takt: Zeit, Abspielkopf, Chat
   setInterval(() => {
@@ -443,6 +447,7 @@
     const n = nowMs(); const t = S.P ? S.P.cur() : 0; const d = S.P ? S.P.dur() : 0;
     $('time').textContent = (S.P ? hms(t) + (d ? ' / ' + hms(d) : '') : '–') + ' · ' + clock(n, 1) + ' Uhr';
     if (S.P && !S.P.el && !S.P.tw) $('bPlay').textContent = S.P.paused() ? '▶' : '❚❚';
+    const jb = $('bJump'); const jv = !!(S.src && S.src.kind === 'none' && S.clips.length); jb.classList.toggle('hidden', !jv); jb.classList.toggle('pri', S.jump);
     clipTick();
     if (S.P && !S.P.paused() && (S.v1 - S.v0) < 0.999) { const x = X(n); if (x > 95 || x < 0) { const span = S.v1 - S.v0; const f = (n - S.R0) / (S.R1 - S.R0); S.v0 = Math.max(0, f - span * 0.1); S.v1 = Math.min(1, S.v0 + span); drawTimeline(); } }
     updHead(); renderChat(false);

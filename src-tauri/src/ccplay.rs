@@ -178,3 +178,36 @@ fn serve_file(req: tiny_http::Request, p: PathBuf) {
     let resp = tiny_http::Response::new(tiny_http::StatusCode(if partial { 206 } else { 200 }), headers, f.take(n), Some(n as usize), None);
     let _ = req.respond(resp);
 }
+
+/// Den Player als eigene Webansicht im Hauptfenster zeigen (oben = localhost, damit Twitch das Einbetten erlaubt).
+/// x/y/w/h in logischen Pixeln relativ zum Fensterinhalt. show=false versteckt sie.
+#[tauri::command]
+pub fn cc_view(app: tauri::AppHandle, url: String, x: f64, y: f64, w: f64, h: f64, show: bool) -> Result<(), String> {
+    if let Some(v) = app.get_webview("ccview") {
+        if !show {
+            let _ = v.set_position(tauri::LogicalPosition::new(-20000.0, -20000.0));
+            let _ = v.set_size(tauri::LogicalSize::new(10.0, 10.0));
+            return Ok(());
+        }
+        if !url.is_empty() {
+            let cur = v.url().map(|u| u.to_string()).unwrap_or_default();
+            if cur != url {
+                if let Ok(u) = url.parse() { let _ = v.navigate(u); }
+            }
+        }
+        let _ = v.set_position(tauri::LogicalPosition::new(x, y));
+        let _ = v.set_size(tauri::LogicalSize::new(w.max(10.0), h.max(10.0)));
+        return Ok(());
+    }
+    if !show || url.is_empty() {
+        return Ok(());
+    }
+    if !url.starts_with("http://localhost:") {
+        return Err("Ungültige Adresse".into());
+    }
+    let win = app.get_window("main").ok_or("Hauptfenster nicht gefunden")?;
+    let u: tauri::Url = url.parse().map_err(|e| format!("{e}"))?;
+    let b = tauri::webview::WebviewBuilder::new("ccview", tauri::WebviewUrl::External(u)).disable_drag_drop_handler();
+    win.add_child(b, tauri::LogicalPosition::new(x, y), tauri::LogicalSize::new(w.max(10.0), h.max(10.0))).map_err(|e| e.to_string())?;
+    Ok(())
+}

@@ -2500,6 +2500,7 @@ pub fn run() {
             ffmpeg_path,
             tw_gql,
             ccplay::cc_serve,
+            ccplay::cc_view,
             ffmpeg_get,
             ffmpeg_run,
             local_http,
