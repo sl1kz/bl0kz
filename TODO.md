@@ -161,11 +161,9 @@ Grundprinzip: alles wird mit der echten Uhrzeit gespeichert → Chat, Ereignisse
 - Bearbeitung speichern und später weiter bearbeiten (Projektdatei).
 - Twitch-VODs selbst werden nicht geschnitten (Entscheidung Kevin) – nur Twitch-Clips (werden geladen).
 
-**D. Vertikal, Extras und Vorlagen**
-- Umschalter horizontal / vertikal; vertikal: 9:16-Vorschau mit zwei Ausschnitten (z. B. Kamera oben, Spiel unten), verschieben/Größe ändern, zusammen immer 9:16.
-- Extras in horizontal UND vertikal: Logo als Ebene; Namensfeld/Textfelder mit Hintergrund- und Textfarbe, verschiedenen Schriftarten und Effekten (Kontur, Schatten, Leuchten); in der Timeline von–bis.
-- Untertitel: whisper.cpp (frei, offline, versteht Deutsch; Sprachmodell 75 MB–1,5 GB einmal laden) → eigene Spur, Text und Timing bearbeitbar; eingebrannt mit Schriftart, Farbe, Kontur/Effekten, Position; optional TikTok-Stil.
-- Vorlagen für alles (Ausschnitte, Logo, Namensfeld, Schrift/Effekte, Untertitel-Stil, Exportformat), getrennt für horizontal und vertikal. Ziel: Clips mit einem Klick fertig.
+**D. Vertikal, Extras, Untertitel, Vorlagen – erledigt in Build 69.** Offen daraus:
+- Auf echtem PC testen: whisper-Download (v1.8.0 CPU) und Modell von Hugging Face, Export mit vielen Untertitel-Ebenen (Länge der Befehlszeile), NVENC.
+- Ideen: Untertitel-Erkennung über die Grafikkarte (CUDA-Version von whisper), Animationen für Texte, mehr als zwei Ausschnitte, Vorschaubilder-Leiste.
 
 **Später (evtl. Beta): getrennte Quellen mit „Source Record“**
 - Erst normale Aufnahme bauen und optimieren. Später optional: Plugin „Source Record“ (Exeldro) nimmt z. B. Kamera und Gameplay als eigene Dateien auf, mit eigenem Replay-Puffer pro Quelle; steuerbar über obs-websocket (vendor `source-record`: record_start/stop, replay_buffer_start/stop/save).
