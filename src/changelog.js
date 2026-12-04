@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 77,
+  "title": "Build 77",
+  "date": "04.12.2026",
+  "items": [
+   "Content Creator: der eigene Bereich für den Player aus Build 75 ist zurückgenommen – er machte die ganze App träge (Seiten wurden halb gezeichnet, Fenster ließ sich schlecht verschieben)",
+   "Content Creator: gegen das alte Standbild im pausierten Twitch-VOD wird der Twitch-Player beim Springen jetzt kurz aus- und wieder eingeblendet"
+  ]
+ },
+ {
   "build": 76,
   "title": "Build 76",
   "date": "04.12.2026",

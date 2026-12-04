@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 77 – 04.12.2026
+- Content Creator: der eigene Bereich für den Player aus Build 75 ist zurückgenommen – er machte die ganze App träge (Seiten wurden halb gezeichnet, Fenster ließ sich schlecht verschieben)
+- Content Creator: gegen das alte Standbild im pausierten Twitch-VOD wird der Twitch-Player beim Springen jetzt kurz aus- und wieder eingeblendet
+
 ## Build 76 – 04.12.2026
 - Start: bl0kz startete in Build 75 nicht (nur das Symbol im Infobereich) – behoben
 - Start: der Startbildschirm ist jetzt in der App selbst (kein eigenes Fenster mehr); das Fenster erscheint sofort
