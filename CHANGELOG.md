@@ -3,7 +3,7 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
-## Build 63 – 04.12.2026
+## Build 64 – 04.12.2026
 - Content Creator: Im Kalender sind jetzt nur die Tage mit Streams farbig (auch reine Twitch-VODs); Klick auf einen Tag zeigt die Streams dieses Tages
 - Content Creator: Chat alter Twitch-VODs nachladen („⬇ Chat von Twitch laden“) – mit Abzeichen und Emotes, gespeichert als chat-twitch.jsonl im Stream-Ordner (für reine Twitch-VODs wird ein eigener Ordner angelegt). Die eigene Aufzeichnung wird nie überschrieben; beide Chats ergänzen sich ohne doppelte Nachrichten. Läuft über einen inoffiziellen Twitch-Weg und kann irgendwann aufhören zu funktionieren
 - Content Creator: „✂ Clip“ im Player – aus dem lokalen VOD einen Clip beliebiger Länge schneiden oder aus dem Twitch-VOD einen Twitch-Clip (5–60 Sekunden) erstellen, jeweils bis zur aktuellen Stelle

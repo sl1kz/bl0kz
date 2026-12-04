@@ -1,8 +1,8 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
-  "build": 63,
-  "title": "Build 63",
+  "build": 64,
+  "title": "Build 64",
   "date": "04.12.2026",
   "items": [
    "Content Creator: Im Kalender sind jetzt nur die Tage mit Streams farbig (auch reine Twitch-VODs); Klick auf einen Tag zeigt die Streams dieses Tages",
