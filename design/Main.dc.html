@@ -5856,7 +5856,54 @@ async ccApi(p, q, body) {
       this._ccJobs[id] = { done: true }; this.log('Content', 'In MP4 umgewandelt: ' + out); } catch (e) { this._ccJobs[id] = { done: true, error: e && e.message || String(e) }; } })();
     return { job: id, out: out }; }
   if (p === 'job') return (this._ccJobs || {})[g('id')] || { done: true, error: 'Unbekannt' };
+  if (p === 'twchat') { if (!H) return { error: 'Twitch ist nicht verbunden' }; if (!base) return { error: 'Bitte zuerst einen Content-Ordner festlegen' }; const id = 'c' + Date.now(); this._ccJobs = this._ccJobs || {}; this._ccJobs[id] = { done: false, prog: 0, n: 0 }; this.ccTwChat(g('vod'), g('dir').replace(/[\\/]/g, ''), this._ccJobs[id]); return { job: id }; }
+  if (p === 'twvodclip') {
+    if (!H) return { error: 'Twitch ist nicht verbunden' }; const dur = Math.min(60, Math.max(5, +g('dur') || 30)); const off = Math.max(Math.ceil(dur), Math.round(+g('offset') || 0));
+    try { const r = await H.post('/videos/clips', { editor_id: H.me, broadcaster_id: H.me, vod_id: g('vod'), vod_offset: String(off), duration: String(dur), title: g('title').slice(0, 140) || 'Clip' }); const d = (r.data || [])[0] || {}; this.log('Content', 'Twitch-Clip aus VOD erstellt: ' + (d.id || '?')); return { id: d.id || '', edit: d.edit_url || '' }; }
+    catch (e) { return { error: /401|403/.test(e.message) ? 'Twitch erlaubt das noch nicht – Twitch einmal neu verbinden (Einstellungen › Profile und Accounts)' : 'Twitch: ' + e.message }; } }
+  if (p === 'localclip') {
+    const src = g('p'); const dirName = g('dir').replace(/[\\/]/g, ''); if (src.toLowerCase().indexOf(base.toLowerCase()) !== 0) return { error: 'Ungültige Datei' };
+    const at = Math.max(0, +g('at') || 0); const dur = Math.max(1, +g('dur') || 30); const title = this.ccSan(g('title'), 90) || 'Clip'; const ext = (/\.[^.\\/]+$/.exec(src) || ['.mp4'])[0]; const out = this.ccJ(base, dirName, 'Clips', title + ext);
+    const id = 'l' + Date.now(); this._ccJobs = this._ccJobs || {}; this._ccJobs[id] = { done: false };
+    (async () => { try { await this.ccFf(); await this.ufs.mkdir(this.ccJ(base, dirName, 'Clips')); let o = out; for (let n = 2; n < 50; n++) { const ex = await this.ufs.read(o, true).catch(() => null); if (!ex || !ex.exists) break; o = out.replace(/(\.[^.\\/]+)$/, ' (' + n + ')$1'); }
+      await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-y', '-hide_banner', '-loglevel', 'error', '-ss', String(at), '-i', src, '-t', String(dur), '-map', '0', '-c', 'copy', '-avoid_negative_ts', 'make_zero', o] });
+      const to = +g('to') || Date.now(); const meta = { format: 'bl0kz-clip', version: 1, title: title, by: '', savedAt: new Date(to).toISOString(), from: new Date(to - dur * 1000).toISOString(), to: new Date(to).toISOString(), length: dur, file: o.split(/[\\/]/).pop(), vertical: '', trimmed: true, source: 'vod' };
+      await this.ufs.write(o.replace(/\.[^.\\/]+$/, '') + '.json', JSON.stringify(meta, null, 2), false); this._ccJobs[id] = { done: true, file: o }; this.log('Content', 'Clip aus VOD geschnitten: ' + o); } catch (e) { this._ccJobs[id] = { done: true, error: e && e.message || String(e) }; } })();
+    return { job: id }; }
   return { error: 'Unbekannt: ' + p };
+}
+async ccTwChat(vodId, dirName, job) {
+  const H = this.ccTwH(); const base = this.ccBase(); const inv = (c, a) => window.__TAURI__.core.invoke(c, a);
+  const durS = (d) => { const m = /(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/.exec(String(d || '')); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; };
+  try {
+    const r0 = await H.get('/videos', { id: String(vodId) }); const V = (r0.data || [])[0]; if (!V) throw new Error('VOD nicht gefunden – vielleicht schon abgelaufen');
+    const start = Date.parse(V.created_at); const dur = durS(V.duration);
+    let dir = dirName ? this.ccJ(base, dirName) : '';
+    if (!dir) { dir = this.ccJ(base, this.ccStamp(start) + ' – ' + (this.ccSan(V.title, 70) || 'Stream')); await this.ufs.mkdir(dir);
+      const ex = await this.ufs.read(this.ccJ(dir, 'stream.json'), true).catch(() => null);
+      if (!ex || !ex.exists) await this.ufs.write(this.ccJ(dir, 'stream.json'), JSON.stringify({ format: 'bl0kz-stream', version: 1, title: V.title || '', game: '', start: new Date(start).toISOString(), end: new Date(start + dur * 1000).toISOString(), streamStart: new Date(start).toISOString(), titles: [{ title: V.title || '', at: new Date(start).toISOString() }], games: [], vods: [], clips: 0, twitch: { id: H.me, login: H.login, vodId: String(vodId) }, obs: { recordDir: '' }, startedBy: 'Twitch-VOD nachgeladen' }, null, 2), false); }
+    job.dir = dir.split(/[\\/]/).pop();
+    const has = async (f) => { const x = await this.ufs.read(this.ccJ(dir, f), true).catch(() => null); return !!(x && x.exists); };
+    if (!(await has('emotes.json'))) await this.ccEmoteSets(dir, true); if (!(await has('badges.json'))) await this.ccBadges(dir);
+    const out = this.ccJ(dir, 'chat-twitch.jsonl'); await this.ufs.write(out, '', false);
+    let off = 0; const seen = {}; let buf = []; let n = 0; let guard = 0;
+    while (off <= dur + 5 && guard++ < 200000) {
+      const body = JSON.stringify([{ operationName: 'VideoCommentsByOffsetOrCursor', variables: { videoID: String(vodId), contentOffsetSeconds: off }, extensions: { persistedQuery: { version: 1, sha256Hash: 'b70a3591ff0f4e0313d126c6a1502d79a1c02baebb288227c582044aa76adf6a' } } }]);
+      let R; try { R = JSON.parse(await inv('tw_gql', { body: body })); } catch (e) { throw new Error('Chat-Abruf von Twitch: ' + (e && e.message || e)); }
+      const res = Array.isArray(R) ? R[0] : R; if (res && res.errors && res.errors.length) throw new Error('Twitch: ' + (res.errors[0].message || 'Fehler') + ' (der inoffizielle Weg geht gerade nicht)');
+      const C = res && res.data && res.data.video && res.data.video.comments; if (!C) break;
+      let last = off;
+      (C.edges || []).forEach((ed) => { const nd = ed.node || {}; if (!nd.id || seen[nd.id]) return; seen[nd.id] = 1; const o = +nd.contentOffsetSeconds || 0; if (o > last) last = o; const M = nd.message || {}; const frs = M.fragments || []; const text = frs.map((f) => f.text || '').join(''); const fr = frs.filter((f) => f.emote && f.emote.emoteID).map((f) => ({ ty: 'emote', x: f.text, e: f.emote.emoteID })); const cm = nd.commenter || {};
+        const L = { t: start + o * 1000, k: 'msg', id: nd.id, u: cm.login || '', n: cm.displayName || cm.login || '?', c: M.userColor || '', b: (M.userBadges || []).filter((b) => b.setID).map((b) => [b.setID, b.version]), m: text, src: 'twitch' }; if (fr.length) L.fr = fr; buf.push(JSON.stringify(L)); n++;
+        fr.forEach((f) => this.ccEmSeen('tw_' + f.e, 'https://static-cdn.jtvnw.net/emoticons/v2/' + f.e + '/static/dark/2.0', 'png')); });
+      job.n = n; job.prog = dur ? Math.min(0.99, off / dur) : 0;
+      if (buf.length >= 1500) { const t = buf.join('\n') + '\n'; buf = []; await this.ufs.write(out, t, true); }
+      if (!C.pageInfo || !C.pageInfo.hasNextPage) break;
+      off = last > off ? last : off + 1; await new Promise((ok) => setTimeout(ok, 60));
+    }
+    if (buf.length) await this.ufs.write(out, buf.join('\n') + '\n', true);
+    job.done = true; job.prog = 1; this.log('Content', 'Chat von Twitch-VOD ' + vodId + ' geladen: ' + n + ' Nachrichten → ' + out);
+  } catch (e) { job.done = true; job.error = e && e.message || String(e); this.log('Content', 'Chat-Download: ' + job.error); }
 }
 ccTimer(on) { clearInterval(this._ccT); this._ccT = null; if (on) this._ccT = setInterval(() => this.ccFlush(), 2000); }
 ccResume() { const L = this.ccL(); if (L && L.dir && !L.end && this.ccReady()) { this.ccTimer(true); this.ccEv('sys', { m: 'bl0kz neu gestartet – Aufzeichnung läuft weiter' }); if (this.state.tg.ccEmotes) this.ccEmoteSets(L.dir, true); this.log('Content', 'Stream-Aufzeichnung läuft weiter → ' + L.dir); }

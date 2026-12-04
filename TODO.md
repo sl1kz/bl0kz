@@ -153,7 +153,6 @@ Grundprinzip: alles wird mit der echten Uhrzeit gespeichert → Chat, Ereignisse
 - Leistungs-Spur (CPU, verlorene Frames) in der Timeline aus den bl0kz-Leistungsdaten.
 - Speicherplatz-Anzeige, VODs nach X Tagen löschen, Archivieren; Hinweis, wann das Twitch-VOD abläuft.
 - Chat als JSON (TwitchDownloader-Format) oder als Video exportieren.
-- Entscheidung Kevin: Chat alter Twitch-VODs (ohne Aufzeichnung) nachladen geht nur inoffiziell (wie TwitchDownloader, kann jederzeit kaputtgehen) – bauen oder nicht?
 - „Zum VOD“ auch bei ausgelösten Buttons/Commands und in der Leistungs-Statistik.
 - Aufzeichnung automatisch erweiterbar: alles, was neu in bl0kz dazukommt (z. B. Sound-Buttons/Soundboards), soll ohne Extra-Arbeit in chat.jsonl und in der Timeline landen (eine zentrale Melde-Funktion für neue Funktionen).
 

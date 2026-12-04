@@ -39,6 +39,7 @@
     .btn{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:9px;border:1px solid var(--line2);background:#1c1640;font-weight:700}
     .btn:hover{border-color:#6a5aa8}
     .btn.pri{background:var(--hl);border-color:var(--hl);color:#fff}
+    .btn:disabled{opacity:.35;cursor:not-allowed}
     .ib{width:34px;height:34px;padding:0;justify-content:center}
     .stage{flex:1;min-height:0;display:flex;background:#000}
     .vid{flex:1;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;background:#000}
@@ -107,10 +108,10 @@
     .cal .ch button:disabled{opacity:.3;cursor:not-allowed}
     .cal .wd,.cal .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
     .cal .wd span{text-align:center;font-size:10px;color:var(--dim);padding:2px 0}
-    .cal .wk{border-radius:8px;padding:1px 0;margin:1px 0;cursor:pointer;background:rgba(255,0,130,var(--a,0))}
-    .cal .wk:hover{outline:1px solid #6a5aa8}
-    .cal .wk.on{outline:2px solid var(--hl)}
-    .cal .d{position:relative;text-align:center;font-size:11.5px;padding:4px 0;border-radius:6px;color:#c9c4ef}
+    .cal .wk{margin:1px 0}
+    .cal .d{position:relative;text-align:center;font-size:11.5px;padding:4px 0;border-radius:6px;color:#c9c4ef;cursor:pointer;background:rgba(255,0,130,var(--a,0))}
+    .cal .d:hover{outline:1px solid #6a5aa8}
+    .cal .d.on{outline:2px solid var(--hl)}
     .cal .d.out{color:#4a4478}
     .cal .d.has{font-weight:800;color:#fff}
     .cal .d.has::after{content:"";position:absolute;left:50%;bottom:1px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff}
@@ -128,6 +129,9 @@
     .zoom .win i{position:absolute;top:-1px;bottom:-1px;width:9px;background:#6a5aa8;cursor:ew-resize}
     .zoom .win i.l{left:-1px;border-radius:7px 0 0 7px}
     .zoom .win i.r{right:-1px;border-radius:0 7px 7px 0}
+    .pop{position:fixed;right:20px;bottom:120px;z-index:8;width:340px;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:14px;background:#1a1438;border:1px solid var(--line2);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+    .pop label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);font-weight:700}
+    .in{padding:8px 10px;border-radius:9px;border:1px solid var(--line2);background:#0e0a22;color:#fff;font:inherit}
     .clipov{position:absolute;inset:0;width:100%;height:100%;background:#000}
   </style>
 </head>
@@ -154,7 +158,7 @@
         <div class="stage" id="stage">
           <div class="vid" id="vid"><div class="msg"><b>Wähle links einen Stream</b>Hier läuft dein VOD – lokal oder von Twitch – mit deinem aufgezeichneten Chat daneben.</div></div>
           <div class="chat" id="chat">
-            <header><span>Chat</span><button class="btn ib" id="chatClose" title="Chat einklappen" aria-label="Chat einklappen" style="width:26px;height:26px">›</button></header>
+            <header><span id="chatHead">Chat</span><button class="btn hidden" id="chatDl" title="Chat dieses VODs von Twitch nachladen (ergänzt die eigene Aufzeichnung, überschreibt nichts)" style="padding:3px 8px;font-size:11px;text-transform:none;letter-spacing:0">⬇ Twitch-Chat</button><button class="btn ib" id="chatClose" title="Chat einklappen" aria-label="Chat einklappen" style="width:26px;height:26px">›</button></header>
             <div class="cl" id="cl"></div>
           </div>
         </div>
@@ -168,6 +172,7 @@
           <span class="sp"></span>
           <span aria-hidden="true">🔊</span><input type="range" id="vol" min="0" max="1" step="0.05" value="1" aria-label="Lautstärke" />
           <select class="btn hidden" id="quality" aria-label="Qualität"></select>
+          <button class="btn" id="bClip" title="Clip an dieser Stelle erstellen">✂ Clip</button>
           <button class="btn" id="bHi" title="Zur nächsten Stelle mit viel Aktivität springen">✨ Highlight</button>
           <button class="btn ib" id="bChat" title="Chat ein-/ausklappen" aria-label="Chat ein- oder ausklappen">💬</button>
           <button class="btn ib" id="bFull" title="Vollbild" aria-label="Vollbild">⛶</button>
@@ -180,6 +185,13 @@
       </div>
       <div class="clips hidden" id="clips"></div>
     </section>
+  </div>
+  <div class="pop hidden" id="clipPop" role="dialog" aria-label="Clip erstellen">
+    <b style="font-size:14px">Clip erstellen</b>
+    <small id="cpInfo" style="color:#a49fcf;line-height:1.4"></small>
+    <label>Titel<input id="cpTitle" class="in" maxlength="140" placeholder="z. B. Kevin baut einen Unfall"></label>
+    <label>Länge (Sekunden)<input id="cpDur" class="in" type="number" min="5" max="600" value="30"></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="cpLocal">💾 Lokaler Clip</button><button class="btn" id="cpTw" style="border-color:#9146ff">🟣 Twitch-Clip</button><span style="flex:1"></span><button class="btn" id="cpX">Abbrechen</button></div>
   </div>
   <div class="tip" id="tip"></div>
   <div class="toast" id="toast"></div>

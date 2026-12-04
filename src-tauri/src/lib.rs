@@ -658,6 +658,33 @@ async fn ffmpeg_run(app: tauri::AppHandle, tool: String, args: Vec<String>) -> R
     .map_err(|e| e.to_string())?
 }
 
+/// Twitch-GQL (inoffiziell, wie TwitchDownloader) – nur für das Nachladen von VOD-Chats
+#[tauri::command]
+async fn tw_gql(body: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
+        let client = reqwest::blocking::Client::builder()
+            .user_agent("Mozilla/5.0")
+            .timeout(Duration::from_secs(30))
+            .build()
+            .map_err(|e| e.to_string())?;
+        let r = client
+            .post("https://gql.twitch.tv/gql")
+            .header("Client-ID", "kimne78kx3ncx6brgo4mv6wki5h1ko")
+            .header("Content-Type", "text/plain;charset=UTF-8")
+            .body(body)
+            .send()
+            .map_err(|e| format!("Twitch nicht erreichbar: {e}"))?;
+        let st = r.status();
+        let txt = r.text().map_err(|e| e.to_string())?;
+        if !st.is_success() {
+            return Err(format!("Twitch antwortet mit HTTP {st}"));
+        }
+        Ok(txt)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// Installer von GitHub laden. Fortschritt kommt als Ereignis „update-progress“.
 #[tauri::command]
 fn update_download(app: tauri::AppHandle, url: String) -> Result<(), String> {
@@ -2471,6 +2498,7 @@ pub fn run() {
             ext_file_write,
             import_file_write,
             ffmpeg_path,
+            tw_gql,
             ccplay::cc_serve,
             ffmpeg_get,
             ffmpeg_run,

@@ -46,7 +46,7 @@
   const S = { v0: 0, v1: 1, streams: [], cur: null, items: [], del: {}, em: {}, bd: {}, vods: [], tw: null, clips: [], twClips: null, src: null, P: null, tab: 'vod', R0: 0, R1: 1, shown: -1, hi: [], follow: true };
 
   // ---------------------------------------------------------------- Streams laden
-  async function boot() {
+  async function boot(again) {
     const info = await api('info');
     if (info && !info.error) INFO = Object.assign(INFO, info);
     const out = [];
@@ -70,7 +70,8 @@
     const want = Q.get('dir'); const t = Number(Q.get('t')) || 0;
     let pick = want ? out.find((x) => x.name === want) : null;
     if (!pick && t) pick = out.find((x) => t >= x.start - 60000 && t <= (x.end || Date.now()) + 60000);
-    S.range = null; if (pick && pick.start < Date.now() - 7 * 864e5) { const d = new Date(pick.start); S.calY = d.getFullYear(); S.calM = d.getMonth(); S.range = weekOf(pick.start); }
+    S.range = null; if (pick && pick.start < Date.now() - 7 * 864e5) { const d = new Date(pick.start); S.calY = d.getFullYear(); S.calM = d.getMonth(); const a = new Date(pick.start); a.setHours(0, 0, 0, 0); const e = new Date(a); e.setDate(e.getDate() + 1); S.range = [a.getTime(), e.getTime()]; }
+    if (again) return;
     renderCal(); renderList();
     if (!pick) pick = listed()[0];
     if (pick) select(pick, t || 0, Q.get('src') || '');
@@ -89,22 +90,21 @@
     for (let w = 0; w < 6; w++) {
       const wa = d.getTime(); const we = new Date(d); we.setDate(we.getDate() + 7); const n = cnt(wa, we.getTime());
       if (w > 3 && d.getMonth() !== m) break;
-      const on = S.range && S.range[0] === wa;
-      html += '<div class="wk' + (on ? ' on' : '') + '" data-a="' + wa + '" style="--a:' + (n ? Math.min(0.6, 0.14 + n * 0.12) : 0) + '" title="' + (n ? n + ' Stream' + (n === 1 ? '' : 's') + ' in dieser Woche' : 'Keine Streams') + '">';
-      for (let i = 0; i < 7; i++) { const da = d.getTime(); const de = new Date(d); de.setDate(de.getDate() + 1); const has = cnt(da, de.getTime()); html += '<span class="d' + (d.getMonth() !== m ? ' out' : '') + (has ? ' has' : '') + (da === today.getTime() ? ' today' : '') + '">' + d.getDate() + '</span>'; d.setDate(d.getDate() + 1); }
+      void n; html += '<div class="wk">';
+      for (let i = 0; i < 7; i++) { const da = d.getTime(); const de = new Date(d); de.setDate(de.getDate() + 1); const has = cnt(da, de.getTime()); const on = S.range && S.range[0] === da; html += '<span class="d' + (d.getMonth() !== m ? ' out' : '') + (has ? ' has' : '') + (on ? ' on' : '') + (da === today.getTime() ? ' today' : '') + '" data-a="' + da + '" style="--a:' + (has ? Math.min(0.75, 0.3 + has * 0.15) : 0) + '" title="' + (has ? has + ' Stream' + (has === 1 ? '' : 's') : 'Kein Stream') + '">' + d.getDate() + '</span>'; d.setDate(d.getDate() + 1); }
       html += '</div>';
     }
     $('cal').innerHTML = html;
     const mv = (dm) => { let yy = S.calY, mm = S.calM + dm; while (mm < 0) { mm += 12; yy--; } while (mm > 11) { mm -= 12; yy++; } if (yy < minY) { yy = minY; mm = 0; } if (yy > now.getFullYear() || (yy === now.getFullYear() && mm > now.getMonth())) { yy = now.getFullYear(); mm = now.getMonth(); } S.calY = yy; S.calM = mm; renderCal(); };
     $('cY0').onclick = () => mv(-12); $('cY1').onclick = () => mv(12); $('cM0').onclick = () => mv(-1); $('cM1').onclick = () => mv(1);
-    $('cal').querySelectorAll('.wk').forEach((el) => { el.onclick = () => { const a = +el.dataset.a; S.range = [a, a + 7 * 864e5]; renderCal(); renderList(); }; });
+    $('cal').querySelectorAll('.d').forEach((el) => { el.onclick = () => { const a = +el.dataset.a; const e = new Date(a); e.setDate(e.getDate() + 1); S.range = [a, e.getTime()]; renderCal(); renderList(); }; });
   }
   $('btnLast7').onclick = () => { S.range = null; const n = new Date(); S.calY = n.getFullYear(); S.calM = n.getMonth(); renderCal(); renderList(); };
   function renderList() {
     const L = $('list'); const items = listed();
-    if (S.range) { const a = new Date(S.range[0]), b = new Date(S.range[1] - 864e5); $('listHead').textContent = 'Woche ' + a.getDate() + '.' + (a.getMonth() + 1) + '. – ' + b.getDate() + '.' + (b.getMonth() + 1) + '.'; } else $('listHead').textContent = 'Letzte 7 Tage';
+    if (S.range) { const a = new Date(S.range[0]); $('listHead').textContent = a.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }); } else $('listHead').textContent = 'Letzte 7 Tage';
     $('btnLast7').style.display = S.range ? '' : 'none';
-    if (!items.length) { L.innerHTML = '<div class="empty">' + (S.streams.length ? 'In diesem Zeitraum gab es keine Streams. Im Kalender sind Wochen mit Streams farbig – klick eine an.' : 'Noch keine Streams. Sobald du live gehst, erscheinen sie hier.') + '</div>'; return; }
+    if (!items.length) { L.innerHTML = '<div class="empty">' + (S.streams.length ? 'An diesem Tag gab es keinen Stream. Im Kalender sind Tage mit Streams farbig – klick einen an.' : 'Noch keine Streams. Sobald du live gehst, erscheinen sie hier.') + '</div>'; return; }
     L.innerHTML = items.map((s) => { const i = S.streams.indexOf(s); const m = s.meta || {}; const live = s.kind === 'local' && !s.end; const dur = s.end ? hms((s.end - s.start) / 1000) : 'läuft'; const tw = s.twVod || (m.twitch && m.twitch.vodId); return '<button class="st' + (S.cur === s ? ' on' : '') + '" data-i="' + i + '"><span class="ic">' + (s.kind === 'tw' && s.twVod.thumb ? '<img src="' + esc(s.twVod.thumb) + '" alt="">' : live ? '🔴' : s.kind === 'tw' ? '🟣' : '🎬') + '</span><span style="min-width:0"><b>' + esc(m.title || s.name.slice(19) || 'Stream') + '</b><small>' + esc(dayStr(s.start)) + ' · ' + clock(s.start) + ' · ' + dur + '</small><small>' + (live ? '<span class="tag live">LIVE</span>' : '') + (m.game ? '<span class="tag">' + esc(m.game) + '</span>' : '') + ((m.clips || 0) ? '<span class="tag">' + m.clips + ' Clips</span>' : '') + ((m.vods || []).length ? '<span class="tag">💾 VOD</span>' : '') + (tw ? '<span class="tag">🟣 Twitch</span>' : '') + (s.kind === 'tw' ? '<span class="tag">nicht aufgezeichnet</span>' : '') + '</small></span></button>'; }).join('');
     L.querySelectorAll('.st').forEach((b) => { b.onclick = () => select(S.streams[+b.dataset.i]); });
   }
@@ -119,15 +119,19 @@
       const v = s.twVod; S.items = []; S.del = {}; S.em = {}; S.bd = {}; S.shown = -1; S.vods = []; S.clips = []; S.twClips = null;
       S.tw = { kind: 'twitch', id: v.id, t0: v.start, dur: v.dur || 0, url: v.url || '' };
       calcRange(); buildChips(); drawTimeline(); updSrcSeg();
-      $('cl').innerHTML = '<div class="sys" style="margin-top:20px;line-height:1.5">Für dieses VOD hat bl0kz keinen Chat aufgezeichnet – es lief vor der Aufzeichnung oder bl0kz war aus.</div>';
+      $('cl').innerHTML = '<div class="sys" style="margin-top:20px;line-height:1.6">Für dieses VOD hat bl0kz keinen Chat aufgezeichnet.<br><button class="btn pri" id="twChatDl" style="margin:10px auto 0">⬇ Chat von Twitch laden</button><br>Er wird mit Abzeichen und Emotes in einem eigenen Stream-Ordner gespeichert.</div>'; $('twChatDl').onclick = () => twChatLoad(v.id, '');
       if (S.tab === 'clips') renderClips(); else play(S.tw, at ? (at - S.tw.t0) / 1000 : 0);
       return;
     }
-    const [chatTxt, em, bd, vodLs, clipLs] = await Promise.all([ftext(J(s.dir, 'chat.jsonl')), fjson(J(s.dir, 'emotes.json')), fjson(J(s.dir, 'badges.json')), ls(J(s.dir, 'VOD')), ls(J(s.dir, 'Clips'))]);
+    const [chatTxt, chatTw, em, bd, vodLs, clipLs] = await Promise.all([ftext(J(s.dir, 'chat.jsonl')), ftext(J(s.dir, 'chat-twitch.jsonl')), fjson(J(s.dir, 'emotes.json')), fjson(J(s.dir, 'badges.json')), ls(J(s.dir, 'VOD')), ls(J(s.dir, 'Clips'))]);
     if (S.cur !== s) return;
     // Chat + Ereignisse
     const items = []; const del = {};
     String(chatTxt || '').split('\n').forEach((ln) => { if (!ln.trim()) return; try { const o = JSON.parse(ln); if (!o || !o.t) return; if (o.k === 'del') { if (o.id) del[o.id] = o.t; return; } if (o.k === 'ban') { (del['@' + String(o.u || '').toLowerCase()] = del['@' + String(o.u || '').toLowerCase()] || []).push(o.t); } items.push(o); } catch (e) {} });
+    // Chat von Twitch (nachgeladen) ergänzt die eigene Aufzeichnung – eigene Nachrichten haben Vorrang
+    const own = {}; items.forEach((o) => { if (o.id) own[o.id] = 1; }); let twN = 0;
+    String(chatTw || '').split('\n').forEach((ln) => { if (!ln.trim()) return; try { const o = JSON.parse(ln); if (!o || !o.t || (o.id && own[o.id])) return; items.push(o); twN++; } catch (e) {} });
+    S.hasOwnChat = items.length > twN; S.twChatN = twN; S.hasTwChat = !!String(chatTw || '').trim();
     items.sort((a, b) => a.t - b.t);
     S.items = items; S.del = del; S.em = (em && em.emotes) || {}; S.bd = (bd && bd.badges) || {}; S.shown = -1;
     // lokale VODs
@@ -190,7 +194,17 @@
     order.forEach((x) => { if (pick.length < 15 && pick.every((p) => Math.abs(p - x[1]) > 4)) pick.push(x[1]); });
     S.hi = pick.map((i) => S.R0 + i * BIN).sort((x, y) => x - y); S.bins = sc;
   }
+  async function twChatLoad(vodId, dirName) {
+    const r = await api('twchat', { vod: vodId, dir: dirName || '' }); if (r && r.error) { toast(r.error); return; }
+    $('chatDl').disabled = true; const cl = $('cl'); const cur = S.cur;
+    const show = (t) => { if (S.cur === cur) { const el = $('dlInfo') || (() => { cl.insertAdjacentHTML('beforeend', '<div class="ev" id="dlInfo" style="--c:#9146ff"></div>'); return $('dlInfo'); })(); el.textContent = t; cl.scrollTop = cl.scrollHeight; } };
+    show('Chat wird von Twitch geladen …');
+    for (let i = 0; i < 20000; i++) { await new Promise((ok) => setTimeout(ok, 1500)); const j = await api('job', { id: r.job }); if (j.error) { show('Ging nicht: ' + j.error); toast('Chat-Download ging nicht'); $('chatDl').disabled = false; return; } show('Chat wird geladen … ' + Math.round((j.prog || 0) * 100) + ' % · ' + (j.n || 0) + ' Nachrichten'); if (j.done) { toast((j.n || 0) + ' Nachrichten geladen'); await reload(j.dir); return; } }
+  }
+  async function reload(dirName) { S.streams = []; await boot(true); const s = S.streams.find((x) => x.name === dirName); if (s) { const a = new Date(s.start); a.setHours(0, 0, 0, 0); const e = new Date(a); e.setDate(e.getDate() + 1); S.range = s.start < Date.now() - 7 * 864e5 ? [a.getTime(), e.getTime()] : null; S.calY = a.getFullYear(); S.calM = a.getMonth(); renderCal(); renderList(); select(s); } }
   function updSrcSeg() {
+    const dl = $('chatDl'); dl.classList.toggle('hidden', !(S.cur && S.cur.kind === 'local' && S.tw && S.tw.id && !S.hasTwChat)); dl.disabled = false;
+    $('chatHead').textContent = S.hasTwChat ? (S.hasOwnChat ? 'Chat · bl0kz + Twitch' : 'Chat · von Twitch') : 'Chat';
     const seg = $('srcSeg'); const [bl, bt] = seg.querySelectorAll('button');
     bl.disabled = !S.vods.length; bt.disabled = !S.tw;
     bl.title = S.vods.length ? 'Lokale Aufnahme' : 'Keine lokale Aufnahme in diesem Stream'; bt.title = S.tw ? 'Twitch-VOD' + (S.tw.expires ? ' (läuft ab: ' + S.tw.expires + ')' : '') : 'Kein Twitch-VOD gefunden';
@@ -394,6 +408,18 @@
   $('speed').onchange = () => { if (S.P) S.P.rate(+$('speed').value); const cv = $('cv'); if (cv) cv.playbackRate = +$('speed').value; };
   $('vol').oninput = () => { if (S.P) S.P.vol(+$('vol').value); const cv = $('cv'); if (cv) cv.volume = +$('vol').value; };
   $('quality').onchange = () => { if (S.P && S.P.tw) try { S.P.tw.setQuality($('quality').value); } catch (e) {} };
+  $('chatDl').onclick = () => { if (S.cur && S.tw) twChatLoad(S.tw.id, S.cur.name); };
+  // Clip an der aktuellen Stelle (lokal per ffmpeg oder als Twitch-Clip aus dem VOD)
+  $('bClip').onclick = () => {
+    if (!S.cur || !S.P || !S.src) { toast('Erst einen Stream abspielen'); return; }
+    const k = S.src.kind; const p = $('clipPop'); p.classList.toggle('hidden'); if (p.classList.contains('hidden')) return;
+    $('cpLocal').disabled = k !== 'local'; $('cpTw').disabled = k !== 'twitch';
+    $('cpInfo').textContent = 'Endet an der aktuellen Stelle (' + clock(nowMs(), 1) + ' Uhr). ' + (k === 'local' ? 'Lokal: wird aus deiner Aufnahme geschnitten, Länge frei.' : k === 'twitch' ? 'Twitch: 5–60 Sekunden, landet als Clip auf deinem Kanal.' : 'Clips gehen nur aus einem VOD (lokal oder Twitch).');
+    $('cpTitle').focus();
+  };
+  $('cpX').onclick = () => $('clipPop').classList.add('hidden');
+  $('cpLocal').onclick = async () => { const dur = Math.max(1, +$('cpDur').value || 30); const t = S.P.cur(); const at = Math.max(0, t - dur); const r = await api('localclip', { p: S.src.file, dir: S.cur.name, at: at, dur: Math.min(dur, t), title: $('cpTitle').value, to: Math.round(nowMs()) }); if (r && r.error) { toast(r.error); return; } $('clipPop').classList.add('hidden'); toast('Clip wird geschnitten …'); for (let i = 0; i < 300; i++) { await new Promise((ok) => setTimeout(ok, 1000)); const j = await api('job', { id: r.job }); if (j.done) { toast(j.error ? 'Ging nicht: ' + j.error : 'Clip gespeichert'); if (!j.error) { const ms = nowMs(); await select(S.cur, ms); } return; } } };
+  $('cpTw').onclick = async () => { const dur = Math.min(60, Math.max(5, +$('cpDur').value || 30)); const off = Math.round(S.P.cur()); if (off < dur) { toast('So früh im VOD geht nur ein kürzerer Clip'); return; } const r = await api('twvodclip', { vod: S.tw.id, offset: off, dur: dur, title: $('cpTitle').value || 'Clip' }); if (r && r.error) { toast(r.error); return; } $('clipPop').classList.add('hidden'); toast('Twitch-Clip erstellt – Twitch braucht kurz zum Verarbeiten'); S.twClips = null; };
   $('bHi').onclick = () => { if (!S.hi.length) { toast('Keine Highlights gefunden'); return; } const n = nowMs(); const nx = S.hi.find((t) => t > n + 15000) || S.hi[0]; seekTo(nx - 10000, true); toast('Highlight ' + (S.hi.indexOf(nx) + 1) + ' von ' + S.hi.length + ' · ' + clock(nx)); };
   const chatToggle = (on) => { $('chat').classList.toggle('off', !on); try { localStorage.setItem('bl0kz.ccChat', on ? '1' : '0'); } catch (e) {} if (on) renderChat(true); setTimeout(updHead, 50); };
   $('bChat').onclick = () => chatToggle($('chat').classList.contains('off'));
