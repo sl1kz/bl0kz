@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 66 – 04.12.2026
+- Content Creator: Fehler behoben, durch den der Player auf „Player lädt …“ hängen blieb und bl0kz nicht mehr reagierte. Klappt die eigene Player-Ansicht nicht, schaltet bl0kz automatisch auf den eingebetteten Player um (Twitch-VODs dann über „Popout“)
+
 ## Build 65 – 04.12.2026
 - Content Creator: Twitch-VODs laufen jetzt auch direkt auf der Seite (nicht nur im Popout) – der Player ist dafür eine eigene Ansicht im Fenster
 - Content Creator: Beim Hochziehen des Trenners wachsen die Spuren der Timeline mit (Chat, Video, Ereignisse, Clips)

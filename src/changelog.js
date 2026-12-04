@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 66,
+  "title": "Build 66",
+  "date": "04.12.2026",
+  "items": [
+   "Content Creator: Fehler behoben, durch den der Player auf „Player lädt …“ hängen blieb und bl0kz nicht mehr reagierte. Klappt die eigene Player-Ansicht nicht, schaltet bl0kz automatisch auf den eingebetteten Player um (Twitch-VODs dann über „Popout“)"
+  ]
+ },
+ {
   "build": 65,
   "title": "Build 65",
   "date": "04.12.2026",

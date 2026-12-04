@@ -181,8 +181,9 @@ fn serve_file(req: tiny_http::Request, p: PathBuf) {
 
 /// Den Player als eigene Webansicht im Hauptfenster zeigen (oben = localhost, damit Twitch das Einbetten erlaubt).
 /// x/y/w/h in logischen Pixeln relativ zum Fensterinhalt. show=false versteckt sie.
+/// Muss async sein: unter Windows hängt das Anlegen einer Webansicht in einem synchronen Befehl fest.
 #[tauri::command]
-pub fn cc_view(app: tauri::AppHandle, url: String, x: f64, y: f64, w: f64, h: f64, show: bool) -> Result<(), String> {
+pub async fn cc_view(app: tauri::AppHandle, url: String, x: f64, y: f64, w: f64, h: f64, show: bool) -> Result<(), String> {
     if let Some(v) = app.get_webview("ccview") {
         if !show {
             let _ = v.set_position(tauri::LogicalPosition::new(-20000.0, -20000.0));
