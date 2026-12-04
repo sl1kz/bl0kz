@@ -649,13 +649,12 @@
 
     comp.obsDirRescan = () => { const pm = get(LSK.main); if (pm) obsRead(pm, 'main', true); };
     return {
-      boot() {
+      async boot() {
         if (roots.length) showRoots();
+        if (comp._safe) return;
         const pm = get(LSK.main), pc = get(LSK.cfg);
-        setTimeout(async () => {
-          if (pm && await invoke('fs_exists', { path: pm })) await obsRead(pm, 'main', true);
-          if (pc && await invoke('fs_exists', { path: pc })) await obsRead(pc, 'cfg', true);
-        }, 1500);
+        try { if (pm && await invoke('fs_exists', { path: pm })) await obsRead(pm, 'main', true); } catch (e) {}
+        try { if (pc && await invoke('fs_exists', { path: pc })) await obsRead(pc, 'cfg', true); } catch (e) {}
       },
     };
   }
@@ -683,11 +682,13 @@
     // Ordner von bl0kz (normalerweise neben bl0kz.exe: Daten, Backups, Exporte)
     try { if (invoke) window.BL0KZ_PATHS = await invoke('app_paths'); } catch (e) { console.error('[bl0kz] Ordner', e); }
 
+    let safe = false; try { safe = localStorage.getItem('bl0kz.safe') === '1'; localStorage.removeItem('bl0kz.safe'); } catch (e) {}
     splash('Oberfläche wird aufgebaut …', 40);
     let comp;
     try { comp = new window.Component(Object.assign({}, window.BL0KZ_PROPS || {})); }
     catch (e) { showError('Start fehlgeschlagen: ' + (e && e.stack || e)); throw e; }
 
+    if (safe) comp._safe = true; // abgesicherter Modus: kein OBS-Ordner, keine OBS-Verbindung, kein Twitch
     const tgDef = Object.assign({}, comp.state.tg || {});
     if (saved && saved.state) {
       KEEP.forEach((k) => { if (k in saved.state) comp.state[k] = saved.state[k]; });
@@ -755,6 +756,14 @@
     try { if (comp.ccResume) comp.ccResume(); } catch (e) {}
     // Von Windows beim Anmelden gestartet: gleich klein machen (bzw. in den Infobereich, wenn so eingestellt)
     splash('Verbindungen werden gestartet …', 85);
+    const waitFor = async (ok, ms) => { const t = Date.now(); while (!ok() && Date.now() - t < ms) await new Promise((r) => setTimeout(r, 150)); };
+    splash(safe ? 'Abgesicherter Modus …' : 'OBS-Ordner und OBS-Logs werden eingelesen …', 55);
+    await new Promise((r) => setTimeout(r, 30)); try { await nat.boot(); } catch (e) {}
+    if (!safe) {
+      const autoObs = () => ((comp.state.tg || {}).obsAuto === false ? [] : (comp.state.obsConns || []).filter((o) => o.auto));
+      if (autoObs().length) { splash('Verbindung zu OBS …', 70); await waitFor(() => autoObs().every((o) => { const L = (comp.state.obsLive || {})[o.id] || {}; return L.status && L.status !== 'connecting'; }), 10000); }
+      const pid = comp.state.activePid; if (pid && (comp.tw || {})[pid]) { splash('Twitch wird verbunden …', 80); await waitFor(() => comp._twDone, 15000); }
+    }
     // Player („Content Creator“) immer einmal unsichtbar vorladen – egal auf welcher Seite bl0kz startet.
     // Danach läuft alles flüssig und das Fenster lässt sich normal verschieben.
     if (invoke && comp.ccBase && comp.ccBase() && comp.ccOpen) {
@@ -770,6 +779,7 @@
     splash('Fertig', 100);
     await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 150)));
     bootDone();
+    if (safe) { try { comp.log('System', 'Abgesicherter Modus: OBS-Ordner, OBS-Verbindung (WebSocket) und Twitch wurden nicht gestartet'); const bar = document.createElement('div'); bar.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2147482500;display:flex;align-items:center;gap:12px;padding:9px 12px 9px 16px;border-radius:12px;background:#2a0d22;border:1px solid #ff0082;color:#ffd6e8;font:600 12.5px Inter,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.5)'; bar.innerHTML = '<span>🛟 Abgesicherter Modus – OBS-Ordner, OBS-Verbindung und Twitch sind aus.</span><button style="font:700 12px Inter,sans-serif;color:#fff;background:#ff0082;border:0;border-radius:8px;padding:6px 12px;cursor:pointer">Normal neu starten</button>'; bar.querySelector('button').onclick = () => { if (comp.saveNow) comp.saveNow().finally(() => invoke && invoke('app_restart')); else if (invoke) invoke('app_restart'); }; document.body.appendChild(bar); } catch (e) {} }
     // Diagnose: Startzeiten, Fenster-Verschieben und blockierte Momente ins Event Log (Bereich „System“)
     try {
       comp.log('System', 'Start fertig nach ' + (Math.round(performance.now() - bootT0) / 1000).toFixed(1) + ' s', bootSteps.map((x) => (x[0] / 1000).toFixed(1) + ' s · ' + x[1]).join('\n'));
@@ -844,7 +854,6 @@
         if (soft) comp.log && comp.log('System', 'bl0kz läuft ohne Grafikbeschleunigung (' + (r || 'kein WebGL') + ') – die Oberfläche kann dadurch langsam sein. Häufige Ursachen: Fernsteuerung per Remote Desktop, sehr alter Grafiktreiber oder Grafikkarte in Windows für bl0kz auf „Energiesparen“ gestellt.');
       }, 3000);
     } catch (e) {}
-    nat.boot();
     // automatisches Backup (je nach Einstellung bei jedem Start, täglich oder wöchentlich)
     // automatisches Backup erst, wenn bl0kz eine Weile ruhig läuft
     if (invoke && window.BL0KZ_PATHS) setTimeout(() => { const go = () => { comp.backupAuto && comp.backupAuto().catch(() => {}); }; if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 20000 }); else go(); }, 30000);

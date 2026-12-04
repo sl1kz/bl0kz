@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 81 – 04.12.2026
+- Start: der Startbildschirm wartet jetzt auf alles – OBS-Ordner und OBS-Logs einlesen (das hat bisher nach dem Start die Oberfläche für mehrere Sekunden blockiert), Verbindung zu OBS (höchstens 10 s), Twitch (höchstens 15 s) und den Player; erst dann erscheint die App
+- Start: dauert der Start länger als 60 Sekunden, erscheint „Im abgesicherten Modus starten“ – bl0kz startet dann einmal ohne OBS-Ordner, ohne OBS-Verbindung (WebSocket) und ohne Twitch; unten erscheint ein Hinweis mit „Normal neu starten“
+
 ## Build 80 – 04.12.2026
 - Leistung: das automatische Backup beim Start hat alle Daten (Decks mit Bildern usw.) zweimal komplett umgewandelt und bl0kz dabei mehrere Sekunden eingefroren – jetzt wird das einmal hinter dem Startbildschirm vorbereitet und wiederverwendet; das Backup läuft außerdem erst, wenn bl0kz eine Weile ruhig läuft
 - Fenster: das Verschieben aus Build 79 ist zurückgenommen (es sprang hin und her) – wieder wie vorher

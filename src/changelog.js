@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 81,
+  "title": "Build 81",
+  "date": "04.12.2026",
+  "items": [
+   "Start: der Startbildschirm wartet jetzt auf alles – OBS-Ordner und OBS-Logs einlesen (das hat bisher nach dem Start die Oberfläche für mehrere Sekunden blockiert), Verbindung zu OBS (höchstens 10 s), Twitch (höchstens 15 s) und den Player; erst dann erscheint die App",
+   "Start: dauert der Start länger als 60 Sekunden, erscheint „Im abgesicherten Modus starten“ – bl0kz startet dann einmal ohne OBS-Ordner, ohne OBS-Verbindung (WebSocket) und ohne Twitch; unten erscheint ein Hinweis mit „Normal neu starten“"
+  ]
+ },
+ {
   "build": 80,
   "title": "Build 80",
   "date": "04.12.2026",

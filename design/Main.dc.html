@@ -5623,7 +5623,7 @@ const s = this.state; this._bootAt = Date.now();
 if (/^(stabil|beta)$/i.test((s.val || {}).channel || '')) this.setState((st) => ({ val: Object.assign({}, st.val, { channel: 'Testbuilds' }) }));
 // gespeicherter „Verbunden“-Zustand ist nach dem Start nicht echt → zurücksetzen und neu verbinden
 this.setState((st) => ({ obsConns: (st.obsConns || []).map((o) => (o.connected ? Object.assign({}, o, { connected: false }) : o)) }));
-setTimeout(() => { if ((this.state.tg || {}).obsAuto === false) return; (this.state.obsConns || []).forEach((o) => { if (o.auto) { try { this.obsConnect(o); } catch (e) { this.dbg('OBS', 'Automatisch verbinden fehlgeschlagen', e.message); } } }); }, 50);
+setTimeout(() => { if ((this.state.tg || {}).obsAuto === false || this._safe) return; (this.state.obsConns || []).forEach((o) => { if (o.auto) { try { this.obsConnect(o); } catch (e) { this.dbg('OBS', 'Automatisch verbinden fehlgeschlagen', e.message); } } }); }, 50);
 if (this.scanAudio && typeof navigator !== 'undefined' && navigator.mediaDevices) this.scanAudio(true);
 }
 async clLoad() { try { const res = await fetch('https://api.github.com/repos/sl1kz/bl0kz/releases?per_page=40', { headers: { 'Accept': 'application/vnd.github+json' } }); if (!res.ok) throw new Error(res.status === 404 ? 'Das GitHub-Repository ist privat – neuere Changelogs gibt es erst, wenn es öffentlich ist' : 'GitHub antwortet nicht (' + res.status + ')'); const L = await res.json();
@@ -5656,7 +5656,8 @@ try { const res = await fetch('https://id.twitch.tv/oauth2/token', { method: 'PO
 if (!res.ok) { if (res.status === 400 || res.status === 401) { this._twErr = this._twErr || {}; this._twErr[kind + pid] = 'abgelaufen, bitte neu verbinden'; this.log('Twitch', who + ' abgelaufen – bitte unter Profile und Accounts neu verbinden (' + (j.message || res.status) + ')'); this.setState({ twTick: Date.now() }); return false; } throw new Error(j.message || ('HTTP ' + res.status)); }
 T.token = j.access_token; if (j.refresh_token) T.refresh = j.refresh_token; T.exp = Date.now() + (j.expires_in || 14400) * 1000; if (j.scope) T.scopes = j.scope; if (this._twErr) delete this._twErr[kind + pid]; this.setState({ twTick: Date.now() }); this.dbg('Twitch', who + ' erneuert'); this.twKeep(pid, kind); return true; }
 catch (e) { this.dbg('Twitch', who + ' konnte nicht erneuert werden, neuer Versuch in 2 Minuten', e.message); this._twKT = this._twKT || {}; clearTimeout(this._twKT[kind + pid]); this._twKT[kind + pid] = setTimeout(() => this.twRefresh(pid, kind), 120000); return false; } }
-async twActivate(pid) { this.twChatStop(); if (!pid) return;
+async twActivate(pid) { this.twChatStop(); if (!pid || this._safe) { this._twDone = true; return; } this._twDone = false; try { await this.twActivate2(pid); } finally { this._twDone = true; } }
+async twActivate2(pid) {
 setTimeout(() => { if (this.state.activePid !== pid) return; const v = this.state.val || {}; }, 400);
 for (const kind of ['tw', 'bot']) { const X = (kind === 'bot' ? (this.twBot || {}) : (this.tw || {}))[pid]; if (!X) continue; let ok = true;
 try { const r = await fetch('https://id.twitch.tv/oauth2/validate', { headers: { 'Authorization': 'OAuth ' + X.token } }); if (r.ok) { const j = await r.json(); X.exp = Date.now() + (j.expires_in || 0) * 1000; if (j.scopes) X.scopes = j.scopes; this._twErr = this._twErr || {}; delete this._twErr[kind + pid]; } else if (r.status === 401) ok = await this.twRefresh(pid, kind); } catch (e) { /* offline – Erneuerung später */ }
