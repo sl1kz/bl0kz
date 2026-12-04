@@ -172,6 +172,15 @@ Grundprinzip: alles wird mit der echten Uhrzeit gespeichert → Chat, Ereignisse
 
 **Später: Zusammenfassung nach dem Stream** – noch zu besprechen.
 
+**E. Social Media: Clips direkt hochladen (Idee von Kevin, besprochen 04.12.2026 – Bau erst nach Kevins Go)**
+- Neuer Bereich unter Einstellungen › „Social Media“: pro Plattform „Verbinden“ (Anmeldung im Browser), danach ✓ mit Kanalname; „Trennen“.
+- Kevin legt pro Plattform ein kostenloses Entwickler-Konto an (Google Cloud, TikTok for Developers, Meta for Developers) und trägt die Zugangsdaten in bl0kz ein. Dafür Schritt-für-Schritt-Anleitung schreiben. Zugangsdaten/Tokens nur lokal (wie Twitch-Tokens), nie ins Repository, nie in Exporte.
+- Nach dem Export: Fenster „Hochladen“ mit Häkchen für YouTube / TikTok / Instagram; Titel (nur YouTube) und Beschreibung vorausgefüllt mit dem Clip-Titel; Sichtbarkeit wählbar; 9:16 wird für TikTok/Reels/Shorts vorgeschlagen, 16:9 für YouTube. Hochladen im Hintergrund mit Fortschritt, danach Link zum Video. Auch im Reiter „Clips“ bei jedem Export.
+- **YouTube** (Data API v3, videos.insert): Titel (max. 100 Zeichen), Beschreibung, Sichtbarkeit; 9:16 bis 3 Min. wird automatisch zum Short. Haken: Uploads aus ungeprüften API-Projekten sind auf „privat“ gesperrt, bis YouTube das Projekt geprüft hat (Audit-Formular, kostenlos). Bis dahin privat hochladen, Kevin schaltet in YouTube Studio auf öffentlich. Standard: 100 Uploads pro Tag. Achtung: Im Testmodus laufen Google-Anmeldungen nach 7 Tagen ab → neu verbinden.
+- **TikTok** (Content Posting API): nur Beschreibung, kein Titel. Haken: Ohne bestandene TikTok-Prüfung sind alle Posts nur privat, und das Konto muss beim Posten privat sein (sonst Fehler „unaudited_client_can_only_post_to_private_accounts“). Ausweg testen: „In die Entwürfe hochladen“ (Video landet in der TikTok-App, Kevin postet dort). Später ggf. Prüfung beantragen.
+- **Instagram** (Graph API, Reels): nur Beschreibung. Bedingung: Creator- oder Business-Konto, mit Facebook-Seite verbunden. Für das eigene Konto als Tester im Entwicklungsmodus ohne Meta-Prüfung möglich. Upload direkt von der Festplatte (resumable über rupload.facebook.com).
+- Reihenfolge: zuerst YouTube und Instagram, danach TikTok (erst als Entwurf).
+
 **Später (Idee): eingebaute Extension „Emotes“** – BTTV, FFZ und 7TV als eigene Extension mit Blöcken für Emote-Effekte.
 
 ## Seite „Streams“ mit eigenen Statistiken (Idee von Kevin, besprochen am 04.12.2026 – Ideen werden weiter gesammelt)
