@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 71,
+  "title": "Build 71",
+  "date": "04.12.2026",
+  "items": [
+   "Schnitt-Fenster: jede Text- und Logo-Ebene hat einen eigenen Balken unter der Zeitleiste – in der Mitte ziehen = verschieben, an den Enden ziehen = kürzer/länger (die Knöpfe „ab hier / bis hier / immer“ sind weg)",
+   "Schnitt-Fenster: Ebenen mit dem Greifer ⠿ nach oben oder unten ziehen – oben in der Liste = vorne im Bild",
+   "Schnitt-Fenster: Ebenen lassen sich einklappen (auch alle auf einmal); neue Ebenen klappen die anderen automatisch ein",
+   "Schnitt-Fenster: beim Export wählen: 16:9, 9:16 oder beide nacheinander",
+   "Schnitt-Fenster: 16:9 und 9:16 haben eigene Ebenen und einen eigenen Untertitel-Stil – beim ersten Wechsel wird alles aus dem anderen Format übernommen (oder die ★-Vorlage geladen)"
+  ]
+ },
+ {
   "build": 70,
   "title": "Build 70",
   "date": "04.12.2026",

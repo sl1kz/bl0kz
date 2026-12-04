@@ -177,6 +177,23 @@
     .edpan{flex:1;overflow:auto;padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
     .lay{border:1px solid var(--line2);border-radius:10px;padding:10px;background:#120d29;display:flex;flex-direction:column;gap:7px}
     .lay.sel{border-color:var(--hl)}
+    .laylist{display:flex;flex-direction:column;gap:8px}
+    .lay.drag{border-color:#e4ff00;box-shadow:0 6px 18px rgba(0,0,0,.6);position:relative;z-index:2}
+    .lay .lb{display:flex;flex-direction:column;gap:7px}
+    .lyh{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}
+    .lyh small{color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+    .grip{cursor:grab;color:var(--dim);font-size:15px;line-height:1;padding:2px 2px;touch-action:none;user-select:none}
+    .grip:hover{color:#fff}
+    .lay.drag .grip{cursor:grabbing}
+    .lyt{flex:1;min-width:0;color:#fff;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+    .edlw{position:relative;margin:-4px 16px 10px;max-height:126px;overflow-y:auto;overflow-x:hidden}
+    .elane{position:relative;height:22px;margin-bottom:4px;border-radius:6px;background:#120d29}
+    .ebar{position:absolute;top:2px;bottom:2px;border-radius:5px;background:#a3125f;border:1px solid #ff0082;box-sizing:border-box;cursor:grab;overflow:hidden;z-index:1}
+    .ebar.logo{background:#1d6f7a;border-color:#4dd0e1}
+    .ebar.sel{outline:2px solid #fff;z-index:2}
+    .ebar span{position:absolute;left:10px;right:10px;top:2px;font-size:10.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+    .ebh{position:absolute;top:0;bottom:0;width:8px;cursor:ew-resize;background:rgba(255,255,255,.28)}
+    .ebh.l{left:0}.ebh.r{right:0}
     .lay .r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--sub)}
     .lay input[type=range]{flex:1;accent-color:var(--hl)}
     .lay select,.lay .in{padding:5px 7px;font-size:12px}
@@ -287,7 +304,8 @@
         <button class="btn" id="edReset" title="Alle Schnitte zurücksetzen">↺</button>
       </div>
       <div class="edtl" id="edTl"><div class="edtrack" id="edTrack"></div><div class="edcap" id="edCapT"></div><div class="edhd" id="edHd"></div><div class="edh l" id="edHL" title="Anfang ziehen"></div><div class="edh r" id="edHR" title="Ende ziehen"></div></div>
-      <div class="edfoot"><span id="edInfo"></span><span class="sp"></span><button class="btn" id="edCancel">Abbrechen</button><button class="btn pri" id="edExport">⬇ Als MP4 exportieren</button></div>
+      <div class="edlw hidden" id="edLW"><div id="edLanes"></div><div class="edhd" id="edHd2"></div></div>
+      <div class="edfoot"><span id="edInfo"></span><span class="sp"></span><span style="font-size:12px">Exportieren als</span><div class="seg" id="edFmt"><button data-f="h" class="on" title="Querformat">▭ 16:9</button><button data-f="v" title="Hochformat">▯ 9:16</button><button data-f="hv" title="Beide Formate nacheinander – jedes mit seinen eigenen Ebenen">Beide</button></div><button class="btn" id="edCancel">Abbrechen</button><button class="btn pri" id="edExport">⬇ Als MP4 exportieren</button></div>
     </div>
   </div>
   <input type="file" id="logoFile" accept="image/*" class="hidden">
