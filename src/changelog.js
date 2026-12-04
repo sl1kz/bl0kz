@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 69,
+  "title": "Build 69",
+  "date": "04.12.2026",
+  "items": [
+   "Schnitt-Fenster: neues Format 9:16 – links das 16:9-Bild mit zwei Ausschnitten (Oben/Unten), die man verschiebt und am Punkt vergrößert (Seitenverhältnis bleibt), rechts die Hochkant-Vorschau; der gelbe Balken ändert die Aufteilung oben/unten. Export in 1080×1920",
+   "Schnitt-Fenster: Ebenen in 16:9 und 9:16 – Texte (z. B. Name) mit Schriftart, Größe, Farbe, Hintergrund, Kontur, Schatten und Leuchten sowie Logos (Bild wählen); direkt in der Vorschau verschieben, sichtbar „ab hier“/„bis hier“",
+   "Schnitt-Fenster: Untertitel automatisch erzeugen (whisper.cpp, offline auf dem PC, Deutsch) – Wort für Wort leuchtend oder ganze Zeile, Stil frei einstellbar, Zeilen bearbeiten oder löschen, Position in der Vorschau ziehen",
+   "Schnitt-Fenster: Vorlagen speichern und laden (Format, Ausschnitte, Ebenen, Untertitel-Stil); mit ★ wird eine Vorlage beim Öffnen des Formats automatisch geladen",
+   "Einstellungen › Content Creator: Sprachmodell für Untertitel wählbar (base / small / medium)"
+  ]
+ },
+ {
   "build": 68,
   "title": "Build 68",
   "date": "04.12.2026",

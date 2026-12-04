@@ -457,40 +457,171 @@
   document.addEventListener('keydown', (e) => { if (e.target.closest('input,select,textarea')) return; if (e.code === 'Space') { e.preventDefault(); $('bPlay').click(); } else if (e.code === 'ArrowLeft') $('bBack').click(); else if (e.code === 'ArrowRight') $('bFwd').click(); else if (e.key === 'f') $('bFull').click(); else if (e.key === 'c') $('bChat').click(); });
   addEventListener('resize', () => { clearTimeout(S.rz); S.rz = setTimeout(drawTimeline, 120); });
 
-  // ---------------------------------------------------------------- Schnitt-Fenster
-  // E.cuts = Schnittstellen (Sekunden), E.off = entfernte Stücke (Index), E.a/E.b = Anfang/Ende
-  const E = { open: false };
+  // ---------------------------------------------------------------- Schnitt-Fenster (16:9 / 9:16, Ebenen, Untertitel, Vorlagen)
+  // Zeiten (Schnitte, Ebenen, Untertitel) sind Sekunden in der Quelldatei; beim Export werden sie auf das Ergebnis umgerechnet.
+  const E = { open: false }; window.__ccE = E;
   const apiPost = (p, o) => fetch('/api/cc/' + p + '?k=' + K, { method: 'POST', body: JSON.stringify(o) }).then((r) => r.json()).catch((e) => ({ error: String(e && e.message || e) }));
+  const FONTS = ['Montserrat', 'Inter', 'Arial', 'Arial Black', 'Impact', 'Segoe UI', 'Verdana', 'Tahoma', 'Trebuchet MS', 'Georgia', 'Comic Sans MS', 'Courier New'];
+  const capDef = () => ({ font: 'Montserrat', size: 0.055, color: '#ffffff', hi: '#e4ff00', stroke: '#000000', sw: 0.18, bold: true, y: 0.78, mode: 'word', bg: '', shadow: true });
+  const uid = () => 'l' + Math.random().toString(36).slice(2, 8);
   function edOpen(o) {
     if (!S.cur || S.cur.kind !== 'local') { toast('Schneiden geht mit Dateien im Stream-Ordner'); return; }
     if (S.P) S.P.pause();
-    Object.assign(E, { open: true, file: o.file, t0: o.t0 || 0, dur: 0, a: o.a || 0, b: o.b || 0, cuts: [], off: {}, sel: -1, title: o.title || 'Clip', from: o.from || null });
+    Object.assign(E, { open: true, file: o.file, dur: 0, a: o.a || 0, b: o.b || 0, cuts: [], off: {}, sel: -1, title: o.title || 'Clip', from: o.from || null, mode: 'h', layers: [], lsel: null, crop: { top: { x: 0.64, y: 0.02, w: 0.34, h: 0 }, bot: { x: 0.25, y: 0, w: 0.5, h: 1 }, split: 0.4 }, cap: { lines: [], st: capDef() }, imgs: {} });
     $('edTitle').value = E.title; $('edSrc').textContent = String(o.file).split(/[\\/]/).pop(); $('edSrc').title = o.file;
     const v = $('ev'); v.src = furl(o.file); v.volume = +$('vol').value;
-    v.onloadedmetadata = () => { E.dur = v.duration || 0; if (!E.b || E.b > E.dur) E.b = E.dur; E.a = Math.max(0, Math.min(E.a, E.b - 0.5)); v.currentTime = E.a; edDraw(); };
+    v.onloadedmetadata = () => { E.dur = v.duration || 0; E.sw = v.videoWidth || 1920; E.sh = v.videoHeight || 1080; if (!E.b || E.b > E.dur) E.b = E.dur; E.a = Math.max(0, Math.min(E.a, E.b - 0.5)); v.currentTime = E.a; fixCrop(); tplDefault(); edDraw(); layout(); };
     v.onerror = () => toast(/\.(mkv|flv)$/i.test(o.file) ? 'MKV erst im Player „In MP4 umwandeln“, dann schneiden' : 'Video lässt sich nicht öffnen');
-    v.ontimeupdate = edTick; v.onplay = v.onpause = () => { $('edPlay').textContent = v.paused ? '▶' : '❚❚'; };
-    $('ed').classList.remove('hidden'); edDraw();
+    v.onplay = v.onpause = () => { $('edPlay').textContent = v.paused ? '▶' : '❚❚'; };
+    setMode('h'); setSide('lay'); $('ed').classList.remove('hidden'); edDraw(); loadTpls();
+    cancelAnimationFrame(E.raf); const loop = () => { if (!E.open) return; edTick(); render(); E.raf = requestAnimationFrame(loop); }; E.raf = requestAnimationFrame(loop);
   }
-  function edClose() { const v = $('ev'); v.pause(); v.removeAttribute('src'); v.load(); E.open = false; $('ed').classList.add('hidden'); }
-  // Stücke zwischen Anfang, Schnitten und Ende
+  function edClose() { const v = $('ev'); v.pause(); v.removeAttribute('src'); v.load(); E.open = false; cancelAnimationFrame(E.raf); $('ed').classList.add('hidden'); }
+  // ---- Stücke
   function edSegs() { const pts = [E.a].concat(E.cuts.filter((c) => c > E.a + 0.05 && c < E.b - 0.05).sort((x, y) => x - y)).concat([E.b]); const out = []; for (let i = 0; i < pts.length - 1; i++) out.push({ a: pts[i], b: pts[i + 1], keep: !E.off[pts[i].toFixed(2)] }); return out; }
+  // Quellzeit-Bereich → Zeitfenster im Ergebnis
+  function outWin(a, b) { const out = []; let off = 0; edSegs().filter((x) => x.keep).forEach((x) => { const s0 = Math.max(a, x.a), s1 = Math.min(b, x.b); if (s1 > s0 + 0.01) out.push([off + s0 - x.a, off + s1 - x.a]); off += x.b - x.a; }); return out; }
   const EX = (t) => (E.dur ? (t / E.dur) * 100 : 0);
   function edDraw() {
     const tr = $('edTrack'); const segs = edSegs();
     tr.innerHTML = '<div class="edmask" style="left:0;width:' + EX(E.a) + '%"></div><div class="edmask" style="left:' + EX(E.b) + '%;right:0"></div>' + segs.map((x, i) => '<div class="esg' + (x.keep ? '' : ' off') + (i === E.sel ? ' sel' : '') + '" data-i="' + i + '" style="left:' + EX(x.a) + '%;width:' + (EX(x.b) - EX(x.a)) + '%"><span>' + hms(x.b - x.a).replace(/^0:0?/, '') + (x.keep ? '' : ' · entfernt') + '</span></div>').join('');
+    $('edCapT').innerHTML = E.cap.lines.map((l) => '<i style="left:' + EX(l.a) + '%;width:' + Math.max(0.2, EX(l.b) - EX(l.a)) + '%"></i>').join('');
     $('edHL').style.left = EX(E.a) + '%'; $('edHR').style.left = EX(E.b) + '%';
     const keep = segs.filter((x) => x.keep).reduce((s2, x) => s2 + (x.b - x.a), 0);
-    $('edInfo').textContent = 'Ergebnis: ' + hms(keep).replace(/^0:/, '') + ' · ' + segs.length + ' Stück' + (segs.length === 1 ? '' : 'e') + (segs.some((x) => !x.keep) ? ', davon ' + segs.filter((x) => !x.keep).length + ' entfernt' : '');
+    $('edInfo').textContent = (E.mode === 'v' ? '9:16 · ' : '16:9 · ') + 'Ergebnis: ' + hms(keep).replace(/^0:/, '') + ' · ' + segs.length + ' Stück' + (segs.length === 1 ? '' : 'e') + (segs.some((x) => !x.keep) ? ', davon ' + segs.filter((x) => !x.keep).length + ' entfernt' : '') + (E.layers.length ? ' · ' + E.layers.length + ' Ebene' + (E.layers.length === 1 ? '' : 'n') : '') + (E.cap.lines.length ? ' · Untertitel' : '');
     $('edDel').textContent = E.sel >= 0 && segs[E.sel] && !segs[E.sel].keep ? '↩ Stück behalten' : '🗑 Stück entfernen'; $('edDel').disabled = E.sel < 0;
-    edTick();
   }
   function edTick() {
     const v = $('ev'); if (!E.open || !E.dur) return; const t = v.currentTime;
     $('edHd').style.left = 'calc(' + EX(t) + '% - 1px)'; $('edTime').textContent = hms(t).replace(/^0:/, '') + ' / ' + hms(E.dur).replace(/^0:/, '');
     if (!v.paused) { if (t >= E.b - 0.03) { v.pause(); v.currentTime = E.b; return; } const segs = edSegs(); const cur = segs.find((x) => t >= x.a && t < x.b); if (t < E.a) v.currentTime = E.a; else if (cur && !cur.keep) { const nx = segs.find((x) => x.a >= cur.b && x.keep); if (nx) v.currentTime = nx.a; else { v.pause(); v.currentTime = E.b; } } }
   }
-  setInterval(() => { if (E.open && !$('ev').paused) edTick(); }, 50);
+  // ---- Modus 16:9 / 9:16 und Ausschnitte
+  function setMode(m) { E.mode = m; $('edMode').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.m === m)); $('vWrap').classList.toggle('hidden', m !== 'v'); $('cA').classList.toggle('hidden', m !== 'v'); $('cB').classList.toggle('hidden', m !== 'v'); $('eo').classList.toggle('hidden', m === 'v'); E.lsel = null; tplDefault(); renderSide(); edDraw(); setTimeout(layout, 30); }
+  $('edMode').querySelectorAll('button').forEach((b) => { b.onclick = () => setMode(b.dataset.m); });
+  const outWH = () => (E.mode === 'v' ? [1080, 1920] : [E.sw || 1920, E.sh || 1080]);
+  // Höhe eines Ausschnitts aus seiner Breite: Seitenverhältnis = 1080 : (1920·Anteil)
+  function fixCrop() { const C = E.crop; const SW = E.sw || 1920, SH = E.sh || 1080; [['top', C.split], ['bot', 1 - C.split]].forEach(([k, f]) => { const r = C[k]; const asp = 1080 / (1920 * f); let wpx = r.w * SW; let hpx = wpx / asp; if (hpx > SH) { hpx = SH; wpx = hpx * asp; } if (wpx > SW) { wpx = SW; hpx = wpx / asp; } const cx = (r.x + r.w / 2) * SW, cy = r.h ? (r.y + r.h / 2) * SH : (r.y * SH + hpx / 2); r.w = wpx / SW; r.h = hpx / SH; r.x = Math.max(0, Math.min(1 - r.w, (cx - wpx / 2) / SW)); r.y = Math.max(0, Math.min(1 - r.h, (cy - hpx / 2) / SH)); }); }
+  function vidRect() { const v = $('ev'); const w = v.clientWidth, h = v.clientHeight; const pr = $('srcWrap').getBoundingClientRect(); const vr = v.getBoundingClientRect(); const sw = E.sw || 16, sh = E.sh || 9; const sc = Math.min(w / sw, h / sh); const dw = sw * sc, dh = sh * sc; return { x: vr.left - pr.left + (w - dw) / 2, y: vr.top - pr.top + (h - dh) / 2, w: dw, h: dh }; }
+  function layout() {
+    if (!E.open) return; const R = vidRect();
+    if (E.mode === 'v') { [['cA', E.crop.top], ['cB', E.crop.bot]].forEach(([id, r]) => { const el = $(id); el.style.left = R.x + r.x * R.w + 'px'; el.style.top = R.y + r.y * R.h + 'px'; el.style.width = r.w * R.w + 'px'; el.style.height = r.h * R.h + 'px'; }); const c = $('evc'); $('spl').style.top = c.offsetTop + E.crop.split * c.clientHeight + 'px'; $('spl').style.left = c.offsetLeft - 6 + 'px'; $('spl').style.width = c.clientWidth + 12 + 'px'; $('spl').style.right = 'auto'; }
+    else { const o = $('eo'); o.style.left = R.x + 'px'; o.style.top = R.y + 'px'; o.style.width = R.w + 'px'; o.style.height = R.h + 'px'; const d = devicePixelRatio || 1; o.width = Math.max(2, Math.round(R.w * d)); o.height = Math.max(2, Math.round(R.h * d)); }
+  }
+  addEventListener('resize', () => { if (E.open) layout(); });
+  // Ausschnitte ziehen / Größe ändern (Seitenverhältnis bleibt)
+  ['cA', 'cB'].forEach((id) => { const el = $(id); let d = null; const key = id === 'cA' ? 'top' : 'bot';
+    el.addEventListener('pointerdown', (e) => { const r = E.crop[key]; d = { rz: e.target.classList.contains('rz'), x: e.clientX, y: e.clientY, r: Object.assign({}, r) }; el.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation(); });
+    el.addEventListener('pointermove', (e) => { if (!d) return; const R = vidRect(); const r = E.crop[key]; const dx = (e.clientX - d.x) / R.w, dy = (e.clientY - d.y) / R.h; if (d.rz) { r.w = Math.max(0.05, Math.min(1, d.r.w + dx)); r.x = d.r.x; r.y = d.r.y; r.h = 0; const SH = E.sh || 1080, SW = E.sw || 1920; const f = key === 'top' ? E.crop.split : 1 - E.crop.split; r.h = (r.w * SW) / (1080 / (1920 * f)) / SH; if (r.y + r.h > 1) { r.h = 1 - r.y; r.w = (r.h * SH * (1080 / (1920 * f))) / SW; } if (r.x + r.w > 1) r.w = 1 - r.x; fixCropKeepTL(key); } else { r.x = Math.max(0, Math.min(1 - r.w, d.r.x + dx)); r.y = Math.max(0, Math.min(1 - r.h, d.r.y + dy)); } layout(); });
+    el.addEventListener('pointerup', () => { d = null; });
+  });
+  function fixCropKeepTL(key) { const r = E.crop[key]; const SW = E.sw || 1920, SH = E.sh || 1080; const f = key === 'top' ? E.crop.split : 1 - E.crop.split; const asp = 1080 / (1920 * f); r.h = (r.w * SW) / asp / SH; if (r.h > 1) { r.h = 1; r.w = (SH * asp) / SW; } if (r.y + r.h > 1) r.y = 1 - r.h; if (r.x + r.w > 1) r.x = 1 - r.w; }
+  (() => { const sp = $('spl'); let d = null; sp.addEventListener('pointerdown', (e) => { d = { y: e.clientY, s: E.crop.split }; sp.setPointerCapture(e.pointerId); e.preventDefault(); });
+    sp.addEventListener('pointermove', (e) => { if (!d) return; const c = $('evc'); E.crop.split = Math.max(0.15, Math.min(0.85, d.s + (e.clientY - d.y) / c.clientHeight)); fixCrop(); layout(); });
+    sp.addEventListener('pointerup', () => { d = null; }); })();
+  // ---- Ebenen und Untertitel zeichnen (Vorschau und Export benutzen dieselbe Funktion)
+  function imgOf(path) { if (!path) return null; let im = E.imgs[path]; if (!im) { im = E.imgs[path] = new Image(); im.src = path.indexOf('data:') === 0 ? path : furl(path); } return im.complete && im.naturalWidth ? im : null; }
+  function textBox(ctx, L, W, H) {
+    let fs = Math.max(6, L.size * Math.min(W, H)); const setF = () => { ctx.font = (L.bold ? '800 ' : '400 ') + fs + 'px "' + L.font + '", sans-serif'; }; setF(); const lines = String(L.text || '').split('\n'); let lw = Math.max(...lines.map((x) => ctx.measureText(x).width), 1); const pad0 = L.bg ? fs * 0.7 : 0; if (lw + pad0 > W * 0.94) { fs = fs * (W * 0.94) / (lw + pad0); setF(); lw = Math.max(...lines.map((x) => ctx.measureText(x).width), 1); } const lh = fs * 1.2; const pad = L.bg ? fs * 0.35 : 0; const bw = lw + pad * 2, bh = lh * lines.length + pad * 2; return { lines: lines, fs: fs, lh: lh, pad: pad, w: bw, h: bh, x: L.x * W - bw / 2, y: L.y * H - bh / 2 };
+  }
+  function drawText(ctx, L, W, H, hiWord) {
+    const B = textBox(ctx, L, W, H); ctx.save(); ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+    if (L.bg) { ctx.globalAlpha = L.bga == null ? 0.85 : L.bga; ctx.fillStyle = L.bg; const r = Math.min(B.h / 2, B.fs * 0.3); ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(B.x, B.y, B.w, B.h, r); else ctx.rect(B.x, B.y, B.w, B.h); ctx.fill(); ctx.globalAlpha = 1; }
+    B.lines.forEach((ln, i) => { const lw = ctx.measureText(ln).width; let x = B.x + B.pad + (B.w - B.pad * 2 - lw) / 2; const y = B.y + B.pad + i * B.lh;
+      const parts = hiWord != null ? ln.split(/(\s+)/) : [ln]; let wi = 0;
+      parts.forEach((p) => { if (!p) return; const pw = ctx.measureText(p).width; const isHi = hiWord != null && p.trim() && wi++ === hiWord;
+        if (L.glow) { ctx.shadowColor = L.glow; ctx.shadowBlur = B.fs * 0.6; ctx.fillStyle = isHi ? L.hi : L.color; ctx.fillText(p, x, y); }
+        ctx.shadowColor = L.shadow ? 'rgba(0,0,0,.75)' : 'transparent'; ctx.shadowBlur = L.shadow ? B.fs * 0.15 : 0; ctx.shadowOffsetY = L.shadow ? B.fs * 0.06 : 0;
+        if (L.sw > 0) { ctx.lineJoin = 'round'; ctx.lineWidth = L.sw * B.fs; ctx.strokeStyle = L.stroke || '#000'; ctx.strokeText(p, x, y); ctx.shadowColor = 'transparent'; }
+        ctx.fillStyle = isHi ? (L.hi || L.color) : L.color; ctx.fillText(p, x, y); x += pw; }); });
+    ctx.restore(); return B;
+  }
+  function drawLayer(ctx, L, W, H) {
+    if (L.type === 'logo') { const im = imgOf(L.src); if (!im) return null; const w = L.w * W, h = w * (im.naturalHeight / im.naturalWidth); const x = L.x * W - w / 2, y = L.y * H - h / 2; ctx.save(); ctx.globalAlpha = L.op == null ? 1 : L.op; ctx.drawImage(im, x, y, w, h); ctx.restore(); return { x: x, y: y, w: w, h: h }; }
+    return drawText(ctx, L, W, H);
+  }
+  const capAt = (t) => E.cap.lines.find((l) => t >= l.a && t < l.b);
+  function drawCap(ctx, l, W, H, wi) { const st = E.cap.st; return drawText(ctx, Object.assign({}, st, { text: l.text, x: 0.5, hi: st.hi }), W, H, st.mode === 'word' ? wi : null); }
+  function capWord(l, t) { const ws = l.words || []; let k = -1; ws.forEach((w, i) => { if (t >= w.t0) k = i; }); return Math.max(0, k); }
+  function drawAll(ctx, W, H, t, boxes) {
+    E.layers.forEach((L) => { if (t < (L.a == null ? -1 : L.a) || t > (L.b == null ? 1e9 : L.b)) return; const b = drawLayer(ctx, L, W, H); if (b && boxes) boxes.push({ id: L.id, b: b }); });
+    const l = capAt(t); if (l) { const b = drawCap(ctx, l, W, H, capWord(l, t)); if (boxes) boxes.push({ id: '__cap', b: b }); }
+  }
+  function render() {
+    if (!E.open) return; const v = $('ev'); const t = v.currentTime;
+    if (E.mode === 'v') { const c = $('evc'); const ctx = c.getContext('2d'); const W = c.width, H = c.height; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); const th = Math.round(H * E.crop.split); const SW = E.sw || 1920, SH = E.sh || 1080; const T = E.crop.top, Bt = E.crop.bot;
+      if (v.readyState >= 2) { try { ctx.drawImage(v, T.x * SW, T.y * SH, T.w * SW, T.h * SH, 0, 0, W, th); ctx.drawImage(v, Bt.x * SW, Bt.y * SH, Bt.w * SW, Bt.h * SH, 0, th, W, H - th); } catch (e) {} }
+      E.boxes = []; E.bw = W; E.bh = H; drawAll(ctx, W, H, t, E.boxes); drawSel(ctx); }
+    else { const o = $('eo'); const ctx = o.getContext('2d'); ctx.clearRect(0, 0, o.width, o.height); E.boxes = []; E.bw = o.width; E.bh = o.height; drawAll(ctx, o.width, o.height, t, E.boxes); drawSel(ctx); }
+  }
+  function drawSel(ctx) { const x = (E.boxes || []).find((q) => q.id === E.lsel); if (!x) return; ctx.save(); ctx.strokeStyle = '#ff0082'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.strokeRect(x.b.x - 3, x.b.y - 3, x.b.w + 6, x.b.h + 6); ctx.restore(); }
+  // Ebenen in der Vorschau verschieben
+  ['eo', 'evc'].forEach((id) => { const c = $(id); let d = null;
+    c.addEventListener('pointerdown', (e) => { const r = c.getBoundingClientRect(); const px = ((e.clientX - r.left) / r.width) * E.bw, py = ((e.clientY - r.top) / r.height) * E.bh; const hit = (E.boxes || []).slice().reverse().find((q) => px >= q.b.x && px <= q.b.x + q.b.w && py >= q.b.y && py <= q.b.y + q.b.h); if (!hit) { E.lsel = null; renderSide(); return; } E.lsel = hit.id; const L = hit.id === '__cap' ? E.cap.st : E.layers.find((q) => q.id === hit.id); d = { L: L, cap: hit.id === '__cap', x: e.clientX, y: e.clientY, lx: L.x, ly: L.y }; c.setPointerCapture(e.pointerId); renderSide(); });
+    c.addEventListener('pointermove', (e) => { if (!d) return; const r = c.getBoundingClientRect(); const dx = (e.clientX - d.x) / r.width, dy = (e.clientY - d.y) / r.height; if (!d.cap) d.L.x = Math.max(0, Math.min(1, d.lx + dx)); d.L.y = Math.max(0.03, Math.min(0.97, d.ly + dy)); });
+    c.addEventListener('pointerup', () => { if (d) renderSide(); d = null; });
+  });
+  // ---- Seitenleiste
+  function setSide(t) { E.side = t; $('edTabs').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); ['lay', 'cap', 'tpl'].forEach((k) => $('p' + k[0].toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== t)); renderSide(); }
+  $('edTabs').querySelectorAll('button').forEach((b) => { b.onclick = () => setSide(b.dataset.t); });
+  const fontSel = (v) => '<select class="in" data-k="font">' + FONTS.map((f) => '<option' + (f === v ? ' selected' : '') + ' style="font-family:\'' + f + '\'">' + f + '</option>').join('') + '</select>';
+  const tTxt = (t) => (t == null ? '–' : hms(t).replace(/^0:/, ''));
+  function styleRows(L, cap) {
+    return '<div class="r">' + fontSel(L.font) + '<label class="chk"><input type="checkbox" data-k="bold"' + (L.bold ? ' checked' : '') + '>fett</label></div>' +
+      '<div class="r">Größe<input type="range" min="0.02" max="0.16" step="0.002" data-k="size" value="' + L.size + '"></div>' +
+      '<div class="r">Text<input type="color" data-k="color" value="' + L.color + '">' + (cap ? 'Wort<input type="color" data-k="hi" value="' + (L.hi || '#e4ff00') + '">' : '') + 'Kontur<input type="color" data-k="stroke" value="' + (L.stroke || '#000000') + '"><input type="range" min="0" max="0.4" step="0.01" data-k="sw" value="' + (L.sw || 0) + '" style="max-width:70px"></div>' +
+      '<div class="r"><label class="chk"><input type="checkbox" data-k="bgOn"' + (L.bg ? ' checked' : '') + '>Hintergrund</label><input type="color" data-k="bg" value="' + (L.bg || '#ff0082') + '"><label class="chk"><input type="checkbox" data-k="shadow"' + (L.shadow ? ' checked' : '') + '>Schatten</label><label class="chk"><input type="checkbox" data-k="glowOn"' + (L.glow ? ' checked' : '') + '>Leuchten</label><input type="color" data-k="glow" value="' + (L.glow || '#ff0082') + '"></div>';
+  }
+  function bindStyle(box, L) {
+    box.querySelectorAll('[data-k]').forEach((el) => { const k = el.dataset.k; const upd = () => { if (k === 'bgOn') L.bg = el.checked ? (box.querySelector('[data-k=bg]').value) : ''; else if (k === 'glowOn') L.glow = el.checked ? box.querySelector('[data-k=glow]').value : ''; else if (k === 'bg') { if (L.bg) L.bg = el.value; } else if (k === 'glow') { if (L.glow) L.glow = el.value; } else if (el.type === 'checkbox') L[k] = el.checked; else if (el.type === 'range') L[k] = +el.value; else L[k] = el.value; edDraw(); }; el.oninput = upd; el.onchange = upd; });
+  }
+  function renderSide() {
+    if (!E.open) return;
+    if (E.side === 'lay') {
+      const P = $('pLay'); P.innerHTML = '<div class="r" style="display:flex;gap:6px"><button class="btn" id="addTxt">＋ Text</button><button class="btn" id="addLogo">＋ Logo</button></div>' + (E.mode === 'v' ? '<small style="color:#a49fcf;line-height:1.5">Links ziehst du die beiden Ausschnitte (Oben/Unten) und änderst ihre Größe am weißen Punkt. Rechts verschiebst du mit dem gelben Balken die Aufteilung.</small>' : '') +
+        E.layers.map((L) => '<div class="lay' + (L.id === E.lsel ? ' sel' : '') + '" data-id="' + L.id + '"><div class="r"><b style="color:#fff;flex:1">' + (L.type === 'logo' ? '🖼 Logo' : '🔤 Text') + '</b><button class="btn" data-a="del" style="padding:2px 7px">🗑</button></div>' +
+          (L.type === 'text' ? '<textarea class="in" data-k="text" rows="2">' + esc(L.text) + '</textarea>' + styleRows(L) : '<div class="r">Größe<input type="range" min="0.03" max="0.9" step="0.005" data-k="w" value="' + L.w + '"></div><div class="r">Deckkraft<input type="range" min="0.1" max="1" step="0.05" data-k="op" value="' + (L.op == null ? 1 : L.op) + '"></div>') +
+          '<div class="r">Sichtbar ' + tTxt(L.a) + ' – ' + tTxt(L.b) + '<button class="btn" data-a="from" style="padding:2px 7px">ab hier</button><button class="btn" data-a="to" style="padding:2px 7px">bis hier</button><button class="btn" data-a="all" style="padding:2px 7px">immer</button></div></div>').join('') +
+        (E.layers.length ? '' : '<small style="color:#a49fcf">Noch keine Ebenen. Texte und Logos verschiebst du direkt in der Vorschau mit der Maus.</small>');
+      $('addTxt').onclick = () => { const L = Object.assign(capDef(), { id: uid(), type: 'text', text: S.cur && S.cur.meta && S.cur.meta.twitch ? S.cur.meta.twitch.login : 'Dein Name', x: 0.5, y: E.mode === 'v' ? 0.12 : 0.88, size: E.mode === 'v' ? 0.06 : 0.045, bg: '#ff0082', sw: 0, shadow: false, a: null, b: null }); E.layers.push(L); E.lsel = L.id; renderSide(); edDraw(); };
+      $('addLogo').onclick = () => { $('logoFile').value = ''; $('logoFile').click(); };
+      P.querySelectorAll('.lay').forEach((box) => { const L = E.layers.find((q) => q.id === box.dataset.id); box.onpointerdown = () => { if (E.lsel !== L.id) { E.lsel = L.id; P.querySelectorAll('.lay').forEach((x) => x.classList.toggle('sel', x === box)); } };
+        bindStyle(box, L); box.querySelectorAll('[data-a]').forEach((b) => { b.onclick = () => { const t = $('ev').currentTime; if (b.dataset.a === 'del') E.layers = E.layers.filter((q) => q !== L); else if (b.dataset.a === 'from') L.a = t; else if (b.dataset.a === 'to') L.b = t; else { L.a = null; L.b = null; } renderSide(); edDraw(); }; }); });
+    } else if (E.side === 'cap') {
+      const P = $('pCap'); const st = E.cap.st;
+      P.innerHTML = '<button class="btn pri" id="capGen">🎙 Untertitel erzeugen</button><small style="color:#a49fcf;line-height:1.5">Erkennt die Sprache im Bereich zwischen Anfang und Ende – offline auf deinem PC. Beim ersten Mal lädt bl0kz das Werkzeug und ein Sprachmodell (ca. 500 MB, einstellbar unter Einstellungen › Content Creator).</small><div id="capProg" style="color:#e4ff00;font-size:12px"></div>' +
+        '<div class="lay"><div class="r"><b style="color:#fff;flex:1">Stil</b><select class="in" data-k="mode"><option value="word"' + (st.mode === 'word' ? ' selected' : '') + '>Wort für Wort leuchtet</option><option value="line"' + (st.mode === 'line' ? ' selected' : '') + '>Ganze Zeile</option></select></div>' + styleRows(st, true) + '<small style="color:#a49fcf">Position: Untertitel in der Vorschau hoch/runter ziehen.</small></div>' +
+        (E.cap.lines.length ? '<div class="r" style="display:flex;gap:6px;align-items:center"><b style="flex:1;color:#fff">' + E.cap.lines.length + ' Zeilen</b><button class="btn" id="capClr" style="padding:2px 8px">Alle löschen</button></div>' + E.cap.lines.map((l, i) => '<div class="capl" data-i="' + i + '"><small title="Hierhin springen">' + tTxt(l.a) + '</small><input class="in" value="' + esc(l.text) + '"><button class="btn" data-x="' + i + '" style="padding:2px 6px" title="Zeile löschen">✕</button></div>').join('') : '');
+      $('capGen').onclick = capGen; bindStyle(P.querySelector('.lay'), st); const md = P.querySelector('[data-k=mode]'); if (md) md.onchange = () => { st.mode = md.value; };
+      const cc = $('capClr'); if (cc) cc.onclick = () => { E.cap.lines = []; renderSide(); edDraw(); };
+      P.querySelectorAll('.capl').forEach((row) => { const l = E.cap.lines[+row.dataset.i]; row.querySelector('small').onclick = () => { $('ev').currentTime = l.a; }; row.querySelector('input').oninput = (e) => { l.text = e.target.value; const ws = l.text.split(/\s+/).filter(Boolean); const d = (l.b - l.a) / Math.max(1, ws.length); l.words = ws.map((w, k) => ({ w: w, t0: l.a + k * d, t1: l.a + (k + 1) * d })); }; row.querySelector('[data-x]').onclick = () => { E.cap.lines.splice(+row.dataset.i, 1); renderSide(); edDraw(); }; });
+    } else renderTpl();
+  }
+  $('logoFile').onchange = () => { const f = $('logoFile').files[0]; if (!f) return; const rd = new FileReader(); rd.onload = async () => { const r = await apiPost('asset', { name: f.name, data: rd.result }); if (r.error) { toast('Logo: ' + r.error); return; } const L = { id: uid(), type: 'logo', src: r.path, x: E.mode === 'v' ? 0.82 : 0.9, y: E.mode === 'v' ? 0.06 : 0.12, w: E.mode === 'v' ? 0.22 : 0.12, op: 1, a: null, b: null }; E.layers.push(L); E.lsel = L.id; renderSide(); edDraw(); }; rd.readAsDataURL(f); };
+  // ---- Untertitel erzeugen (whisper.cpp in bl0kz)
+  async function capGen() {
+    const b = $('capGen'); b.disabled = true; const pr = $('capProg'); pr.textContent = 'Startet …';
+    const r = await apiPost('captions', { src: E.file, a: E.a, b: E.b, lang: 'de' }); if (r.error) { pr.textContent = r.error; b.disabled = false; return; }
+    for (let i = 0; i < 3600; i++) { await new Promise((ok) => setTimeout(ok, 1000)); const j = await api('job', { id: r.job }); if (!E.open) return; pr.textContent = (j.step || '') + ' … ' + Math.round((j.prog || 0) * 100) + ' %'; if (j.done) { b.disabled = false; if (j.error) { pr.textContent = 'Ging nicht: ' + j.error; return; } E.cap.lines = toLines(j.words || []); pr.textContent = (j.words || []).length + ' Wörter erkannt'; renderSide(); edDraw(); return; } }
+  }
+  function toLines(words) { const out = []; let cur = null; words.forEach((w) => { const gap = cur ? w.t0 - cur.words[cur.words.length - 1].t1 : 0; const len = cur ? cur.text.length + 1 + w.w.length : 0; if (!cur || cur.words.length >= 4 || gap > 0.6 || len > 26 || /[.!?]$/.test(cur.text)) { cur = { a: w.t0, b: w.t1, text: w.w, words: [w] }; out.push(cur); } else { cur.text += ' ' + w.w; cur.words.push(w); cur.b = w.t1; } }); out.forEach((l, i) => { const nx = out[i + 1]; if (nx && nx.a - l.b < 0.35) l.b = nx.a; else l.b += 0.25; }); return out; }
+  // ---- Vorlagen
+  let TPL = [];
+  async function loadTpls() { const r = await api('tpl'); TPL = (r && r.list) || []; if (E.side === 'tpl') renderTpl(); tplDefault(); }
+  const saveTpls = () => apiPost('tpl', { list: TPL });
+  function snap() { return { mode: E.mode, crop: JSON.parse(JSON.stringify(E.crop)), layers: JSON.parse(JSON.stringify(E.layers.map((L) => Object.assign({}, L, { a: null, b: null })))), cap: JSON.parse(JSON.stringify(E.cap.st)) }; }
+  function applyTpl(T) { if (!T) return; if (T.mode && T.mode !== E.mode) { E.mode = T.mode; $('edMode').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.m === E.mode)); $('vWrap').classList.toggle('hidden', E.mode !== 'v'); $('cA').classList.toggle('hidden', E.mode !== 'v'); $('cB').classList.toggle('hidden', E.mode !== 'v'); $('eo').classList.toggle('hidden', E.mode === 'v'); } if (T.crop) { E.crop = JSON.parse(JSON.stringify(T.crop)); fixCrop(); } E.layers = (T.layers || []).map((L) => Object.assign({}, L, { id: uid() })); if (T.cap) E.cap.st = Object.assign(capDef(), T.cap); E.lsel = null; renderSide(); edDraw(); setTimeout(layout, 30); }
+  function tplDefault() { if (!E.open || E.tplApplied === E.mode + E.file || !E.dur) return; const T = TPL.find((x) => x.def === E.mode); E.tplApplied = E.mode + E.file; if (T) { applyTpl(T); toast('Vorlage „' + T.name + '“ angewendet'); } }
+  function renderTpl() {
+    const P = $('pTpl'); P.innerHTML = '<div class="r" style="display:flex;gap:6px"><input class="in" id="tplName" placeholder="Name, z. B. Gaming 9:16" style="flex:1"><button class="btn pri" id="tplSave">Speichern</button></div><small style="color:#a49fcf;line-height:1.5">Speichert Format, Ausschnitte, Ebenen (Texte, Logo) und den Untertitel-Stil. Mit ★ wird eine Vorlage automatisch geladen, wenn du das Format wählst.</small>' +
+      TPL.map((T, i) => '<div class="lay"><div class="r"><b style="color:#fff;flex:1">' + esc(T.name) + '</b><span>' + (T.mode === 'v' ? '9:16' : '16:9') + '</span></div><div class="r"><button class="btn pri" data-l="' + i + '" style="padding:3px 9px">Laden</button><button class="btn" data-d="' + i + '" style="padding:3px 9px" title="Beim Öffnen dieses Formats automatisch laden">' + (T.def ? '★ Standard' : '☆ Standard') + '</button><button class="btn" data-u="' + i + '" style="padding:3px 9px" title="Mit dem aktuellen Stand überschreiben">⟳</button><button class="btn" data-x="' + i + '" style="padding:3px 9px">🗑</button></div></div>').join('') + (TPL.length ? '' : '<small style="color:#6f6a9c">Noch keine Vorlagen.</small>');
+    $('tplSave').onclick = () => { const n = $('tplName').value.trim() || ((E.mode === 'v' ? '9:16' : '16:9') + ' Vorlage ' + (TPL.length + 1)); TPL.push(Object.assign({ name: n }, snap())); saveTpls(); renderTpl(); toast('Vorlage gespeichert'); };
+    P.querySelectorAll('[data-l]').forEach((b) => { b.onclick = () => applyTpl(TPL[+b.dataset.l]); });
+    P.querySelectorAll('[data-u]').forEach((b) => { b.onclick = () => { const T = TPL[+b.dataset.u]; Object.assign(T, snap()); saveTpls(); toast('Vorlage aktualisiert'); renderTpl(); }; });
+    P.querySelectorAll('[data-x]').forEach((b) => { b.onclick = () => { TPL.splice(+b.dataset.x, 1); saveTpls(); renderTpl(); }; });
+    P.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { const T = TPL[+b.dataset.d]; const on = !T.def; TPL.forEach((x) => { if (x.mode === T.mode) delete x.def; }); if (on) T.def = T.mode; saveTpls(); renderTpl(); }; });
+  }
+  // ---- Zeitleiste: ziehen, Schnitte
   const edT = (e) => { const r = $('edTl').getBoundingClientRect(); return Math.max(0, Math.min(E.dur, ((e.clientX - r.left) / r.width) * E.dur)); };
   (() => { let drag = null;
     $('edTl').addEventListener('pointerdown', (e) => { if (!E.dur) return; const h = e.target.id === 'edHL' ? 'a' : e.target.id === 'edHR' ? 'b' : ''; if (h) { drag = h; $('edTl').setPointerCapture(e.pointerId); e.preventDefault(); return; } const sg = e.target.closest('.esg'); if (sg) E.sel = +sg.dataset.i; $('ev').currentTime = edT(e); drag = 'p'; $('edTl').setPointerCapture(e.pointerId); edDraw(); });
@@ -504,13 +635,23 @@
   $('edDel').onclick = () => { const segs = edSegs(); const x = segs[E.sel]; if (!x) return; const k = x.a.toFixed(2); if (E.off[k]) delete E.off[k]; else { if (segs.filter((y) => y.keep).length <= 1 && x.keep) { toast('Mindestens ein Stück muss bleiben'); return; } E.off[k] = 1; } edDraw(); };
   $('edReset').onclick = () => { E.cuts = []; E.off = {}; E.sel = -1; E.a = 0; E.b = E.dur; edDraw(); };
   $('edX').onclick = $('edCancel').onclick = edClose;
+  // ---- Export: Ebenen und Untertitel als Bilder in voller Größe, ffmpeg legt sie zu den richtigen Zeiten darüber
+  async function pngOf(drawFn) { const [W, H] = outWH(); const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d'); drawFn(ctx, W, H); return c.toDataURL('image/png'); }
   $('edExport').onclick = async () => {
     const segs = edSegs().filter((x) => x.keep).map((x) => [x.a, x.b]); if (!segs.length) { toast('Nichts zum Exportieren'); return; }
     const title = $('edTitle').value.trim() || E.title; const btn = $('edExport'); btn.disabled = true; $('ev').pause();
-    const r = await apiPost('export', { src: E.file, segs: segs, title: title, dir: S.cur.name, from: E.from }); if (r && r.error) { toast(r.error); btn.disabled = false; return; }
-    for (let i = 0; i < 7200; i++) { await new Promise((ok) => setTimeout(ok, 800)); const j = await api('job', { id: r.job }); btn.textContent = 'Exportiert … ' + Math.round((j.prog || 0) * 100) + ' %'; if (j.done) { btn.disabled = false; btn.textContent = '⬇ Als MP4 exportieren'; if (j.error) { toast('Export ging nicht: ' + j.error.slice(0, 160)); return; } toast('Fertig: ' + String(j.file || '').split(/[\\/]/).pop() + ' (Ordner „Exporte“)'); edClose(); select(S.cur).then(() => setTab('clips')); return; } }
+    try {
+      await document.fonts.ready; const ov = []; const jobs = [];
+      E.layers.forEach((L) => { const win = outWin(L.a == null ? -1 : L.a, L.b == null ? 1e9 : L.b); if (win.length) jobs.push({ draw: (ctx, W, H) => drawLayer(ctx, L, W, H), win: win }); });
+      E.cap.lines.forEach((l) => { if (E.cap.st.mode === 'word' && (l.words || []).length > 1) l.words.forEach((w, k) => { const a = k ? w.t0 : l.a, b = k < l.words.length - 1 ? l.words[k + 1].t0 : l.b; const win = outWin(a, b); if (win.length) jobs.push({ draw: (ctx, W, H) => drawCap(ctx, l, W, H, k), win: win }); }); else { const win = outWin(l.a, l.b); if (win.length) jobs.push({ draw: (ctx, W, H) => drawCap(ctx, l, W, H, null), win: win }); } });
+      for (let i = 0; i < jobs.length; i++) { btn.textContent = 'Ebenen vorbereiten ' + (i + 1) + '/' + jobs.length; const data = await pngOf(jobs[i].draw); const r = await apiPost('asset', { sub: '.tmp', name: 'ov-' + Date.now() + '-' + i + '.png', data: data }); if (r.error) throw new Error(r.error); ov.push({ path: r.path, win: jobs[i].win }); }
+      const r = await apiPost('export', { src: E.file, segs: segs, title: title + (E.mode === 'v' ? ' (9x16)' : ''), dir: S.cur.name, from: E.from, mode: E.mode, crop: E.mode === 'v' ? E.crop : null, srcW: E.sw, srcH: E.sh, overlays: ov });
+      if (r && r.error) throw new Error(r.error);
+      for (let i = 0; i < 7200; i++) { await new Promise((ok) => setTimeout(ok, 800)); const j = await api('job', { id: r.job }); btn.textContent = 'Exportiert … ' + Math.round((j.prog || 0) * 100) + ' %'; if (j.done) { if (j.error) throw new Error(j.error.slice(0, 200)); toast('Fertig: ' + String(j.file || '').split(/[\\/]/).pop() + ' (Ordner „Exporte“)'); btn.disabled = false; btn.textContent = '⬇ Als MP4 exportieren'; edClose(); select(S.cur).then(() => setTab('clips')); return; } }
+    } catch (e) { toast('Export ging nicht: ' + (e && e.message || e)); }
+    btn.disabled = false; btn.textContent = '⬇ Als MP4 exportieren';
   };
-  document.addEventListener('keydown', (e) => { if (!E.open) return; if (e.target.closest('input,select,textarea')) { if (e.key === 'Escape') e.target.blur(); return; } const v = $('ev'); if (e.key === 'Escape') edClose(); else if (e.code === 'Space') { e.preventDefault(); $('edPlay').click(); } else if (e.key === 's' || e.key === 'S') $('edCut').click(); else if (e.key === 'i' || e.key === 'I') $('edIn').click(); else if (e.key === 'o' || e.key === 'O') $('edOut').click(); else if (e.key === 'Delete' || e.key === 'Backspace') $('edDel').click(); else if (e.code === 'ArrowLeft') v.currentTime = Math.max(0, v.currentTime - (e.shiftKey ? 1 : 1 / 30) * (e.ctrlKey ? 10 : 1) * (e.shiftKey ? 1 : 3)); else if (e.code === 'ArrowRight') v.currentTime = Math.min(E.dur, v.currentTime + (e.shiftKey ? 1 : 1 / 30) * (e.ctrlKey ? 10 : 1) * (e.shiftKey ? 1 : 3)); else return; e.stopImmediatePropagation(); }, true);
+  document.addEventListener('keydown', (e) => { if (!E.open) return; if (e.target.closest('input,select,textarea')) { if (e.key === 'Escape') e.target.blur(); e.stopImmediatePropagation(); return; } const v = $('ev'); if (e.key === 'Escape') edClose(); else if (e.code === 'Space') { e.preventDefault(); $('edPlay').click(); } else if (e.key === 's' || e.key === 'S') $('edCut').click(); else if (e.key === 'i' || e.key === 'I') $('edIn').click(); else if (e.key === 'o' || e.key === 'O') $('edOut').click(); else if (e.key === 'Delete' || e.key === 'Backspace') { if (E.lsel && E.lsel !== '__cap') { E.layers = E.layers.filter((q) => q.id !== E.lsel); E.lsel = null; renderSide(); edDraw(); } else $('edDel').click(); } else if (e.code === 'ArrowLeft') v.currentTime = Math.max(0, v.currentTime - (e.shiftKey ? 1 : 0.1)); else if (e.code === 'ArrowRight') v.currentTime = Math.min(E.dur, v.currentTime + (e.shiftKey ? 1 : 0.1)); else return; e.stopImmediatePropagation(); }, true);
 
   // Takt: Zeit, Abspielkopf, Chat
   setInterval(() => {

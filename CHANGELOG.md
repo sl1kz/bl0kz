@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 69 – 04.12.2026
+- Schnitt-Fenster: neues Format 9:16 – links das 16:9-Bild mit zwei Ausschnitten (Oben/Unten), die man verschiebt und am Punkt vergrößert (Seitenverhältnis bleibt), rechts die Hochkant-Vorschau; der gelbe Balken ändert die Aufteilung oben/unten. Export in 1080×1920
+- Schnitt-Fenster: Ebenen in 16:9 und 9:16 – Texte (z. B. Name) mit Schriftart, Größe, Farbe, Hintergrund, Kontur, Schatten und Leuchten sowie Logos (Bild wählen); direkt in der Vorschau verschieben, sichtbar „ab hier“/„bis hier“
+- Schnitt-Fenster: Untertitel automatisch erzeugen (whisper.cpp, offline auf dem PC, Deutsch) – Wort für Wort leuchtend oder ganze Zeile, Stil frei einstellbar, Zeilen bearbeiten oder löschen, Position in der Vorschau ziehen
+- Schnitt-Fenster: Vorlagen speichern und laden (Format, Ausschnitte, Ebenen, Untertitel-Stil); mit ★ wird eine Vorlage beim Öffnen des Formats automatisch geladen
+- Einstellungen › Content Creator: Sprachmodell für Untertitel wählbar (base / small / medium)
+
 ## Build 68 – 04.12.2026
 - Content Creator: neues Schnitt-Fenster – Vorschau, Anfang/Ende mit Griffen ziehen, Schnitte setzen (Taste S), Stücke entfernen oder wieder behalten (Entf), Vorschau überspringt entfernte Stücke; Export als MP4 in den Ordner „Exporte“ des Streams (über die Grafikkarte, wenn möglich) mit Fortschrittsanzeige
 - Content Creator: Schnitt-Fenster erreichbar über ✂ bei lokalen Clips, Exporten und Twitch-Clips (werden vorher automatisch geladen) sowie über „✂ Clip › Schnitt-Fenster“ im lokalen VOD

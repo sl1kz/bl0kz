@@ -631,10 +631,9 @@ async fn ffmpeg_get(app: tauri::AppHandle) -> Result<String, String> {
 /// ffmpeg oder ffprobe ausführen (ohne Fenster). Gibt die Ausgabe zurück; bei Fehler die letzten Zeilen.
 #[tauri::command]
 async fn ffmpeg_run(app: tauri::AppHandle, tool: String, args: Vec<String>) -> Result<String, String> {
-    let tool = if tool == "ffprobe" { "ffprobe" } else { "ffmpeg" };
-    let exe = ffmpeg_exe(&app, tool)?;
+    let exe = if tool == "whisper" { app_root(&app)?.join("Tools").join("whisper").join(if cfg!(windows) { "whisper-cli.exe" } else { "whisper-cli" }) } else { ffmpeg_exe(&app, if tool == "ffprobe" { "ffprobe" } else { "ffmpeg" })? };
     if !exe.is_file() {
-        return Err("ffmpeg ist noch nicht geladen".into());
+        return Err(format!("{} ist noch nicht geladen", if tool == "whisper" { "whisper" } else { "ffmpeg" }));
     }
     tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
         let mut cmd = std::process::Command::new(&exe);
@@ -680,6 +679,69 @@ async fn tw_gql(body: String) -> Result<String, String> {
             return Err(format!("Twitch antwortet mit HTTP {st}"));
         }
         Ok(txt)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Untertitel: whisper.cpp (CPU) und ein Sprachmodell einmalig laden – nach „Tools/whisper“. Fortschritt als „whisper-progress“.
+#[tauri::command]
+async fn whisper_get(app: tauri::AppHandle, model: String) -> Result<String, String> {
+    let model = match model.as_str() { "base" | "small" | "medium" => model, _ => "small".to_string() };
+    let dir = app_root(&app)?.join("Tools").join("whisper");
+    let app2 = app.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
+        fs::create_dir_all(dir.join("models")).map_err(|e| e.to_string())?;
+        let client = reqwest::blocking::Client::builder().user_agent("bl0kz").timeout(Duration::from_secs(3600)).build().map_err(|e| e.to_string())?;
+        let fetch = |url: &str, to: &PathBuf, what: &str| -> Result<(), String> {
+            let mut r = client.get(url).send().map_err(|e| format!("{what}: {e}"))?;
+            if !r.status().is_success() { return Err(format!("{what}: HTTP {}", r.status())); }
+            let total = r.content_length().unwrap_or(0);
+            let tmp = to.with_extension("part");
+            let mut f = fs::File::create(&tmp).map_err(|e| e.to_string())?;
+            let mut buf = vec![0u8; 256 * 1024];
+            let mut done: u64 = 0;
+            let mut last = Instant::now();
+            loop {
+                let n = r.read(&mut buf).map_err(|e| format!("{what}: Download abgebrochen: {e}"))?;
+                if n == 0 { break; }
+                f.write_all(&buf[..n]).map_err(|e| e.to_string())?;
+                done += n as u64;
+                if last.elapsed() > Duration::from_millis(250) {
+                    last = Instant::now();
+                    let _ = app2.emit("whisper-progress", serde_json::json!({ "what": what, "done": done, "total": total }));
+                }
+            }
+            f.flush().map_err(|e| e.to_string())?;
+            drop(f);
+            fs::rename(&tmp, to).map_err(|e| e.to_string())?;
+            Ok(())
+        };
+        let exe = dir.join(if cfg!(windows) { "whisper-cli.exe" } else { "whisper-cli" });
+        if !exe.is_file() {
+            let zp = dir.join("whisper.zip");
+            fetch("https://github.com/ggml-org/whisper.cpp/releases/download/v1.8.0/whisper-bin-x64.zip", &zp, "Programm")?;
+            let f = fs::File::open(&zp).map_err(|e| e.to_string())?;
+            let mut z = zip::ZipArchive::new(f).map_err(|e| format!("whisper-Paket beschädigt: {e}"))?;
+            for i in 0..z.len() {
+                let mut e = z.by_index(i).map_err(|e| e.to_string())?;
+                let name = e.name().replace('\\', "/");
+                let base = name.rsplit('/').next().unwrap_or("").to_string();
+                let low = base.to_lowercase();
+                if !base.is_empty() && (low.ends_with(".dll") || low == "whisper-cli.exe") {
+                    let mut out = fs::File::create(dir.join(&base)).map_err(|e| e.to_string())?;
+                    std::io::copy(&mut e, &mut out).map_err(|e| e.to_string())?;
+                }
+            }
+            let _ = fs::remove_file(&zp);
+            if !exe.is_file() { return Err("whisper-cli wurde im Paket nicht gefunden".into()); }
+        }
+        let mp = dir.join("models").join(format!("ggml-{model}.bin"));
+        if !mp.is_file() {
+            fetch(&format!("https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-{model}.bin"), &mp, "Sprachmodell")?;
+        }
+        let _ = app2.emit("whisper-progress", serde_json::json!({ "finished": true }));
+        Ok(mp.to_string_lossy().to_string())
     })
     .await
     .map_err(|e| e.to_string())?
@@ -2498,6 +2560,7 @@ pub fn run() {
             ext_file_write,
             import_file_write,
             ffmpeg_path,
+            whisper_get,
             tw_gql,
             ccplay::cc_serve,
             ccplay::cc_view,
