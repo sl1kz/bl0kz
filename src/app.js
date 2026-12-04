@@ -663,6 +663,8 @@
   // Startbildschirm: Fortschritt melden
   // Startbildschirm in der App (#boot in index.html) – liegt über allem, bis alles geladen ist
   const bootT0 = performance.now(); const bootSteps = [];
+  // Zwischenspeicher: gespeicherte Teile als Text (für Speichern und Backup – große Decks nur einmal umwandeln)
+  const jcache = {};
   const splash = (text, pct) => { try { bootSteps.push([Math.round(performance.now() - bootT0), text]); } catch (e) {} try { const s = document.getElementById('bootStep'); if (s && text) s.textContent = text; const b = document.getElementById('bootBar'); if (b && pct != null) b.style.width = Math.max(6, Math.min(100, pct)) + '%'; } catch (e) {} };
   const bootDone = () => { const b = document.getElementById('boot'); if (!b) return; b.classList.add('out'); setTimeout(() => b.remove(), 400); };
   async function start() {
@@ -761,12 +763,18 @@
       for (let i = 0; i < 160 && !(comp._ccViewOk && comp._ccPlayerReady) && !comp.state.ccViewFail; i++) await new Promise((ok) => setTimeout(ok, 150));
       await new Promise((ok) => setTimeout(ok, 600));
     }
+    // Daten einmal für Speichern/Backup vorbereiten – noch hinter dem Startbildschirm, damit es danach nicht ruckelt
+    splash('Daten werden vorbereitet …', 96); const warm = [];
+    for (const k of KEEP) { const v = comp.state[k]; if (v === undefined) continue; const t = performance.now(); try { jcache[k] = { v: v, j: JSON.stringify(v) }; } catch (e) { continue; } warm.push([k, jcache[k].j.length, performance.now() - t]); await new Promise((ok) => setTimeout(ok, 0)); }
+    comp.keepJson = (k) => { const v = comp.state[k]; let c = jcache[k]; if (!c || c.v !== v) c = jcache[k] = { v: v, j: JSON.stringify(v) }; return c.j; };
     splash('Fertig', 100);
     await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 150)));
     bootDone();
     // Diagnose: Startzeiten, Fenster-Verschieben und blockierte Momente ins Event Log (Bereich „System“)
     try {
       comp.log('System', 'Start fertig nach ' + (Math.round(performance.now() - bootT0) / 1000).toFixed(1) + ' s', bootSteps.map((x) => (x[0] / 1000).toFixed(1) + ' s · ' + x[1]).join('\n'));
+      const big = warm.slice().sort((a, b) => b[1] - a[1]).slice(0, 6); const tot = warm.reduce((a, x) => a + x[1], 0);
+      comp.log('System', 'Gespeicherte Daten: ' + (tot / 1048576).toFixed(1) + ' MB', big.map((x) => x[0] + ': ' + (x[1] / 1048576).toFixed(2) + ' MB (' + Math.round(x[2]) + ' ms)').join('\n'));
       window.__b0diagFn = (t) => { try { comp.log('System', t); } catch (e) {} }; (window.__b0diag || []).forEach((x) => window.__b0diagFn(x[1]));
       const tStart = performance.now(); let nLong = 0;
       if (window.PerformanceObserver) new PerformanceObserver((L) => { L.getEntries().forEach((en) => { if (en.duration < 400 || nLong > 40) return; nLong++; comp.log('System', 'Oberfläche blockiert: ' + Math.round(en.duration) + ' ms (' + ((en.startTime - tStart) / 1000).toFixed(1) + ' s nach dem Startbildschirm)'); }); }).observe({ entryTypes: ['longtask'] });
@@ -779,7 +787,7 @@
     // ---- automatisch speichern (gebündelt, höchstens alle 0,8 s)
     let last = {}; KEEP.forEach((k) => { last[k] = comp.state[k]; });
     let lastSec = secretsJson();
-    let timer = null; let busy = false; let again = false; let lastSaveAt = 0; const jcache = {};
+    let timer = null; let busy = false; let again = false; let lastSaveAt = 0;
     async function save() {
       timer = null;
       if (window.__bl0kzNoSave) return; // gerade wird ein Backup wiederhergestellt
@@ -838,7 +846,8 @@
     } catch (e) {}
     nat.boot();
     // automatisches Backup (je nach Einstellung bei jedem Start, täglich oder wöchentlich)
-    if (invoke && window.BL0KZ_PATHS) setTimeout(() => { comp.backupAuto && comp.backupAuto().catch(() => {}); }, 4000);
+    // automatisches Backup erst, wenn bl0kz eine Weile ruhig läuft
+    if (invoke && window.BL0KZ_PATHS) setTimeout(() => { const go = () => { comp.backupAuto && comp.backupAuto().catch(() => {}); }; if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 20000 }); else go(); }, 30000);
 
     // Exporte (Profil, OBS, Extensions, Buttons …) landen im Ordner „Exporte“ neben bl0kz.exe
     if (invoke && window.BL0KZ_PATHS) {

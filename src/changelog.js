@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 80,
+  "title": "Build 80",
+  "date": "04.12.2026",
+  "items": [
+   "Leistung: das automatische Backup beim Start hat alle Daten (Decks mit Bildern usw.) zweimal komplett umgewandelt und bl0kz dabei mehrere Sekunden eingefroren – jetzt wird das einmal hinter dem Startbildschirm vorbereitet und wiederverwendet; das Backup läuft außerdem erst, wenn bl0kz eine Weile ruhig läuft",
+   "Fenster: das Verschieben aus Build 79 ist zurückgenommen (es sprang hin und her) – wieder wie vorher",
+   "Event Log: die Knöpfe „Zum VOD“ sind entfernt",
+   "Diagnose: im Event Log (Bereich „System“) steht nach dem Start, wie groß die gespeicherten Daten sind und welche Teile am größten sind"
+  ]
+ },
+ {
   "build": 79,
   "title": "Build 79",
   "date": "04.12.2026",

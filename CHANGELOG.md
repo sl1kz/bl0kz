@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 80 – 04.12.2026
+- Leistung: das automatische Backup beim Start hat alle Daten (Decks mit Bildern usw.) zweimal komplett umgewandelt und bl0kz dabei mehrere Sekunden eingefroren – jetzt wird das einmal hinter dem Startbildschirm vorbereitet und wiederverwendet; das Backup läuft außerdem erst, wenn bl0kz eine Weile ruhig läuft
+- Fenster: das Verschieben aus Build 79 ist zurückgenommen (es sprang hin und her) – wieder wie vorher
+- Event Log: die Knöpfe „Zum VOD“ sind entfernt
+- Diagnose: im Event Log (Bereich „System“) steht nach dem Start, wie groß die gespeicherten Daten sind und welche Teile am größten sind
+
 ## Build 79 – 04.12.2026
 - Fenster: Verschieben an der oberen Leiste neu – nimmt Windows das Ziehen nicht an (hängt), schiebt bl0kz das Fenster selbst; Doppelklick maximiert wie gewohnt
 - Diagnose: im Event Log (Bereich „System“) steht jetzt, wie lange der Start gedauert hat (mit allen Schritten), wann die Oberfläche länger als 0,4 s blockiert war und ob bl0kz beim Verschieben einspringen musste
