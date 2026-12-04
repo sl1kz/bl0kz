@@ -5,7 +5,8 @@
   "windows": [
     "main",
     "tt-*",
-    "deck"
+    "deck",
+    "splash"
   ],
   "permissions": [
     "core:default",

@@ -38,6 +38,7 @@
     d.style.cssText = 'position:fixed;inset:auto 12px 12px 12px;z-index:99999;max-height:40vh;overflow:auto;background:#2a0d18;color:#ffd6e0;border:1px solid #ff4d7d;border-radius:10px;padding:10px 12px;font:12px ui-monospace,Consolas,monospace;white-space:pre-wrap';
     d.textContent = 'bl0kz – Fehler: ' + msg;
     document.body.appendChild(d);
+    try { if (invoke) invoke('app_ready', { show: true }); } catch (e) {}
   }
 
   // ---- Fixierte Test-Trigger als eigene Windows-Fenster (außerhalb der App)
@@ -658,8 +659,11 @@
     };
   }
 
+  // Startbildschirm: Fortschritt melden
+  const splash = (text, pct) => { try { if (T && T.event) T.event.emit('splash-step', { text: text, pct: pct }); } catch (e) {} };
   async function start() {
     const DC = window.bl0kzDC;
+    splash('Daten werden geladen …', 15);
     DC.helmet(window.BL0KZ_HELMET || '');
     const saved = await loadSaved();
     try { window.BL0KZ_VERSION = invoke ? await invoke('app_version') : 'Browser'; } catch (e) { window.BL0KZ_VERSION = '?'; }
@@ -669,6 +673,7 @@
     // Ordner von bl0kz (normalerweise neben bl0kz.exe: Daten, Backups, Exporte)
     try { if (invoke) window.BL0KZ_PATHS = await invoke('app_paths'); } catch (e) { console.error('[bl0kz] Ordner', e); }
 
+    splash('Oberfläche wird aufgebaut …', 40);
     let comp;
     try { comp = new window.Component(Object.assign({}, window.BL0KZ_PROPS || {})); }
     catch (e) { showError('Start fehlgeschlagen: ' + (e && e.stack || e)); throw e; }
@@ -717,6 +722,7 @@
       return v;
     };
 
+    splash('Fenster werden vorbereitet …', 65);
     const host = document.getElementById('app');
     let rt;
     let slowAt = 0;
@@ -738,7 +744,16 @@
     // Content Creator: laufende Stream-Aufzeichnung nach einem Neustart fortsetzen
     try { if (comp.ccResume) comp.ccResume(); } catch (e) {}
     // Von Windows beim Anmelden gestartet: gleich klein machen (bzw. in den Infobereich, wenn so eingestellt)
-    if (invoke) invoke('started_by_autostart').then((yes) => { if (!yes || !T.window || !T.window.getCurrentWindow) return; const W = T.window.getCurrentWindow(); comp.log && comp.log('System', 'Mit Windows gestartet'); ((comp.state.tg || {}).minimize ? W.hide() : W.minimize()).catch(() => {}); }).catch(() => {});
+    splash('Verbindungen werden gestartet …', 85);
+    // Startbildschirm schließen und Hauptfenster zeigen – nach dem ersten Zeichnen, damit nichts halb Fertiges angeklickt wird
+    if (invoke) {
+      const auto = await invoke('started_by_autostart').catch(() => false);
+      await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 150)));
+      splash('Fertig', 100);
+      const toTray = !!(auto && (comp.state.tg || {}).minimize);
+      await invoke('app_ready', { show: !toTray }).catch(() => {});
+      if (auto) { comp.log && comp.log('System', 'Mit Windows gestartet'); if (!toTray && T.window && T.window.getCurrentWindow) T.window.getCurrentWindow().minimize().catch(() => {}); }
+    }
 
     // ---- automatisch speichern (gebündelt, höchstens alle 0,8 s)
     let last = {}; KEEP.forEach((k) => { last[k] = comp.state[k]; });

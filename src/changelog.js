@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 70,
+  "title": "Build 70",
+  "date": "04.12.2026",
+  "items": [
+   "Neu: Startbildschirm mit Logo, Version und Fortschritt („Daten werden geladen …“) – das Hauptfenster erscheint erst, wenn alles bereit ist",
+   "Content Creator: Scrollbalken, Häkchen, Schieberegler und Farbfelder im Player und Schnitt-Fenster im bl0kz-Design",
+   "Schnitt-Fenster: Einstellungen für Texte und Untertitel neu angeordnet – Bezeichnung links, Einstellung rechts; Schatten hat jetzt eine eigene Farbe",
+   "Schnitt-Fenster: über 70 Google Fonts zur Auswahl, dazu „Andere“: jede Google-Schrift per Namen laden"
+  ]
+ },
+ {
   "build": 69,
   "title": "Build 69",
   "date": "04.12.2026",

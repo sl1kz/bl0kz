@@ -747,6 +747,27 @@ async fn whisper_get(app: tauri::AppHandle, model: String) -> Result<String, Str
     .map_err(|e| e.to_string())?
 }
 
+static APP_READY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Startbildschirm schließen und das Hauptfenster zeigen (show=false: versteckt lassen, z. B. Autostart in den Infobereich)
+#[tauri::command]
+fn app_ready(app: tauri::AppHandle, show: bool) {
+    finish_start(&app, show);
+}
+
+fn finish_start(app: &tauri::AppHandle, show: bool) {
+    if APP_READY.swap(true, std::sync::atomic::Ordering::SeqCst) { return; }
+    if let Some(w) = app.get_webview_window("main") {
+        if show {
+            let _ = w.show();
+            let _ = w.set_focus();
+        }
+    }
+    if let Some(s) = app.get_webview_window("splash") {
+        let _ = s.close();
+    }
+}
+
 /// Installer von GitHub laden. Fortschritt kommt als Ereignis „update-progress“.
 #[tauri::command]
 fn update_download(app: tauri::AppHandle, url: String) -> Result<(), String> {
@@ -2461,6 +2482,14 @@ pub fn run() {
                 .build(),
         )
         .setup(|app| {
+            // Sicherheitsnetz: falls die Oberfläche nicht „fertig“ meldet, nach 40 s trotzdem öffnen
+            {
+                let h = app.handle().clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(Duration::from_secs(40));
+                    finish_start(&h, true);
+                });
+            }
             let show = MenuItem::with_id(app, "show", "bl0kz öffnen", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Beenden", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show, &quit])?;
@@ -2560,6 +2589,7 @@ pub fn run() {
             ext_file_write,
             import_file_write,
             ffmpeg_path,
+            app_ready,
             whisper_get,
             tw_gql,
             ccplay::cc_serve,

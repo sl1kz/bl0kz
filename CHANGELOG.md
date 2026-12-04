@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 70 – 04.12.2026
+- Neu: Startbildschirm mit Logo, Version und Fortschritt („Daten werden geladen …“) – das Hauptfenster erscheint erst, wenn alles bereit ist
+- Content Creator: Scrollbalken, Häkchen, Schieberegler und Farbfelder im Player und Schnitt-Fenster im bl0kz-Design
+- Schnitt-Fenster: Einstellungen für Texte und Untertitel neu angeordnet – Bezeichnung links, Einstellung rechts; Schatten hat jetzt eine eigene Farbe
+- Schnitt-Fenster: über 70 Google Fonts zur Auswahl, dazu „Andere“: jede Google-Schrift per Namen laden
+
 ## Build 69 – 04.12.2026
 - Schnitt-Fenster: neues Format 9:16 – links das 16:9-Bild mit zwei Ausschnitten (Oben/Unten), die man verschiebt und am Punkt vergrößert (Seitenverhältnis bleibt), rechts die Hochkant-Vorschau; der gelbe Balken ändert die Aufteilung oben/unten. Export in 1080×1920
 - Schnitt-Fenster: Ebenen in 16:9 und 9:16 – Texte (z. B. Name) mit Schriftart, Größe, Farbe, Hintergrund, Kontur, Schatten und Leuchten sowie Logos (Bild wählen); direkt in der Vorschau verschieben, sichtbar „ab hier“/„bis hier“
