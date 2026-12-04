@@ -5931,6 +5931,10 @@ async ccApi(p, q, body) {
         job.words = words; job.done = true; job.prog = 1; this.log('Content', 'Untertitel erkannt: ' + words.length + ' Wörter'); }
       catch (e) { job.done = true; job.error = e && e.message || String(e); this.log('Content', 'Untertitel: ' + job.error); } finally { if (un) un(); } })();
     return { job: id }; }
+  if (p === 'markers') { // Stream-Marker eines Twitch-VODs (Helix: Get Stream Markers)
+    if (!H) return { markers: [] }; const out = []; let after = '';
+    try { for (let i = 0; i < 5; i++) { const q2 = { video_id: g('vod'), first: 100 }; if (after) q2.after = after; const r = await H.get('/streams/markers', q2); const d0 = (r.data || [])[0] || {}; (d0.videos || []).forEach((v) => (v.markers || []).forEach((m) => out.push({ pos: +m.position_seconds || 0, desc: m.description || '', at: m.created_at || '' }))); after = (r.pagination || {}).cursor || ''; if (!after) break; } return { markers: out }; }
+    catch (e) { return { markers: out, error: /401|403/.test(e.message) ? 'Twitch erlaubt das Lesen der Marker noch nicht – Twitch einmal neu verbinden' : e.message }; } }
   if (p === 'twclipget') { if (!H) return { error: 'Twitch ist nicht verbunden' }; try { const r = await H.get('/clips', { id: g('id') }); const c = (r.data || [])[0]; return c ? { clip: { id: c.id, title: c.title, thumb: c.thumbnail_url, dur: c.duration, start: Date.parse(c.created_at) - (c.duration || 30) * 1000, creator: c.creator_name, views: c.view_count, vodOffset: c.vod_offset == null ? null : c.vod_offset, url: c.url } } : {}; } catch (e) { return { error: e.message }; } }
   if (p === 'export') {
     let B = {}; try { B = JSON.parse(body || '{}'); } catch (e) {} const src = String(B.src || ''); if (src.toLowerCase().indexOf(base.toLowerCase()) !== 0) return { error: 'Ungültige Datei' };

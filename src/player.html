@@ -181,8 +181,14 @@
     .edlay{position:absolute;left:50%;transform:translateX(-50%);z-index:3}
     .cseg{margin-left:auto;text-transform:none;letter-spacing:0}
     .cseg button{padding:3px 9px;font-size:11px}
-    .tcv{flex:none;width:640px;height:360px;background:#000;border-radius:8px;overflow:hidden;position:relative}
-    .tcv #tcTw,.tcv iframe{width:100%;height:100%;border:0}
+    .ed.tcdock{inset:auto 0 0 0;padding:0;background:transparent;align-items:flex-end;pointer-events:none}
+    .ed.tcdock .edbox{pointer-events:auto;width:100%;height:auto;border-radius:16px 16px 0 0;border-bottom:0}
+    .ed.tcdock .tcbusy{border-radius:16px 16px 0 0}
+    #srcSeg button.on{background:var(--hl);color:#fff}
+    .lane.mkl{height:12px;overflow:visible}
+    .mk{position:absolute;top:0;width:12px;height:10px;margin-left:-6px;cursor:pointer;z-index:4}
+    .mk::before{content:"";position:absolute;left:0;top:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid var(--hl)}
+    .mk i{position:absolute;left:5.5px;top:9px;height:var(--mkh,200px);border-left:1px dashed var(--hl);opacity:.7;pointer-events:none}
     .tcbusy{position:absolute;inset:0;background:rgba(10,6,25,.82);display:flex;align-items:center;justify-content:center;z-index:20;border-radius:inherit}
     .tcbusy .box{background:#1a1338;border:1px solid var(--line2);border-radius:14px;padding:22px 24px;min-width:380px;max-width:520px;display:flex;flex-direction:column;gap:12px}
     .tcsteps div{color:var(--dim);font-size:13px;padding:2px 0}
@@ -251,9 +257,9 @@
     </aside>
     <section class="main">
       <div class="top">
+        <div class="seg" id="srcSeg" title="Quelle: eigene Aufnahme oder Twitch-VOD"><button data-s="local">Lokal</button><button data-s="twitch">Twitch</button></div>
         <h1 id="title">Kein Stream gewählt<small id="subtitle"></small></h1>
         <div class="seg" id="tabs"><button data-t="vod" class="on">VOD</button><button data-t="clips">Clips</button></div>
-        <div class="seg" id="srcSeg"><button data-s="local">Lokal</button><button data-s="twitch">Twitch</button></div>
         <button class="btn ib" id="btnFolder" title="Ordner öffnen" aria-label="Ordner öffnen">📁</button>
         <button class="btn ib" id="btnChapters" title="Kapitelliste kopieren (z. B. für YouTube)" aria-label="Kapitelliste kopieren">🔖</button>
       </div>
@@ -327,11 +333,10 @@
       <div class="edfoot"><span id="edInfo"></span><span class="sp"></span><span style="font-size:12px">Exportieren als</span><div class="seg" id="edFmt"><button data-f="h" class="on" title="Querformat">▭ 16:9</button><button data-f="v" title="Hochformat">▯ 9:16</button><button data-f="hv" title="Beide Formate nacheinander – jedes mit seinen eigenen Ebenen">Beide</button></div><button class="btn" id="edCancel">Abbrechen</button><button class="btn pri" id="edExport">⬇ Als MP4 exportieren</button></div>
     </div>
   </div>
-  <div class="ed hidden" id="tc" role="dialog" aria-label="Twitch-Clip erstellen">
+  <div class="ed tcdock hidden" id="tc" role="dialog" aria-label="Twitch-Clip erstellen">
     <div class="edbox" style="position:relative">
       <div class="edtop"><b>🟣 Twitch-Clip</b><input id="tcTitle" class="in" maxlength="100" placeholder="Titel" style="flex:1"><button class="btn ib" id="tcX" title="Schließen (Esc)" aria-label="Schließen">✕</button></div>
-      <div class="edmain"><div class="edstage" id="tcStage" style="align-items:center;overflow:hidden"><div class="tcv" id="tcV"></div></div></div>
-      <div class="edbar">
+            <div class="edbar">
         <button class="btn ib" id="tcPlay" aria-label="Auswahl abspielen">▶</button>
         <span class="time" id="tcTime">0:00</span>
         <span class="sp"></span>

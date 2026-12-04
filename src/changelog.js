@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 84,
+  "title": "Build 84",
+  "date": "04.12.2026",
+  "items": [
+   "Content Creator: Stream-Marker vom Twitch-VOD erscheinen über der Timeline als Dreieck in Highlight-Farbe mit gestrichelter Linie (Beschreibung beim Überfahren, Klick springt hin)",
+   "Content Creator: der Knopf „Clip“ öffnet direkt das Schnitt-Fenster – beim lokalen VOD die letzten 30 Sekunden, beim Twitch-VOD die Twitch-Clip-Leiste",
+   "Content Creator: die Twitch-Clip-Leiste liegt jetzt unten und benutzt den normalen Player (kein zweiter Twitch-Player mehr – der hat das Standbild hinterlassen)",
+   "Content Creator: Umschalter „Lokal | Twitch“ steht links vom Titel, die aktive Quelle ist in der Highlight-Farbe"
+  ]
+ },
+ {
   "build": 83,
   "title": "Build 83",
   "date": "04.12.2026",

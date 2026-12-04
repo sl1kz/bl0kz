@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 84 – 04.12.2026
+- Content Creator: Stream-Marker vom Twitch-VOD erscheinen über der Timeline als Dreieck in Highlight-Farbe mit gestrichelter Linie (Beschreibung beim Überfahren, Klick springt hin)
+- Content Creator: der Knopf „Clip“ öffnet direkt das Schnitt-Fenster – beim lokalen VOD die letzten 30 Sekunden, beim Twitch-VOD die Twitch-Clip-Leiste
+- Content Creator: die Twitch-Clip-Leiste liegt jetzt unten und benutzt den normalen Player (kein zweiter Twitch-Player mehr – der hat das Standbild hinterlassen)
+- Content Creator: Umschalter „Lokal | Twitch“ steht links vom Titel, die aktive Quelle ist in der Highlight-Farbe
+
 ## Build 83 – 04.12.2026
 - Exporte: Dateinamen (Event-Log-Export, Profil-, OBS- und Extension-Exporte, OBS-Import-Sicherungen) tragen jetzt die Ortszeit statt der Weltzeit (vorher 2 Stunden zu früh)
 - Statistiken: „Decks & Commands“ und „Twitch Stats“ lassen sich wieder ausblenden; auch der Zeitraum wechselt wieder sofort (die Seite wurde seit der Trennung vom Dashboard nicht neu berechnet)
