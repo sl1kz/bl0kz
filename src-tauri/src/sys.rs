@@ -98,6 +98,11 @@ pub async fn ufile_move(app: tauri::AppHandle, from: String, to: String) -> Resu
     if b.is_dir() {
         if let Some(n) = a.file_name() { b = b.join(n); }
     }
+    if b.exists() {
+        if let (Ok(ca), Ok(cb)) = (fs::canonicalize(&a), fs::canonicalize(&b)) {
+            if ca == cb { return Ok(b.to_string_lossy().to_string()); }
+        }
+    }
     if let Some(d) = b.parent() {
         fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
     }

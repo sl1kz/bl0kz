@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 67,
+  "title": "Build 67",
+  "date": "04.12.2026",
+  "items": [
+   "Save Clip: vertikale Clips von Aitum Vertical werden jetzt zuverlässig gefunden – bl0kz gibt Aitum einen eigenen Dateinamen mit, holt die Datei aus dem Aitum-Ordner und legt sie als „Titel_vertical.mp4“ in den Clips-Ordner des Streams",
+   "Einstellungen › Content Creator: neues Feld „Ordner der Aitum-Backtrack-Clips“ (leer = aus den Aitum-Einstellungen lesen); zeigt an, wo bl0kz die Aitum-Einstellungen gesucht hat",
+   "Save Clip: Steht der Befehl im Titel (z. B. „!clip Kevin baut einen Unfall“ bei {message}), wird „!clip“ im Dateinamen weggelassen",
+   "Content Creator: Die Aufnahme wurde nach dem Stream manchmal unnötig als „(2)“ umbenannt – behoben"
+  ]
+ },
+ {
   "build": 66,
   "title": "Build 66",
   "date": "04.12.2026",
