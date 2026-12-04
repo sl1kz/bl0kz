@@ -99,6 +99,36 @@
     .stagewrap{flex:1;min-height:0;display:flex;flex-direction:column}
     .stagewrap:fullscreen{background:#000}
     .hidden{display:none!important}
+    .cal{margin:0 12px 8px;padding:8px;border-radius:12px;background:#120d29;border:1px solid var(--line)}
+    .cal .ch{display:flex;align-items:center;gap:4px;margin-bottom:6px}
+    .cal .ch b{flex:1;text-align:center;font-size:13px}
+    .cal .ch button{border:0;background:#1c1640;border-radius:7px;width:26px;height:24px;color:var(--sub)}
+    .cal .ch button:hover{color:#fff}
+    .cal .ch button:disabled{opacity:.3;cursor:not-allowed}
+    .cal .wd,.cal .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+    .cal .wd span{text-align:center;font-size:10px;color:var(--dim);padding:2px 0}
+    .cal .wk{border-radius:8px;padding:1px 0;margin:1px 0;cursor:pointer;background:rgba(255,0,130,var(--a,0))}
+    .cal .wk:hover{outline:1px solid #6a5aa8}
+    .cal .wk.on{outline:2px solid var(--hl)}
+    .cal .d{position:relative;text-align:center;font-size:11.5px;padding:4px 0;border-radius:6px;color:#c9c4ef}
+    .cal .d.out{color:#4a4478}
+    .cal .d.has{font-weight:800;color:#fff}
+    .cal .d.has::after{content:"";position:absolute;left:50%;bottom:1px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff}
+    .cal .d.today{box-shadow:inset 0 0 0 1px var(--sub)}
+    .lh{display:flex;align-items:center;gap:8px;padding:2px 16px 6px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--sub)}
+    .lh span{flex:1}
+    .st .ic img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+    .split{height:7px;flex:none;cursor:row-resize;background:var(--panel);border-top:1px solid var(--line);position:relative}
+    .split::after{content:"";position:absolute;left:50%;top:2px;width:44px;height:3px;margin-left:-22px;border-radius:2px;background:#43356f}
+    .split:hover::after,.split.drag::after{background:var(--hl)}
+    .tl{overflow-y:auto}
+    .lane .pk{position:absolute;height:5px;border-radius:2px;background:var(--c);min-width:5px}
+    .zoom{position:relative;height:14px;margin:8px 0 0 92px;border-radius:7px;background:#120d29}
+    .zoom .win{position:absolute;top:0;bottom:0;border-radius:7px;background:#2c2252;border:1px solid #6a5aa8;cursor:grab}
+    .zoom .win i{position:absolute;top:-1px;bottom:-1px;width:9px;background:#6a5aa8;cursor:ew-resize}
+    .zoom .win i.l{left:-1px;border-radius:7px 0 0 7px}
+    .zoom .win i.r{right:-1px;border-radius:0 7px 7px 0}
+    .clipov{position:absolute;inset:0;width:100%;height:100%;background:#000}
   </style>
 </head>
 <body>
@@ -107,6 +137,8 @@
       <h2>Content Creator</h2>
       <div class="meta" id="baseInfo">…</div>
       <div class="disk hidden" id="disk"><i></i></div>
+      <div class="cal" id="cal"></div>
+      <div class="lh"><span id="listHead">Letzte 7 Tage</span><button class="btn" id="btnLast7" style="padding:3px 8px;font-size:11px">Letzte 7 Tage</button></div>
       <div class="list" id="list"></div>
     </aside>
     <section class="main">
@@ -126,6 +158,7 @@
             <div class="cl" id="cl"></div>
           </div>
         </div>
+        <div class="split" id="split" title="Ziehen, um Video und Timeline größer oder kleiner zu machen"></div>
         <div class="bar" id="bar">
           <button class="btn ib" id="bPlay" aria-label="Abspielen">▶</button>
           <button class="btn ib" id="bBack" title="10 s zurück" aria-label="10 Sekunden zurück">⟲</button>
@@ -142,6 +175,7 @@
         <div class="tl" id="tl">
           <div class="chips" id="chips"></div>
           <div class="lanes" id="lanes"></div>
+          <div class="zoom" id="zoom" title="Zoom: Ränder ziehen = rein-/rauszoomen, Mitte ziehen = verschieben, Doppelklick = alles zeigen"><div class="win" id="zwin"><i class="l"></i><i class="r"></i></div></div>
         </div>
       </div>
       <div class="clips hidden" id="clips"></div>

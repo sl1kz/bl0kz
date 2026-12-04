@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 62,
+  "title": "Build 62",
+  "date": "04.12.2026",
+  "items": [
+   "Content Creator: Kalender über der Stream-Liste – Wochen mit Streams sind farbig (je mehr Streams, desto kräftiger), Pfeile für Monate und Jahre (ab Januar 2026). Die Liste zeigt die letzten 7 Tage oder die angeklickte Woche",
+   "Content Creator: Twitch-VODs, die noch online sind, erscheinen auch ohne Aufzeichnung in der Liste und lassen sich abspielen",
+   "Content Creator: Ohne VOD laufen die Clips beim Abspielen an ihrer Stelle – der Player springt von Clip zu Clip, Chat und Timeline laufen mit",
+   "Content Creator: Trenner zwischen Video und Timeline zum Größer-/Kleinerziehen; Timeline mit Zoom (Mausrad, Zoom-Leiste mit Griffen, Doppelklick = alles); Ereignisse und Clips als kleine Balken auf höchstens 5 Zeilen",
+   "Einstellungen › Content Creator: Replay-Puffer – Länge für OBS direkt einstellen, Puffer von OBS und Aitum Vertical startet automatisch mit der Aufzeichnung; „Save Clip“ findet den Aitum-Ordner für vertikale Clips selbst"
+  ]
+ },
+ {
   "build": 61,
   "title": "Build 61",
   "date": "04.12.2026",
