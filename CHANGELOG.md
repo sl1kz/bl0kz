@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 82 – 04.12.2026
+- Fenster: Verschieben an der oberen Leiste läuft jetzt direkt über Windows – sollte auch mit eingebettetem Player sofort gehen, ohne vorher die Größe zu ändern
+- Start: beim Einlesen des OBS-Ordners zeigt der Startbildschirm Fortschritt und was gerade gelesen wird (z. B. welche Log-Datei); die Zeiten stehen danach im Event Log unter „Start fertig“
+
 ## Build 81 – 04.12.2026
 - Start: der Startbildschirm wartet jetzt auf alles – OBS-Ordner und OBS-Logs einlesen (das hat bisher nach dem Start die Oberfläche für mehrere Sekunden blockiert), Verbindung zu OBS (höchstens 10 s), Twitch (höchstens 15 s) und den Player; erst dann erscheint die App
 - Start: dauert der Start länger als 60 Sekunden, erscheint „Im abgesicherten Modus starten“ – bl0kz startet dann einmal ohne OBS-Ordner, ohne OBS-Verbindung (WebSocket) und ohne Twitch; unten erscheint ein Hinweis mit „Normal neu starten“

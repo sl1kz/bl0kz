@@ -538,6 +538,7 @@
     // OBS-Ordner
     async function obsRead(path, kind, quiet) {
       try {
+        if (comp.odProg) comp.odProg(1, 'Dateien werden aufgelistet · ' + path);
         const files = await listAs(path, base(path), kind === 'cfg' ? ['crashes', 'updates', 'plugin_manager'] : []);
         if (!files.length) { if (!quiet) comp.notify('Der Ordner ist leer'); return; }
         await comp.obsDirRead(files, kind);
@@ -758,7 +759,9 @@
     splash('Verbindungen werden gestartet …', 85);
     const waitFor = async (ok, ms) => { const t = Date.now(); while (!ok() && Date.now() - t < ms) await new Promise((r) => setTimeout(r, 150)); };
     splash(safe ? 'Abgesicherter Modus …' : 'OBS-Ordner und OBS-Logs werden eingelesen …', 55);
-    await new Promise((r) => setTimeout(r, 30)); try { await nat.boot(); } catch (e) {}
+    // Fortschritt beim OBS-Einlesen im Startbildschirm zeigen (und mit Zeiten ins Start-Protokoll)
+    const odOrig = comp.odProg; comp.odProg = function (p, t) { splash('OBS · ' + t, 55 + Math.round((p || 0) * 0.15)); return odOrig ? odOrig.apply(this, arguments) : undefined; };
+    await new Promise((r) => setTimeout(r, 30)); try { await nat.boot(); } catch (e) {} comp.odProg = odOrig;
     if (!safe) {
       const autoObs = () => ((comp.state.tg || {}).obsAuto === false ? [] : (comp.state.obsConns || []).filter((o) => o.auto));
       if (autoObs().length) { splash('Verbindung zu OBS …', 70); await waitFor(() => autoObs().every((o) => { const L = (comp.state.obsLive || {})[o.id] || {}; return L.status && L.status !== 'connecting'; }), 10000); }

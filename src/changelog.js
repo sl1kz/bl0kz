@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 82,
+  "title": "Build 82",
+  "date": "04.12.2026",
+  "items": [
+   "Fenster: Verschieben an der oberen Leiste läuft jetzt direkt über Windows – sollte auch mit eingebettetem Player sofort gehen, ohne vorher die Größe zu ändern",
+   "Start: beim Einlesen des OBS-Ordners zeigt der Startbildschirm Fortschritt und was gerade gelesen wird (z. B. welche Log-Datei); die Zeiten stehen danach im Event Log unter „Start fertig“"
+  ]
+ },
+ {
   "build": 81,
   "title": "Build 81",
   "date": "04.12.2026",

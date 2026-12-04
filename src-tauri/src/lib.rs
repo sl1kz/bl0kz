@@ -750,6 +750,30 @@ async fn whisper_get(app: tauri::AppHandle, model: String) -> Result<String, Str
 
 static APP_READY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
+/// Fenster verschieben (eigene Fensterleiste): Windows direkt um das Verschieben bitten (SC_MOVE | HTCAPTION).
+/// Der übliche Weg (WM_NCLBUTTONDOWN) kommt nicht an, solange der eingebettete Player im Fenster steckt.
+/// Läuft auf dem Haupt-Faden (synchroner Befehl) und kehrt zurück, wenn die Maus losgelassen wird.
+#[tauri::command]
+fn win_drag(app: tauri::AppHandle) -> Result<(), String> {
+    let w = app.get_window("main").ok_or("Hauptfenster nicht gefunden")?;
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::ReleaseCapture;
+        use windows_sys::Win32::UI::WindowsAndMessaging::{SendMessageW, WM_SYSCOMMAND};
+        let h = w.hwnd().map_err(|e| e.to_string())?;
+        let hwnd = h.0 as isize;
+        unsafe {
+            ReleaseCapture();
+            SendMessageW(hwnd as _, WM_SYSCOMMAND, 0xF012, 0);
+        }
+        return Ok(());
+    }
+    #[cfg(not(windows))]
+    {
+        w.start_dragging().map_err(|e| e.to_string())
+    }
+}
+
 /// Fenster einmal „anstupsen“ (siehe nudge_later)
 #[tauri::command]
 fn win_nudge(app: tauri::AppHandle) {
@@ -2615,6 +2639,7 @@ pub fn run() {
             ffmpeg_path,
             app_ready,
             win_nudge,
+            win_drag,
             whisper_get,
             tw_gql,
             ccplay::cc_serve,

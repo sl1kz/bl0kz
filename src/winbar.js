@@ -33,7 +33,7 @@
     x: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>'
   };
   const bar = document.createElement('div'); bar.className = 'b0bar'; bar.setAttribute('role', 'banner');
-  const drag = document.createElement('div'); drag.className = 'b0drag'; drag.setAttribute('data-tauri-drag-region', '');
+  const drag = document.createElement('div'); drag.className = 'b0drag';
   drag.innerHTML = '<img src="/img/icon.png" alt=""><span class="b0t"></span><span class="b0s"></span>';
   const title = drag.querySelector('.b0t'), sub = drag.querySelector('.b0s');
   title.textContent = window.BL0KZ_BAR_TITLE || 'bl0kz';
@@ -42,6 +42,12 @@
   const bMax = mk('b0M', 'Maximieren', ic.max, () => W.toggleMaximize());
   const bX = mk('b0x', 'Schließen', ic.x, () => W.close());
   bar.appendChild(drag); bar.appendChild(bMin); bar.appendChild(bMax); bar.appendChild(bX);
+  // Verschieben über einen eigenen Befehl (Windows direkt), Doppelklick = maximieren
+  drag.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return; e.preventDefault();
+    if (e.detail === 2) { W.toggleMaximize(); return; }
+    const inv = T.core && T.core.invoke; if (inv) inv('win_drag').catch(() => { try { W.startDragging(); } catch (x) {} }); else W.startDragging();
+  });
   const put = () => { if (document.body) document.body.appendChild(bar); else document.addEventListener('DOMContentLoaded', () => document.body.appendChild(bar)); };
   put();
   let maxed = null;
