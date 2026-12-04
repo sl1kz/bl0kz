@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 83 – 04.12.2026
+- Exporte: Dateinamen (Event-Log-Export, Profil-, OBS- und Extension-Exporte, OBS-Import-Sicherungen) tragen jetzt die Ortszeit statt der Weltzeit (vorher 2 Stunden zu früh)
+- Statistiken: „Decks & Commands“ und „Twitch Stats“ lassen sich wieder ausblenden; auch der Zeitraum wechselt wieder sofort (die Seite wurde seit der Trennung vom Dashboard nicht neu berechnet)
+- Statistiken: neuer Bereich „Chat“ – Top-Chatter (Nachrichten pro Nutzer) und meistgenutzte Emotes (Twitch, 7TV, BTTV, FFZ) aus den aufgezeichneten Stream-Chats, je 20 pro Seite zum Blättern; richtet sich nach dem gewählten Zeitraum
+- Content Creator: Clips stehen in der Timeline untereinander, jeder mit Titel; Doppelklick auf einen Clip öffnet ihn direkt im Schnitt-Fenster (Twitch-Clips werden vorher geladen)
+- Content Creator: Knopf „Popout“ entfernt – bearbeitet wird direkt in bl0kz
+- Content Creator: Auswahlfelder (z. B. Geschwindigkeit) im dunklen bl0kz-Design
+
 ## Build 82 – 04.12.2026
 - Fenster: Verschieben an der oberen Leiste läuft jetzt direkt über Windows – sollte auch mit eingebettetem Player sofort gehen, ohne vorher die Größe zu ändern
 - Start: beim Einlesen des OBS-Ordners zeigt der Startbildschirm Fortschritt und was gerade gelesen wird (z. B. welche Log-Datei); die Zeiten stehen danach im Event Log unter „Start fertig“

@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 83,
+  "title": "Build 83",
+  "date": "04.12.2026",
+  "items": [
+   "Exporte: Dateinamen (Event-Log-Export, Profil-, OBS- und Extension-Exporte, OBS-Import-Sicherungen) tragen jetzt die Ortszeit statt der Weltzeit (vorher 2 Stunden zu früh)",
+   "Statistiken: „Decks & Commands“ und „Twitch Stats“ lassen sich wieder ausblenden; auch der Zeitraum wechselt wieder sofort (die Seite wurde seit der Trennung vom Dashboard nicht neu berechnet)",
+   "Statistiken: neuer Bereich „Chat“ – Top-Chatter (Nachrichten pro Nutzer) und meistgenutzte Emotes (Twitch, 7TV, BTTV, FFZ) aus den aufgezeichneten Stream-Chats, je 20 pro Seite zum Blättern; richtet sich nach dem gewählten Zeitraum",
+   "Content Creator: Clips stehen in der Timeline untereinander, jeder mit Titel; Doppelklick auf einen Clip öffnet ihn direkt im Schnitt-Fenster (Twitch-Clips werden vorher geladen)",
+   "Content Creator: Knopf „Popout“ entfernt – bearbeitet wird direkt in bl0kz",
+   "Content Creator: Auswahlfelder (z. B. Geschwindigkeit) im dunklen bl0kz-Design"
+  ]
+ },
+ {
   "build": 82,
   "title": "Build 82",
   "date": "04.12.2026",

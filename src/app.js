@@ -122,7 +122,7 @@
       const r = show ? host.getBoundingClientRect() : { x: 0, y: 0, width: 0, height: 0 };
       const k = show ? [url, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join('|') : 'aus|' + url;
       if (k === last || busy || comp.state.ccViewFail) return; last = k; busy = Date.now();
-      const fail = (why) => { busy = 0; if (comp.state.ccViewFail) return; console.error('[bl0kz] Player-Ansicht', why); comp.log && comp.log('Content', 'Player-Ansicht geht nicht (' + why + ') – Player läuft eingebettet, Twitch-VODs dann über „Popout“'); comp.setState({ ccViewFail: true }); invoke('cc_view', { url: '', x: 0, y: 0, w: 0, h: 0, show: false }).catch(() => {}); };
+      const fail = (why) => { busy = 0; if (comp.state.ccViewFail) return; console.error('[bl0kz] Player-Ansicht', why); comp.log && comp.log('Content', 'Player-Ansicht geht nicht (' + why + ') – Player läuft eingebettet, Twitch-VODs gehen dann evtl. nicht'); comp.setState({ ccViewFail: true }); invoke('cc_view', { url: '', x: 0, y: 0, w: 0, h: 0, show: false }).catch(() => {}); };
       const to = setTimeout(() => fail('keine Antwort'), 6000);
       invoke('cc_view', { url: url, x: r.x, y: r.y, w: r.width, h: r.height, show: show }).then(() => { clearTimeout(to); busy = 0; comp._ccViewOk = true; }).catch((e) => { clearTimeout(to); fail(String(e && e.message || e)); });
     }, 200);
@@ -689,6 +689,7 @@
     try { comp = new window.Component(Object.assign({}, window.BL0KZ_PROPS || {})); }
     catch (e) { showError('Start fehlgeschlagen: ' + (e && e.stack || e)); throw e; }
 
+    if (!invoke) window.__bl0kzComp = comp; // nur im Browser (Tests), nie in der App
     if (safe) comp._safe = true; // abgesicherter Modus: kein OBS-Ordner, keine OBS-Verbindung, kein Twitch
     const tgDef = Object.assign({}, comp.state.tg || {});
     if (saved && saved.state) {

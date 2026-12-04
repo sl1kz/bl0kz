@@ -261,7 +261,7 @@
       p.addEventListener(E.ENDED, () => { paused = true; $('bPlay').textContent = '▶'; });
       let pend = null; const rep = () => { const b = $('vid'); b.style.transform = 'translateZ(0)'; requestAnimationFrame(() => { b.style.transform = ''; }); };
       S.P = { tw: p, cur: () => { let c = 0; try { c = p.getCurrentTime() || 0; } catch (e) {} if (pend) { if (Math.abs(c - pend.x) > 1.5 && Date.now() - pend.t < 5000) return pend.x; pend = null; } return c; }, seek: (x) => { pend = { x: Math.max(0, x), t: Date.now() }; try { p.seek(Math.max(0, x)); } catch (e) {} let paused0 = true; try { paused0 = p.isPaused(); } catch (e) {} if (paused0) { const f = $('vid').querySelector('iframe'); if (f) { f.style.visibility = 'hidden'; clearTimeout(S.twHide); S.twHide = setTimeout(() => { f.style.visibility = ''; rep(); }, 450); } } setTimeout(rep, 400); setTimeout(rep, 1200); }, play: () => { try { p.play(); } catch (e) {} }, pause: () => { try { p.pause(); } catch (e) {} }, paused: () => { try { return p.isPaused(); } catch (e) { return paused; } }, vol: (x) => { try { p.setVolume(x); } catch (e) {} }, rate: () => {}, dur: () => { try { return p.getDuration() || src.dur; } catch (e) { return src.dur; } }, destroy: () => { try { p.pause(); } catch (e) {} killFrames(box); } };
-      setTimeout(() => { if (S.src === src && !ready) { const f = box.querySelector('iframe'); if (!f) box.innerHTML = '<div class="msg"><b>Twitch-Player lädt nicht</b>Twitch erlaubt das Einbetten hier vielleicht nicht. Öffne den Player über „Popout“ oder schau das VOD auf Twitch.' + (src.url ? '<a class="btn" href="' + esc(src.url) + '" target="_blank">Auf Twitch öffnen</a>' : '') + '</div>'; } }, 12000);
+      setTimeout(() => { if (S.src === src && !ready) { const f = box.querySelector('iframe'); if (!f) box.innerHTML = '<div class="msg"><b>Twitch-Player lädt nicht</b>Twitch erlaubt das Einbetten hier vielleicht nicht. Schau das VOD sonst direkt auf Twitch.' + (src.url ? '<a class="btn" href="' + esc(src.url) + '" target="_blank">Auf Twitch öffnen</a>' : '') + '</div>'; } }, 12000);
     }).catch((e) => { box.innerHTML = '<div class="msg"><b>Twitch-Player nicht erreichbar</b>' + esc(e.message) + '</div>'; });
   }
   async function remux(src) {
@@ -361,9 +361,12 @@
       lanes.push('<div class="lane" style="height:' + Math.max(15 * k, 4 + P.rows * RH) + 'px"><label>' + esc(c.name) + '</label>' + P.items.map((x) => { const o = x.it.o; return '<div class="pk" style="--c:' + c.c + ';left:' + x.a + '%;width:' + x.w + '%;top:' + (2 + x.r * RH) + 'px;height:' + Math.max(5, 5 * k) + 'px" data-t="' + o.t + '" data-tip="' + esc(clock(o.t, 1) + ' · ' + (o.k === 'ev' ? evText(o).replace(/<[^>]+>/g, '') : o.k === 'run' ? 'Button „' + (o.l || '') + '“' : o.k === 'cmd' ? 'Command ' + (o.tr || '') + (o.u ? ' von ' + o.u : '') : '')) + '"></div>'; }).join('') + '</div>');
     });
     if (filtOn('clip') && (S.clips.length || (S.twClips || []).length)) {
+      // Clips untereinander, jeder in einer eigenen Zeile mit Titel (Doppelklick = im Schnitt-Fenster bearbeiten)
       const all = S.clips.map((c, i) => ({ a: clipT0(c), b: clipT1(c), loc: i })).concat((S.twClips || []).map((c, i) => ({ a: c.start, b: c.start + c.dur * 1000, tw: i })));
-      all.sort((x, y) => x.a - y.a); const P = pack(all, 6);
-      lanes.push('<div class="lane" style="height:' + Math.max(15 * k, 4 + P.rows * RH) + 'px"><label>Clips</label>' + P.items.map((x) => { const it = x.it; if (it.loc != null) { const c = S.clips[it.loc]; return '<div class="pk" data-clip="' + it.loc + '" style="--c:#ff0082;left:' + x.a + '%;width:' + x.w + '%;top:' + (2 + x.r * RH) + 'px;height:' + Math.max(5, 5 * k) + 'px" data-tip="' + esc('🎬 ' + c.title + (c.by ? ' · von ' + c.by : '') + ' · ' + clock(clipT0(c)) + '–' + clock(clipT1(c))) + '"></div>'; } const c = S.twClips[it.tw]; return '<div class="pk" data-twclip="' + it.tw + '" style="--c:#9146ff;left:' + x.a + '%;width:' + x.w + '%;top:' + (2 + x.r * RH) + 'px;height:' + Math.max(5, 5 * k) + 'px" data-tip="' + esc('🟣 ' + c.title + ' · ' + c.creator) + '"></div>'; }).join('') + '</div>');
+      all.sort((x, y) => x.a - y.a); const CH = Math.round(14 * k); let P;
+      if (all.length <= 10) { const W = laneW(); const items = []; all.forEach((it, r) => { const a = X(it.a); const b = Math.max(a + (6 / W) * 100, X(it.b)); if (b < -1 || a > 101) return; items.push({ it: it, a: a, w: b - a, r: r }); }); P = { items: items, rows: all.length }; } else P = pack(all, 6);
+      const bar = (x, attr, col, title, tip) => '<div class="pk cl" ' + attr + ' style="--c:' + col + ';left:' + x.a + '%;width:' + x.w + '%;top:' + (2 + x.r * (CH + 2)) + 'px;height:' + CH + 'px" data-tip="' + esc(tip) + '"><span>' + esc(title) + '</span></div>';
+      lanes.push('<div class="lane" style="height:' + Math.max(15 * k, 4 + P.rows * (CH + 2)) + 'px"><label>Clips</label>' + P.items.map((x) => { const it = x.it; if (it.loc != null) { const c = S.clips[it.loc]; return bar(x, 'data-clip="' + it.loc + '"', '#ff0082', c.title, '🎬 ' + c.title + (c.by ? ' · von ' + c.by : '') + ' · ' + clock(clipT0(c)) + '–' + clock(clipT1(c)) + ' · Doppelklick: bearbeiten'); } const c = S.twClips[it.tw]; return bar(x, 'data-twclip="' + it.tw + '"', '#9146ff', c.title, '🟣 ' + c.title + ' · ' + c.creator + ' · Doppelklick: laden und bearbeiten'); }).join('') + '</div>');
     }
     $('lanes').innerHTML = lanes.join('') + '<div class="head" id="head"></div>';
     if (!K) { const avail = $('tl').clientHeight - $('chips').offsetHeight - 52; const used = $('lanes').offsetHeight; const f = used > 0 ? Math.min(4, avail / used) : 1; if (f > 1.08) { drawTimeline(f); return; } }
@@ -380,6 +383,11 @@
   const tip = $('tip');
   $('lanes').addEventListener('mousemove', (e) => { const el = e.target.closest('[data-tip]'); if (!el) { const f = fracAt(e); if (f >= 0 && f <= 1) { tip.textContent = clock(V0() + f * (V1() - V0()), 1); tip.style.display = 'block'; tip.style.left = e.clientX + 12 + 'px'; tip.style.top = e.clientY - 34 + 'px'; return; } tip.style.display = 'none'; return; } tip.textContent = el.dataset.tip; tip.style.display = 'block'; tip.style.left = Math.min(innerWidth - 330, e.clientX + 12) + 'px'; tip.style.top = e.clientY - 34 + 'px'; });
   $('lanes').addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+  // Doppelklick auf einen Clip-Balken: direkt im Schnitt-Fenster öffnen (Twitch-Clips werden vorher geladen)
+  $('lanes').addEventListener('dblclick', async (e) => {
+    const cl = e.target.closest('[data-clip]'); if (cl) { const c = S.clips[+cl.dataset.clip]; if (c) edOpen({ file: c.file, title: c.title, from: c.from }); return; }
+    const tc = e.target.closest('[data-twclip]'); if (tc) { const c = (S.twClips || [])[+tc.dataset.twclip]; if (!c) return; if (!S.cur || S.cur.kind !== 'local') { toast('Twitch-Clips bearbeiten geht in Streams mit Ordner'); return; } const f = await twClipFetch(c); if (f) { await select(S.cur); edOpen({ file: f, title: c.title, from: c.start }); } }
+  });
   // Zoom: Mausrad über der Timeline, Ränder/Mitte der Zoom-Leiste ziehen
   const minWin = () => Math.min(1, 30000 / Math.max(1, S.R1 - S.R0));
   function setView(a, b) { const mw = minWin(); if (b - a < mw) { const c = (a + b) / 2; a = c - mw / 2; b = c + mw / 2; } if (a < 0) { b -= a; a = 0; } if (b > 1) { a -= b - 1; b = 1; } S.v0 = Math.max(0, a); S.v1 = Math.min(1, b); drawTimeline(); }
@@ -461,9 +469,9 @@
   $('bChat').onclick = () => chatToggle($('chat').classList.contains('off'));
   $('chatClose').onclick = () => chatToggle(false);
   try { if (localStorage.getItem('bl0kz.ccChat') === '0') $('chat').classList.add('off'); } catch (e) {}
-  $('bFull').onclick = () => { const el = $('stagewrap'); if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => toast('Vollbild geht hier nicht – nutze „Popout“')); };
+  $('bFull').onclick = () => { const el = $('stagewrap'); if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => toast('Vollbild geht hier gerade nicht')); };
   $('btnFolder').onclick = () => { if (S.cur) api('open', { p: S.cur.dir }); };
-  $('btnPop').onclick = () => { const u = location.origin + '/player?k=' + K + '&pop=1' + (S.cur ? '&dir=' + encodeURIComponent(S.cur.name) + '&t=' + Math.round(nowMs()) + '&src=' + (S.src ? S.src.kind : '') : ''); if (S.P) S.P.pause(); api('popout', { url: u }).then((r) => { if (r && r.error) window.open(u, '_blank'); }); };
+  if ($('btnPop')) $('btnPop').onclick = () => { const u = location.origin + '/player?k=' + K + '&pop=1' + (S.cur ? '&dir=' + encodeURIComponent(S.cur.name) + '&t=' + Math.round(nowMs()) + '&src=' + (S.src ? S.src.kind : '') : ''); if (S.P) S.P.pause(); api('popout', { url: u }).then((r) => { if (r && r.error) window.open(u, '_blank'); }); };
   $('btnChapters').onclick = () => {
     if (!S.cur) return; const base = S.src && S.src.t0 && S.src.kind !== 'clip' ? S.src.t0 : S.R0; const L = ['00:00:00 Start'];
     const rel = (t) => hms((t - base) / 1000).padStart(8, '0');
