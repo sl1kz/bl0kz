@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 72,
+  "title": "Build 72",
+  "date": "04.12.2026",
+  "items": [
+   "Content Creator: neues Fenster „Twitch-Clip“ für Streams ohne eigenes VOD – Bereich im Twitch-VOD wählen (5–60 Sekunden), „Clip erstellen und bearbeiten“: bl0kz erstellt den Clip auf Twitch, lädt ihn herunter und öffnet ihn im Schnitt-Fenster (erreichbar über „Clip“ › „Schnitt-Fenster“ beim Twitch-VOD)",
+   "Content Creator: Twitch-Clips aus reinen Twitch-VODs bekommen automatisch einen eigenen Stream-Ordner",
+   "Content Creator: Twitch-Chat wird nach dem Stream automatisch nachgeladen und im Stream-Ordner gespeichert",
+   "Content Creator: oben im Chat umschalten zwischen „bl0kz“ (eigene Aufzeichnung) und „Twitch“ (Chat aus dem VOD, mit deinen Ereignissen)",
+   "Schnitt-Fenster: in 9:16 unter dem Video wählen zwischen „Gestapelt“ (zwei Ausschnitte) und „Vollbild“ (ein Hochkant-Ausschnitt, im 16:9-Bild verschiebbar und in der Größe änderbar)"
+  ]
+ },
+ {
   "build": 71,
   "title": "Build 71",
   "date": "04.12.2026",

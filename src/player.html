@@ -169,6 +169,19 @@
     .crop b{position:absolute;left:4px;top:2px;font-size:11px;color:#fff;text-shadow:0 1px 2px #000}
     .crop .rz{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #4dd0e1;cursor:nwse-resize}
     .crop.b .rz{border-color:#ff0082}
+    .crop.f{border-color:#e4ff00;background:rgba(228,255,0,.1)}
+    .crop.f .rz{border-color:#e4ff00}
+    .edlay{position:absolute;left:50%;transform:translateX(-50%);z-index:3}
+    .cseg{margin-left:auto;text-transform:none;letter-spacing:0}
+    .cseg button{padding:3px 9px;font-size:11px}
+    .tcv{flex:1;min-width:0;max-width:calc((100vh - 330px) * 16 / 9);aspect-ratio:16/9;align-self:center;background:#000;border-radius:8px;overflow:hidden;position:relative}
+    .tcv #tcTw,.tcv iframe{width:100%;height:100%;border:0}
+    .tcbusy{position:absolute;inset:0;background:rgba(10,6,25,.82);display:flex;align-items:center;justify-content:center;z-index:20;border-radius:inherit}
+    .tcbusy .box{background:#1a1338;border:1px solid var(--line2);border-radius:14px;padding:22px 24px;min-width:380px;max-width:520px;display:flex;flex-direction:column;gap:12px}
+    .tcsteps div{color:var(--dim);font-size:13px;padding:2px 0}
+    .tcsteps .on{color:#fff}.tcsteps .ok{color:var(--ok)}.tcsteps .err{color:#ff5c7a}
+    #tcStep{color:var(--sub);font-size:13px;font-weight:400;line-height:1.5}
+    #tcBtns{display:flex;gap:8px;justify-content:flex-end}
     .vwrap{position:relative;flex:none;display:flex;align-items:center}
     .vwrap canvas{height:100%;max-height:100%;aspect-ratio:9/16;background:#111;border-radius:6px;cursor:move}
     .spl{position:absolute;left:-6px;right:-6px;height:14px;margin-top:-7px;cursor:ns-resize;display:flex;align-items:center}
@@ -242,7 +255,7 @@
         <div class="stage" id="stage">
           <div class="vid" id="vid"><div class="msg"><b>Wähle links einen Stream</b>Hier läuft dein VOD – lokal oder von Twitch – mit deinem aufgezeichneten Chat daneben.</div></div>
           <div class="chat" id="chat">
-            <header><span id="chatHead">Chat</span><button class="btn hidden" id="chatDl" title="Chat dieses VODs von Twitch nachladen (ergänzt die eigene Aufzeichnung, überschreibt nichts)" style="padding:3px 8px;font-size:11px;text-transform:none;letter-spacing:0">⬇ Twitch-Chat</button><button class="btn ib" id="chatClose" title="Chat einklappen" aria-label="Chat einklappen" style="width:26px;height:26px">›</button></header>
+            <header><span id="chatHead">Chat</span><div class="seg cseg hidden" id="chatSrc" title="Welchen Chat anzeigen?"><button data-c="own" title="Von bl0kz live aufgezeichnet – mit Ereignissen, gelöschten Nachrichten usw.">bl0kz</button><button data-c="tw" title="Von Twitch nachgeladen – so wie er im VOD zu sehen ist">Twitch</button></div><button class="btn hidden" id="chatDl" title="Chat dieses VODs von Twitch nachladen (ergänzt die eigene Aufzeichnung, überschreibt nichts)" style="padding:3px 8px;font-size:11px;text-transform:none;letter-spacing:0">⬇ Twitch-Chat</button><button class="btn ib" id="chatClose" title="Chat einklappen" aria-label="Chat einklappen" style="width:26px;height:26px">›</button></header>
             <div class="cl" id="cl"></div>
           </div>
         </div>
@@ -283,7 +296,7 @@
       <div class="edtop"><b>✂ Schnitt</b><input id="edTitle" class="in" maxlength="120" placeholder="Titel" style="flex:1"><div class="seg" id="edMode"><button data-m="h" class="on" title="Querformat wie das Original">▭ 16:9</button><button data-m="v" title="Hochformat für TikTok, Shorts, Reels">▯ 9:16</button></div><span id="edSrc" class="edsrc"></span><button class="btn ib" id="edX" title="Schließen (Esc)" aria-label="Schließen">✕</button></div>
       <div class="edmain">
         <div class="edstage" id="edStage">
-          <div class="srcwrap" id="srcWrap"><video id="ev" preload="auto"></video><canvas id="eo" class="eo"></canvas><div class="crop a hidden" id="cA"><b>Oben</b><i class="rz"></i></div><div class="crop b hidden" id="cB"><b>Unten</b><i class="rz"></i></div></div>
+          <div class="srcwrap" id="srcWrap"><video id="ev" preload="auto"></video><canvas id="eo" class="eo"></canvas><div class="crop a hidden" id="cA"><b>Oben</b><i class="rz"></i></div><div class="crop b hidden" id="cB"><b>Unten</b><i class="rz"></i></div><div class="crop f hidden" id="cF"><b>Vollbild</b><i class="rz"></i></div><div class="seg edlay hidden" id="edLay"><button data-l="stack" class="on" title="Zwei Ausschnitte übereinander">▤ Gestapelt</button><button data-l="full" title="Ein Ausschnitt im Hochformat">▯ Vollbild</button></div></div>
           <div class="vwrap hidden" id="vWrap"><canvas id="evc" width="540" height="960"></canvas><div class="spl" id="spl" title="Ziehen: Aufteilung oben/unten ändern"></div></div>
         </div>
         <aside class="edside">
@@ -306,6 +319,25 @@
       <div class="edtl" id="edTl"><div class="edtrack" id="edTrack"></div><div class="edcap" id="edCapT"></div><div class="edhd" id="edHd"></div><div class="edh l" id="edHL" title="Anfang ziehen"></div><div class="edh r" id="edHR" title="Ende ziehen"></div></div>
       <div class="edlw hidden" id="edLW"><div id="edLanes"></div><div class="edhd" id="edHd2"></div></div>
       <div class="edfoot"><span id="edInfo"></span><span class="sp"></span><span style="font-size:12px">Exportieren als</span><div class="seg" id="edFmt"><button data-f="h" class="on" title="Querformat">▭ 16:9</button><button data-f="v" title="Hochformat">▯ 9:16</button><button data-f="hv" title="Beide Formate nacheinander – jedes mit seinen eigenen Ebenen">Beide</button></div><button class="btn" id="edCancel">Abbrechen</button><button class="btn pri" id="edExport">⬇ Als MP4 exportieren</button></div>
+    </div>
+  </div>
+  <div class="ed hidden" id="tc" role="dialog" aria-label="Twitch-Clip erstellen">
+    <div class="edbox" style="position:relative">
+      <div class="edtop"><b>🟣 Twitch-Clip</b><input id="tcTitle" class="in" maxlength="100" placeholder="Titel" style="flex:1"><button class="btn ib" id="tcX" title="Schließen (Esc)" aria-label="Schließen">✕</button></div>
+      <div class="edmain"><div class="edstage"><div class="tcv" id="tcV"></div></div></div>
+      <div class="edbar">
+        <button class="btn ib" id="tcPlay" aria-label="Auswahl abspielen">▶</button>
+        <span class="time" id="tcTime">0:00</span>
+        <span class="sp"></span>
+        <button class="btn" id="tcPrev" title="Zeitleiste 2 Minuten früher">◂ früher</button>
+        <span class="time" id="tcW" style="font-size:12px"></span>
+        <button class="btn" id="tcNext" title="Zeitleiste 2 Minuten später">später ▸</button>
+        <button class="btn" id="tcIn" title="Anfang an die aktuelle Stelle (Taste I)">⇤ Anfang hier</button>
+        <button class="btn" id="tcOut" title="Ende an die aktuelle Stelle (Taste O)">Ende hier ⇥</button>
+      </div>
+      <div class="edtl" id="tcTl"><div class="edtrack"><div class="edmask" id="tcM1"></div><div class="esg sel" id="tcSel" style="cursor:grab"><span id="tcLen"></span></div><div class="edmask" id="tcM2"></div></div><div class="edhd" id="tcHd"></div><div class="edh l" id="tcHL" title="Anfang ziehen"></div><div class="edh r" id="tcHR" title="Ende ziehen"></div></div>
+      <div class="edfoot"><span id="tcInfo"></span><span class="sp"></span><button class="btn" id="tcCancel">Abbrechen</button><button class="btn pri" id="tcGo" title="Erstellt den Clip auf deinem Twitch-Kanal, lädt ihn herunter und öffnet ihn zum Schneiden">🟣 Clip erstellen und bearbeiten</button></div>
+      <div class="tcbusy hidden" id="tcBusy"><div class="box"><b style="font-size:15px">🟣 Twitch-Clip</b><div class="tcsteps" id="tcSteps"></div><b id="tcStep"></b><div id="tcBtns"></div></div></div>
     </div>
   </div>
   <input type="file" id="logoFile" accept="image/*" class="hidden">

@@ -44,7 +44,8 @@
   const filtOn = (id) => filt[id] !== false;
 
   let jump0 = true; try { jump0 = localStorage.getItem('bl0kz.ccJump') !== '0'; } catch (e) {}
-  const S = { jump: jump0, v0: 0, v1: 1, streams: [], cur: null, items: [], del: {}, em: {}, bd: {}, vods: [], tw: null, clips: [], twClips: null, src: null, P: null, tab: 'vod', R0: 0, R1: 1, shown: -1, hi: [], follow: true };
+  const S = { jump: jump0, v0: 0, v1: 1, streams: [], cur: null, items: [], del: {}, em: {}, bd: {}, vods: [], tw: null, clips: [], twClips: null, src: null, P: null, tab: 'vod', R0: 0, R1: 1, shown: -1, hi: [], follow: true, itemsOwn: [], itemsTw: [], autoChat: {} };
+  try { S.chatSrc = localStorage.getItem('bl0kz.ccChatSrc') || 'own'; } catch (e) { S.chatSrc = 'own'; }
 
   // ---------------------------------------------------------------- Streams laden
   async function boot(again) {
@@ -117,7 +118,7 @@
     $('subtitle').textContent = dayStr(s.start) + ' · ' + clock(s.start) + (s.end ? '–' + clock(s.end) : ' · läuft') + (m.game ? ' · ' + (m.games || []).map((g) => g.name).filter((x, i, a) => a.indexOf(x) === i).join(', ') : '');
     $('vid').innerHTML = '<div class="msg">Lädt …</div>'; S.v0 = 0; S.v1 = 1; S.cc = null;
     if (s.kind === 'tw') {
-      const v = s.twVod; S.items = []; S.del = {}; S.em = {}; S.bd = {}; S.shown = -1; S.vods = []; S.clips = []; S.twClips = null;
+      const v = s.twVod; S.items = []; S.itemsOwn = []; S.itemsTw = []; S.hasOwnChat = false; S.hasTwChat = false; S.del = {}; S.em = {}; S.bd = {}; S.shown = -1; S.vods = []; S.clips = []; S.twClips = null;
       S.tw = { kind: 'twitch', id: v.id, t0: v.start, dur: v.dur || 0, url: v.url || '' };
       calcRange(); buildChips(); drawTimeline(); updSrcSeg();
       $('cl').innerHTML = '<div class="sys" style="margin-top:20px;line-height:1.6">Für dieses VOD hat bl0kz keinen Chat aufgezeichnet.<br><button class="btn pri" id="twChatDl" style="margin:10px auto 0">⬇ Chat von Twitch laden</button><br>Er wird mit Abzeichen und Emotes in einem eigenen Stream-Ordner gespeichert.</div>'; $('twChatDl').onclick = () => twChatLoad(v.id, '');
@@ -130,11 +131,9 @@
     const items = []; const del = {};
     String(chatTxt || '').split('\n').forEach((ln) => { if (!ln.trim()) return; try { const o = JSON.parse(ln); if (!o || !o.t) return; if (o.k === 'del') { if (o.id) del[o.id] = o.t; return; } if (o.k === 'ban') { (del['@' + String(o.u || '').toLowerCase()] = del['@' + String(o.u || '').toLowerCase()] || []).push(o.t); } items.push(o); } catch (e) {} });
     // Chat von Twitch (nachgeladen) ergänzt die eigene Aufzeichnung – eigene Nachrichten haben Vorrang
-    const own = {}; items.forEach((o) => { if (o.id) own[o.id] = 1; }); let twN = 0;
-    String(chatTw || '').split('\n').forEach((ln) => { if (!ln.trim()) return; try { const o = JSON.parse(ln); if (!o || !o.t || (o.id && own[o.id])) return; items.push(o); twN++; } catch (e) {} });
-    S.hasOwnChat = items.length > twN; S.twChatN = twN; S.hasTwChat = !!String(chatTw || '').trim();
-    items.sort((a, b) => a.t - b.t);
-    S.items = items; S.del = del; S.em = (em && em.emotes) || {}; S.bd = (bd && bd.badges) || {}; S.shown = -1;
+    // (oben im Chat umschaltbar: eigener bl0kz-Chat oder Twitch-Chat)
+    S.itemsOwn = items; S.itemsTw = parseTw(chatTw); S.hasOwnChat = items.some((o) => o.k === 'msg'); S.hasTwChat = S.itemsTw.length > 0;
+    applyChatSrc(); S.del = del; S.em = (em && em.emotes) || {}; S.bd = (bd && bd.badges) || {}; S.shown = -1;
     // lokale VODs
     const mv = m.vods || [];
     S.vods = (vodLs || []).filter((f) => !f.d && VIDEXT.test(f.n)).map((f) => { const full = J(s.dir, 'VOD', f.n); const hit = mv.find((v) => String(v.file || '').split(/[\\/]/).pop() === f.n); const nm = /(\d{4})-(\d\d)-(\d\d)[ _](\d\d)-(\d\d)-(\d\d)/.exec(f.n); const t0 = hit && hit.start ? Date.parse(hit.start) : nm ? new Date(+nm[1], +nm[2] - 1, +nm[3], +nm[4], +nm[5], +nm[6]).getTime() : 0; return { kind: 'local', file: full, name: f.n, size: f.s, t0: t0, mtime: f.m, dur: hit && hit.end && hit.start ? (Date.parse(hit.end) - Date.parse(hit.start)) / 1000 : 0 }; }).sort((a, b) => a.t0 - b.t0);
@@ -148,8 +147,8 @@
     S.twClips = null;
     // Twitch-VOD
     S.tw = s.twVod ? { kind: 'twitch', id: s.twVod.id, t0: s.twVod.start, dur: s.twVod.dur || 0, url: s.twVod.url || '' } : null;
-    (s.twVod ? Promise.resolve({ id: s.twVod.id, start: s.twVod.start, dur: s.twVod.dur, url: s.twVod.url }) : api('vod', { dir: s.name })).then((r) => { if (S.cur !== s) return; if (r && r.id) { S.tw = { kind: 'twitch', id: r.id, t0: r.start, dur: r.dur || 0, url: r.url || '', expires: r.expires || '' }; } updSrcSeg(); calcRange(); drawTimeline(); if (!S.P && !S.vods.length && S.tw && S.tab === 'vod') play(S.tw, at ? (at - S.tw.t0) / 1000 : 0); else if (!S.P && !S.vods.length && S.tab === 'vod') noVideo(); });
-    calcRange(); buildChips(); drawTimeline(); renderChat(true); updSrcSeg();
+    (s.twVod ? Promise.resolve({ id: s.twVod.id, start: s.twVod.start, dur: s.twVod.dur, url: s.twVod.url }) : api('vod', { dir: s.name })).then((r) => { if (S.cur !== s) return; if (r && r.id) { S.tw = { kind: 'twitch', id: r.id, t0: r.start, dur: r.dur || 0, url: r.url || '', expires: r.expires || '' }; } updSrcSeg(); autoTwChat(s); calcRange(); drawTimeline(); if (!S.P && !S.vods.length && S.tw && S.tab === 'vod') play(S.tw, at ? (at - S.tw.t0) / 1000 : 0); else if (!S.P && !S.vods.length && S.tab === 'vod') noVideo(); });
+    calcRange(); buildChips(); drawTimeline(); renderChat(true); updSrcSeg(); autoTwChat(s);
     if (S.tab === 'clips') renderClips();
     const vAt = at ? S.vods.find((v) => at >= v.t0 && (!v.dur || at <= v.t0 + v.dur * 1000)) : null;
     if (srcWant !== 'twitch' && S.vods.length) play(vAt || S.vods[0], vAt ? (at - vAt.t0) / 1000 : 0);
@@ -197,17 +196,27 @@
     order.forEach((x) => { if (pick.length < 15 && pick.every((p) => Math.abs(p - x[1]) > 4)) pick.push(x[1]); });
     S.hi = pick.map((i) => S.R0 + i * BIN).sort((x, y) => x - y); S.bins = sc;
   }
-  async function twChatLoad(vodId, dirName) {
-    const r = await api('twchat', { vod: vodId, dir: dirName || '' }); if (r && r.error) { toast(r.error); return; }
+  function parseTw(txt) { const out = []; String(txt || '').split('\n').forEach((ln) => { if (!ln.trim()) return; try { const o = JSON.parse(ln); if (o && o.t) out.push(o); } catch (e) {} }); return out; }
+  const chatMode = () => (S.hasOwnChat && S.hasTwChat ? S.chatSrc : S.hasTwChat ? 'tw' : 'own');
+  // Twitch-Modus: Twitch-Nachrichten + eigene Ereignisse (Subs, Raids, Clips …); bl0kz-Modus: nur die eigene Aufzeichnung
+  function applyChatSrc() { const m = chatMode(); S.items = (m === 'tw' ? S.itemsOwn.filter((o) => o.k !== 'msg').concat(S.itemsTw) : S.itemsOwn.slice()).sort((a, b) => a.t - b.t); S.shown = -1; }
+  function setChatSrc(c) { S.chatSrc = c; try { localStorage.setItem('bl0kz.ccChatSrc', c); } catch (e) {} applyChatSrc(); calcRange(); drawTimeline(); renderChat(true); updSrcSeg(); }
+  // Twitch-Chat nachgeladen: nur den Chat neu einlesen (der Player läuft weiter)
+  async function reloadTwChat(s) { const [t, em] = await Promise.all([ftext(J(s.dir, 'chat-twitch.jsonl')), fjson(J(s.dir, 'emotes.json'))]); if (S.cur !== s) return; S.itemsTw = parseTw(t); S.hasTwChat = S.itemsTw.length > 0; if (em && em.emotes) S.em = em.emotes; if (S.hasTwChat && !S.hasOwnChat) S.chatSrc = 'tw'; applyChatSrc(); calcRange(); drawTimeline(); renderChat(true); updSrcSeg(); }
+  // Automatisch laden, sobald der Stream zu Ende ist und es ein Twitch-VOD gibt
+  function autoTwChat(s) { if (S.cur !== s || s.kind !== 'local' || !s.end || Date.now() - s.end < 3 * 60000 || !S.tw || !S.tw.id || S.hasTwChat || S.autoChat[s.name]) return; S.autoChat[s.name] = 1; twChatLoad(S.tw.id, s.name, true); }
+  async function twChatLoad(vodId, dirName, auto) {
+    const r = await api('twchat', { vod: vodId, dir: dirName || '' }); if (r && r.error) { if (!auto) toast(r.error); return; }
     $('chatDl').disabled = true; const cl = $('cl'); const cur = S.cur;
     const show = (t) => { if (S.cur === cur) { const el = $('dlInfo') || (() => { cl.insertAdjacentHTML('beforeend', '<div class="ev" id="dlInfo" style="--c:#9146ff"></div>'); return $('dlInfo'); })(); el.textContent = t; cl.scrollTop = cl.scrollHeight; } };
-    show('Chat wird von Twitch geladen …');
-    for (let i = 0; i < 20000; i++) { await new Promise((ok) => setTimeout(ok, 1500)); const j = await api('job', { id: r.job }); if (j.error) { show('Ging nicht: ' + j.error); toast('Chat-Download ging nicht'); $('chatDl').disabled = false; return; } show('Chat wird geladen … ' + Math.round((j.prog || 0) * 100) + ' % · ' + (j.n || 0) + ' Nachrichten'); if (j.done) { toast((j.n || 0) + ' Nachrichten geladen'); await reload(j.dir); return; } }
+    show(auto ? 'Twitch-Chat wird automatisch geladen …' : 'Chat wird von Twitch geladen …');
+    for (let i = 0; i < 20000; i++) { await new Promise((ok) => setTimeout(ok, 1500)); const j = await api('job', { id: r.job }); if (j.error) { show('Twitch-Chat ging nicht: ' + j.error); if (!auto) toast('Chat-Download ging nicht'); $('chatDl').disabled = false; return; } show('Chat wird geladen … ' + Math.round((j.prog || 0) * 100) + ' % · ' + (j.n || 0) + ' Nachrichten'); if (j.done) { toast((j.n || 0) + ' Nachrichten von Twitch geladen'); const di = $('dlInfo'); if (di) di.remove(); if (cur && cur.kind === 'local' && cur.name === j.dir) await reloadTwChat(cur); else await reload(j.dir); return; } }
   }
   async function reload(dirName) { S.streams = []; await boot(true); const s = S.streams.find((x) => x.name === dirName); if (s) { const a = new Date(s.start); a.setHours(0, 0, 0, 0); const e = new Date(a); e.setDate(e.getDate() + 1); S.range = s.start < Date.now() - 7 * 864e5 ? [a.getTime(), e.getTime()] : null; S.calY = a.getFullYear(); S.calM = a.getMonth(); renderCal(); renderList(); select(s); } }
   function updSrcSeg() {
     const dl = $('chatDl'); dl.classList.toggle('hidden', !(S.cur && S.cur.kind === 'local' && S.tw && S.tw.id && !S.hasTwChat)); dl.disabled = false;
-    $('chatHead').textContent = S.hasTwChat ? (S.hasOwnChat ? 'Chat · bl0kz + Twitch' : 'Chat · von Twitch') : 'Chat';
+    const both = S.hasTwChat && S.hasOwnChat; $('chatHead').textContent = both ? 'Chat' : S.hasTwChat ? 'Chat · von Twitch' : 'Chat';
+    $('chatSrc').classList.toggle('hidden', !both); $('chatSrc').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.c === chatMode()));
     const seg = $('srcSeg'); const [bl, bt] = seg.querySelectorAll('button');
     bl.disabled = !S.vods.length; bt.disabled = !S.tw;
     bl.title = S.vods.length ? 'Lokale Aufnahme' : 'Keine lokale Aufnahme in diesem Stream'; bt.title = S.tw ? 'Twitch-VOD' + (S.tw.expires ? ' (läuft ab: ' + S.tw.expires + ')' : '') : 'Kein Twitch-VOD gefunden';
@@ -428,16 +437,17 @@
   $('quality').onchange = () => { if (S.P && S.P.tw) try { S.P.tw.setQuality($('quality').value); } catch (e) {} };
   $('bJump').onclick = () => { S.jump = !S.jump; try { localStorage.setItem('bl0kz.ccJump', S.jump ? '1' : '0'); } catch (e) {} toast(S.jump ? 'Springt von Clip zu Clip' : 'Läuft durch – auch zwischen den Clips (Chat, Buttons, Ereignisse)'); };
   $('chatDl').onclick = () => { if (S.cur && S.tw) twChatLoad(S.tw.id, S.cur.name); };
+  $('chatSrc').querySelectorAll('button').forEach((b) => { b.onclick = () => setChatSrc(b.dataset.c); });
   // Clip an der aktuellen Stelle (lokal per ffmpeg oder als Twitch-Clip aus dem VOD)
   $('bClip').onclick = () => {
     if (!S.cur || !S.P || !S.src) { toast('Erst einen Stream abspielen'); return; }
     const k = S.src.kind; const p = $('clipPop'); p.classList.toggle('hidden'); if (p.classList.contains('hidden')) return;
-    $('cpLocal').disabled = k !== 'local'; $('cpEd').disabled = k !== 'local'; $('cpTw').disabled = k !== 'twitch';
+    $('cpLocal').disabled = k !== 'local'; $('cpEd').disabled = k !== 'local' && k !== 'twitch'; $('cpTw').disabled = k !== 'twitch';
     $('cpInfo').textContent = 'Endet an der aktuellen Stelle (' + clock(nowMs(), 1) + ' Uhr). ' + (k === 'local' ? 'Lokal: wird aus deiner Aufnahme geschnitten, Länge frei.' : k === 'twitch' ? 'Twitch: 5–60 Sekunden, landet als Clip auf deinem Kanal.' : 'Clips gehen nur aus einem VOD (lokal oder Twitch).');
     $('cpTitle').focus();
   };
   $('cpX').onclick = () => $('clipPop').classList.add('hidden');
-  $('cpEd').onclick = () => { if (!S.src || S.src.kind !== 'local') return; const dur = Math.max(1, +$('cpDur').value || 30); const t = S.P.cur(); $('clipPop').classList.add('hidden'); edOpen({ file: S.src.file, a: Math.max(0, t - dur), b: t, title: $('cpTitle').value || 'Clip', from: Math.round(nowMs() - dur * 1000) }); };
+  $('cpEd').onclick = () => { if (S.src && S.src.kind === 'twitch') { $('clipPop').classList.add('hidden'); tcOpen(S.P.cur(), +$('cpDur').value || 30, $('cpTitle').value); return; } if (!S.src || S.src.kind !== 'local') return; const dur = Math.max(1, +$('cpDur').value || 30); const t = S.P.cur(); $('clipPop').classList.add('hidden'); edOpen({ file: S.src.file, a: Math.max(0, t - dur), b: t, title: $('cpTitle').value || 'Clip', from: Math.round(nowMs() - dur * 1000) }); };
   $('cpLocal').onclick = async () => { const dur = Math.max(1, +$('cpDur').value || 30); const t = S.P.cur(); const at = Math.max(0, t - dur); const r = await api('localclip', { p: S.src.file, dir: S.cur.name, at: at, dur: Math.min(dur, t), title: $('cpTitle').value, to: Math.round(nowMs()) }); if (r && r.error) { toast(r.error); return; } $('clipPop').classList.add('hidden'); toast('Clip wird geschnitten …'); for (let i = 0; i < 300; i++) { await new Promise((ok) => setTimeout(ok, 1000)); const j = await api('job', { id: r.job }); if (j.done) { toast(j.error ? 'Ging nicht: ' + j.error : 'Clip gespeichert'); if (!j.error) { const ms = nowMs(); await select(S.cur, ms); } return; } } };
   $('cpTw').onclick = async () => { const dur = Math.min(60, Math.max(5, +$('cpDur').value || 30)); const off = Math.round(S.P.cur()); if (off < dur) { toast('So früh im VOD geht nur ein kürzerer Clip'); return; } const r = await api('twvodclip', { vod: S.tw.id, offset: off, dur: dur, title: $('cpTitle').value || 'Clip' }); if (r && r.error) { toast(r.error); return; } $('clipPop').classList.add('hidden'); S.twClips = null; twClipWait(r.id); };
   $('bHi').onclick = () => { if (!S.hi.length) { toast('Keine Highlights gefunden'); return; } const n = nowMs(); const nx = S.hi.find((t) => t > n + 15000) || S.hi[0]; seekTo(nx - 10000, true); toast('Highlight ' + (S.hi.indexOf(nx) + 1) + ' von ' + S.hi.length + ' · ' + clock(nx)); };
@@ -478,7 +488,7 @@
   function edOpen(o) {
     if (!S.cur || S.cur.kind !== 'local') { toast('Schneiden geht mit Dateien im Stream-Ordner'); return; }
     if (S.P) S.P.pause();
-    Object.assign(E, { open: true, file: o.file, dur: 0, a: o.a || 0, b: o.b || 0, cuts: [], off: {}, sel: -1, title: o.title || 'Clip', from: o.from || null, mode: 'h', fmt: 'h', LM: { h: [], v: [] }, init: { h: false, v: false }, tplDone: {}, lsel: null, crop: { top: { x: 0.64, y: 0.02, w: 0.34, h: 0 }, bot: { x: 0.25, y: 0, w: 0.5, h: 1 }, split: 0.4 }, cap: mkCap(), imgs: {} });
+    Object.assign(E, { open: true, file: o.file, dur: 0, a: o.a || 0, b: o.b || 0, cuts: [], off: {}, sel: -1, title: o.title || 'Clip', from: o.from || null, mode: 'h', fmt: 'h', LM: { h: [], v: [] }, init: { h: false, v: false }, tplDone: {}, lsel: null, crop: { top: { x: 0.64, y: 0.02, w: 0.34, h: 0 }, bot: { x: 0.25, y: 0, w: 0.5, h: 1 }, split: 0.4, lay: 'stack', full: { x: 0.34, y: 0, w: 0.32, h: 1 } }, cap: mkCap(), imgs: {} });
     $('edTitle').value = E.title; $('edSrc').textContent = String(o.file).split(/[\\/]/).pop(); $('edSrc').title = o.file;
     const v = $('ev'); v.src = furl(o.file); v.volume = +$('vol').value;
     v.onloadedmetadata = () => { E.dur = v.duration || 0; E.sw = v.videoWidth || 1920; E.sh = v.videoHeight || 1080; if (!E.b || E.b > E.dur) E.b = E.dur; E.a = Math.max(0, Math.min(E.a, E.b - 0.5)); v.currentTime = E.a; fixCrop(); ensureMode(E.mode); edDraw(); layout(); };
@@ -501,7 +511,7 @@
     $('edLanes').innerHTML = LS.map((L) => { const w = layWin(L); return '<div class="elane"><div class="edmask" style="left:0;width:' + EX(E.a) + '%"></div><div class="edmask" style="left:' + EX(E.b) + '%;right:0"></div><div class="ebar ' + L.type + (L.id === E.lsel ? ' sel' : '') + '" data-id="' + L.id + '" style="left:' + EX(w[0]) + '%;width:' + Math.max(0.4, EX(w[1]) - EX(w[0])) + '%" title="' + esc(snip(L)) + ' · ' + tTxt(w[0]) + ' – ' + tTxt(w[1]) + ' · Mitte ziehen: verschieben, Enden ziehen: kürzer/länger"><i class="ebh l"></i><span>' + esc(snip(L)) + '</span><i class="ebh r"></i></div></div>'; }).join('');
     $('edHL').style.left = EX(E.a) + '%'; $('edHR').style.left = EX(E.b) + '%';
     const keep = segs.filter((x) => x.keep).reduce((s2, x) => s2 + (x.b - x.a), 0);
-    $('edInfo').textContent = (E.mode === 'v' ? '9:16 · ' : '16:9 · ') + 'Ergebnis: ' + hms(keep).replace(/^0:/, '') + ' · ' + segs.length + ' Stück' + (segs.length === 1 ? '' : 'e') + (segs.some((x) => !x.keep) ? ', davon ' + segs.filter((x) => !x.keep).length + ' entfernt' : '') + (E.layers.length ? ' · ' + E.layers.length + ' Ebene' + (E.layers.length === 1 ? '' : 'n') : '') + (E.cap.lines.length ? ' · Untertitel' : '');
+    $('edInfo').textContent = (E.mode === 'v' ? (E.crop.lay === 'full' ? '9:16 Vollbild · ' : '9:16 gestapelt · ') : '16:9 · ') + 'Ergebnis: ' + hms(keep).replace(/^0:/, '') + ' · ' + segs.length + ' Stück' + (segs.length === 1 ? '' : 'e') + (segs.some((x) => !x.keep) ? ', davon ' + segs.filter((x) => !x.keep).length + ' entfernt' : '') + (E.layers.length ? ' · ' + E.layers.length + ' Ebene' + (E.layers.length === 1 ? '' : 'n') : '') + (E.cap.lines.length ? ' · Untertitel' : '');
     $('edDel').textContent = E.sel >= 0 && segs[E.sel] && !segs[E.sel].keep ? '↩ Stück behalten' : '🗑 Stück entfernen'; $('edDel').disabled = E.sel < 0;
   }
   function edTick() {
@@ -510,27 +520,31 @@
     if (!v.paused) { if (t >= E.b - 0.03) { v.pause(); v.currentTime = E.b; return; } const segs = edSegs(); const cur = segs.find((x) => t >= x.a && t < x.b); if (t < E.a) v.currentTime = E.a; else if (cur && !cur.keep) { const nx = segs.find((x) => x.a >= cur.b && x.keep); if (nx) v.currentTime = nx.a; else { v.pause(); v.currentTime = E.b; } } }
   }
   // ---- Modus 16:9 / 9:16 und Ausschnitte
-  function setMode(m) { E.mode = m; $('edMode').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.m === m)); $('vWrap').classList.toggle('hidden', m !== 'v'); $('cA').classList.toggle('hidden', m !== 'v'); $('cB').classList.toggle('hidden', m !== 'v'); $('eo').classList.toggle('hidden', m === 'v'); E.lsel = null; if (E.fmt !== 'hv') setFmt(m); ensureMode(m); renderSide(); edDraw(); setTimeout(layout, 30); }
+  // Sichtbarkeit der Rahmen je nach Format und 9:16-Aufbau (gestapelt / Vollbild)
+  function updLay() { const v = E.mode === 'v'; const full = E.crop.lay === 'full'; $('vWrap').classList.toggle('hidden', !v); $('cA').classList.toggle('hidden', !v || full); $('cB').classList.toggle('hidden', !v || full); $('cF').classList.toggle('hidden', !v || !full); $('spl').classList.toggle('hidden', full); $('edLay').classList.toggle('hidden', !v); $('eo').classList.toggle('hidden', v); $('edLay').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.l === E.crop.lay)); }
+  $('edLay').querySelectorAll('button').forEach((b) => { b.onclick = () => { E.crop.lay = b.dataset.l; fixCrop(); updLay(); renderSide(); edDraw(); setTimeout(layout, 20); }; });
+  function setMode(m) { E.mode = m; $('edMode').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.m === m)); updLay(); E.lsel = null; if (E.fmt !== 'hv') setFmt(m); ensureMode(m); renderSide(); edDraw(); setTimeout(layout, 30); }
   $('edMode').querySelectorAll('button').forEach((b) => { b.onclick = () => setMode(b.dataset.m); });
   const outWH = () => (E.mode === 'v' ? [1080, 1920] : [E.sw || 1920, E.sh || 1080]);
   // Höhe eines Ausschnitts aus seiner Breite: Seitenverhältnis = 1080 : (1920·Anteil)
-  function fixCrop() { const C = E.crop; const SW = E.sw || 1920, SH = E.sh || 1080; [['top', C.split], ['bot', 1 - C.split]].forEach(([k, f]) => { const r = C[k]; const asp = 1080 / (1920 * f); let wpx = r.w * SW; let hpx = wpx / asp; if (hpx > SH) { hpx = SH; wpx = hpx * asp; } if (wpx > SW) { wpx = SW; hpx = wpx / asp; } const cx = (r.x + r.w / 2) * SW, cy = r.h ? (r.y + r.h / 2) * SH : (r.y * SH + hpx / 2); r.w = wpx / SW; r.h = hpx / SH; r.x = Math.max(0, Math.min(1 - r.w, (cx - wpx / 2) / SW)); r.y = Math.max(0, Math.min(1 - r.h, (cy - hpx / 2) / SH)); }); }
+  const aspOf = (k) => (k === 'full' ? 1080 / 1920 : 1080 / (1920 * (k === 'top' ? E.crop.split : 1 - E.crop.split)));
+  function fixCrop() { const C = E.crop; if (!C.lay) C.lay = 'stack'; if (!C.full) C.full = { x: 0.34, y: 0, w: 0.32, h: 1 }; const SW = E.sw || 1920, SH = E.sh || 1080; [['top'], ['bot'], ['full']].forEach(([k]) => { const r = C[k]; const asp = aspOf(k); let wpx = r.w * SW; let hpx = wpx / asp; if (hpx > SH) { hpx = SH; wpx = hpx * asp; } if (wpx > SW) { wpx = SW; hpx = wpx / asp; } const cx = (r.x + r.w / 2) * SW, cy = r.h ? (r.y + r.h / 2) * SH : (r.y * SH + hpx / 2); r.w = wpx / SW; r.h = hpx / SH; r.x = Math.max(0, Math.min(1 - r.w, (cx - wpx / 2) / SW)); r.y = Math.max(0, Math.min(1 - r.h, (cy - hpx / 2) / SH)); }); }
   function vidRect() { const v = $('ev'); const w = v.clientWidth, h = v.clientHeight; const pr = $('srcWrap').getBoundingClientRect(); const vr = v.getBoundingClientRect(); const sw = E.sw || 16, sh = E.sh || 9; const sc = Math.min(w / sw, h / sh); const dw = sw * sc, dh = sh * sc; return { x: vr.left - pr.left + (w - dw) / 2, y: vr.top - pr.top + (h - dh) / 2, w: dw, h: dh }; }
   function layout() {
     if (!E.open) return; const R = vidRect();
-    if (E.mode === 'v') { [['cA', E.crop.top], ['cB', E.crop.bot]].forEach(([id, r]) => { const el = $(id); el.style.left = R.x + r.x * R.w + 'px'; el.style.top = R.y + r.y * R.h + 'px'; el.style.width = r.w * R.w + 'px'; el.style.height = r.h * R.h + 'px'; }); const c = $('evc'); $('spl').style.top = c.offsetTop + E.crop.split * c.clientHeight + 'px'; $('spl').style.left = c.offsetLeft - 6 + 'px'; $('spl').style.width = c.clientWidth + 12 + 'px'; $('spl').style.right = 'auto'; }
+    if (E.mode === 'v') { const ls = $('edLay'); const wr = $('srcWrap'); ls.style.top = Math.min(R.y + R.h + 10, wr.clientHeight - ls.offsetHeight - 4) + 'px'; [['cA', E.crop.top], ['cB', E.crop.bot], ['cF', E.crop.full]].forEach(([id, r]) => { const el = $(id); el.style.left = R.x + r.x * R.w + 'px'; el.style.top = R.y + r.y * R.h + 'px'; el.style.width = r.w * R.w + 'px'; el.style.height = r.h * R.h + 'px'; }); const c = $('evc'); $('spl').style.top = c.offsetTop + E.crop.split * c.clientHeight + 'px'; $('spl').style.left = c.offsetLeft - 6 + 'px'; $('spl').style.width = c.clientWidth + 12 + 'px'; $('spl').style.right = 'auto'; }
     else { const o = $('eo'); o.style.left = R.x + 'px'; o.style.top = R.y + 'px'; o.style.width = R.w + 'px'; o.style.height = R.h + 'px'; const d = devicePixelRatio || 1; o.width = Math.max(2, Math.round(R.w * d)); o.height = Math.max(2, Math.round(R.h * d)); }
   }
   addEventListener('resize', () => { if (E.open) layout(); });
   // Vorschau neu ausrichten, wenn sich die Bühne ändert (z. B. weil Ebenen-Spuren dazukommen)
   if (window.ResizeObserver) new ResizeObserver(() => { if (E.open) layout(); }).observe($('srcWrap'));
   // Ausschnitte ziehen / Größe ändern (Seitenverhältnis bleibt)
-  ['cA', 'cB'].forEach((id) => { const el = $(id); let d = null; const key = id === 'cA' ? 'top' : 'bot';
+  ['cA', 'cB', 'cF'].forEach((id) => { const el = $(id); let d = null; const key = id === 'cA' ? 'top' : id === 'cB' ? 'bot' : 'full';
     el.addEventListener('pointerdown', (e) => { const r = E.crop[key]; d = { rz: e.target.classList.contains('rz'), x: e.clientX, y: e.clientY, r: Object.assign({}, r) }; el.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation(); });
-    el.addEventListener('pointermove', (e) => { if (!d) return; const R = vidRect(); const r = E.crop[key]; const dx = (e.clientX - d.x) / R.w, dy = (e.clientY - d.y) / R.h; if (d.rz) { r.w = Math.max(0.05, Math.min(1, d.r.w + dx)); r.x = d.r.x; r.y = d.r.y; r.h = 0; const SH = E.sh || 1080, SW = E.sw || 1920; const f = key === 'top' ? E.crop.split : 1 - E.crop.split; r.h = (r.w * SW) / (1080 / (1920 * f)) / SH; if (r.y + r.h > 1) { r.h = 1 - r.y; r.w = (r.h * SH * (1080 / (1920 * f))) / SW; } if (r.x + r.w > 1) r.w = 1 - r.x; fixCropKeepTL(key); } else { r.x = Math.max(0, Math.min(1 - r.w, d.r.x + dx)); r.y = Math.max(0, Math.min(1 - r.h, d.r.y + dy)); } layout(); });
+    el.addEventListener('pointermove', (e) => { if (!d) return; const R = vidRect(); const r = E.crop[key]; const dx = (e.clientX - d.x) / R.w, dy = (e.clientY - d.y) / R.h; if (d.rz) { r.w = Math.max(0.05, Math.min(1, d.r.w + dx)); r.x = d.r.x; r.y = d.r.y; r.h = 0; const SH = E.sh || 1080, SW = E.sw || 1920; const asp = aspOf(key); r.h = (r.w * SW) / asp / SH; if (r.y + r.h > 1) { r.h = 1 - r.y; r.w = (r.h * SH * asp) / SW; } if (r.x + r.w > 1) r.w = 1 - r.x; fixCropKeepTL(key); } else { r.x = Math.max(0, Math.min(1 - r.w, d.r.x + dx)); r.y = Math.max(0, Math.min(1 - r.h, d.r.y + dy)); } layout(); });
     el.addEventListener('pointerup', () => { d = null; });
   });
-  function fixCropKeepTL(key) { const r = E.crop[key]; const SW = E.sw || 1920, SH = E.sh || 1080; const f = key === 'top' ? E.crop.split : 1 - E.crop.split; const asp = 1080 / (1920 * f); r.h = (r.w * SW) / asp / SH; if (r.h > 1) { r.h = 1; r.w = (SH * asp) / SW; } if (r.y + r.h > 1) r.y = 1 - r.h; if (r.x + r.w > 1) r.x = 1 - r.w; }
+  function fixCropKeepTL(key) { const r = E.crop[key]; const SW = E.sw || 1920, SH = E.sh || 1080; const asp = aspOf(key); r.h = (r.w * SW) / asp / SH; if (r.h > 1) { r.h = 1; r.w = (SH * asp) / SW; } if (r.y + r.h > 1) r.y = 1 - r.h; if (r.x + r.w > 1) r.x = 1 - r.w; }
   (() => { const sp = $('spl'); let d = null; sp.addEventListener('pointerdown', (e) => { d = { y: e.clientY, s: E.crop.split }; sp.setPointerCapture(e.pointerId); e.preventDefault(); });
     sp.addEventListener('pointermove', (e) => { if (!d) return; const c = $('evc'); E.crop.split = Math.max(0.15, Math.min(0.85, d.s + (e.clientY - d.y) / c.clientHeight)); fixCrop(); layout(); });
     sp.addEventListener('pointerup', () => { d = null; }); })();
@@ -565,7 +579,8 @@
   function render() {
     if (!E.open || E.busy) return; const v = $('ev'); const t = v.currentTime;
     if (E.mode === 'v') { const c = $('evc'); const ctx = c.getContext('2d'); const W = c.width, H = c.height; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); const th = Math.round(H * E.crop.split); const SW = E.sw || 1920, SH = E.sh || 1080; const T = E.crop.top, Bt = E.crop.bot;
-      if (v.readyState >= 2) { try { ctx.drawImage(v, T.x * SW, T.y * SH, T.w * SW, T.h * SH, 0, 0, W, th); ctx.drawImage(v, Bt.x * SW, Bt.y * SH, Bt.w * SW, Bt.h * SH, 0, th, W, H - th); } catch (e) {} }
+      if (v.readyState >= 2 && E.crop.lay === 'full') { const F = E.crop.full; try { ctx.drawImage(v, F.x * SW, F.y * SH, F.w * SW, F.h * SH, 0, 0, W, H); } catch (e) {} }
+      else if (v.readyState >= 2) { try { ctx.drawImage(v, T.x * SW, T.y * SH, T.w * SW, T.h * SH, 0, 0, W, th); ctx.drawImage(v, Bt.x * SW, Bt.y * SH, Bt.w * SW, Bt.h * SH, 0, th, W, H - th); } catch (e) {} }
       E.boxes = []; E.bw = W; E.bh = H; drawAll(ctx, W, H, t, E.boxes); drawSel(ctx); }
     else { const o = $('eo'); const ctx = o.getContext('2d'); ctx.clearRect(0, 0, o.width, o.height); E.boxes = []; E.bw = o.width; E.bh = o.height; drawAll(ctx, o.width, o.height, t, E.boxes); drawSel(ctx); }
   }
@@ -606,7 +621,7 @@
     if (!E.open) return;
     if (E.side === 'lay') {
       const P = $('pLay'); const LS = E.layers.slice().reverse();
-      P.innerHTML = '<div class="r" style="display:flex;gap:6px"><button class="btn" id="addTxt">＋ Text</button><button class="btn" id="addLogo">＋ Logo</button><span style="flex:1"></span>' + (LS.length > 1 ? '<button class="btn" id="foldAll" style="padding:3px 8px" title="Alle ein- oder ausklappen">' + (LS.every((L) => L.fold) ? '▾ Alle' : '▸ Alle') + '</button>' : '') + '</div>' + (E.mode === 'v' ? '<small style="color:#a49fcf;line-height:1.5">Links ziehst du die beiden Ausschnitte (Oben/Unten) und änderst ihre Größe am weißen Punkt. Rechts verschiebst du mit dem gelben Balken die Aufteilung.</small>' : '') +
+      P.innerHTML = '<div class="r" style="display:flex;gap:6px"><button class="btn" id="addTxt">＋ Text</button><button class="btn" id="addLogo">＋ Logo</button><span style="flex:1"></span>' + (LS.length > 1 ? '<button class="btn" id="foldAll" style="padding:3px 8px" title="Alle ein- oder ausklappen">' + (LS.every((L) => L.fold) ? '▾ Alle' : '▸ Alle') + '</button>' : '') + '</div>' + (E.mode === 'v' ? '<small style="color:#a49fcf;line-height:1.5">' + (E.crop.lay === 'full' ? 'Links verschiebst du den gelben Rahmen und änderst seine Größe am Punkt – genau dieser Ausschnitt wird zum Hochkant-Video.' : 'Links ziehst du die beiden Ausschnitte (Oben/Unten) und änderst ihre Größe am weißen Punkt. Rechts verschiebst du mit dem gelben Balken die Aufteilung.') + ' Unter dem Video wechselst du zwischen „Gestapelt“ und „Vollbild“.</small>' : '') +
         '<div class="laylist" id="layList">' + LS.map((L) => { const w = layWin(L); const all = L.a == null && L.b == null; return '<div class="lay' + (L.id === E.lsel ? ' sel' : '') + '" data-id="' + L.id + '"><div class="lyh"><span class="grip" title="Ziehen: Reihenfolge ändern (oben = vorne im Bild)">⠿</span><span class="lyt" title="Ein-/Ausklappen">' + esc(snip(L)) + '</span><small>' + (all ? 'ganzer Clip' : tTxt(w[0]) + '–' + tTxt(w[1])) + '</small><button class="btn" data-a="fold" style="padding:2px 7px" title="Ein-/Ausklappen">' + (L.fold ? '▸' : '▾') + '</button><button class="btn" data-a="del" style="padding:2px 7px" title="Ebene löschen">🗑</button></div>' +
           (L.fold ? '' : '<div class="lb">' + (L.type === 'text' ? '<textarea class="in" data-k="text" rows="2">' + esc(L.text) + '</textarea>' + styleRows(L) : '<div class="kv"><div class="l">Größe</div><div class="m" style="grid-column:2/4"><input type="range" min="0.03" max="0.9" step="0.005" data-k="w" value="' + L.w + '"></div><div class="l">Deckkraft</div><div class="m" style="grid-column:2/4"><input type="range" min="0.1" max="1" step="0.05" data-k="op" value="' + (L.op == null ? 1 : L.op) + '"></div></div>') + '</div>') + '</div>'; }).join('') + '</div>' +
         (LS.length ? '<small style="color:#6f6a9c;line-height:1.5">Wann eine Ebene sichtbar ist, stellst du unten in der Zeitleiste ein: Balken in der Mitte ziehen = verschieben, an den Enden ziehen = kürzer/länger.</small>' : '<small style="color:#a49fcf">Noch keine Ebenen. Texte und Logos verschiebst du direkt in der Vorschau mit der Maus.</small>');
@@ -649,8 +664,8 @@
   function snap() { return { mode: E.mode, crop: JSON.parse(JSON.stringify(E.crop)), layers: JSON.parse(JSON.stringify(E.layers.map((L) => Object.assign({}, L, { a: null, b: null })))), cap: JSON.parse(JSON.stringify(E.cap.st)) }; }
   // Vorlage in ein Format laden (auch wenn gerade das andere angezeigt wird)
   function applyInto(m, T) { const old = E.mode; E.mode = m; if (T.crop) { E.crop = JSON.parse(JSON.stringify(T.crop)); fixCrop(); } E.layers = (T.layers || []).map((L) => Object.assign({}, L, { id: uid() })); if (T.cap) E.cap.st = Object.assign(capDef(), T.cap); E.layers.forEach((L) => loadFont(L.font)); loadFont(E.cap.st.font); E.mode = old; E.init[m] = true; E.tplDone[m] = true; }
-  function applyTpl(T) { if (!T) return; const m = T.mode || E.mode; if (m !== E.mode) setMode(m); applyInto(m, T); E.lsel = null; renderSide(); edDraw(); setTimeout(layout, 30); }
-  function tplDefault(m) { m = m || E.mode; if (!E.open || !E.dur || !TPLok || E.tplDone[m]) return; E.tplDone[m] = true; const T = TPL.find((x) => x.def === m); if (!T) return; applyInto(m, T); if (m === E.mode) { E.lsel = null; renderSide(); edDraw(); setTimeout(layout, 30); toast('Vorlage „' + T.name + '“ angewendet'); } }
+  function applyTpl(T) { if (!T) return; const m = T.mode || E.mode; if (m !== E.mode) setMode(m); applyInto(m, T); updLay(); E.lsel = null; renderSide(); edDraw(); setTimeout(layout, 30); }
+  function tplDefault(m) { m = m || E.mode; if (!E.open || !E.dur || !TPLok || E.tplDone[m]) return; E.tplDone[m] = true; const T = TPL.find((x) => x.def === m); if (!T) return; applyInto(m, T); if (m === E.mode) { updLay(); E.lsel = null; renderSide(); edDraw(); setTimeout(layout, 30); toast('Vorlage „' + T.name + '“ angewendet'); } }
   // Format zum ersten Mal benutzt: Standard-Vorlage laden, sonst Ebenen und Stil vom anderen Format übernehmen
   function ensureMode(m) { if (!E.init[m]) { E.init[m] = true; const o = m === 'h' ? 'v' : 'h'; if (E.init[o] && !TPL.some((x) => x.def === m)) { E.LM[m] = E.LM[o].map((L) => Object.assign(JSON.parse(JSON.stringify(L)), { id: uid() })); E.cap.S[m] = JSON.parse(JSON.stringify(E.cap.S[o])); } } tplDefault(m); }
   function renderTpl() {
@@ -717,6 +732,71 @@
     btn.disabled = false; btn.textContent = expLabel();
   };
   document.addEventListener('keydown', (e) => { if (!E.open) return; if (e.target.closest('input,select,textarea')) { if (e.key === 'Escape') e.target.blur(); e.stopImmediatePropagation(); return; } const v = $('ev'); if (e.key === 'Escape') edClose(); else if (e.code === 'Space') { e.preventDefault(); $('edPlay').click(); } else if (e.key === 's' || e.key === 'S') $('edCut').click(); else if (e.key === 'i' || e.key === 'I') $('edIn').click(); else if (e.key === 'o' || e.key === 'O') $('edOut').click(); else if (e.key === 'Delete' || e.key === 'Backspace') { if (E.lsel && E.lsel !== '__cap') { E.layers = E.layers.filter((q) => q.id !== E.lsel); E.lsel = null; renderSide(); edDraw(); } else $('edDel').click(); } else if (e.code === 'ArrowLeft') v.currentTime = Math.max(0, v.currentTime - (e.shiftKey ? 1 : 0.1)); else if (e.code === 'ArrowRight') v.currentTime = Math.min(E.dur, v.currentTime + (e.shiftKey ? 1 : 0.1)); else return; e.stopImmediatePropagation(); }, true);
+
+  // ---------------------------------------------------------------- Twitch-Clip-Fenster (ohne eigenes VOD)
+  // Bereich im Twitch-VOD wählen (5–60 s) → Twitch-Clip erstellen → herunterladen → im Schnitt-Fenster öffnen
+  const T = { open: false }; window.__ccT = T; T.openAt = (...x) => tcOpen(...x);
+  const fmtT = (sec) => Math.floor(sec / 3600) + 'h' + (Math.floor(sec / 60) % 60) + 'm' + Math.floor(sec % 60) + 's';
+  function tcOpen(endSec, len, title) {
+    if (!S.tw || !S.tw.id) { toast('Kein Twitch-VOD'); return; } if (S.P) S.P.pause();
+    const D = S.tw.dur || (S.P && S.P.dur()) || 0; len = Math.min(60, Math.max(5, len || 30));
+    T.b = Math.max(len, endSec || 0); if (D) T.b = Math.min(T.b, D); T.a = Math.max(0, T.b - len); T.D = D; tcWin(T.a - 60);
+    Object.assign(T, { open: true, ready: false, cur: T.a, P: null, busy: false }); $('tcTitle').value = title || 'Clip'; $('tcBusy').classList.add('hidden'); $('tc').classList.remove('hidden'); $('tcPlay').textContent = '▶'; tcDraw();
+    $('tcV').innerHTML = '<div id="tcTw"></div>';
+    twScript().then(() => { if (!T.open) return; let p; try { p = new window.Twitch.Player('tcTw', { video: 'v' + String(S.tw.id).replace(/^v/, ''), parent: ['localhost', 'tauri.localhost'], autoplay: false, muted: false, width: '100%', height: '100%', time: fmtT(T.a), controls: false }); } catch (e) { $('tcV').innerHTML = '<div class="msg">Twitch-Player konnte nicht starten: ' + esc(e.message) + '</div>'; return; }
+      T.P = p; const EV = window.Twitch.Player; p.addEventListener(EV.READY, () => { T.ready = true; try { p.setVolume(+$('vol').value); } catch (e) {} });
+      p.addEventListener(EV.PLAY, () => { $('tcPlay').textContent = '❚❚'; }); p.addEventListener(EV.PAUSE, () => { $('tcPlay').textContent = '▶'; }); }).catch((e) => { $('tcV').innerHTML = '<div class="msg">' + esc(e.message) + '</div>'; });
+    cancelAnimationFrame(T.raf); const loop = () => { if (!T.open) return; tcTick(); T.raf = requestAnimationFrame(loop); }; T.raf = requestAnimationFrame(loop);
+  }
+  function tcClose() { T.open = false; cancelAnimationFrame(T.raf); try { if (T.P) T.P.pause(); } catch (e) {} T.P = null; $('tcV').innerHTML = ''; $('tc').classList.add('hidden'); }
+  // Sichtbares Zeitfenster: 3 Minuten, mit „früher/später“ verschiebbar
+  function tcWin(w0) { const W = 180; T.w0 = Math.max(0, w0); if (T.D) T.w0 = Math.max(0, Math.min(T.w0, T.D - W)); T.w1 = T.D ? Math.min(T.D, T.w0 + W) : T.w0 + W; }
+  const TX = (t) => ((t - T.w0) / (T.w1 - T.w0)) * 100;
+  const tcPlaying = () => { try { return T.P && !T.P.isPaused(); } catch (e) { return false; } };
+  const tcSeek = (t) => { T.cur = t; try { if (T.P) T.P.seek(Math.max(0, t)); } catch (e) {} };
+  function tcDraw() {
+    $('tcM1').style.cssText = 'left:0;width:' + Math.max(0, TX(T.a)) + '%'; $('tcM2').style.cssText = 'left:' + Math.min(100, TX(T.b)) + '%;right:0';
+    $('tcSel').style.left = TX(T.a) + '%'; $('tcSel').style.width = (TX(T.b) - TX(T.a)) + '%'; $('tcLen').textContent = Math.round(T.b - T.a) + ' s';
+    $('tcHL').style.left = TX(T.a) + '%'; $('tcHR').style.left = TX(T.b) + '%'; $('tcHL').style.display = T.a >= T.w0 && T.a <= T.w1 ? '' : 'none'; $('tcHR').style.display = T.b >= T.w0 && T.b <= T.w1 ? '' : 'none';
+    $('tcW').textContent = hms(T.w0) + ' – ' + hms(T.w1);
+    const n = Math.round(T.b - T.a); $('tcInfo').textContent = 'Clip ' + hms(T.a) + ' – ' + hms(T.b) + ' · ' + n + ' Sekunden' + (S.tw && S.tw.t0 ? ' · ' + clock(S.tw.t0 + T.a * 1000) + ' Uhr' : '') + ' · Twitch-Clips: 5–60 Sekunden';
+    $('tcGo').disabled = T.busy || n < 5 || n > 60;
+  }
+  function tcTick() { if (T.P && T.ready) { try { T.cur = T.P.getCurrentTime() || T.cur; } catch (e) {} } if (tcPlaying() && T.cur >= T.b - 0.15) { try { T.P.pause(); } catch (e) {} } const x = TX(T.cur); $('tcHd').style.display = x >= 0 && x <= 100 ? '' : 'none'; $('tcHd').style.left = 'calc(' + x + '% - 1px)'; $('tcTime').textContent = hms(T.cur) + ' · Auswahl ' + Math.round(T.b - T.a) + ' s'; }
+  $('tcPlay').onclick = () => { if (!T.P) return; if (tcPlaying()) { T.P.pause(); return; } if (T.cur < T.a - 0.3 || T.cur >= T.b - 0.3) tcSeek(T.a); try { T.P.play(); } catch (e) {} };
+  $('tcIn').onclick = () => { T.a = Math.max(0, Math.min(T.cur, T.b - 5)); if (T.b - T.a > 60) T.b = T.a + 60; tcDraw(); };
+  $('tcOut').onclick = () => { T.b = Math.max(T.cur, T.a + 5); if (T.D) T.b = Math.min(T.b, T.D); if (T.b - T.a > 60) T.a = T.b - 60; tcDraw(); };
+  $('tcPrev').onclick = () => { tcWin(T.w0 - 120); tcDraw(); }; $('tcNext').onclick = () => { tcWin(T.w0 + 120); tcDraw(); };
+  $('tcX').onclick = $('tcCancel').onclick = () => { if (!T.busy) tcClose(); };
+  (() => { let d = null; const tl = $('tcTl'); const tAt = (e) => { const r = tl.getBoundingClientRect(); return Math.max(T.w0, Math.min(T.w1, T.w0 + ((e.clientX - r.left) / r.width) * (T.w1 - T.w0))); };
+    tl.addEventListener('pointerdown', (e) => { if (T.busy) return; const t = tAt(e); const k = e.target.id === 'tcHL' ? 'a' : e.target.id === 'tcHR' ? 'b' : e.target.closest('#tcSel') ? 'm' : 'p'; d = { k: k, t0: t, a: T.a, b: T.b }; tl.setPointerCapture(e.pointerId); e.preventDefault(); if (k === 'p') tcSeek(t); });
+    tl.addEventListener('pointermove', (e) => { if (!d) return; const t = tAt(e); const D = T.D || 1e9;
+      if (d.k === 'a') { T.a = Math.max(0, Math.min(t, T.b - 5)); if (T.b - T.a > 60) T.b = T.a + 60; }
+      else if (d.k === 'b') { T.b = Math.min(D, Math.max(t, T.a + 5)); if (T.b - T.a > 60) T.a = T.b - 60; }
+      else if (d.k === 'm') { const len = d.b - d.a; T.a = Math.max(0, Math.min(D - len, d.a + t - d.t0)); T.b = T.a + len; }
+      else T.cur = t; tcDraw(); });
+    const up = () => { if (!d) return; if (d.k === 'a' || d.k === 'm') tcSeek(T.a); else if (d.k === 'b') tcSeek(Math.max(T.a, T.b - 2)); else tcSeek(T.cur); d = null; };
+    tl.addEventListener('pointerup', up); tl.addEventListener('pointercancel', up); })();
+  // Erstellen → Twitch verarbeitet → Download → bearbeiten
+  function tcSteps(i, txt, err) { const st = ['Clip wird auf Twitch erstellt', 'Twitch verarbeitet den Clip', 'Clip wird heruntergeladen']; $('tcBusy').classList.remove('hidden'); $('tcSteps').innerHTML = st.map((x, k) => '<div class="' + (k < i ? 'ok' : k === i ? (err ? 'err' : 'on') : '') + '">' + (k < i ? '✓' : k === i ? (err ? '✕' : '⏳') : '·') + ' ' + x + '</div>').join(''); $('tcStep').textContent = txt || ''; }
+  function tcBtns(list) { $('tcBtns').innerHTML = list.map((b, i) => '<button class="btn' + (b.pri ? ' pri' : '') + '" data-i="' + i + '">' + b.t + '</button>').join(''); $('tcBtns').querySelectorAll('button').forEach((el) => { el.onclick = () => list[+el.dataset.i].f(); }); }
+  $('tcGo').onclick = async () => {
+    const dur = Math.round(T.b - T.a); if (dur < 5 || dur > 60) return; const title = $('tcTitle').value.trim() || 'Clip'; const s = S.cur; const tw = S.tw; const from = tw.t0 ? Math.round(tw.t0 + T.a * 1000) : Date.now();
+    try { if (T.P) T.P.pause(); } catch (e) {} T.busy = true; tcDraw(); tcBtns([]);
+    const fail = (i, msg) => { T.busy = false; tcSteps(i, msg, true); tcDraw(); tcBtns([{ t: 'Zurück', f: () => $('tcBusy').classList.add('hidden') }, { t: 'Schließen', f: tcClose }]); };
+    tcSteps(0, 'Twitch bekommt den Auftrag …');
+    const r = await api('twvodclip', { vod: tw.id, offset: Math.round(T.b), dur: dur, title: title }); if (!r || r.error || !r.id) return fail(0, (r && r.error) || 'Twitch hat keinen Clip erstellt');
+    tcSteps(1, 'Das dauert meist 15–60 Sekunden …'); let c = null;
+    for (let i = 0; i < 60 && !c; i++) { await new Promise((ok) => setTimeout(ok, 3000)); const q = await api('twclipget', { id: r.id }); if (q && q.clip) c = q.clip; }
+    if (!c) { T.busy = false; tcSteps(1, 'Twitch braucht länger. Der Clip ist auf deinem Kanal und erscheint später im Reiter „Clips“ – dort kannst du ihn laden.', true); tcBtns([{ t: 'Schließen', pri: true, f: tcClose }]); S.twClips = null; return; }
+    tcSteps(2, 'Wird in den Stream-Ordner gespeichert …');
+    const dl = await api('twclipdl', { id: c.id, dir: s && s.kind === 'local' ? s.name : '', vod: tw.id, title: title, start: from, dur: c.dur || dur, creator: c.creator || '' }); if (!dl || dl.error) return fail(2, (dl && dl.error) || 'Download ging nicht');
+    let j = null; for (let i = 0; i < 300; i++) { await new Promise((ok) => setTimeout(ok, 1000)); j = await api('job', { id: dl.job }); if (j.done) break; }
+    if (!j || !j.done || j.error) return fail(2, (j && j.error) || 'Download dauert zu lange');
+    T.busy = false; tcSteps(3, 'Fertig! „' + title + '“ ist auf deinem Twitch-Kanal und liegt jetzt auch auf deinem PC.'); tcDraw(); S.twClips = null;
+    tcBtns([{ t: '✂ Jetzt bearbeiten', pri: true, f: async () => { tcClose(); if (s && s.kind === 'local' && s.name === j.dir) await select(s); else await reload(j.dir); setTab('clips'); edOpen({ file: j.file, title: title, from: from }); } }, { t: 'Schließen', f: async () => { tcClose(); if (s && s.kind === 'local' && s.name === j.dir) { await select(s); setTab('clips'); } else await reload(j.dir); } }]);
+  };
+  document.addEventListener('keydown', (e) => { if (!T.open) return; if (e.target.closest('input,select,textarea')) { if (e.key === 'Escape') e.target.blur(); e.stopImmediatePropagation(); return; } if (e.key === 'Escape') { if (!T.busy) tcClose(); } else if (e.code === 'Space') { e.preventDefault(); $('tcPlay').click(); } else if (e.key === 'i' || e.key === 'I') $('tcIn').click(); else if (e.key === 'o' || e.key === 'O') $('tcOut').click(); else return; e.stopImmediatePropagation(); }, true);
 
   // Takt: Zeit, Abspielkopf, Chat
   setInterval(() => {
