@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 75,
+  "title": "Build 75",
+  "date": "04.12.2026",
+  "items": [
+   "Start: steht bl0kz auf „Content Creator“, wartet der Startbildschirm („Player wird geladen …“), bis der Player fertig ist – danach erscheint das Fenster und lässt sich sofort verschieben",
+   "Content Creator: Twitch-Player läuft in einem eigenen Bereich ohne Video-Overlay der Grafikkarte – gegen das alte Standbild, das bei pausiertem Twitch-VOD nach dem Springen stehen blieb",
+   "Content Creator: beim Klicken in die Timeline springt der weiße Strich auch bei Twitch-VODs sofort mit",
+   "Schnitt-Fenster: „＋ Logo“ heißt jetzt „＋ Bild“"
+  ]
+ },
+ {
   "build": 74,
   "title": "Build 74",
   "date": "04.12.2026",

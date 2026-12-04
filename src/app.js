@@ -123,7 +123,7 @@
       if (k === last || busy || comp.state.ccViewFail) return; last = k; busy = Date.now();
       const fail = (why) => { busy = 0; if (comp.state.ccViewFail) return; console.error('[bl0kz] Player-Ansicht', why); comp.log && comp.log('Content', 'Player-Ansicht geht nicht (' + why + ') – Player läuft eingebettet, Twitch-VODs dann über „Popout“'); comp.setState({ ccViewFail: true }); invoke('cc_view', { url: '', x: 0, y: 0, w: 0, h: 0, show: false }).catch(() => {}); };
       const to = setTimeout(() => fail('keine Antwort'), 6000);
-      invoke('cc_view', { url: url, x: r.x, y: r.y, w: r.width, h: r.height, show: show }).then(() => { clearTimeout(to); busy = 0; }).catch((e) => { clearTimeout(to); fail(String(e && e.message || e)); });
+      invoke('cc_view', { url: url, x: r.x, y: r.y, w: r.width, h: r.height, show: show }).then(() => { clearTimeout(to); busy = 0; if (show) comp._ccViewOk = true; }).catch((e) => { clearTimeout(to); fail(String(e && e.message || e)); });
     }, 200);
     comp.ccPopWin = (url) => {
       const WV = T && T.webviewWindow && T.webviewWindow.WebviewWindow; if (!WV) { window.open(url, '_blank'); return; }
@@ -747,6 +747,8 @@
     splash('Verbindungen werden gestartet …', 85);
     // Zuletzt auf „Content Creator“ beendet: Player gleich starten (sonst erst nach einem Seitenwechsel)
     try { if (comp.state.view === 'cc' && !comp.state.ccUrl && comp.ccOpen) comp.ccOpen(0); } catch (e) {}
+    // … und das Hauptfenster erst zeigen, wenn der Player steht (höchstens 12 s warten)
+    if (comp.state.view === 'cc' && comp.ccBase && comp.ccBase() && invoke) { splash('Player wird geladen …', 92); for (let i = 0; i < 80 && !comp._ccViewOk && !comp.state.ccViewFail; i++) await new Promise((ok) => setTimeout(ok, 150)); await new Promise((ok) => setTimeout(ok, 1200)); }
     // Startbildschirm schließen und Hauptfenster zeigen – nach dem ersten Zeichnen, damit nichts halb Fertiges angeklickt wird
     if (invoke) {
       const auto = await invoke('started_by_autostart').catch(() => false);

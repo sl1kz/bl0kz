@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 75 – 04.12.2026
+- Start: steht bl0kz auf „Content Creator“, wartet der Startbildschirm („Player wird geladen …“), bis der Player fertig ist – danach erscheint das Fenster und lässt sich sofort verschieben
+- Content Creator: Twitch-Player läuft in einem eigenen Bereich ohne Video-Overlay der Grafikkarte – gegen das alte Standbild, das bei pausiertem Twitch-VOD nach dem Springen stehen blieb
+- Content Creator: beim Klicken in die Timeline springt der weiße Strich auch bei Twitch-VODs sofort mit
+- Schnitt-Fenster: „＋ Logo“ heißt jetzt „＋ Bild“
+
 ## Build 74 – 04.12.2026
 - Content Creator: bei Twitch-VODs ohne Chat erscheint mitten im Chat der Knopf „⬇ Chat laden“ (vorher war der Knopf gleich wieder verschwunden)
 

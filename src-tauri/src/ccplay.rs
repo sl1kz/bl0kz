@@ -208,7 +208,17 @@ pub async fn cc_view(app: tauri::AppHandle, url: String, x: f64, y: f64, w: f64,
     }
     let win = app.get_window("main").ok_or("Hauptfenster nicht gefunden")?;
     let u: tauri::Url = url.parse().map_err(|e| format!("{e}"))?;
-    let b = tauri::webview::WebviewBuilder::new("ccview", tauri::WebviewUrl::External(u)).disable_drag_drop_handler();
+    #[allow(unused_mut)]
+    let mut b = tauri::webview::WebviewBuilder::new("ccview", tauri::WebviewUrl::External(u)).disable_drag_drop_handler();
+    // Windows: Videos im Player ohne „Video-Overlay“ der Grafikkarte zeichnen – sonst bleibt bei pausiertem
+    // Twitch-Video nach dem Springen manchmal ein altes Standbild stehen. Dafür braucht der Player einen eigenen
+    // WebView2-Datenordner (Startoptionen müssen pro Datenordner gleich sein).
+    #[cfg(windows)]
+    {
+        if let Ok(d) = app.path().app_local_data_dir() {
+            b = b.data_directory(d.join("ccview")).additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-direct-composition-video-overlays");
+        }
+    }
     win.add_child(b, tauri::LogicalPosition::new(x, y), tauri::LogicalSize::new(w.max(10.0), h.max(10.0))).map_err(|e| e.to_string())?;
     crate::nudge_later(win);
     Ok(())
