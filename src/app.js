@@ -745,6 +745,8 @@
     try { if (comp.ccResume) comp.ccResume(); } catch (e) {}
     // Von Windows beim Anmelden gestartet: gleich klein machen (bzw. in den Infobereich, wenn so eingestellt)
     splash('Verbindungen werden gestartet …', 85);
+    // Zuletzt auf „Content Creator“ beendet: Player gleich starten (sonst erst nach einem Seitenwechsel)
+    try { if (comp.state.view === 'cc' && !comp.state.ccUrl && comp.ccOpen) comp.ccOpen(0); } catch (e) {}
     // Startbildschirm schließen und Hauptfenster zeigen – nach dem ersten Zeichnen, damit nichts halb Fertiges angeklickt wird
     if (invoke) {
       const auto = await invoke('started_by_autostart').catch(() => false);

@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 73,
+  "title": "Build 73",
+  "date": "04.12.2026",
+  "items": [
+   "Content Creator: wird bl0kz auf der Seite „Content Creator“ gestartet, lädt der Player jetzt sofort (vorher erschien nur der Hinweis auf die Einstellungen)",
+   "Fenster: lässt sich nach dem Start wieder sofort an der oberen Leiste verschieben (vorher erst nach einer Größenänderung)",
+   "Twitch-Clip-Fenster: das Video passt jetzt ins Fenster, alle Knöpfe sind erreichbar",
+   "Content Creator: nach dem Twitch-Clip-Fenster blieb im Twitch-VOD manchmal ein Standbild über dem Video liegen – behoben"
+  ]
+ },
+ {
   "build": 72,
   "title": "Build 72",
   "date": "04.12.2026",

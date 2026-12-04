@@ -174,7 +174,7 @@
     .edlay{position:absolute;left:50%;transform:translateX(-50%);z-index:3}
     .cseg{margin-left:auto;text-transform:none;letter-spacing:0}
     .cseg button{padding:3px 9px;font-size:11px}
-    .tcv{flex:1;min-width:0;max-width:calc((100vh - 330px) * 16 / 9);aspect-ratio:16/9;align-self:center;background:#000;border-radius:8px;overflow:hidden;position:relative}
+    .tcv{flex:none;width:640px;height:360px;background:#000;border-radius:8px;overflow:hidden;position:relative}
     .tcv #tcTw,.tcv iframe{width:100%;height:100%;border:0}
     .tcbusy{position:absolute;inset:0;background:rgba(10,6,25,.82);display:flex;align-items:center;justify-content:center;z-index:20;border-radius:inherit}
     .tcbusy .box{background:#1a1338;border:1px solid var(--line2);border-radius:14px;padding:22px 24px;min-width:380px;max-width:520px;display:flex;flex-direction:column;gap:12px}
@@ -324,7 +324,7 @@
   <div class="ed hidden" id="tc" role="dialog" aria-label="Twitch-Clip erstellen">
     <div class="edbox" style="position:relative">
       <div class="edtop"><b>🟣 Twitch-Clip</b><input id="tcTitle" class="in" maxlength="100" placeholder="Titel" style="flex:1"><button class="btn ib" id="tcX" title="Schließen (Esc)" aria-label="Schließen">✕</button></div>
-      <div class="edmain"><div class="edstage"><div class="tcv" id="tcV"></div></div></div>
+      <div class="edmain"><div class="edstage" id="tcStage" style="align-items:center;overflow:hidden"><div class="tcv" id="tcV"></div></div></div>
       <div class="edbar">
         <button class="btn ib" id="tcPlay" aria-label="Auswahl abspielen">▶</button>
         <span class="time" id="tcTime">0:00</span>

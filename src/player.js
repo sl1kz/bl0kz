@@ -240,6 +240,8 @@
     S.P = { el: v, cur: () => v.currentTime, seek: (x) => { v.currentTime = Math.max(0, x); }, play: () => v.play().catch(() => {}), pause: () => v.pause(), paused: () => v.paused, vol: (x) => { v.volume = x; }, rate: (r) => { v.playbackRate = r; }, dur: () => v.duration || 0, destroy: () => { v.pause(); v.removeAttribute('src'); v.load(); } };
     $('quality').classList.add('hidden');
   }
+  // Twitch-Player sauber entfernen (sonst bleibt unter Windows manchmal ein Standbild stehen)
+  function killFrames(el) { if (!el) return; el.querySelectorAll('iframe').forEach((f) => { try { f.src = 'about:blank'; } catch (e) {} f.style.display = 'none'; }); el.innerHTML = ''; }
   let twLoad = null;
   function twScript() { if (window.Twitch && window.Twitch.Player) return Promise.resolve(); if (!twLoad) twLoad = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://player.twitch.tv/js/embed/v1.js'; s.onload = ok; s.onerror = () => no(new Error('Twitch-Player konnte nicht geladen werden (Internet?)')); document.head.appendChild(s); }); return twLoad; }
   function playTwitch(src, atSec, autoplay) {
@@ -255,7 +257,7 @@
       p.addEventListener(E.PLAY, () => { paused = false; $('bPlay').textContent = '❚❚'; });
       p.addEventListener(E.PAUSE, () => { paused = true; $('bPlay').textContent = '▶'; });
       p.addEventListener(E.ENDED, () => { paused = true; $('bPlay').textContent = '▶'; });
-      S.P = { tw: p, cur: () => { try { return p.getCurrentTime() || 0; } catch (e) { return 0; } }, seek: (x) => { try { p.seek(Math.max(0, x)); } catch (e) {} }, play: () => { try { p.play(); } catch (e) {} }, pause: () => { try { p.pause(); } catch (e) {} }, paused: () => { try { return p.isPaused(); } catch (e) { return paused; } }, vol: (x) => { try { p.setVolume(x); } catch (e) {} }, rate: () => {}, dur: () => { try { return p.getDuration() || src.dur; } catch (e) { return src.dur; } }, destroy: () => { try { p.pause(); } catch (e) {} box.innerHTML = ''; } };
+      S.P = { tw: p, cur: () => { try { return p.getCurrentTime() || 0; } catch (e) { return 0; } }, seek: (x) => { try { p.seek(Math.max(0, x)); } catch (e) {} }, play: () => { try { p.play(); } catch (e) {} }, pause: () => { try { p.pause(); } catch (e) {} }, paused: () => { try { return p.isPaused(); } catch (e) { return paused; } }, vol: (x) => { try { p.setVolume(x); } catch (e) {} }, rate: () => {}, dur: () => { try { return p.getDuration() || src.dur; } catch (e) { return src.dur; } }, destroy: () => { try { p.pause(); } catch (e) {} killFrames(box); } };
       setTimeout(() => { if (S.src === src && !ready) { const f = box.querySelector('iframe'); if (!f) box.innerHTML = '<div class="msg"><b>Twitch-Player lädt nicht</b>Twitch erlaubt das Einbetten hier vielleicht nicht. Öffne den Player über „Popout“ oder schau das VOD auf Twitch.' + (src.url ? '<a class="btn" href="' + esc(src.url) + '" target="_blank">Auf Twitch öffnen</a>' : '') + '</div>'; } }, 12000);
     }).catch((e) => { box.innerHTML = '<div class="msg"><b>Twitch-Player nicht erreichbar</b>' + esc(e.message) + '</div>'; });
   }
@@ -741,14 +743,17 @@
     if (!S.tw || !S.tw.id) { toast('Kein Twitch-VOD'); return; } if (S.P) S.P.pause();
     const D = S.tw.dur || (S.P && S.P.dur()) || 0; len = Math.min(60, Math.max(5, len || 30));
     T.b = Math.max(len, endSec || 0); if (D) T.b = Math.min(T.b, D); T.a = Math.max(0, T.b - len); T.D = D; tcWin(T.a - 60);
-    Object.assign(T, { open: true, ready: false, cur: T.a, P: null, busy: false }); $('tcTitle').value = title || 'Clip'; $('tcBusy').classList.add('hidden'); $('tc').classList.remove('hidden'); $('tcPlay').textContent = '▶'; tcDraw();
-    $('tcV').innerHTML = '<div id="tcTw"></div>';
+    Object.assign(T, { open: true, ready: false, cur: T.a, P: null, busy: false }); $('tcTitle').value = title || 'Clip'; $('tcBusy').classList.add('hidden'); $('tc').classList.remove('hidden'); $('tcPlay').textContent = '▶'; tcDraw(); tcFit(); requestAnimationFrame(tcFit);
+    killFrames($('tcV')); $('tcV').innerHTML = '<div id="tcTw"></div>';
     twScript().then(() => { if (!T.open) return; let p; try { p = new window.Twitch.Player('tcTw', { video: 'v' + String(S.tw.id).replace(/^v/, ''), parent: ['localhost', 'tauri.localhost'], autoplay: false, muted: false, width: '100%', height: '100%', time: fmtT(T.a), controls: false }); } catch (e) { $('tcV').innerHTML = '<div class="msg">Twitch-Player konnte nicht starten: ' + esc(e.message) + '</div>'; return; }
       T.P = p; const EV = window.Twitch.Player; p.addEventListener(EV.READY, () => { T.ready = true; try { p.setVolume(+$('vol').value); } catch (e) {} });
       p.addEventListener(EV.PLAY, () => { $('tcPlay').textContent = '❚❚'; }); p.addEventListener(EV.PAUSE, () => { $('tcPlay').textContent = '▶'; }); }).catch((e) => { $('tcV').innerHTML = '<div class="msg">' + esc(e.message) + '</div>'; });
     cancelAnimationFrame(T.raf); const loop = () => { if (!T.open) return; tcTick(); T.raf = requestAnimationFrame(loop); }; T.raf = requestAnimationFrame(loop);
   }
-  function tcClose() { T.open = false; cancelAnimationFrame(T.raf); try { if (T.P) T.P.pause(); } catch (e) {} T.P = null; $('tcV').innerHTML = ''; $('tc').classList.add('hidden'); }
+  function tcClose() { T.open = false; cancelAnimationFrame(T.raf); try { if (T.P) T.P.pause(); } catch (e) {} T.P = null; killFrames($('tcV')); $('tc').classList.add('hidden'); }
+  // Video immer ganz ins Fenster einpassen (16:9)
+  function tcFit() { if (!T.open) return; const st = $('tcStage'); const W = st.clientWidth - 20, H = st.clientHeight - 20; if (W < 50 || H < 50) return; const w = Math.min(W, (H * 16) / 9); $('tcV').style.width = Math.floor(w) + 'px'; $('tcV').style.height = Math.floor((w * 9) / 16) + 'px'; }
+  addEventListener('resize', tcFit);
   // Sichtbares Zeitfenster: 3 Minuten, mit „früher/später“ verschiebbar
   function tcWin(w0) { const W = 180; T.w0 = Math.max(0, w0); if (T.D) T.w0 = Math.max(0, Math.min(T.w0, T.D - W)); T.w1 = T.D ? Math.min(T.D, T.w0 + W) : T.w0 + W; }
   const TX = (t) => ((t - T.w0) / (T.w1 - T.w0)) * 100;

@@ -755,6 +755,22 @@ fn app_ready(app: tauri::AppHandle, show: bool) {
     finish_start(&app, show);
 }
 
+/// Windows: ein Fenster ohne Rahmen, das versteckt startet (oder einen eingebetteten Player bekommt),
+/// lässt sich manchmal erst nach einer Größenänderung an der Leiste verschieben.
+/// Darum die Größe kurz um 1 Pixel ändern und zurücksetzen – sieht man nicht.
+pub fn nudge_later(w: tauri::Window) {
+    std::thread::spawn(move || {
+        for ms in [250u64, 900] {
+            std::thread::sleep(std::time::Duration::from_millis(ms));
+            if w.is_maximized().unwrap_or(false) || w.is_minimized().unwrap_or(false) || !w.is_visible().unwrap_or(false) { continue; }
+            if let Ok(sz) = w.inner_size() {
+                let _ = w.set_size(tauri::PhysicalSize::new(sz.width, sz.height + 1));
+                let _ = w.set_size(tauri::PhysicalSize::new(sz.width, sz.height));
+            }
+        }
+    });
+}
+
 fn finish_start(app: &tauri::AppHandle, show: bool) {
     if APP_READY.swap(true, std::sync::atomic::Ordering::SeqCst) { return; }
     if let Some(w) = app.get_webview_window("main") {
@@ -763,6 +779,7 @@ fn finish_start(app: &tauri::AppHandle, show: bool) {
             let _ = w.set_focus();
         }
     }
+    if show { if let Some(w) = app.get_window("main") { nudge_later(w); } }
     if let Some(s) = app.get_webview_window("splash") {
         let _ = s.close();
     }

@@ -210,5 +210,6 @@ pub async fn cc_view(app: tauri::AppHandle, url: String, x: f64, y: f64, w: f64,
     let u: tauri::Url = url.parse().map_err(|e| format!("{e}"))?;
     let b = tauri::webview::WebviewBuilder::new("ccview", tauri::WebviewUrl::External(u)).disable_drag_drop_handler();
     win.add_child(b, tauri::LogicalPosition::new(x, y), tauri::LogicalSize::new(w.max(10.0), h.max(10.0))).map_err(|e| e.to_string())?;
+    crate::nudge_later(win);
     Ok(())
 }

@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 73 – 04.12.2026
+- Content Creator: wird bl0kz auf der Seite „Content Creator“ gestartet, lädt der Player jetzt sofort (vorher erschien nur der Hinweis auf die Einstellungen)
+- Fenster: lässt sich nach dem Start wieder sofort an der oberen Leiste verschieben (vorher erst nach einer Größenänderung)
+- Twitch-Clip-Fenster: das Video passt jetzt ins Fenster, alle Knöpfe sind erreichbar
+- Content Creator: nach dem Twitch-Clip-Fenster blieb im Twitch-VOD manchmal ein Standbild über dem Video liegen – behoben
+
 ## Build 72 – 04.12.2026
 - Content Creator: neues Fenster „Twitch-Clip“ für Streams ohne eigenes VOD – Bereich im Twitch-VOD wählen (5–60 Sekunden), „Clip erstellen und bearbeiten“: bl0kz erstellt den Clip auf Twitch, lädt ihn herunter und öffnet ihn im Schnitt-Fenster (erreichbar über „Clip“ › „Schnitt-Fenster“ beim Twitch-VOD)
 - Content Creator: Twitch-Clips aus reinen Twitch-VODs bekommen automatisch einen eigenen Stream-Ordner
