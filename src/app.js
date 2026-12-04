@@ -39,6 +39,7 @@
     d.textContent = 'bl0kz – Fehler: ' + msg;
     document.body.appendChild(d);
     try { if (invoke) invoke('app_ready', { show: true }); } catch (e) {}
+    bootDone();
   }
 
   // ---- Fixierte Test-Trigger als eigene Windows-Fenster (außerhalb der App)
@@ -115,15 +116,15 @@
     // Player als eigene Webansicht über dem Platzhalter #ccHost (Twitch erlaubt das Einbetten nur, wenn oben „localhost“ steht)
     let last = ''; let busy = 0;
     setInterval(() => {
-      const host = document.getElementById('ccHost'); const url = (comp.state.view === 'cc' && comp.state.ccUrl) || '';
+      const host = document.getElementById('ccHost'); const url = ((comp.state.view === 'cc' || comp._ccPreload) && comp.state.ccUrl) || '';
       const ov = Array.from(document.querySelectorAll('[role="dialog"],[role="menu"],[role="listbox"],[role="alertdialog"]')).some((e) => e.getClientRects().length && !(host && host.contains(e)));
       const show = !!(host && url && !ov && host.getClientRects().length);
       const r = show ? host.getBoundingClientRect() : { x: 0, y: 0, width: 0, height: 0 };
-      const k = show ? [url, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join('|') : 'aus';
+      const k = show ? [url, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join('|') : 'aus|' + url;
       if (k === last || busy || comp.state.ccViewFail) return; last = k; busy = Date.now();
       const fail = (why) => { busy = 0; if (comp.state.ccViewFail) return; console.error('[bl0kz] Player-Ansicht', why); comp.log && comp.log('Content', 'Player-Ansicht geht nicht (' + why + ') – Player läuft eingebettet, Twitch-VODs dann über „Popout“'); comp.setState({ ccViewFail: true }); invoke('cc_view', { url: '', x: 0, y: 0, w: 0, h: 0, show: false }).catch(() => {}); };
       const to = setTimeout(() => fail('keine Antwort'), 6000);
-      invoke('cc_view', { url: url, x: r.x, y: r.y, w: r.width, h: r.height, show: show }).then(() => { clearTimeout(to); busy = 0; if (show) comp._ccViewOk = true; }).catch((e) => { clearTimeout(to); fail(String(e && e.message || e)); });
+      invoke('cc_view', { url: url, x: r.x, y: r.y, w: r.width, h: r.height, show: show }).then(() => { clearTimeout(to); busy = 0; comp._ccViewOk = true; }).catch((e) => { clearTimeout(to); fail(String(e && e.message || e)); });
     }, 200);
     comp.ccPopWin = (url) => {
       const WV = T && T.webviewWindow && T.webviewWindow.WebviewWindow; if (!WV) { window.open(url, '_blank'); return; }
@@ -660,7 +661,9 @@
   }
 
   // Startbildschirm: Fortschritt melden
-  const splash = (text, pct) => { try { if (T && T.event) T.event.emit('splash-step', { text: text, pct: pct }); } catch (e) {} };
+  // Startbildschirm in der App (#boot in index.html) – liegt über allem, bis alles geladen ist
+  const splash = (text, pct) => { try { const s = document.getElementById('bootStep'); if (s && text) s.textContent = text; const b = document.getElementById('bootBar'); if (b && pct != null) b.style.width = Math.max(6, Math.min(100, pct)) + '%'; } catch (e) {} };
+  const bootDone = () => { const b = document.getElementById('boot'); if (!b) return; b.classList.add('out'); setTimeout(() => b.remove(), 400); };
   async function start() {
     const DC = window.bl0kzDC;
     splash('Daten werden geladen …', 15);
@@ -669,6 +672,10 @@
     try { window.BL0KZ_VERSION = invoke ? await invoke('app_version') : 'Browser'; } catch (e) { window.BL0KZ_VERSION = '?'; }
     try { window.BL0KZ_BUILD = invoke ? (await invoke('app_build')) || '' : ''; } catch (e) { window.BL0KZ_BUILD = ''; }
     try { if (window.bl0kzBar) window.bl0kzBar.setSub('Version ' + window.BL0KZ_VERSION + (window.BL0KZ_BUILD ? ' · Build ' + window.BL0KZ_BUILD : '')); } catch (e) {}
+    try { document.getElementById('bootVer').textContent = 'Version ' + window.BL0KZ_VERSION + (window.BL0KZ_BUILD ? ' · Build ' + window.BL0KZ_BUILD : ''); } catch (e) {}
+    // Hauptfenster gleich zeigen – der Startbildschirm liegt darin, bis alles fertig ist
+    let autoStart = false, toTray = false;
+    if (invoke) { autoStart = await invoke('started_by_autostart').catch(() => false); toTray = !!(autoStart && saved && saved.state && saved.state.tg && saved.state.tg.minimize); invoke('app_ready', { show: !toTray }).catch(() => {}); }
     try { if (invoke) { const o = await invoke('os_info'); window.BL0KZ_OS = o.os; window.BL0KZ_SEP = o.sep; } } catch (e) {}
     // Ordner von bl0kz (normalerweise neben bl0kz.exe: Daten, Backups, Exporte)
     try { if (invoke) window.BL0KZ_PATHS = await invoke('app_paths'); } catch (e) { console.error('[bl0kz] Ordner', e); }
@@ -745,18 +752,20 @@
     try { if (comp.ccResume) comp.ccResume(); } catch (e) {}
     // Von Windows beim Anmelden gestartet: gleich klein machen (bzw. in den Infobereich, wenn so eingestellt)
     splash('Verbindungen werden gestartet …', 85);
-    // Zuletzt auf „Content Creator“ beendet: Player gleich starten (sonst erst nach einem Seitenwechsel)
-    try { if (comp.state.view === 'cc' && !comp.state.ccUrl && comp.ccOpen) comp.ccOpen(0); } catch (e) {}
-    // … und das Hauptfenster erst zeigen, wenn der Player steht (höchstens 12 s warten)
-    if (comp.state.view === 'cc' && comp.ccBase && comp.ccBase() && invoke) { splash('Player wird geladen …', 92); for (let i = 0; i < 80 && !comp._ccViewOk && !comp.state.ccViewFail; i++) await new Promise((ok) => setTimeout(ok, 150)); await new Promise((ok) => setTimeout(ok, 1200)); }
-    // Startbildschirm schließen und Hauptfenster zeigen – nach dem ersten Zeichnen, damit nichts halb Fertiges angeklickt wird
+    // Player („Content Creator“) immer einmal unsichtbar vorladen – egal auf welcher Seite bl0kz startet.
+    // Danach läuft alles flüssig und das Fenster lässt sich normal verschieben.
+    if (invoke && comp.ccBase && comp.ccBase() && comp.ccOpen) {
+      splash('Player wird geladen …', 92);
+      try { comp._ccPreload = true; if (!comp.state.ccUrl) comp.ccOpen(0); } catch (e) {}
+      for (let i = 0; i < 100 && !(comp._ccViewOk && comp._ccPlayerUp) && !comp.state.ccViewFail; i++) await new Promise((ok) => setTimeout(ok, 150));
+      await new Promise((ok) => setTimeout(ok, 800));
+    }
+    splash('Fertig', 100);
+    await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 150)));
+    bootDone();
     if (invoke) {
-      const auto = await invoke('started_by_autostart').catch(() => false);
-      await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 150)));
-      splash('Fertig', 100);
-      const toTray = !!(auto && (comp.state.tg || {}).minimize);
-      await invoke('app_ready', { show: !toTray }).catch(() => {});
-      if (auto) { comp.log && comp.log('System', 'Mit Windows gestartet'); if (!toTray && T.window && T.window.getCurrentWindow) T.window.getCurrentWindow().minimize().catch(() => {}); }
+      invoke('win_nudge').catch(() => {});
+      if (autoStart) { comp.log && comp.log('System', 'Mit Windows gestartet'); if (!toTray && T.window && T.window.getCurrentWindow) T.window.getCurrentWindow().minimize().catch(() => {}); }
     }
 
     // ---- automatisch speichern (gebündelt, höchstens alle 0,8 s)

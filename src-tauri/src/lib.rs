@@ -526,7 +526,8 @@ fn set_close_to_tray(on: bool) {
 }
 
 fn show_main(app: &tauri::AppHandle) {
-    if let Some(w) = app.get_webview_window("main") {
+    // get_window statt get_webview_window: sobald der Player eingebettet ist, hat das Hauptfenster zwei Webansichten
+    if let Some(w) = app.get_window("main") {
         let _ = w.show();
         let _ = w.unminimize();
         let _ = w.set_focus();
@@ -749,7 +750,13 @@ async fn whisper_get(app: tauri::AppHandle, model: String) -> Result<String, Str
 
 static APP_READY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// Startbildschirm schließen und das Hauptfenster zeigen (show=false: versteckt lassen, z. B. Autostart in den Infobereich)
+/// Fenster einmal „anstupsen“ (siehe nudge_later)
+#[tauri::command]
+fn win_nudge(app: tauri::AppHandle) {
+    if let Some(w) = app.get_window("main") { nudge_later(w); }
+}
+
+/// Hauptfenster zeigen (show=false: versteckt lassen, z. B. Autostart in den Infobereich)
 #[tauri::command]
 fn app_ready(app: tauri::AppHandle, show: bool) {
     finish_start(&app, show);
@@ -773,7 +780,7 @@ pub fn nudge_later(w: tauri::Window) {
 
 fn finish_start(app: &tauri::AppHandle, show: bool) {
     if APP_READY.swap(true, std::sync::atomic::Ordering::SeqCst) { return; }
-    if let Some(w) = app.get_webview_window("main") {
+    if let Some(w) = app.get_window("main") {
         if show {
             let _ = w.show();
             let _ = w.set_focus();
@@ -2607,6 +2614,7 @@ pub fn run() {
             import_file_write,
             ffmpeg_path,
             app_ready,
+            win_nudge,
             whisper_get,
             tw_gql,
             ccplay::cc_serve,

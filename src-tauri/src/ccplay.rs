@@ -200,9 +200,11 @@ pub async fn cc_view(app: tauri::AppHandle, url: String, x: f64, y: f64, w: f64,
         let _ = v.set_size(tauri::LogicalSize::new(w.max(10.0), h.max(10.0)));
         return Ok(());
     }
-    if !show || url.is_empty() {
+    if url.is_empty() {
         return Ok(());
     }
+    // Vorladen beim Start: unsichtbar außerhalb des Fensters anlegen
+    let (x, y) = if show { (x, y) } else { (-20000.0, -20000.0) };
     if !url.starts_with("http://localhost:") {
         return Err("Ungültige Adresse".into());
     }

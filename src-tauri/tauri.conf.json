@@ -21,18 +21,6 @@
         "decorations": false,
         "shadow": true,
         "visible": false
-      },
-      {
-        "label": "splash",
-        "title": "bl0kz",
-        "url": "splash.html",
-        "width": 440,
-        "height": 280,
-        "resizable": false,
-        "center": true,
-        "decorations": false,
-        "shadow": true,
-        "focus": true
       }
     ],
     "security": {

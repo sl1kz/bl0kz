@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 76 – 04.12.2026
+- Start: bl0kz startete in Build 75 nicht (nur das Symbol im Infobereich) – behoben
+- Start: der Startbildschirm ist jetzt in der App selbst (kein eigenes Fenster mehr); das Fenster erscheint sofort
+- Start: der Player der Seite „Content Creator“ wird immer einmal im Hintergrund vorgeladen – egal, auf welcher Seite bl0kz startet; erst danach verschwindet der Startbildschirm und es geht dort weiter, wo du aufgehört hast
+- Content Creator: der Player wird beim Wechsel auf die Seite nicht jedes Mal neu geladen
+
 ## Build 75 – 04.12.2026
 - Start: steht bl0kz auf „Content Creator“, wartet der Startbildschirm („Player wird geladen …“), bis der Player fertig ist – danach erscheint das Fenster und lässt sich sofort verschieben
 - Content Creator: Twitch-Player läuft in einem eigenen Bereich ohne Video-Overlay der Grafikkarte – gegen das alte Standbild, das bei pausiertem Twitch-VOD nach dem Springen stehen blieb
