@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 74,
+  "title": "Build 74",
+  "date": "04.12.2026",
+  "items": [
+   "Content Creator: bei Twitch-VODs ohne Chat erscheint mitten im Chat der Knopf „⬇ Chat laden“ (vorher war der Knopf gleich wieder verschwunden)"
+  ]
+ },
+ {
   "build": 73,
   "title": "Build 73",
   "date": "04.12.2026",

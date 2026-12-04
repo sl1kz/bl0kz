@@ -121,7 +121,6 @@
       const v = s.twVod; S.items = []; S.itemsOwn = []; S.itemsTw = []; S.hasOwnChat = false; S.hasTwChat = false; S.del = {}; S.em = {}; S.bd = {}; S.shown = -1; S.vods = []; S.clips = []; S.twClips = null;
       S.tw = { kind: 'twitch', id: v.id, t0: v.start, dur: v.dur || 0, url: v.url || '' };
       calcRange(); buildChips(); drawTimeline(); updSrcSeg();
-      $('cl').innerHTML = '<div class="sys" style="margin-top:20px;line-height:1.6">Für dieses VOD hat bl0kz keinen Chat aufgezeichnet.<br><button class="btn pri" id="twChatDl" style="margin:10px auto 0">⬇ Chat von Twitch laden</button><br>Er wird mit Abzeichen und Emotes in einem eigenen Stream-Ordner gespeichert.</div>'; $('twChatDl').onclick = () => twChatLoad(v.id, '');
       if (S.tab === 'clips') renderClips(); else play(S.tw, at ? (at - S.tw.t0) / 1000 : 0);
       return;
     }
@@ -207,14 +206,16 @@
   function autoTwChat(s) { if (S.cur !== s || s.kind !== 'local' || !s.end || Date.now() - s.end < 3 * 60000 || !S.tw || !S.tw.id || S.hasTwChat || S.autoChat[s.name]) return; S.autoChat[s.name] = 1; twChatLoad(S.tw.id, s.name, true); }
   async function twChatLoad(vodId, dirName, auto) {
     const r = await api('twchat', { vod: vodId, dir: dirName || '' }); if (r && r.error) { if (!auto) toast(r.error); return; }
-    $('chatDl').disabled = true; const cl = $('cl'); const cur = S.cur;
+    $('chatDl').disabled = true; const cl = $('cl'); const cur = S.cur; S.twLoading = true; updSrcSeg(); const done = () => { S.twLoading = false; updSrcSeg(); };
     const show = (t) => { if (S.cur === cur) { const el = $('dlInfo') || (() => { cl.insertAdjacentHTML('beforeend', '<div class="ev" id="dlInfo" style="--c:#9146ff"></div>'); return $('dlInfo'); })(); el.textContent = t; cl.scrollTop = cl.scrollHeight; } };
     show(auto ? 'Twitch-Chat wird automatisch geladen …' : 'Chat wird von Twitch geladen …');
-    for (let i = 0; i < 20000; i++) { await new Promise((ok) => setTimeout(ok, 1500)); const j = await api('job', { id: r.job }); if (j.error) { show('Twitch-Chat ging nicht: ' + j.error); if (!auto) toast('Chat-Download ging nicht'); $('chatDl').disabled = false; return; } show('Chat wird geladen … ' + Math.round((j.prog || 0) * 100) + ' % · ' + (j.n || 0) + ' Nachrichten'); if (j.done) { toast((j.n || 0) + ' Nachrichten von Twitch geladen'); const di = $('dlInfo'); if (di) di.remove(); if (cur && cur.kind === 'local' && cur.name === j.dir) await reloadTwChat(cur); else await reload(j.dir); return; } }
+    for (let i = 0; i < 20000; i++) { await new Promise((ok) => setTimeout(ok, 1500)); const j = await api('job', { id: r.job }); if (j.error) { done(); show('Twitch-Chat ging nicht: ' + j.error); if (!auto) toast('Chat-Download ging nicht'); $('chatDl').disabled = false; return; } show('Chat wird geladen … ' + Math.round((j.prog || 0) * 100) + ' % · ' + (j.n || 0) + ' Nachrichten'); if (j.done) { done(); toast((j.n || 0) + ' Nachrichten von Twitch geladen'); const di = $('dlInfo'); if (di) di.remove(); if (cur && cur.kind === 'local' && cur.name === j.dir) await reloadTwChat(cur); else await reload(j.dir); return; } }
   }
   async function reload(dirName) { S.streams = []; await boot(true); const s = S.streams.find((x) => x.name === dirName); if (s) { const a = new Date(s.start); a.setHours(0, 0, 0, 0); const e = new Date(a); e.setDate(e.getDate() + 1); S.range = s.start < Date.now() - 7 * 864e5 ? [a.getTime(), e.getTime()] : null; S.calY = a.getFullYear(); S.calM = a.getMonth(); renderCal(); renderList(); select(s); } }
   function updSrcSeg() {
     const dl = $('chatDl'); dl.classList.toggle('hidden', !(S.cur && S.cur.kind === 'local' && S.tw && S.tw.id && !S.hasTwChat)); dl.disabled = false;
+    // Knopf „Chat laden“ mitten im Chat, wenn es nur das Twitch-VOD gibt und noch keinen Chat
+    $('chatLoad').classList.toggle('hidden', !(S.cur && S.tw && S.tw.id && !S.hasTwChat && !S.hasOwnChat && !S.twLoading));
     const both = S.hasTwChat && S.hasOwnChat; $('chatHead').textContent = both ? 'Chat' : S.hasTwChat ? 'Chat · von Twitch' : 'Chat';
     $('chatSrc').classList.toggle('hidden', !both); $('chatSrc').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.c === chatMode()));
     const seg = $('srcSeg'); const [bl, bt] = seg.querySelectorAll('button');
@@ -439,6 +440,7 @@
   $('quality').onchange = () => { if (S.P && S.P.tw) try { S.P.tw.setQuality($('quality').value); } catch (e) {} };
   $('bJump').onclick = () => { S.jump = !S.jump; try { localStorage.setItem('bl0kz.ccJump', S.jump ? '1' : '0'); } catch (e) {} toast(S.jump ? 'Springt von Clip zu Clip' : 'Läuft durch – auch zwischen den Clips (Chat, Buttons, Ereignisse)'); };
   $('chatDl').onclick = () => { if (S.cur && S.tw) twChatLoad(S.tw.id, S.cur.name); };
+  $('chatLoadBtn').onclick = () => { if (S.cur && S.tw) twChatLoad(S.tw.id, S.cur.kind === 'local' ? S.cur.name : ''); };
   $('chatSrc').querySelectorAll('button').forEach((b) => { b.onclick = () => setChatSrc(b.dataset.c); });
   // Clip an der aktuellen Stelle (lokal per ffmpeg oder als Twitch-Clip aus dem VOD)
   $('bClip').onclick = () => {

@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 74 – 04.12.2026
+- Content Creator: bei Twitch-VODs ohne Chat erscheint mitten im Chat der Knopf „⬇ Chat laden“ (vorher war der Knopf gleich wieder verschwunden)
+
 ## Build 73 – 04.12.2026
 - Content Creator: wird bl0kz auf der Seite „Content Creator“ gestartet, lädt der Player jetzt sofort (vorher erschien nur der Hinweis auf die Einstellungen)
 - Fenster: lässt sich nach dem Start wieder sofort an der oberen Leiste verschieben (vorher erst nach einer Größenänderung)
