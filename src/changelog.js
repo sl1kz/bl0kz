@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 79,
+  "title": "Build 79",
+  "date": "04.12.2026",
+  "items": [
+   "Fenster: Verschieben an der oberen Leiste neu – nimmt Windows das Ziehen nicht an (hängt), schiebt bl0kz das Fenster selbst; Doppelklick maximiert wie gewohnt",
+   "Diagnose: im Event Log (Bereich „System“) steht jetzt, wie lange der Start gedauert hat (mit allen Schritten), wann die Oberfläche länger als 0,4 s blockiert war und ob bl0kz beim Verschieben einspringen musste"
+  ]
+ },
+ {
   "build": 78,
   "title": "Build 78",
   "date": "04.12.2026",

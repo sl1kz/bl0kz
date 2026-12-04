@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 79 – 04.12.2026
+- Fenster: Verschieben an der oberen Leiste neu – nimmt Windows das Ziehen nicht an (hängt), schiebt bl0kz das Fenster selbst; Doppelklick maximiert wie gewohnt
+- Diagnose: im Event Log (Bereich „System“) steht jetzt, wie lange der Start gedauert hat (mit allen Schritten), wann die Oberfläche länger als 0,4 s blockiert war und ob bl0kz beim Verschieben einspringen musste
+
 ## Build 78 – 04.12.2026
 - Leistung: Datei-, Prozess- und Netzwerk-Befehle von bl0kz laufen jetzt im Hintergrund statt auf dem Fenster-Faden – das Fenster ruckelt und friert nicht mehr ein, wenn bl0kz gerade viel lädt (z. B. kurz nach dem Start)
 - Start: der Startbildschirm wartet jetzt, bis der Player wirklich fertig geladen hat (Streams, VODs, erster Stream)

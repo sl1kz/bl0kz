@@ -33,7 +33,7 @@
     x: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>'
   };
   const bar = document.createElement('div'); bar.className = 'b0bar'; bar.setAttribute('role', 'banner');
-  const drag = document.createElement('div'); drag.className = 'b0drag'; drag.setAttribute('data-tauri-drag-region', '');
+  const drag = document.createElement('div'); drag.className = 'b0drag';
   drag.innerHTML = '<img src="/img/icon.png" alt=""><span class="b0t"></span><span class="b0s"></span>';
   const title = drag.querySelector('.b0t'), sub = drag.querySelector('.b0s');
   title.textContent = window.BL0KZ_BAR_TITLE || 'bl0kz';
@@ -42,6 +42,25 @@
   const bMax = mk('b0M', 'Maximieren', ic.max, () => W.toggleMaximize());
   const bX = mk('b0x', 'Schließen', ic.x, () => W.close());
   bar.appendChild(drag); bar.appendChild(bMin); bar.appendChild(bMax); bar.appendChild(bX);
+  // Verschieben: zuerst Windows fragen (mit Einrasten an Bildschirmrändern). Kommen danach trotzdem Mausbewegungen hier an,
+  // hat Windows nicht übernommen (passiert mit eingebettetem Player) – dann schiebt bl0kz das Fenster selbst.
+  const diag = (t) => { try { (window.__b0diag = window.__b0diag || []).push([Date.now(), t]); if (window.__b0diagFn) window.__b0diagFn(t); } catch (e) {} };
+  const D = T.dpi || T.window; let st = null; let lastDown = 0; let raf = 0; let want = null;
+  drag.addEventListener('pointerdown', async (e) => {
+    if (e.button !== 0) return; const now = Date.now();
+    if (now - lastDown < 350) { lastDown = 0; st = null; W.toggleMaximize(); return; } lastDown = now;
+    st = { sx: e.screenX, sy: e.screenY, man: false, pos: null, max: false, t: now };
+    try { drag.setPointerCapture(e.pointerId); } catch (x) {}
+    const s = st; try { s.max = await W.isMaximized(); s.pos = await W.outerPosition(); } catch (x) {}
+    if (st === s) { try { await W.startDragging(); } catch (x) { diag('Verschieben: Windows-Ziehen ging nicht (' + (x && x.message || x) + ')'); } }
+  });
+  drag.addEventListener('pointermove', (e) => {
+    if (!st || !(e.buttons & 1) || !st.pos || st.max) return; const dx = e.screenX - st.sx, dy = e.screenY - st.sy;
+    if (!st.man) { if (Math.abs(dx) + Math.abs(dy) < 6) return; st.man = true; diag('Verschieben: Windows hat nicht übernommen – bl0kz schiebt selbst (nach ' + (Date.now() - st.t) + ' ms)'); }
+    const r = window.devicePixelRatio || 1; want = [Math.round(st.pos.x + dx * r), Math.round(st.pos.y + dy * r)];
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (want && D && D.PhysicalPosition) W.setPosition(new D.PhysicalPosition(want[0], want[1])).catch(() => {}); });
+  });
+  const end = () => { st = null; }; drag.addEventListener('pointerup', end); drag.addEventListener('pointercancel', end);
   const put = () => { if (document.body) document.body.appendChild(bar); else document.addEventListener('DOMContentLoaded', () => document.body.appendChild(bar)); };
   put();
   let maxed = null;

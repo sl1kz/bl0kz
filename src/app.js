@@ -662,7 +662,8 @@
 
   // Startbildschirm: Fortschritt melden
   // Startbildschirm in der App (#boot in index.html) – liegt über allem, bis alles geladen ist
-  const splash = (text, pct) => { try { const s = document.getElementById('bootStep'); if (s && text) s.textContent = text; const b = document.getElementById('bootBar'); if (b && pct != null) b.style.width = Math.max(6, Math.min(100, pct)) + '%'; } catch (e) {} };
+  const bootT0 = performance.now(); const bootSteps = [];
+  const splash = (text, pct) => { try { bootSteps.push([Math.round(performance.now() - bootT0), text]); } catch (e) {} try { const s = document.getElementById('bootStep'); if (s && text) s.textContent = text; const b = document.getElementById('bootBar'); if (b && pct != null) b.style.width = Math.max(6, Math.min(100, pct)) + '%'; } catch (e) {} };
   const bootDone = () => { const b = document.getElementById('boot'); if (!b) return; b.classList.add('out'); setTimeout(() => b.remove(), 400); };
   async function start() {
     const DC = window.bl0kzDC;
@@ -763,6 +764,13 @@
     splash('Fertig', 100);
     await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 150)));
     bootDone();
+    // Diagnose: Startzeiten, Fenster-Verschieben und blockierte Momente ins Event Log (Bereich „System“)
+    try {
+      comp.log('System', 'Start fertig nach ' + (Math.round(performance.now() - bootT0) / 1000).toFixed(1) + ' s', bootSteps.map((x) => (x[0] / 1000).toFixed(1) + ' s · ' + x[1]).join('\n'));
+      window.__b0diagFn = (t) => { try { comp.log('System', t); } catch (e) {} }; (window.__b0diag || []).forEach((x) => window.__b0diagFn(x[1]));
+      const tStart = performance.now(); let nLong = 0;
+      if (window.PerformanceObserver) new PerformanceObserver((L) => { L.getEntries().forEach((en) => { if (en.duration < 400 || nLong > 40) return; nLong++; comp.log('System', 'Oberfläche blockiert: ' + Math.round(en.duration) + ' ms (' + ((en.startTime - tStart) / 1000).toFixed(1) + ' s nach dem Startbildschirm)'); }); }).observe({ entryTypes: ['longtask'] });
+    } catch (e) {}
     if (invoke) {
       invoke('win_nudge').catch(() => {});
       if (autoStart) { comp.log && comp.log('System', 'Mit Windows gestartet'); if (!toTray && T.window && T.window.getCurrentWindow) T.window.getCurrentWindow().minimize().catch(() => {}); }
