@@ -100,6 +100,11 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
   - Sound spielt nur, solange der Knopf gedrückt ist.
 - Sound-Buttons bekommen IDs und Gruppen-IDs, damit Warteschlangen funktionieren (z. B. nur ein Sound der Gruppe gleichzeitig, der Rest wartet).
 - Über die ID lassen sich Sound-Buttons auch aus normalen Decks/Buttons mit dem Block „Trigger Button“ auslösen.
+- **Sound-Bibliothek im Schnitt-Fenster (Idee von Kevin, 05.12.2026):** Die Sounds aus den Soundboards stehen auch im Schnitt-Fenster (Content Creator) zur Verfügung.
+  - Neuer Reiter „Sounds“ neben Ebenen/Untertitel/Vorlagen: alle Sounds der Soundboards zum Durchsuchen und Vorhören.
+  - Sound in den Clip ziehen bzw. „＋ an dieser Stelle“ → eigener Balken unter der Zeitleiste (wie Text- und Bild-Ebenen): verschieben, kürzen, Lautstärke, Ein-/Ausblenden.
+  - Optional: Lautstärke des Original-Tons absenken, solange ein Sound läuft.
+  - Export mischt die Sounds mit ffmpeg in den Ton (gilt für 16:9 und 9:16); gespeichert auch in Vorlagen.
 
 ## Wave Link (Idee von Kevin)
 - ~~Eingebaute Extension „Wave Link“ mit Schalter für Version 2 und 3~~ – gebaut in Build 45. Noch offen: mit echtem Wave Link 2 und 3 testen (Verbindung, Origin-Header, Lautstärke, Trigger), eigenes Stream-Deck-Plugin, Mikrofon-Einstellungen (Gain, Low Cut …).
