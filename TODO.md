@@ -113,6 +113,7 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
 - Blöcke: Kanal-Lautstärke (Monitor/Stream/beide, fest oder ±, Überblenden), Kanal stumm, Ausgang-Lautstärke/stumm, Monitor-Ausgabe umschalten, Effekte an/aus, Mikrofon (Gain, Mute …), Werte abfragen.
 - Drehregler (auch Stream Deck +), Trigger aus den Wave-Link-Meldungen (z. B. Kanal stummgeschaltet), Anzeige auf Stream-Deck-Tasten.
 - Vielleicht zusätzlich ein eigenes Stream-Deck-Plugin dafür.
+- **Fehler (gemeldet 05.12.2026, später unbedingt beheben):** Ton aus bl0kz landet in Wave Link 3 immer bei „System“ – egal welcher Mixer-Kanal in bl0kz eingestellt ist. Fügt man bl0kz in Wave Link als App zu einem Kanal hinzu, steht dort sofort „(nicht verfügbar)“, der Ton bleibt bei „System“. Vermutete Ursache: bl0kz spielt Ton über die eingebaute Webansicht (Prozess `msedgewebview2.exe`) und nicht über `bl0kz.exe` – Wave Link findet daher keinen Ton beim Prozess bl0kz. Lösungsidee: Ton direkt aus bl0kz.exe abspielen (Rust-Audio) oder über einen eigenen kleinen Wiedergabe-Prozess pro Kanal.
 
 ## Moderation und Bot-Konto (Idee von Kevin)
 - Platz in der App: eigenes Fenster/eigene Seite „Moderation“ – erreichbar über einen Menüpunkt in der Seitenleiste direkt unter „Dashboard“ (kein Reiter innerhalb des Dashboards).
