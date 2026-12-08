@@ -16,7 +16,7 @@
     'handleColorHex', 'hoverColorHex', 'hlColorHex', 'qiColorHex',
     'sideW', 'vars', 'tg', 'val', 'seTok', 'pkeys', 'pvars', 'cmdCounts', 'cmdUCounts', 'cdStore',
     'stats', 'obsConns', 'favs0', 'knobVals', 'knobMuted', 'knobTgt', 'logFilter',
-    'extRemoved', 'ccLive', 'ccTpl', 'obsCfg', 'view', 'trigTab', 'setTab', 'libMini', 'dashShow', 'ttPins', 'updDone', 'extInst', 'extSet', 'extStore', 'extKnown', 'extKnownTrig', 'bvSize', 'extPh', 'lgHide', 'chatEver'
+    'extRemoved', 'ccLive', 'ccTpl', 'obsCfg', 'view', 'trigTab', 'setTab', 'libMini', 'dashShow', 'ttPins', 'updDone', 'extInst', 'extSet', 'extStore', 'extKnown', 'extKnownTrig', 'bvSize', 'extPh', 'lgHide', 'chatEver', 'remoteDecks', 'rdSel'
   ];
   const FILE_VERSION = 1;
   window.BL0KZ_KEEP = KEEP; // für Backups
@@ -200,7 +200,7 @@
     if (!key) { key = newKey(); try { localStorage.setItem('bl0kz.netkey', key); } catch (e) {} }
     const clients = {}; // cid -> { deckId, vals, at }
     let netRev = 0; // zählt jedes Neuzeichnen – unverändert = alte Antwort wiederverwenden
-    let running = null; let busy = false;
+    let running = null; let busy = false; let lastShare = ''; let failAt = 0;
     const slugOf = (d) => String(d.name || 'deck').toLowerCase().replace(/\s+/g, '-');
     const vars = () => { const root = document.querySelector('#app > div'); const o = {}; if (root) ['--handle', '--hover', '--hl', '--qi'].forEach((k) => { o[k] = root.style.getPropertyValue(k); }); return o; };
     function plain(v, path, depth) {
@@ -212,7 +212,7 @@
     function client(cid, slug) {
       const decks = comp.state.decks || [];
       let c = clients[cid];
-      if (!c) { const d = decks.find((x) => slugOf(x) === String(slug || '').toLowerCase()) || decks[0]; c = clients[cid] = { deckId: d ? d.id : null }; }
+      if (!c) { const sl = String(slug || '').toLowerCase(); const d = decks.find((x) => String(x.id).toLowerCase() === sl) || decks.find((x) => slugOf(x) === sl) || decks[0]; c = clients[cid] = { deckId: d ? d.id : null }; }
       if (!decks.some((x) => x.id === c.deckId) && decks[0]) c.deckId = decks[0].id;
       c.at = Date.now();
       return c;
@@ -250,11 +250,20 @@
       const q = new URLSearchParams((p.url || '').split('?')[1] || '');
       const reply = (o) => invoke('net_reply', { id: p.id, body: JSON.stringify(o) }).catch(() => {});
       try {
+        // Remote-Deck von einem anderen bl0kz: nur geteilte Decks anzeigen und drücken – sonst nichts
+        if (p.remote) {
+          if (p.path !== '/api/state' && p.path !== '/api/act') { reply({ error: 'Nicht erlaubt' }); return; }
+          const want = String(q.get('d') || ''); const sd = (comp.state.decks || []).find((x) => x.id === want && x.share);
+          if (!sd) { reply({ error: 'Dieses Deck wird nicht mehr geteilt' }); return; }
+          const rc = clients['r|' + (q.get('c') || 'x')] || (clients['r|' + (q.get('c') || 'x')] = { deckId: sd.id }); rc.deckId = sd.id; rc.at = Date.now();
+          if (p.path === '/api/act') { const b0 = JSON.parse(p.body || '{}'); if (/^pop(Prev|Next|Close|Copy)$/.test(String(b0.path || ''))) { reply({ ok: true }); return; } }
+          q.set('c', 'r|' + (q.get('c') || 'x'));
+        }
         if (String(p.path || '').indexOf('/api/cc/') === 0) { Promise.resolve(comp.ccApi ? comp.ccApi(p.path.slice(8), q, p.body) : { error: 'nicht bereit' }).then((o) => reply(o || {})).catch((e) => reply({ error: String(e && e.message || e) })); return; }
         if (p.path === '/api/dock' || p.path === '/api/dockact') { dockReq(p, q, reply); return; }
         if (p.path === '/api/audio') { reply({ items: comp.ovPoll ? comp.ovPoll(q.get('c') || 'x') : [] }); return; }
         if (p.path === '/api/audiodone') { const b = JSON.parse(p.body || '{}'); if (comp.ovDone) comp.ovDone(String(b.id || ''), b.ev); reply({ ok: true }); return; }
-        const c = client(q.get('c') || 'x', q.get('d'));
+        const c = p.remote ? clients[q.get('c')] : client(q.get('c') || 'x', q.get('d'));
         const W = Number(q.get('w')) || 400, H = Number(q.get('h')) || 600;
         if (p.path === '/api/state') {
           const ck = netRev + '|' + c.deckId + '|' + W + 'x' + H;
@@ -285,14 +294,76 @@
     return {
       sync() {
         netRev++;
-        const on = !!(comp.state.tg && comp.state.tg.remote);
+        const tg = comp.state.tg || {}; const shared = (comp.state.decks || []).filter((d) => d.share);
+        // Webserver läuft für die Fernbedienung – oder wenn im bl0kz-Netzwerk Decks geteilt werden
+        const on = !!(tg.remote || (tg.lnk && shared.length));
+        const sj = JSON.stringify([on && running ? PORT : 0, tg.lnk ? shared.map((d) => [d.id, d.name, d.emoji || '']) : []]);
+        if (sj !== lastShare) { lastShare = sj; invoke('link_share', { decks: tg.lnk ? shared.map((d) => ({ id: d.id, name: d.name, emoji: d.iconType === 'emoji' ? (d.emoji || '') : '' })) : [], http: on && running ? PORT : 0 }).catch(() => {}); }
         if (busy) return;
-        if (on && !running) { busy = true; invoke('net_start', { port: PORT, key: key }).then((addr) => { running = addr; comp._netInfo = { addr: addr, err: '' }; busy = false; comp.log && comp.log('System', 'Fernbedienung im Netzwerk an: http://' + addr + '/deck'); comp.forceUpdate(); }).catch((e) => { busy = false; comp._netInfo = { addr: '', err: String(e) }; comp.notify && comp.notify('Fernbedienung: ' + e); comp.setState((st) => ({ tg: Object.assign({}, st.tg, { remote: false }) })); }); }
+        if (on && !running && Date.now() - failAt > 30000) { busy = true; invoke('net_start', { port: PORT, key: key }).then((addr) => { running = addr; comp._netInfo = { addr: addr, err: '' }; busy = false; comp.log && comp.log('System', (tg.remote ? 'Fernbedienung im Netzwerk an: http://' + addr + '/deck' : 'Deck-Webserver für geteilte Decks an: ' + addr)); comp.forceUpdate(); }).catch((e) => { busy = false; failAt = Date.now(); comp._netInfo = { addr: '', err: String(e) }; comp.notify && comp.notify('Webserver für Decks: ' + e); if (tg.remote) comp.setState((st) => ({ tg: Object.assign({}, st.tg, { remote: false }) })); }); }
         else if (!on && running) { running = null; comp._netInfo = null; invoke('net_stop').catch(() => {}); comp.forceUpdate(); }
       },
     };
   }
 
+
+  // ---- bl0kz-Netzwerk, Sound Link und Remote-Decks (Rust: link.rs, Block-Programme: linkworker.rs)
+  function linkHost(comp) {
+    if (!invoke || !T.event) return { sync() {} };
+    comp.lk = { on: false, sound: false, id: '', name: '', code: '', deckKey: '', blocks: [], manual: [], peers: [], status: [], err: '' };
+    comp.lkDev = { inputs: [], outputs: [], cables: 0 };
+    let ready = false; let lastPow = ''; let lastKey = null;
+    const set = (v) => { if (v && typeof v === 'object') { comp.lk = Object.assign({}, comp.lk, v); comp.forceUpdate(); } };
+    T.event.listen('link-state', (ev) => set(ev.payload));
+    T.event.listen('link-peers', (ev) => { comp.lk = Object.assign({}, comp.lk, { peers: ev.payload || [] }); comp.forceUpdate(); });
+    T.event.listen('link-status', (ev) => {
+      const p = ev.payload || {}; const st = (comp.lk.status || []).slice(); const i = p.slot;
+      if (typeof i !== 'number') return;
+      const cur = Object.assign({}, st[i] || {}); if (p.reset) { st[i] = {}; } else { Object.keys(p).forEach((k) => { if (k !== 'slot') cur[k] = p[k]; }); st[i] = cur; }
+      comp.lk = Object.assign({}, comp.lk, { status: st }); comp.lkTick = (comp.lkTick || 0) + 1; comp.forceUpdate();
+    });
+    invoke('link_state').then((v) => { set(v); ready = true; comp.lkDevices(); }).catch(() => { ready = true; });
+    comp.lkDevices = () => invoke('link_devices').then((d) => { comp.lkDev = d || comp.lkDev; comp.forceUpdate(); return d; }).catch(() => {});
+    comp.lkName = (n) => invoke('link_name', { name: String(n || '') }).catch(() => {});
+    comp.lkCode = (c) => invoke('link_code', { code: c == null ? null : String(c) }).then((r) => { lastKey = null; return r; });
+    comp.lkManual = (list) => invoke('link_manual', { list: list });
+    comp.lkBlock = (slot, b) => invoke('link_block', { slot: slot, block: b }).then((r) => { if (r && r.note) comp.notify && comp.notify(r.note); comp.lkDevices(); return r; }).catch((e) => { comp.notify && comp.notify(String(e && e.message || e)); throw e; });
+    comp.lkVol = (slot, v) => invoke('link_vol', { slot: slot, vol: v }).catch(() => {});
+    return {
+      sync() {
+        if (!ready) return;
+        const tg = comp.state.tg || {}; const pw = (tg.lnk ? '1' : '0') + (tg.lnk && tg.lnkSound ? '1' : '0');
+        if (pw !== lastPow) { lastPow = pw; invoke('link_power', { on: !!tg.lnk, sound: !!(tg.lnk && tg.lnkSound) }).then((v) => set(v)).catch(() => {}); }
+        const kk = (tg.lnk ? '1' : '0') + '|' + (comp.lk.deckKey || '');
+        if (kk !== lastKey && comp.lk.deckKey) { lastKey = kk; invoke('net_key2', { on: !!tg.lnk }).catch(() => {}); }
+      },
+    };
+  }
+
+  // ---- Eigener Sound-Player (snd.rs): spielt aus bl0kz.exe selbst, damit Wave Link bl0kz als App zeigt
+  function sndHost(comp) {
+    if (!invoke || !T.event) return;
+    comp.nAud = {};
+    comp.nativeSnd = true;
+    T.event.listen('snd', (ev) => {
+      const p = ev.payload || {}; const a = comp.nAud[p.id]; if (!a) return;
+      if (p.ev === 'start') { a._ms = p.ms || 0; if (a.onplaying) a.onplaying(); }
+      else if (p.ev === 'end') { delete comp.nAud[p.id]; a.ended = true; if (a.onended) a.onended(); }
+      else if (p.ev === 'error') { delete comp.nAud[p.id]; if (a._fb) a._fallback(); else if (a.onerror) a.onerror(); }
+    });
+    // Sieht aus wie ein Audio-Objekt (volume, playbackRate, play, pause, onended …), spielt aber über Rust.
+    comp.nativeAu = (o, fbUrl) => {
+      const id = 'n' + (comp.uid++); let vol = 1, rate = 1, dev = '', fb = null;
+      const a = { ended: false, duration: NaN, onended: null, onerror: null, onplaying: null, onpause: null, _ms: 0, _fb: !!fbUrl };
+      Object.defineProperty(a, 'volume', { get: () => vol, set: (v) => { vol = v; invoke('snd_set', { id: id, vol: v, speed: null }).catch(() => {}); } });
+      Object.defineProperty(a, 'playbackRate', { get: () => rate, set: (v) => { rate = v; invoke('snd_set', { id: id, vol: null, speed: v }).catch(() => {}); } });
+      a.setSinkId = (devId) => { const d = ((comp.state.audioDevs || {}).out || []).find((x) => x.id === devId); dev = d ? d.label : ''; return Promise.resolve(); };
+      a._fallback = () => { fb = new Audio(fbUrl); fb.volume = vol; fb.playbackRate = rate; fb.onended = () => { a.ended = true; if (a.onended) a.onended(); }; fb.onerror = () => { if (a.onerror) a.onerror(); }; fb.onplaying = () => { if (a.onplaying) a.onplaying(); }; fb.play().catch(() => { if (a.onerror) a.onerror(); }); };
+      a.play = () => { comp.nAud[id] = a; return invoke('snd_play', { id: id, path: o.path || null, b64: o.b64 || null, mime: o.mime || null, dev: dev || null, vol: vol, speed: rate }).then((ms) => { a._ms = ms; a.duration = ms / 1000; }).catch((e) => { delete comp.nAud[id]; if (fbUrl) { a._fallback(); return; } throw new Error(String(e && e.message || e)); }); };
+      a.pause = () => { if (fb) { fb.pause(); return; } invoke('snd_stop', { id: id }).catch(() => {}); };
+      return a;
+    };
+  }
 
   // ---- Echte System-Befehle für Blöcke (Dateien, Programme, Fenster, Tastatur, Maus, Lautstärke)
   function sysHost(comp) {
@@ -710,6 +781,8 @@
     const nat = native(comp);
     const deck = deckWin(comp);
     const net = netDeck(comp);
+    const lnk = linkHost(comp);
+    sndHost(comp);
     const sdk = sdApi(comp);
     sysHost(comp);
     ccHost(comp);
@@ -828,7 +901,7 @@
     rt.onRender((s) => {
       pop.sync();
       deck.sync();
-      net.sync();
+      net.sync(); lnk.sync();
       sdk.sync();
       inp.sync();
       const tr = !!(s.tg && s.tg.minimize);

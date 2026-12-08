@@ -2,5 +2,15 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    // Kabel-Mikrofon umbenennen (wird dafür kurz mit Administrator-Rechten so gestartet)
+    if let Some(p) = args.iter().position(|a| a == "--cable") {
+        std::process::exit(bl0kz_lib::cable::cli(&args[p + 1..]));
+    }
+    // Sound-Link-Block: läuft als eigenes kleines Programm „bl0kz - Name.exe --worker“
+    if args.iter().any(|a| a == "--worker") {
+        bl0kz_lib::linkworker::run();
+        return;
+    }
     bl0kz_lib::run()
 }

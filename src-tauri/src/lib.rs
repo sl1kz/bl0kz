@@ -15,6 +15,10 @@ use tauri::{Emitter, Manager, WindowEvent};
 mod ccplay;
 mod sys;
 mod wavelink;
+pub mod cable;
+mod link;
+pub mod linkworker;
+mod snd;
 
 /// „Beim Schließen in den Infobereich minimieren“ (wird von der Oberfläche gesetzt)
 static CLOSE_TO_TRAY: AtomicBool = AtomicBool::new(false);
@@ -1428,6 +1432,18 @@ fn net_key() -> &'static Mutex<String> {
     static K: OnceLock<Mutex<String>> = OnceLock::new();
     K.get_or_init(|| Mutex::new(String::new()))
 }
+/// Zweiter Schlüssel: nur für Decks, die im bl0kz-Netzwerk geteilt sind (aus dem Netzwerk-Code berechnet)
+fn net_key2_v() -> &'static Mutex<String> {
+    static K: OnceLock<Mutex<String>> = OnceLock::new();
+    K.get_or_init(|| Mutex::new(String::new()))
+}
+#[tauri::command]
+fn net_key2(on: bool) {
+    let k = if on { link::link_state()["deckKey"].as_str().unwrap_or("").to_string() } else { String::new() };
+    if let Ok(mut m) = net_key2_v().lock() {
+        *m = k;
+    }
+}
 
 /// IP-Adresse dieses PCs im Heimnetz (ohne dass etwas gesendet wird)
 fn lan_ip() -> String {
@@ -1501,7 +1517,11 @@ fn net_handle(app: &tauri::AppHandle, mut req: tiny_http::Request) {
     }
     // API: nur mit dem richtigen Schlüssel
     let key = net_key().lock().map(|k| k.clone()).unwrap_or_default();
-    if key.is_empty() || query_param(&url, "k") != key {
+    let key2 = net_key2_v().lock().map(|k| k.clone()).unwrap_or_default();
+    let given = query_param(&url, "k");
+    // Remote-Deck von einem anderen bl0kz: nur geteilte Decks, nur anzeigen und drücken
+    let remote = !key2.is_empty() && given == key2;
+    if !remote && (key.is_empty() || given != key) {
         let _ = req.respond(tiny_http::Response::from_string("{\"error\":\"Falscher oder fehlender Schlüssel – Adresse neu aus bl0kz kopieren\"}").with_status_code(403).with_header(header("Content-Type", "application/json")));
         return;
     }
@@ -1512,7 +1532,7 @@ fn net_handle(app: &tauri::AppHandle, mut req: tiny_http::Request) {
     if let Ok(mut m) = net_pending().lock() {
         m.insert(id, tx);
     }
-    let _ = app.emit("net-req", serde_json::json!({ "id": id, "path": path, "url": url, "body": body }));
+    let _ = app.emit("net-req", serde_json::json!({ "id": id, "path": path, "url": url, "body": body, "remote": remote }));
     let reply = rx.recv_timeout(Duration::from_secs(5)).unwrap_or_else(|_| "{\"error\":\"bl0kz antwortet nicht\"}".into());
     if let Ok(mut m) = net_pending().lock() {
         m.remove(&id);
@@ -2530,6 +2550,8 @@ pub fn run() {
                 .build(),
         )
         .setup(|app| {
+            link::init(app.handle());
+            snd::init(app.handle());
             // Sicherheitsnetz: falls die Oberfläche nicht „fertig“ meldet, nach 40 s trotzdem öffnen
             {
                 let h = app.handle().clone();
@@ -2691,8 +2713,27 @@ pub fn run() {
             open_folder,
             backup_write,
             backup_list,
-            oauth_wait
+            oauth_wait,
+            link::link_state,
+            link::link_power,
+            link::link_name,
+            link::link_code,
+            link::link_manual,
+            link::link_share,
+            link::link_devices,
+            link::link_block,
+            link::link_vol,
+            snd::snd_play,
+            snd::snd_set,
+            snd::snd_stop,
+            net_key2
         ])
-        .run(tauri::generate_context!())
-        .expect("bl0kz konnte nicht gestartet werden");
+        .build(tauri::generate_context!())
+        .expect("bl0kz konnte nicht gestartet werden")
+        .run(|_app, ev| {
+            if let tauri::RunEvent::Exit = ev {
+                link::stop_all();
+                snd::snd_stop("all".to_string());
+            }
+        });
 }

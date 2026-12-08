@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 85 – 08.12.2026
+- Einstellungen: neuer Bereich „Netzwerk“ – bl0kz mit anderen bl0kz im Heimnetz verbinden (Name des PCs, Verbindungs-Code zum Kopieren, Code vom anderen PC eintragen, Neuen Code erzeugen, gefundene PCs, IP von Hand). Der Code gilt für alles; es gibt keine Rollen wie Erst- oder Zweit-PC, beide dürfen dieselben Konten haben
+- Decks: neuer Schalter „Mit anderen bl0kz teilen“ in den Deck-Einstellungen
+- Decks: neu „Remote Deck …“ im Plus-Menü – ein geteiltes Deck von einem anderen PC auswählen; es erscheint in der Deck-Liste unter „Remote“ mit 🔗 vor dem Namen, zeigt nur das Deck-Raster (nicht bearbeitbar), wird grau wenn der andere PC nicht erreichbar ist, und alles, was du drückst, läuft auf dem PC, dem das Deck gehört
+- Sound Link: jetzt in bl0kz unter „Sound Link“ (neben Content Creator) – 8 Blöcke im Button-Design, Farbe frei wählbar, Senden oder Empfangen, Qualität (unkomprimiert oder Opus 64–320 kbps, mit kbps-Anzeige). Ohne eingeschaltetes Netzwerk steht dort ein Hinweis. Die Block-Programme starten erst, wenn „Sound Link an“ eingeschaltet ist
+- Sound Link: Empfangen spielt automatisch als App unter dem Blocknamen („Abspielen auf“ entfällt); „Auch als Mikrofon in Windows anbieten“ nimmt automatisch ein freies virtuelles Kabel und nennt das Mikrofon wie den Block (hervorgehoben angezeigt, einmalige Admin-Abfrage). Das Häkchen „Kabel-Mikrofon nennen“ entfällt, es passiert immer
+- Sounds: Sound-Blöcke und ElevenLabs spielen jetzt über einen eigenen Player in bl0kz.exe – Wave Link sollte sie als App „bl0kz“ zeigen statt unter „System“ (bitte testen)
+
 ## Build 84 – 04.12.2026
 - Content Creator: Stream-Marker vom Twitch-VOD erscheinen über der Timeline als Dreieck in Highlight-Farbe mit gestrichelter Linie (Beschreibung beim Überfahren, Klick springt hin)
 - Content Creator: der Knopf „Clip“ öffnet direkt das Schnitt-Fenster – beim lokalen VOD die letzten 30 Sekunden, beim Twitch-VOD die Twitch-Clip-Leiste

@@ -9,7 +9,7 @@
   const T = window.__TAURI__;
   const DC = window.bl0kzDC;
   // Im Browser (Handy/Tablet im Heimnetz) gibt es kein __TAURI__ – dann über HTTP
-  const NET = !T;
+  const NET = !T || new URLSearchParams(location.search).get('net') === '1';
   const qs = new URLSearchParams(location.search);
   const NKEY = qs.get('k') || '';
   const CID = (() => { try { let c = sessionStorage.getItem('bl0kz.cid'); if (!c) { c = 'c' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('bl0kz.cid', c); } return c; } catch (e) { return 'c' + Math.random().toString(36).slice(2, 10); } })();
