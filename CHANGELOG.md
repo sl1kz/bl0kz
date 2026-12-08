@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 92 – 08.12.2026
+- Aktive Trigger: neuer Reiter „Alles“ zeigt Warteschlangen, Buttons und Commands zusammen
+- Aktive Trigger: fertige Einträge blenden sich jetzt langsam aus, statt sofort zu verschwinden
+- Buttons: neue Variablen `{cooldown.user}`, `{cooldown.global}`, `{cooldown.seconds}` und `{cooldown.time}` (Cooldown-Zeit des Buttons, z. B. in „Send Twitch Chat Message“)
+
 ## Build 91 – 08.12.2026
 - Allgemein: neues Logo (App-Symbol, Startbild, Programm-Icon)
 - Allgemein: die Seitenleiste mit Profil, Dashboard usw. reicht jetzt ganz nach oben; die obere Leiste schließt rechts daran an, das Logo ist dort entfernt

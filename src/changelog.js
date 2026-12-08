@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 92,
+  "title": "Build 92",
+  "date": "08.12.2026",
+  "items": [
+   "Aktive Trigger: neuer Reiter „Alles“ zeigt Warteschlangen, Buttons und Commands zusammen",
+   "Aktive Trigger: fertige Einträge blenden sich jetzt langsam aus, statt sofort zu verschwinden",
+   "Buttons: neue Variablen `{cooldown.user}`, `{cooldown.global}`, `{cooldown.seconds}` und `{cooldown.time}` (Cooldown-Zeit des Buttons, z. B. in „Send Twitch Chat Message“)"
+  ]
+ },
+ {
   "build": 91,
   "title": "Build 91",
   "date": "08.12.2026",
