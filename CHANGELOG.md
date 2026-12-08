@@ -3,6 +3,19 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 96 – 09.12.2026
+- Content Creator: komplett neu aufgebaut – zuerst eine Liste deiner Streams mit der Überschrift „Content Creator“ (wie auf den anderen Seiten), der Kalender und die linke Leiste sind weg
+- Content Creator, Liste: oben Zeiträume „Letzter Stream, Letzte Woche, Letzter Monat, Letztes Jahr, Gesamt“, Lupe zum Suchen (nach VOD, Clips und Ersteller), „Verlauf“ mit den letzten 10 geöffneten Streams und der Einstellungen-Knopf
+- Content Creator, Liste: unter der Überschrift steht der Ordner, in dem bl0kz die Inhalte speichert, mit Knopf zum Öffnen
+- Content Creator, Liste: jeder Stream mit Vorschaubild (10 Bilder pro Stream im Unterordner „Thumbnails“, beim Darüberfahren mit der Maus laufen sie von links nach rechts durch), Titel, Tag, Datum, Startzeit, Länge und Anzahl der Clips auf Twitch, lokal und Exporte
+- Content Creator, Liste: rechts oben Anzeigen „Lokal“, „Twitch“ und „Twitch-Download“; darunter Quellen-Auswahl, „VOD ansehen“ und „Stream Clips ansehen“
+- Content Creator, Liste: Seiten mit 20 Streams, einstellbar bis 100
+- Content Creator, Player: „Zurück“-Knopf zur Liste; die obere Leiste von bl0kz ist im Player ausgeblendet; Umschalter Lokal / Twitch / Twitch-Download, die Kapitelliste für YouTube ist entfernt
+- Content Creator, Player: Steuerleiste in einer Zeile (Abspielen links, Springen in der Mitte, „+ VOD“, „↓ VOD“, „Clip“, „Chat EIN“, „Vollbild“ rechts); wird es eng, rutschen nur die Knöpfe in die zweite Zeile
+- Content Creator, Player: „↓ VOD“ erscheint nur beim Twitch-VOD
+- Content Creator, Player: Vollbild füllt jetzt das ganze Fenster (auch über dem Hauptmenü), Esc oder der Knopf beendet es
+- Content Creator, Player: Schnitt- und Clip-Fenster fahren von unten hoch; der Positionsstrich ist auch über dem gewählten Bereich gut zu sehen
+
 ## Build 95 – 08.12.2026
 - Content Creator, Player: Steuerleiste neu geordnet – oben die Zeitangabe (klein, mittig), darunter mittig Geschwindigkeit, 10 Sekunden zurück, runder Play-Knopf, 10 Sekunden vor und Lautstärke (alles mit Icons); darunter links „VOD hinzufügen“ und „VOD herunterladen“, in der Mitte die Springen-Knöpfe (Icons) mit dem Dropdown (Clips, Raids, Follows …), rechts „Clip erstellen“, „Chat EIN/AUS“ und Vollbild
 - Content Creator, Player: „Eigenes Video“ heißt jetzt „VOD hinzufügen“; der Knopf „Clip zu Clip“ und die Anzeige „(Auto)“ (Qualität) sind entfernt

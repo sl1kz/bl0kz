@@ -679,7 +679,7 @@ logs: [['System', 'App gestartet']].map((x, i) => ({ id: 'l' + i, time: new Date
 vars: [{ name: 'deaths', value: '0', src: 'Button · Death +1' }, { name: 'stream.title', value: '[STREAMTITEL]', src: 'Twitch' }, { name: 'stream.game', value: '[KATEGORIE]', src: 'Twitch' }, { name: 'stream.uptime', value: 'offline', src: 'Twitch' }, { name: 'stream.viewers', value: '0', src: 'Twitch' }, { name: 'user', value: '(letzte Person im Chat)', src: 'Chat' }],
 profileMenu: false, plusMenu: false, menuId: null, modal: null, emojiCat: 0, confirm: null, toast: '', setTab: 'profile', se: {}, seTok: {}, seShow: {}, seDash: {}, ask: null,
 tg: { ccOn: true, ccRec: false, ccRbAuto: true, ccChat: true, ccEmotes: true, obsAuto: true, quitWarn: true, botChat: false, extObs: true, extTwitch: true, extMedia: true, extGemini: true, autostart: true, remote: false, minimize: false, autoBackup: true, autoUpdate: true, logs: true, glass: true, anim: true, glow: true, newGlow: true, selGlow: true },
-ccTpl: [], val: { ccWhModel: 'small', ccDir: '', ccObs: 'Erste Verbindung', ccObsHome: '', ccRbSec: '', ccAitDir: '', host: 'localhost', port: '4455', pass: '', lang: 'Deutsch', interval: 'Täglich', keep: '10', channel: 'Testbuilds', mediaFolder: '', elKey: '', elModel: '', elVoice: '', gmKey: '', gmModel: '', gmDayLimit: '', audioOut: 'Systemstandard', audioIn: 'Systemstandard', ttsOut: 'OBS-Medienquelle', ttsObs: '', ttsSource: 'TTS', soundVol: '80', obsLogPath: '%APPDATA%\\obs-studio\\logs', logPath: '%APPDATA%\\bl0kz\\logs', backupPath: '' }
+ccTpl: [], ccKv: {}, ccPlayer: false, ccFull: false, val: { ccWhModel: 'small', ccDir: '', ccObs: 'Erste Verbindung', ccObsHome: '', ccRbSec: '', ccAitDir: '', host: 'localhost', port: '4455', pass: '', lang: 'Deutsch', interval: 'Täglich', keep: '10', channel: 'Testbuilds', mediaFolder: '', elKey: '', elModel: '', elVoice: '', gmKey: '', gmModel: '', gmDayLimit: '', audioOut: 'Systemstandard', audioIn: 'Systemstandard', ttsOut: 'OBS-Medienquelle', ttsObs: '', ttsSource: 'TTS', soundVol: '80', obsLogPath: '%APPDATA%\\obs-studio\\logs', logPath: '%APPDATA%\\bl0kz\\logs', backupPath: '' }
 };
 }
 autoNameFor(type, f) { const used = {}; const b = (((this.state.decks || []).find((d) => d.id === this.state.deckId) || {}).slots || []).find((x) => x && x.id === this.state.btnId); ((b && b.blocks) || []).forEach((q) => { if (q.type === type) used[String(((q.values || {})[f.key]) || '').replace(/^\{|\}$/g, '').trim().toLowerCase()] = 1; }); let n = 1; while (used[(f.autoName + n).toLowerCase()]) n++; return f.autoName + n; }
@@ -3408,6 +3408,7 @@ ccOpen(at) {
   if (!at && this.state.ccUrl && this.state.ccUrlBase === this.ccBase()) return; // Player läuft schon (z. B. beim Start vorgeladen) – nicht neu laden
   this.ccServe().then((u) => this.setState({ ccUrlBase: this.ccBase(), ccUrl: u + '&embed=1' + (at ? '&t=' + Math.round(at) : '') + '&r=' + Date.now(), ccMsg: '' })).catch((e) => this.setState({ ccUrl: '', ccMsg: 'Der Player konnte nicht starten: ' + (e && e.message || e) }));
 }
+async ccFullSet(on) { on = !!on; if (!!this.state.ccFull === on) return; const TA = typeof window !== 'undefined' && window.__TAURI__; try { if (TA && TA.window && TA.window.getCurrentWindow) await TA.window.getCurrentWindow().setFullscreen(on); } catch (e) { this.log('Content', 'Vollbild: ' + (e && e.message || e)); } this.setState({ ccFull: on }); }
 ccOpenAt(ms) { this.setState({ view: 'cc', editorOpen: false, logOpen: false }); this.ccOpen(ms); }
 async ccReadJson(p) { try { const t = await this.ufs.read(p); return JSON.parse(typeof t === 'string' ? t : (t && t.text) || ''); } catch (e) { return null; } }
 async ccApi(p, q, body) {
@@ -3478,6 +3479,15 @@ async ccApi(p, q, body) {
       const sj = src.replace(/[\\/]VOD[\\/][^\\/]+$/, '') + this.ccSep() + 'stream.json'; const M = await this.ccReadJson(sj); if (M && Array.isArray(M.vods)) { M.vods.forEach((v) => { if (v.file === src) v.file = out; }); await this.ufs.write(sj, JSON.stringify(M, null, 2), false); } const L = this.ccL(); if (L && Array.isArray(L.vods) && L.vods.some((v) => v.file === src)) this.ccLiveSet({ vods: L.vods.map((v) => (v.file === src ? Object.assign({}, v, { file: out }) : v)) });
       this._ccJobs[id] = { done: true }; this.log('Content', 'In MP4 umgewandelt: ' + out); } catch (e) { this._ccJobs[id] = { done: true, error: e && e.message || String(e) }; } })();
     return { job: id, out: out }; }
+  if (p === 'kv') { const n = g('n'); if (body) { let B = {}; try { B = JSON.parse(body); } catch (e) {} if (B.n) this.setState({ ccKv: Object.assign({}, this.state.ccKv || {}, { [String(B.n).slice(0, 40)]: B.v }) }); return { ok: true }; } return { v: (this.state.ccKv || {})[n] || null }; }
+  if (p === 'mode') { const pl = g('m') === 'play'; if (!!this.state.ccPlayer !== pl) this.setState({ ccPlayer: pl }); if (!pl && this.state.ccFull) this.ccFullSet(false); return {}; }
+  if (p === 'fs') { await this.ccFullSet(g('on') === '1'); return { on: !!this.state.ccFull }; }
+  if (p === 'settings') { this.ccFullSet(false); this.setState({ view: 'settings', setTab: 'content' }); return {}; }
+  if (p === 'thumbs') {
+    if (!base) return { error: 'Kein Content-Ordner' }; const dn = g('dir').replace(/[\\/]/g, ''); const src = g('file'); const dur = parseFloat(g('dur')) || 0; if (!dn || !src || dur < 10) return { error: 'Angaben fehlen' };
+    const dir = this.ccJ(base, dn, 'Thumbnails'); try { await this.ufs.mkdir(dir); await this.ccFf(); } catch (e) { return { error: e && e.message || String(e) }; }
+    let n = 0; for (let i = 0; i < 10; i++) { const out = this.ccJ(dir, 't' + String(i + 1).padStart(2, '0') + '.jpg'); const at = Math.max(0, Math.min(dur - 2, dur * (i + 0.5) / 10)); try { await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-y', '-hide_banner', '-loglevel', 'error', '-ss', at.toFixed(2), '-i', src, '-frames:v', '1', '-vf', 'scale=480:-2', '-q:v', '5', out] }); n++; } catch (e) {} }
+    return { n: n }; }
   if (p === 'crop') return { v: this._ccView || null };
   if (p === 'job') return (this._ccJobs || {})[g('id')] || { done: true, error: 'Unbekannt' };
   if (p === 'tpl') { if (body) { let B = {}; try { B = JSON.parse(body); } catch (e) {} if (Array.isArray(B.list)) this.setState({ ccTpl: B.list.slice(0, 100) }); return { ok: true }; } return { list: this.state.ccTpl || [] }; }
@@ -5639,7 +5649,7 @@ const emojiPickTarget = !!s.bm;
 return {
 accent: accent,
 rootClass: (s.tg.glass ? 'glass' : '') + (s.tg.anim ? '' : ' noanim') + (this.drag ? ' dragging' : ''),
-showSidebar: !editorOpen,
+showSidebar: !editorOpen && !s.ccFull, showHeader: !s.ccFull && !(s.view === 'cc' && s.ccPlayer),
 deckView: !editorOpen && s.view === 'decks',
 settingsView: s.view === 'settings' || s.view === 'extensions', isExtView: s.view === 'extensions', setPageTitle: s.view === 'extensions' ? 'Extensions' : 'Einstellungen',
 openExtensions: () => this.guard(() => this.setState({ view: 'extensions', editorOpen: false, extId: (this.EXTS.find((x) => x.id === s.extId && !(s.extRemoved || {})[x.id]) || this.EXTS.find((x) => !(s.extRemoved || {})[x.id]) || {}).id })),

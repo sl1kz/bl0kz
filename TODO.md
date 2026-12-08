@@ -208,6 +208,12 @@ Grundprinzip: alles wird mit der echten Uhrzeit gespeichert → Chat, Ereignisse
 Sound / Audio
 - bl0kz-Ton und Sound-Link-Blöcke als eigene Apps in Wave Link, Windows-Mixer und OBS (aktuell kommt alles als „bl0kz“ bzw. in „System“; Defender blockiert veränderte Programm-Kopien). Stabilere Lösung überlegen.
 
+Zum Prüfen auf dem echten PC (Build 96, Content Creator neu)
+- Vorschaubilder: werden beim ersten Öffnen der Liste per ffmpeg erzeugt (10 pro Stream, Ordner „Thumbnails“); beim Darüberfahren mit der Maus laufen sie durch. Bei sehr langen Aufnahmen kann das pro Stream etwas dauern.
+- Vollbild: füllt das ganze Fenster inkl. Menü (Esc oder Knopf beendet). Braucht die neue Fenster-Berechtigung – falls es nicht klappt, blendet es wenigstens Leiste und Menü aus.
+- Twitch-Hinweis „Kanal wirklich anschauen?“ im eingebetteten Player: bisher nicht behoben. Idee zum Ausprobieren: einmalig bei Twitch anmelden, im selben Player-Profil bestätigen und schauen, ob Twitch es sich merkt.
+- Suche: durchsucht Stream-Titel, Spiele, lokale und Twitch-Clips (Titel und Ersteller); beim ersten Suchen werden die Clip-Daten eingelesen.
+
 Zum Prüfen auf dem echten PC (Build 93)
 - Schnitt: Sounds, Mikrofon (Windows fragt evtl. nach der Erlaubnis), Fade/Gleiten und Drehung im Export; VOD-Download (braucht ffmpeg und Twitch); Remote-Drehregler am Handy.
 - Cooldown-Variablen zeigen die eingestellte Zeit, nicht die Restzeit.

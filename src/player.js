@@ -53,9 +53,120 @@
   try { S.chatSrc = localStorage.getItem('bl0kz.ccChatSrc') || 'own'; } catch (e) { S.chatSrc = 'own'; }
 
   // ---------------------------------------------------------------- Streams laden
+  // ---------------------------------------------------------------- Einstellungen, Verlauf (bleiben über Neustarts)
+  const apiPost0 = (p, o) => fetch('/api/cc/' + p + '?k=' + K, { method: 'POST', body: JSON.stringify(o) }).then((r) => r.json()).catch(() => ({}));
+  const DLRE = /^Twitch-VOD /i;
+  const lsa = (p) => ls(p).then((r) => (Array.isArray(r) ? r : []));
+  S.rk = 'week'; S.page = 0; S.per = 20; S.q = ''; S.qf = { vod: true, clips: true, maker: true }; S.mode = 'list'; S.hist = []; S.idx = {}; S.match = {}; S.twAll = null;
+  const saveUi = () => apiPost0('kv', { n: 'ui', v: { per: S.per, rk: S.rk, hist: S.hist } });
+  function viewMode(m) { S.mode = m; document.body.classList.toggle('pv', m === 'play'); if (m !== 'play') document.body.classList.remove('cfull'); api('mode', { m: m }); }
+  const streamOf = (name) => S.streams.find((x) => x.name === name);
+  const titleOf = (s) => (s.meta && s.meta.title) || (s.twVod && s.twVod.title) || s.name.slice(19) || 'Stream';
+  // ---------------------------------------------------------------- Daten zu einem Stream (für die Liste)
+  function infoOf(s) {
+    if (s.inf) return s.inf;
+    if (s.kind !== 'local') return (s.inf = Promise.resolve({ self: [], dl: [], vods: [], clips: 0, exp: 0, th: [] }));
+    s.inf = Promise.all([lsa(J(s.dir, 'VOD')), lsa(J(s.dir, 'Clips')), lsa(J(s.dir, 'Exporte')), lsa(J(s.dir, 'Thumbnails'))]).then(([v, c, e, t]) => {
+      const vods = v.filter((f) => !f.d && VIDEXT.test(f.n)); const cj = c.filter((f) => !f.d && /\.json$/i.test(f.n)).length;
+      return { self: vods.filter((f) => !DLRE.test(f.n)), dl: vods.filter((f) => DLRE.test(f.n)), vods: vods, clips: cj || c.filter((f) => !f.d && VIDEXT.test(f.n)).length, exp: e.filter((f) => !f.d && /\.mp4$/i.test(f.n)).length, th: t.filter((f) => !f.d && /^t\d\d\.jpg$/i.test(f.n)).map((f) => f.n).sort() };
+    });
+    return s.inf;
+  }
+  const srcOpts = (s, inf) => { const o = []; if (inf.vods.length) o.push(['local', 'Lokal']); if (s.twVod) o.push(['twitch', 'Twitch']); if (inf.self.length && inf.dl.length) o.push(['twdl', 'Twitch-Download']); return o; };
+  const twCount = (s) => (S.twAll ? S.twAll.filter((c) => c.start >= s.start - 60000 && c.start <= (s.end || Date.now()) + 60000).length : null);
+  async function loadTwAll() {
+    if (S.twAll || S.twBusy || !S.streams.length) return; S.twBusy = true;
+    const oldest = S.streams.reduce((m, s) => Math.min(m, s.start), Date.now());
+    const r = await api('twclips', { from: new Date(oldest - 864e5).toISOString(), to: new Date().toISOString() });
+    S.twAll = (r && r.clips) || []; S.twBusy = false; if (S.mode === 'list') renderList();
+  }
+  // Suche: lokale Clips aller Streams einmal einlesen
+  async function loadIdx() {
+    if (S.idxDone || S.idxBusy) return; S.idxBusy = true;
+    const L = S.streams.filter((s) => s.kind === 'local'); let i = 0;
+    const work = async () => { while (i < L.length) { const s = L[i++]; const fl = (await lsa(J(s.dir, 'Clips'))).filter((f) => !f.d && /\.json$/i.test(f.n)); const m = await Promise.all(fl.map((f) => fjson(J(s.dir, 'Clips', f.n)))); S.idx[s.name] = m.filter((c) => c && c.format === 'bl0kz-clip').map((c) => ({ title: String(c.title || ''), by: String(c.by || '') })); } };
+    await Promise.all([work(), work(), work(), work()]); S.idxDone = true; S.idxBusy = false; if (S.mode === 'list') renderList();
+  }
+  function matchOf(s) {
+    const q = S.q.trim().toLowerCase(); if (!q) return null; const hits = [];
+    const games = ((s.meta && s.meta.games) || []).map((g) => g.name).join(' ') + ' ' + ((s.meta && s.meta.game) || '');
+    if (S.qf.vod && (titleOf(s) + ' ' + games + ' ' + dayStr(s.start)).toLowerCase().indexOf(q) >= 0) hits.push('VOD');
+    const cl = (S.idx[s.name] || []).concat((S.twAll || []).filter((c) => c.start >= s.start - 60000 && c.start <= (s.end || Date.now()) + 60000).map((c) => ({ title: c.title || '', by: c.creator || '' })));
+    if (S.qf.clips) { const h = cl.find((c) => c.title.toLowerCase().indexOf(q) >= 0); if (h) hits.push('Clip: „' + h.title + '“'); }
+    if (S.qf.maker) { const h = cl.find((c) => c.by.toLowerCase().indexOf(q) >= 0); if (h) hits.push('Ersteller: ' + h.by); }
+    return hits;
+  }
+  function inRange(s) { if (S.rk === 'all') return true; if (S.rk === 'last') return s === S.streams[0]; const d = S.rk === 'week' ? 7 : S.rk === 'month' ? 30 : 365; return s.start >= Date.now() - d * 864e5; }
+  function listedAll() { if (S.q.trim()) { S.match = {}; return S.streams.filter((s) => { const h = matchOf(s); if (h && h.length) { S.match[s.name] = h.join(' · '); return true; } return false; }); } return S.streams.filter(inRange); }
+  function listed() { const all = listedAll(); const per = S.per || 20; const pages = Math.max(1, Math.ceil(all.length / per)); if (S.page >= pages) S.page = pages - 1; if (S.page < 0) S.page = 0; return all.slice(S.page * per, (S.page + 1) * per); }
+  // ---------------------------------------------------------------- Vorschaubilder (10 pro Stream, Ordner „Thumbnails“)
+  S.thQ = Promise.resolve();
+  function genThumbs(s, inf) {
+    if (s.kind !== 'local' || s.thTried || inf.th.length >= 10 || !s.end || !inf.vods.length) return; s.thTried = true;
+    const f = (inf.self[0] || inf.dl[0]); const hit = ((s.meta && s.meta.vods) || []).find((v) => String(v.file || '').split(/[\\/]/).pop() === f.n);
+    const dur = hit && hit.start && hit.end ? (Date.parse(hit.end) - Date.parse(hit.start)) / 1000 : (s.end - s.start) / 1000; if (dur < 20) return;
+    S.thQ = S.thQ.then(async () => { if (S.mode !== 'list') return; const r = await api('thumbs', { dir: s.name, file: J(s.dir, 'VOD', f.n), dur: dur }); if (r && !r.error) { s.inf = null; const i2 = await infoOf(s); const el = document.querySelector('.row[data-n="' + CSS.escape(s.name) + '"]'); if (el) paintRow(el, s, i2); } });
+  }
+  const thUrls = (s, inf) => { const u = inf.th.map((n) => furl(J(s.dir, 'Thumbnails', n))); if (!u.length && s.twVod && s.twVod.thumb) u.push(s.twVod.thumb); return u; };
+  // ---------------------------------------------------------------- Liste zeichnen
+  const IC = { tw: '<svg width="14" height="14" viewBox="0 0 24 24" fill="#9146ff" aria-hidden="true"><path d="M4 2L2 6v14h5v3h3l3-3h4l5-5V2zm16 12l-3 3h-5l-3 3v-3H6V4h14z"/><path d="M15 8h2v5h-2zM10 8h2v5h-2z"/></svg>', fo: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>', di: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/></svg>' };
+  function paintRow(el, s, inf) {
+    const o0 = inf; inf = inf || { self: [], dl: [], vods: [], clips: 0, exp: 0, th: [] };
+    const live = s.kind === 'local' && !s.end; const dur = s.end ? hms((s.end - s.start) / 1000) : 'läuft'; const o = srcOpts(s, inf); const tc = twCount(s); const th = thUrls(s, inf);
+    const loaded = !!o0; if (loaded && (!s.pick || !o.some((x) => x[0] === s.pick))) s.pick = o.length === 1 ? o[0][0] : ''; else if (!loaded && !s.pick) s.pick = '';
+    const games = ((s.meta && s.meta.games) || []).map((g) => g.name).filter((x, i, a) => a.indexOf(x) === i).join(', ');
+    el.innerHTML = '<div class="thw">' + (th.length ? '<img src="' + esc(th[0]) + '" alt="">' : '<span class="nth">' + (live ? '🔴' : '🎬') + '</span>') + '<span class="dur">' + dur + '</span><div class="bar10"><i></i></div></div>'
+      + '<div class="rb"><div class="rt" title="' + esc(titleOf(s)) + '">' + esc(titleOf(s)) + '</div><div class="rs">' + esc(dayStr(s.start)) + ' · ' + clock(s.start) + ' Uhr · ' + dur + (games ? ' · ' + esc(games) : '') + '</div>'
+      + '<div class="rc"><span title="Clips auf Twitch">' + IC.tw + (tc == null ? '…' : tc) + '</span><span title="Lokale Clips">' + IC.fo + inf.clips + '</span><span title="Exporte">' + IC.di + inf.exp + '</span></div>'
+      + (S.match[s.name] ? '<div class="rm">' + esc(S.match[s.name]) + '</div>' : '') + '</div>'
+      + '<div class="rr"><div class="inds"><span class="ind' + (inf.vods.length ? ' on' : '') + '">Lokal</span><span class="ind tw' + (s.twVod ? ' on' : '') + '">Twitch</span>' + (inf.self.length && inf.dl.length ? '<span class="ind dl on">Twitch-Download</span>' : '') + '</div>'
+      + '<div class="ras"><select class="btn" data-a="src" aria-label="Quelle wählen">' + (o.length ? '<option value="">Quelle wählen</option>' : '<option value="">Kein VOD</option>') + o.map((x) => '<option value="' + x[0] + '"' + (s.pick === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select>'
+      + '<button class="btn pri" data-a="vod"' + (s.pick ? '' : ' disabled') + '>VOD ansehen</button><button class="btn" data-a="clips">Stream Clips ansehen</button></div></div>';
+    const sel = el.querySelector('[data-a=src]'); sel.onchange = () => { s.pick = sel.value; el.querySelector('[data-a=vod]').disabled = !s.pick; };
+    el.querySelector('[data-a=vod]').onclick = () => { if (s.pick) openStream(s, s.pick, 'vod'); };
+    el.querySelector('[data-a=clips]').onclick = () => openStream(s, s.pick || '', 'clips');
+    const w = el.querySelector('.thw'); const im = w.querySelector('img');
+    w.onclick = () => { if (s.pick) openStream(s, s.pick, 'vod'); };
+    if (th.length > 1 && im) { let last = 0; w.onmouseenter = () => th.forEach((u) => { const p = new Image(); p.src = u; }); w.onmousemove = (e) => { const r = w.getBoundingClientRect(); const i = Math.max(0, Math.min(th.length - 1, Math.floor(((e.clientX - r.left) / r.width) * th.length))); if (i !== last) { last = i; im.src = th[i]; } w.querySelector('.bar10 i').style.width = ((i + 1) / th.length) * 100 + '%'; }; w.onmouseleave = () => { last = 0; im.src = th[0]; }; }
+  }
+  function renderList() {
+    if (S.mode !== 'list') return;
+    const L = $('list'); const items = listed();
+    $('lvRange').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.r === S.rk && !S.q.trim()));
+    const all = listedAll(); const per = S.per || 20; const pages = Math.max(1, Math.ceil(all.length / per));
+    $('pgInfo').textContent = 'Seite ' + (S.page + 1) + ' / ' + pages + ' · ' + all.length + ' Stream' + (all.length === 1 ? '' : 's'); $('pgPrev').disabled = S.page <= 0; $('pgNext').disabled = S.page >= pages - 1; $('pg').style.display = all.length > 0 ? 'flex' : 'none'; $('pgPer').value = String(S.per);
+    if (S.q.trim() && (S.qf.clips || S.qf.maker)) { loadIdx(); loadTwAll(); }
+    if (!items.length) { L.innerHTML = '<div class="empty">' + (S.q.trim() ? (S.idxBusy ? 'Suche läuft …' : 'Dazu wurde nichts gefunden.') : S.streams.length ? 'In diesem Zeitraum gab es keinen Stream. Wähle oben einen größeren Zeitraum.' : 'Noch keine Streams. Sobald du live gehst, erscheinen sie hier.') + '</div>'; return; }
+    L.innerHTML = ''; L.scrollTop = 0;
+    items.forEach((s) => { const el = document.createElement('div'); el.className = 'row'; el.dataset.n = s.name; L.appendChild(el); paintRow(el, s, null); infoOf(s).then((inf) => { if (!el.isConnected) return; paintRow(el, s, inf); genThumbs(s, inf); }); });
+    loadTwAll();
+    const hl = $('lvHist'); hl.innerHTML = '<option value="">Verlauf</option>' + S.hist.map((h, i) => { const s = streamOf(h.name); return s ? '<option value="' + i + '">' + esc(clock(s.start) + ' · ' + dayStr(s.start).replace(/^[^,]*, /, '') + ' · ' + titleOf(s)) + '</option>' : ''; }).join('');
+  }
+  $('lvRange').querySelectorAll('button').forEach((b) => { b.onclick = () => { S.rk = b.dataset.r; S.q = ''; $('lvQ').value = ''; S.page = 0; saveUi(); renderList(); }; });
+  $('pgPer').onchange = () => { S.per = Math.min(100, Math.max(5, +$('pgPer').value || 20)); S.page = 0; saveUi(); renderList(); };
+  $('pgPrev').onclick = () => { S.page = Math.max(0, S.page - 1); renderList(); }; $('pgNext').onclick = () => { S.page++; renderList(); };
+  $('lvSrchBtn').onclick = () => { const sr = $('lvSr'); sr.classList.toggle('hidden'); if (!sr.classList.contains('hidden')) $('lvQ').focus(); else { S.q = ''; $('lvQ').value = ''; S.page = 0; renderList(); } };
+  let qT = 0; $('lvQ').oninput = () => { clearTimeout(qT); qT = setTimeout(() => { S.q = $('lvQ').value; S.page = 0; renderList(); }, 250); };
+  $('lvQf').querySelectorAll('button').forEach((b) => { b.onclick = () => { S.qf[b.dataset.f] = !S.qf[b.dataset.f]; b.classList.toggle('on', S.qf[b.dataset.f]); S.page = 0; renderList(); }; });
+  $('lvSet').onclick = () => api('settings');
+  $('lvFolder').onclick = () => { if (INFO.base) api('open', { p: INFO.base }); };
+  $('lvHist').onchange = () => { const h = S.hist[+$('lvHist').value]; $('lvHist').value = ''; if (!h) return; const s = streamOf(h.name); if (!s) return; if (h.rk) S.rk = h.rk; S.q = h.q || ''; S.page = h.page || 0; openStream(s, h.src || '', h.tab || 'vod'); };
+  // ---------------------------------------------------------------- Stream im Player öffnen / zurück zur Liste
+  function tabUi(t) { S.tab = t; $('tabs').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); $('stagewrap').classList.toggle('hidden', t !== 'vod'); $('clips').classList.toggle('hidden', t !== 'clips'); }
+  async function openStream(s, src, tab, at) {
+    S.hist = [{ name: s.name, src: src || '', tab: tab || 'vod', rk: S.rk, q: S.q, page: S.page }].concat(S.hist.filter((h) => h.name !== s.name)).slice(0, 10); saveUi();
+    viewMode('play'); tabUi(tab || 'vod'); S.srcWant = src || '';
+    await select(s, at || 0, src || '');
+  }
+  function backToList() { if (E.open) edClose(); if (T.open && !T.busy) tcClose(); stopPlayer(); S.src = null; S.cur = null; fullSet(false); viewMode('list'); renderList(); }
+  $('btnBack').onclick = backToList;
+  // ---------------------------------------------------------------- Vollbild (ganzes Fenster, auch über das Hauptmenü)
+  S.full = false;
+  function fullSet(on) { on = !!on; if (S.full === on) return; S.full = on; document.body.classList.toggle('cfull', on); $('bFullT').textContent = on ? 'Vollbild beenden' : 'Vollbild'; api('fs', { on: on ? 1 : 0 }); }
   async function boot(again) {
     const info = await api('info');
     if (info && !info.error) INFO = Object.assign(INFO, info);
+    const ui = await api('kv', { n: 'ui' }).then((r) => (r && r.v) || {}); if (!again) { if (ui.per) S.per = Math.min(100, Math.max(5, +ui.per)); if (ui.rk && ['last', 'week', 'month', 'year', 'all'].indexOf(ui.rk) >= 0) S.rk = ui.rk; S.hist = Array.isArray(ui.hist) ? ui.hist.slice(0, 10) : []; }
     const out = [];
     if (INFO.base) {
       $('baseInfo').textContent = INFO.base;
@@ -73,53 +184,13 @@
     });
     out.sort((a, b) => b.start - a.start);
     S.streams = out;
-    const now = new Date(); S.calY = now.getFullYear(); S.calM = now.getMonth();
     const want = Q.get('dir'); const t = Number(Q.get('t')) || 0;
     let pick = want ? out.find((x) => x.name === want) : null;
     if (!pick && t) pick = out.find((x) => t >= x.start - 60000 && t <= (x.end || Date.now()) + 60000);
-    S.range = null; if (pick && pick.start < Date.now() - 7 * 864e5) { const d = new Date(pick.start); S.calY = d.getFullYear(); S.calM = d.getMonth(); const a = new Date(pick.start); a.setHours(0, 0, 0, 0); const e = new Date(a); e.setDate(e.getDate() + 1); S.range = [a.getTime(), e.getTime()]; }
     if (again) return;
     setTimeout(() => api('ready'), 600); // dem Startbildschirm von bl0kz melden: Player ist fertig
-    renderCal(); renderList();
-    if (!pick) pick = listed()[0];
-    if (pick) { try { await select(pick, t || 0, Q.get('src') || ''); } catch (e) {} }
-    else if (!out.length) $('vid').innerHTML = '<div class="msg"><b>Noch keine Streams</b>' + (INFO.base ? 'Sobald du live gehst, legt bl0kz hier einen Ordner an.' : 'Lege unter Einstellungen › Content Creator einen Content-Ordner fest.') + '</div>';
-  }
-  // Woche (Montag 0:00 bis Montag 0:00) zu einem Zeitpunkt
-  function weekOf(ms) { const d = new Date(ms); d.setHours(0, 0, 0, 0); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); const a = d.getTime(); const e = new Date(a); e.setDate(e.getDate() + 7); return [a, e.getTime()]; }
-  S.rk = 'd7'; S.page = 0; try { S.per = Math.min(50, +localStorage.getItem('bl0kz.ccPer') || 20); } catch (e) { S.per = 20; }
-  function rangeOf() { if (S.range) return S.range; if (S.rk === 'all') return [0, Date.now() + 864e5]; if (S.rk === 'd1') { const a = new Date(); a.setHours(0, 0, 0, 0); return [a.getTime(), Date.now() + 864e5]; } const n = parseInt(String(S.rk).slice(1), 10) || 7; return [Date.now() - n * 864e5, Date.now() + 864e5]; }
-  function listedAll() { const R = rangeOf(); return S.streams.filter((s) => s.start < R[1] && (s.end || Date.now()) >= R[0]); }
-  function listed() { const all = listedAll(); const per = S.per || 20; const pages = Math.max(1, Math.ceil(all.length / per)); if (S.page >= pages) S.page = pages - 1; if (S.page < 0) S.page = 0; return all.slice(S.page * per, (S.page + 1) * per); }
-  const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-  function renderCal() {
-    const y = S.calY, m = S.calM; const now = new Date(); const minY = 2026;
-    const first = new Date(y, m, 1); const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
-    const cnt = (a, b) => S.streams.filter((s) => s.start >= a && s.start < b).length;
-    let html = '<div class="ch"><button id="cY0" title="Jahr zurück" aria-label="Jahr zurück"' + (y <= minY ? ' disabled' : '') + '>«</button><button id="cM0" title="Monat zurück" aria-label="Monat zurück"' + (y <= minY && m <= 0 ? ' disabled' : '') + '>‹</button><b>' + MON[m] + ' ' + y + '</b><button id="cM1" title="Monat vor" aria-label="Monat vor"' + (y >= now.getFullYear() && m >= now.getMonth() ? ' disabled' : '') + '>›</button><button id="cY1" title="Jahr vor" aria-label="Jahr vor"' + (y >= now.getFullYear() ? ' disabled' : '') + '>»</button></div><div class="wd">' + ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((x) => '<span>' + x + '</span>').join('') + '</div>';
-    const d = new Date(start); const today = new Date(); today.setHours(0, 0, 0, 0);
-    for (let w = 0; w < 6; w++) {
-      const wa = d.getTime(); const we = new Date(d); we.setDate(we.getDate() + 7); const n = cnt(wa, we.getTime());
-      if (w > 3 && d.getMonth() !== m) break;
-      void n; html += '<div class="wk">';
-      for (let i = 0; i < 7; i++) { const da = d.getTime(); const de = new Date(d); de.setDate(de.getDate() + 1); const has = cnt(da, de.getTime()); const on = S.range && S.range[0] === da; html += '<span class="d' + (d.getMonth() !== m ? ' out' : '') + (has ? ' has' : '') + (on ? ' on' : '') + (da === today.getTime() ? ' today' : '') + '" data-a="' + da + '" style="--a:' + (has ? Math.min(0.75, 0.3 + has * 0.15) : 0) + '" title="' + (has ? has + ' Stream' + (has === 1 ? '' : 's') : 'Kein Stream') + '">' + d.getDate() + '</span>'; d.setDate(d.getDate() + 1); }
-      html += '</div>';
-    }
-    $('cal').innerHTML = html;
-    const mv = (dm) => { let yy = S.calY, mm = S.calM + dm; while (mm < 0) { mm += 12; yy--; } while (mm > 11) { mm -= 12; yy++; } if (yy < minY) { yy = minY; mm = 0; } if (yy > now.getFullYear() || (yy === now.getFullYear() && mm > now.getMonth())) { yy = now.getFullYear(); mm = now.getMonth(); } S.calY = yy; S.calM = mm; renderCal(); };
-    $('cY0').onclick = () => mv(-12); $('cY1').onclick = () => mv(12); $('cM0').onclick = () => mv(-1); $('cM1').onclick = () => mv(1);
-    $('cal').querySelectorAll('.d').forEach((el) => { el.onclick = () => { const a = +el.dataset.a; const e = new Date(a); e.setDate(e.getDate() + 1); S.range = [a, e.getTime()]; S.page = 0; renderCal(); renderList(); }; });
-  }
-  $('rangeSel').onchange = () => { const v = $('rangeSel').value; if (v === 'day') return; S.rk = v; S.range = null; S.page = 0; const n = new Date(); S.calY = n.getFullYear(); S.calM = n.getMonth(); renderCal(); renderList(); };
-  $('pgPer').value = String(S.per); $('pgPer').onchange = () => { S.per = Math.min(50, +$('pgPer').value || 20); S.page = 0; try { localStorage.setItem('bl0kz.ccPer', String(S.per)); } catch (e) {} renderList(); };
-  $('pgPrev').onclick = () => { S.page = Math.max(0, S.page - 1); renderList(); }; $('pgNext').onclick = () => { S.page++; renderList(); };
-  function renderList() {
-    const L = $('list'); const items = listed();
-    { const all = listedAll(); const per = S.per || 20; const pages = Math.max(1, Math.ceil(all.length / per)); const dayOpt = $('rangeSel').querySelector('option[value="day"]'); if (S.range) { const a = new Date(S.range[0]); dayOpt.hidden = false; dayOpt.textContent = a.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long' }); $('rangeSel').value = 'day'; } else { dayOpt.hidden = true; $('rangeSel').value = S.rk; }
-      $('pgInfo').textContent = 'Seite ' + (S.page + 1) + ' / ' + pages + ' · ' + all.length + ' Streams'; $('pgPrev').disabled = S.page <= 0; $('pgNext').disabled = S.page >= pages - 1; $('pg').style.display = all.length > 0 ? 'flex' : 'none'; }
-    if (!items.length) { L.innerHTML = '<div class="empty">' + (S.streams.length ? 'An diesem Tag gab es keinen Stream. Im Kalender sind Tage mit Streams farbig – klick einen an.' : 'Noch keine Streams. Sobald du live gehst, erscheinen sie hier.') + '</div>'; return; }
-    L.innerHTML = items.map((s) => { const i = S.streams.indexOf(s); const m = s.meta || {}; const live = s.kind === 'local' && !s.end; const dur = s.end ? hms((s.end - s.start) / 1000) : 'läuft'; const tw = s.twVod || (m.twitch && m.twitch.vodId); return '<button class="st' + (S.cur === s ? ' on' : '') + '" data-i="' + i + '"><span class="ic">' + (s.kind === 'tw' && s.twVod.thumb ? '<img src="' + esc(s.twVod.thumb) + '" alt="">' : live ? '🔴' : s.kind === 'tw' ? '🟣' : '🎬') + '</span><span style="min-width:0"><b>' + esc(m.title || s.name.slice(19) || 'Stream') + '</b><small>' + esc(dayStr(s.start)) + ' · ' + clock(s.start) + ' · ' + dur + '</small><small>' + (live ? '<span class="tag live">LIVE</span>' : '') + (m.game ? '<span class="tag">' + esc(m.game) + '</span>' : '') + ((m.clips || 0) ? '<span class="tag">' + m.clips + ' Clips</span>' : '') + ((m.vods || []).length ? '<span class="tag">💾 VOD</span>' : '') + (tw ? '<span class="tag">🟣 Twitch</span>' : '') + (s.kind === 'tw' ? '<span class="tag">nicht aufgezeichnet</span>' : '') + '</small></span></button>'; }).join('');
-    L.querySelectorAll('.st').forEach((b) => { b.onclick = () => select(S.streams[+b.dataset.i]); });
+    if (pick) { try { await openStream(pick, Q.get('src') || '', 'vod', t || 0); } catch (e) {} }
+    else { viewMode('list'); renderList(); if (!out.length) $('list').innerHTML = '<div class="empty">' + (INFO.base ? 'Noch keine Streams. Sobald du live gehst, legt bl0kz hier einen Ordner an.' : 'Lege unter Einstellungen › Content Creator einen Content-Ordner fest.') + '</div>'; }
   }
   // ---------------------------------------------------------------- Stream öffnen
   async function select(s, at, srcWant) {
@@ -157,11 +228,11 @@
     S.twClips = null;
     // Twitch-VOD
     S.tw = s.twVod ? { kind: 'twitch', id: s.twVod.id, t0: s.twVod.start, dur: s.twVod.dur || 0, url: s.twVod.url || '' } : null;
-    (s.twVod ? Promise.resolve({ id: s.twVod.id, start: s.twVod.start, dur: s.twVod.dur, url: s.twVod.url }) : api('vod', { dir: s.name })).then((r) => { if (S.cur !== s) return; if (r && r.id) { S.tw = { kind: 'twitch', id: r.id, t0: r.start, dur: r.dur || 0, url: r.url || '', expires: r.expires || '' }; } updSrcSeg(); autoTwChat(s); loadMarkers(s); calcRange(); drawTimeline(); if (!S.P && !S.vods.length && S.tw && S.tab === 'vod') play(S.tw, at ? (at - S.tw.t0) / 1000 : 0); else if (!S.P && !S.vods.length && S.tab === 'vod') noVideo(); });
+    (s.twVod ? Promise.resolve({ id: s.twVod.id, start: s.twVod.start, dur: s.twVod.dur, url: s.twVod.url }) : api('vod', { dir: s.name })).then((r) => { if (S.cur !== s) return; if (r && r.id) { S.tw = { kind: 'twitch', id: r.id, t0: r.start, dur: r.dur || 0, url: r.url || '', expires: r.expires || '' }; } updSrcSeg(); autoTwChat(s); loadMarkers(s); calcRange(); drawTimeline(); if (!S.P && (!S.vods.length || srcWant === 'twitch') && S.tw && S.tab === 'vod') play(S.tw, at ? (at - S.tw.t0) / 1000 : 0); else if (!S.P && !S.vods.length && S.tab === 'vod') noVideo(); });
     calcRange(); buildChips(); drawTimeline(); renderChat(true); updSrcSeg(); autoTwChat(s); loadMarkers(s);
     if (S.tab === 'clips') renderClips();
     const vAt = at ? S.vods.find((v) => at >= v.t0 && (!v.dur || at <= v.t0 + v.dur * 1000)) : null;
-    if (srcWant !== 'twitch' && S.vods.length) play(vAt || S.vods[0], vAt ? (at - vAt.t0) / 1000 : 0);
+    if (srcWant !== 'twitch' && S.vods.length) { const L = srcWant === 'twdl' && dlVods().length ? dlVods() : localVods(); const v0 = vAt && L.indexOf(vAt) >= 0 ? vAt : L[0]; play(v0, vAt && v0 === vAt ? (at - vAt.t0) / 1000 : 0); }
     else if (!S.vods.length) $('vid').innerHTML = '<div class="msg">Suche das Twitch-VOD …</div>';
   }
   function noVideo() {
@@ -224,17 +295,23 @@
     show(auto ? 'Twitch-Chat wird automatisch geladen …' : 'Chat wird von Twitch geladen …');
     for (let i = 0; i < 20000; i++) { await new Promise((ok) => setTimeout(ok, 1500)); const j = await api('job', { id: r.job }); if (j.error) { done(); show('Twitch-Chat ging nicht: ' + j.error); if (!auto) toast('Chat-Download ging nicht'); $('chatDl').disabled = false; return; } show('Chat wird geladen … ' + Math.round((j.prog || 0) * 100) + ' % · ' + (j.n || 0) + ' Nachrichten'); if (j.done) { done(); toast((j.n || 0) + ' Nachrichten von Twitch geladen'); const di = $('dlInfo'); if (di) di.remove(); if (cur && cur.kind === 'local' && cur.name === j.dir) await reloadTwChat(cur); else await reload(j.dir); return; } }
   }
-  async function reload(dirName) { S.streams = []; await boot(true); const s = S.streams.find((x) => x.name === dirName); if (s) { const a = new Date(s.start); a.setHours(0, 0, 0, 0); const e = new Date(a); e.setDate(e.getDate() + 1); S.range = s.start < Date.now() - 7 * 864e5 ? [a.getTime(), e.getTime()] : null; S.calY = a.getFullYear(); S.calM = a.getMonth(); renderCal(); renderList(); select(s); } }
+  async function reload(dirName) { S.streams = []; await boot(true); const s = S.streams.find((x) => x.name === dirName); if (s) select(s, 0, S.srcWant || ''); }
+  const selfVods = () => S.vods.filter((v) => !DLRE.test(v.name || ''));
+  const dlVods = () => S.vods.filter((v) => DLRE.test(v.name || ''));
+  const localVods = () => (selfVods().length ? selfVods() : S.vods);
+  const vodFor = (list, ms) => list.find((x) => ms >= x.t0 && (!x.dur || ms <= x.t0 + x.dur * 1000)) || list[0];
   function updSrcSeg() {
     const dl = $('chatDl'); dl.classList.toggle('hidden', !(S.cur && S.cur.kind === 'local' && S.tw && S.tw.id && !S.hasTwChat)); dl.disabled = false;
     // Knopf „Chat laden“ mitten im Chat, wenn es nur das Twitch-VOD gibt und noch keinen Chat
     $('chatLoad').classList.toggle('hidden', !(S.cur && S.tw && S.tw.id && !S.hasTwChat && !S.hasOwnChat && !S.twLoading));
     const both = S.hasTwChat && S.hasOwnChat; $('chatHead').textContent = both ? 'Chat' : S.hasTwChat ? 'Chat · von Twitch' : 'Chat';
     $('chatSrc').classList.toggle('hidden', !both); $('chatSrc').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.c === chatMode()));
-    const seg = $('srcSeg'); const [bl, bt] = seg.querySelectorAll('button');
-    bl.disabled = !S.vods.length; bt.disabled = !S.tw;
-    bl.title = S.vods.length ? 'Lokale Aufnahme' : 'Keine lokale Aufnahme in diesem Stream'; bt.title = S.tw ? 'Twitch-VOD' + (S.tw.expires ? ' (läuft ab: ' + S.tw.expires + ')' : '') : 'Kein Twitch-VOD gefunden';
-    const k = S.src ? S.src.kind : ''; bl.classList.toggle('on', k === 'local'); bt.classList.toggle('on', k === 'twitch');
+    const seg = $('srcSeg'); const [bl, bt, bd] = seg.querySelectorAll('button');
+    const hasDl = selfVods().length > 0 && dlVods().length > 0;
+    bl.disabled = !localVods().length; bt.disabled = !S.tw; bd.classList.toggle('hidden', !hasDl);
+    bl.title = localVods().length ? 'Lokale Aufnahme' : 'Keine lokale Aufnahme in diesem Stream'; bt.title = S.tw ? 'Twitch-VOD' + (S.tw.expires ? ' (läuft ab: ' + S.tw.expires + ')' : '') : 'Kein Twitch-VOD gefunden'; bd.title = 'Das von bl0kz heruntergeladene Twitch-VOD';
+    const k = S.src ? S.src.kind : ''; const isDl = k === 'local' && DLRE.test(S.src.name || '') && hasDl;
+    bl.classList.toggle('on', k === 'local' && !isDl); bt.classList.toggle('on', k === 'twitch'); bd.classList.toggle('on', isDl);
     seg.style.display = S.tab === 'vod' ? '' : 'none';
   }
 
@@ -455,7 +532,7 @@
   // ---------------------------------------------------------------- Bedienung
   function setTab(t, keep) { S.tab = t; $('tabs').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); $('stagewrap').classList.toggle('hidden', t !== 'vod'); $('clips').classList.toggle('hidden', t !== 'clips'); updSrcSeg(); if (t === 'clips') renderClips(); else if (!keep && !S.P && S.cur) { if (S.vods.length) play(S.vods[0], 0); else if (S.tw) play(S.tw, 0); } }
   $('tabs').querySelectorAll('button').forEach((b) => { b.onclick = () => setTab(b.dataset.t); });
-  $('srcSeg').querySelectorAll('button').forEach((b) => { b.onclick = () => { if (b.disabled) return; const ms = nowMs(); const was = S.P && !S.P.paused(); if (b.dataset.s === 'twitch' && S.tw) play(S.tw, (ms - S.tw.t0) / 1000, was); else if (b.dataset.s === 'local' && S.vods.length) { const v = S.vods.find((x) => ms >= x.t0 && (!x.dur || ms <= x.t0 + x.dur * 1000)) || S.vods[0]; play(v, (ms - v.t0) / 1000, was); } }; });
+  $('srcSeg').querySelectorAll('button').forEach((b) => { b.onclick = () => { if (b.disabled) return; const ms = nowMs(); const was = S.P && !S.P.paused(); S.srcWant = b.dataset.s; if (b.dataset.s === 'twitch' && S.tw) play(S.tw, (ms - S.tw.t0) / 1000, was); else { const L = b.dataset.s === 'twdl' ? dlVods() : localVods(); if (!L.length) return; const v = vodFor(L, ms); play(v, (ms - v.t0) / 1000, was); } }; });
   $('bPlay').onclick = () => { if (!S.P) return; if (S.P.paused()) { S.P.play(); if (!S.P.el && !S.P.tw) setPlay(('❚❚') === '▶'); } else { S.P.pause(); if (!S.P.el && !S.P.tw) setPlay(('▶') === '▶'); } };
   $('bBack').onclick = () => { if (S.P) S.P.seek(S.P.cur() - 10); S.shown = -1; };
   $('bFwd').onclick = () => { if (S.P) S.P.seek(S.P.cur() + 10); };
@@ -541,16 +618,10 @@
   $('bChat').onclick = () => chatToggle($('chat').classList.contains('off'));
   $('chatClose').onclick = () => chatToggle(false);
   try { if (localStorage.getItem('bl0kz.ccChat') === '0') { $('chat').classList.add('off'); $('bChatT').textContent = 'Chat AUS'; } } catch (e) {}
-  $('bFull').onclick = () => { const el = $('stagewrap'); if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => toast('Vollbild geht hier gerade nicht')); };
+  $('bFull').onclick = () => fullSet(!S.full);
   $('btnFolder').onclick = () => { if (S.cur) api('open', { p: S.cur.dir }); };
   if ($('btnPop')) $('btnPop').onclick = () => { const u = location.origin + '/player?k=' + K + '&pop=1' + (S.cur ? '&dir=' + encodeURIComponent(S.cur.name) + '&t=' + Math.round(nowMs()) + '&src=' + (S.src ? S.src.kind : '') : ''); if (S.P) S.P.pause(); api('popout', { url: u }).then((r) => { if (r && r.error) window.open(u, '_blank'); }); };
-  $('btnChapters').onclick = () => {
-    if (!S.cur) return; const base = S.src && S.src.t0 && S.src.kind !== 'clip' ? S.src.t0 : S.R0; const L = ['00:00:00 Start'];
-    const rel = (t) => hms((t - base) / 1000).padStart(8, '0');
-    S.items.forEach((o) => { if (o.t < base) return; if (o.k === 'ev' && o.tt === 'tw.update' && o.d) L.push(rel(o.t) + ' ' + (o.d.game ? o.d.game : o.d.title || 'Titel geändert')); else if (o.k === 'ev' && o.tt === 'tw.raid') L.push(rel(o.t) + ' Raid von ' + ((o.d || {}).user || '')); else if (o.k === 'ev' && o.tt === 'tw.hype' && (o.d || {}).kind === 'Gestartet') L.push(rel(o.t) + ' Hype Train'); else if (o.k === 'clip') L.push(rel(o.t - (o.len || 30) * 1000) + ' ' + o.title); });
-    const txt = L.join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(L.length + ' Kapitel kopiert (Zeiten ab Videoanfang)')).catch(() => { prompt('Kapitelliste:', txt); });
-  };
-  document.addEventListener('keydown', (e) => { if (e.target.closest('input,select,textarea')) return; if (e.code === 'Space') { e.preventDefault(); $('bPlay').click(); } else if (e.code === 'ArrowLeft') $('bBack').click(); else if (e.code === 'ArrowRight') $('bFwd').click(); else if (e.key === 'f') $('bFull').click(); else if (e.key === 'c') $('bChat').click(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.full && !E.open && !T.open) { fullSet(false); return; } if (e.target.closest('input,select,textarea')) return; if (e.code === 'Space') { e.preventDefault(); $('bPlay').click(); } else if (e.code === 'ArrowLeft') $('bBack').click(); else if (e.code === 'ArrowRight') $('bFwd').click(); else if (e.key === 'f') $('bFull').click(); else if (e.key === 'c') $('bChat').click(); });
   addEventListener('resize', () => { clearTimeout(S.rz); S.rz = setTimeout(drawTimeline, 120); });
 
   // ---------------------------------------------------------------- Schnitt-Fenster (16:9 / 9:16, Ebenen, Untertitel, Vorlagen)
@@ -976,7 +1047,7 @@
     const n = nowMs(); const t = S.P ? S.P.cur() : 0; const d = S.P ? S.P.dur() : 0;
     $('time').textContent = (S.P ? hms(t) + (d ? ' / ' + hms(d) : '') : '–') + ' · ' + clock(n, 1) + ' Uhr';
     if (S.P && !S.P.el && !S.P.tw) setPlay((S.P.paused() ? '▶' : '❚❚') === '▶');
-    $('bVodDl').classList.toggle('hidden', !(S.tw && S.tw.id));
+    $('bVodDl').classList.toggle('hidden', !(S.tw && S.tw.id && S.src && S.src.kind === 'twitch'));
     $('bSync').classList.toggle('hidden', !(S.src && S.src.kind === 'local' && S.cur && S.cur.kind === 'local'));
     clipTick();
     if (S.P && !S.P.paused() && (S.v1 - S.v0) < 0.999) { const x = X(n); if (x > 95 || x < 0) { const span = S.v1 - S.v0; const f = (n - S.R0) / (S.R1 - S.R0); S.v0 = Math.max(0, f - span * 0.1); S.v1 = Math.min(1, S.v0 + span); drawTimeline(); } }

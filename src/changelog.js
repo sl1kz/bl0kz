@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 95,
+  "title": "Build 95",
+  "date": "08.12.2026",
+  "items": [
+   "Content Creator, Player: Steuerleiste neu geordnet – oben die Zeitangabe (klein, mittig), darunter mittig Geschwindigkeit, 10 Sekunden zurück, runder Play-Knopf, 10 Sekunden vor und Lautstärke (alles mit Icons); darunter links „VOD hinzufügen“ und „VOD herunterladen“, in der Mitte die Springen-Knöpfe (Icons) mit dem Dropdown (Clips, Raids, Follows …), rechts „Clip erstellen“, „Chat EIN/AUS“ und Vollbild",
+   "Content Creator, Player: „Eigenes Video“ heißt jetzt „VOD hinzufügen“; der Knopf „Clip zu Clip“ und die Anzeige „(Auto)“ (Qualität) sind entfernt",
+   "Content Creator, Player: Springen zur nächsten Stelle blieb beim ersten Eintrag hängen (z. B. bei Clips) – behoben",
+   "Content Creator, Player: öffnet oben ein Fenster, wird der Player nicht mehr zusammengequetscht, sondern nur dort beschnitten, wo das Fenster liegt"
+  ]
+ },
+ {
   "build": 94,
   "title": "Build 94",
   "date": "08.12.2026",
