@@ -212,6 +212,20 @@
     .grip:hover{color:#fff}
     .lay.drag .grip{cursor:grabbing}
     .lyt{flex:1;min-width:0;color:#fff;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+    .edzs{margin:6px 16px 10px;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
+    #edZin{position:relative;min-width:100%}
+    #edZin .edtl{margin:0 0 10px}
+    #edZin .edlw{margin:-4px 0 4px;max-height:150px}
+    .ebar.snd{background:#1b5e20;border-color:#81c784}
+    .ebar.vo{background:#8a1c1c;border-color:#ff6b6b}
+    .ebar.cap{background:#6a5200;border-color:#e4ff00}
+    .ebar svg{position:absolute;left:0;top:0;width:100%;height:100%;opacity:.6;pointer-events:none}
+    #edMic.rec{background:#d32f2f;border-color:#ff8a80;color:#fff}
+    .capl.sel{outline:1px solid #e4ff00;border-radius:6px}
+    .capt{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--dim);margin:-2px 0 4px 52px}
+    .capt input{width:64px}
+    .sndc{display:grid;grid-template-columns:70px 1fr;gap:5px 8px;align-items:center;font-size:12px}
+    .sndc.sel,.lay.sel{outline:1px solid #e4ff00}
     .edlw{position:relative;margin:-4px 16px 10px;max-height:126px;overflow-y:auto;overflow-x:hidden}
     .elane{position:relative;height:22px;margin-bottom:4px;border-radius:6px;background:#120d29}
     .ebar{position:absolute;top:2px;bottom:2px;border-radius:5px;background:#a3125f;border:1px solid #ff0082;box-sizing:border-box;cursor:grab;overflow:hidden;z-index:1}
@@ -252,8 +266,9 @@
       <div class="meta" id="baseInfo">…</div>
       <div class="disk hidden" id="disk"><i></i></div>
       <div class="cal" id="cal"></div>
-      <div class="lh"><span id="listHead">Letzte 7 Tage</span><button class="btn" id="btnLast7" style="padding:3px 8px;font-size:11px">Letzte 7 Tage</button></div>
+      <div class="lh"><select id="rangeSel" class="btn" aria-label="Zeitraum" style="flex:1;padding:5px 8px"><option value="d1">Heute</option><option value="d7">Letzte 7 Tage</option><option value="d14">Letzte 14 Tage</option><option value="d30">Letzte 30 Tage</option><option value="d60">Letzte 60 Tage</option><option value="d90">Letzte 90 Tage</option><option value="d365">Letztes Jahr</option><option value="all">Alle Streams</option><option value="day" hidden>Einzelner Tag</option></select><span id="listHead" style="display:none"></span></div>
       <div class="list" id="list"></div>
+      <div class="pg" id="pg" style="display:flex;align-items:center;gap:6px;padding:8px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--sub)"><button class="btn" id="pgPrev" aria-label="Vorherige Seite" style="padding:4px 9px">‹</button><span id="pgInfo" style="flex:1;text-align:center">1 / 1</span><button class="btn" id="pgNext" aria-label="Nächste Seite" style="padding:4px 9px">›</button><select id="pgPer" class="btn" aria-label="Streams pro Seite" style="padding:4px 6px"><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="50">50</option></select></div>
     </aside>
     <section class="main">
       <div class="top">
@@ -274,15 +289,19 @@
         <div class="split" id="split" title="Ziehen, um Video und Timeline größer oder kleiner zu machen"></div>
         <div class="bar" id="bar">
           <button class="btn ib" id="bPlay" aria-label="Abspielen">▶</button>
-          <button class="btn ib" id="bBack" title="10 s zurück" aria-label="10 Sekunden zurück">⟲</button>
-          <button class="btn ib" id="bFwd" title="10 s vor" aria-label="10 Sekunden vor">⟳</button>
+          <button class="btn ib" id="bBack" title="10 s zurück" aria-label="10 Sekunden zurück">⟲ 10</button>
+          <button class="btn ib" id="bFwd" title="10 s vor" aria-label="10 Sekunden vor">10 ⟳</button>
           <span class="time" id="time">–</span>
           <select class="btn" id="speed" aria-label="Geschwindigkeit"><option value="1">1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="0.5">0,5×</option></select>
           <span class="sp"></span>
           <span aria-hidden="true">🔊</span><input type="range" id="vol" min="0" max="1" step="0.05" value="1" aria-label="Lautstärke" />
           <select class="btn hidden" id="quality" aria-label="Qualität"></select>
+          <div class="seg" id="skipSeg" title="Von Stelle zu Stelle springen – wähle, wohin"><button id="sPrev" title="Zur vorherigen Stelle" aria-label="Vorherige Stelle">⏮</button><select id="skipMode" class="btn" style="border:0;background:transparent;padding:4px 6px" aria-label="Wohin springen?"><option value="clip">Clips</option><option value="run">Buttons &amp; Commands</option><option value="raid">Raids</option><option value="follow">Follows</option><option value="sub">Subs &amp; Bits</option><option value="mark">Marker</option><option value="reward">Kanalpunkte</option><option value="hype">Hype &amp; Umfragen</option><option value="mod">Moderation</option><option value="all">Alle Ereignisse</option></select><button id="sNext" title="Zur nächsten Stelle" aria-label="Nächste Stelle">⏭</button></div>
           <button class="btn hidden" id="bJump" title="Ohne VOD: von Clip zu Clip springen oder die Timeline durchlaufen lassen">⏭ Clip zu Clip</button>
           <button class="btn" id="bClip" title="Clip an dieser Stelle erstellen">✂ Clip erstellen</button>
+          <button class="btn" id="bImport" title="Eigene Video-Datei zu diesem Stream hinzufügen">📂 Eigenes Video</button>
+          <button class="btn hidden" id="bSync" title="Video und Chat zeitlich abgleichen">🎯 Abgleichen</button>
+          <button class="btn hidden" id="bVodDl" title="Twitch-VOD auf diesen PC herunterladen" aria-label="VOD herunterladen">⬇ VOD laden</button>
           <button class="btn ib" id="bChat" title="Chat ein-/ausklappen" aria-label="Chat ein- oder ausklappen">💬</button>
           <button class="btn ib" id="bFull" title="Vollbild" aria-label="Vollbild">⛶</button>
         </div>
@@ -294,6 +313,26 @@
       </div>
       <div class="clips hidden" id="clips"></div>
     </section>
+  </div>
+  <div class="pop hidden" id="vodPop" role="dialog" aria-label="VOD herunterladen">
+    <b style="font-size:14px">Twitch-VOD herunterladen</b>
+    <small id="vdInfo" style="color:#a49fcf;line-height:1.4">Speichert das komplette VOD im Stream-Ordner (Unterordner „VOD“). Lange VODs brauchen Zeit und Platz.</small>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a49fcf">Qualität<select id="vdQ" class="btn"><option value="orig">Original (nur kopieren – schnell, volle Größe)</option><option value="high">Hoch (neu gerechnet, ca. 50 % kleiner)</option><option value="mid">Mittel (720p, deutlich kleiner)</option><option value="low">Klein (480p, sehr klein)</option></select></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a49fcf">Video-Bitrate in kbit/s (optional, nur bei neu gerechnet)<input id="vdKb" class="btn" inputmode="numeric" placeholder="leer = automatisch"></label>
+    <small id="vdState" style="color:#e4ff00;line-height:1.4"></small>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="vdCancel">Schließen</button><button class="btn pri" id="vdGo">Herunterladen</button></div>
+  </div>
+  <div class="pop hidden" id="syncPop" role="dialog" aria-label="Video abgleichen">
+    <b style="font-size:14px">Video und Chat abgleichen</b>
+    <small id="syInfo" style="color:#a49fcf;line-height:1.4"></small>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="syStart">Video beginnt mit dem Stream</button><button class="btn" id="syEnd">Video endet mit dem Stream</button></div>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a49fcf">Oder: Ein Ereignis aus dem Stream im Video wiederfinden<select id="syEv" class="btn"></select></label>
+    <small style="color:#8d87c0;line-height:1.4">Spiele dein Video bis zu der Stelle, an der dieses Ereignis passiert (z. B. der Follow-Alarm), halte an und klick unten.</small>
+    <button class="btn" id="syHere">Das Ereignis ist genau jetzt im Video</button>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a49fcf">Oder: Uhrzeit, zu der das Video beginnt (hh:mm:ss)<input id="syClock" class="btn" placeholder="z. B. 20:15:30"></label>
+    <button class="btn" id="syClockGo">Uhrzeit übernehmen</button>
+    <small id="syState" style="color:#e4ff00;line-height:1.4"></small>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="syClose">Schließen</button></div>
   </div>
   <div class="pop hidden" id="clipPop" role="dialog" aria-label="Clip erstellen">
     <b style="font-size:14px">Clip erstellen</b>
@@ -311,9 +350,10 @@
           <div class="vwrap hidden" id="vWrap"><canvas id="evc" width="540" height="960"></canvas><div class="spl" id="spl" title="Ziehen: Aufteilung oben/unten ändern"></div></div>
         </div>
         <aside class="edside">
-          <div class="seg" id="edTabs" style="margin:10px"><button data-t="lay" class="on">Ebenen</button><button data-t="cap">Untertitel</button><button data-t="tpl">Vorlagen</button></div>
+          <div class="seg" id="edTabs" style="margin:10px"><button data-t="lay" class="on">Ebenen</button><button data-t="cap">Untertitel</button><button data-t="snd">Audio</button><button data-t="tpl">Vorlagen</button></div>
           <div class="edpan" id="pLay"></div>
           <div class="edpan hidden" id="pCap"></div>
+          <div class="edpan hidden" id="pSnd"></div>
           <div class="edpan hidden" id="pTpl"></div>
         </aside>
       </div>
@@ -326,9 +366,13 @@
         <button class="btn" id="edDel" title="Gewähltes Stück entfernen oder wieder behalten (Entf)">🗑 Stück entfernen</button>
         <button class="btn" id="edOut" title="Ende an die aktuelle Stelle (Taste O)">Ende hier ⇥</button>
         <button class="btn" id="edReset" title="Alle Schnitte zurücksetzen">↺</button>
+        <span class="sp"></span>
+        <button class="btn" id="edSndAdd" title="Sound-Datei aus deinem PC einfügen (an der aktuellen Stelle)">🔊＋</button><input type="file" id="sndFile" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" class="hidden">
+        <button class="btn" id="edMic" title="Sprachaufnahme (Voice-over): startet das Video und nimmt dein Mikrofon auf. Nochmal klicken = Stopp">🎤</button>
+        <button class="btn ib" id="edZm" title="Zeitleiste verkleinern" aria-label="Zeitleiste verkleinern">−</button><span class="time" id="edZl">1×</span><button class="btn ib" id="edZp" title="Zeitleiste vergrößern" aria-label="Zeitleiste vergrößern">＋</button>
       </div>
-      <div class="edtl" id="edTl"><div class="edtrack" id="edTrack"></div><div class="edcap" id="edCapT"></div><div class="edhd" id="edHd"></div><div class="edh l" id="edHL" title="Anfang ziehen"></div><div class="edh r" id="edHR" title="Ende ziehen"></div></div>
-      <div class="edlw hidden" id="edLW"><div id="edLanes"></div><div class="edhd" id="edHd2"></div></div>
+      <div class="edzs" id="edZs"><div id="edZin"><div class="edtl" id="edTl"><div class="edtrack" id="edTrack"></div><div class="edcap" id="edCapT"></div><div class="edhd" id="edHd"></div><div class="edh l" id="edHL" title="Anfang ziehen"></div><div class="edh r" id="edHR" title="Ende ziehen"></div></div>
+      <div class="edlw hidden" id="edLW"><div id="edLanes"></div><div class="edhd" id="edHd2"></div></div></div></div>
       <div class="edfoot"><span id="edInfo"></span><span class="sp"></span><span style="font-size:12px">Exportieren als</span><div class="seg" id="edFmt"><button data-f="h" class="on" title="Querformat">▭ 16:9</button><button data-f="v" title="Hochformat">▯ 9:16</button><button data-f="hv" title="Beide Formate nacheinander – jedes mit seinen eigenen Ebenen">Beide</button></div><button class="btn" id="edCancel">Abbrechen</button><button class="btn pri" id="edExport">⬇ Als MP4 exportieren</button></div>
     </div>
   </div>

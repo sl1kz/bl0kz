@@ -163,13 +163,13 @@ Grundprinzip: alles wird mit der echten Uhrzeit gespeichert → Chat, Ereignisse
 - Aufzeichnung automatisch erweiterbar: alles, was neu in bl0kz dazukommt (z. B. Sound-Buttons/Soundboards), soll ohne Extra-Arbeit in chat.jsonl und in der Timeline landen (eine zentrale Melde-Funktion für neue Funktionen).
 
 **C. Schnitt-Fenster – erledigt in Build 68.** Offen daraus:
-- Vorschaubilder-Leiste in der Schnitt-Timeline, Zoom in der Schnitt-Timeline.
+- Vorschaubilder-Leiste in der Schnitt-Timeline.
 - Bearbeitung speichern und später weiter bearbeiten (Projektdatei).
 - Twitch-VODs selbst werden nicht geschnitten (Entscheidung Kevin) – nur Twitch-Clips (werden geladen).
 
 **D. Vertikal, Extras, Untertitel, Vorlagen – erledigt in Build 69.** Offen daraus:
 - Auf echtem PC testen: whisper-Download (v1.8.0 CPU) und Modell von Hugging Face, Export mit vielen Untertitel-Ebenen (Länge der Befehlszeile), NVENC.
-- Ideen: Untertitel-Erkennung über die Grafikkarte (CUDA-Version von whisper), Animationen für Texte, mehr als zwei Ausschnitte, Vorschaubilder-Leiste.
+- Ideen: Untertitel-Erkennung über die Grafikkarte (CUDA-Version von whisper), mehr als zwei Ausschnitte, Vorschaubilder-Leiste.
 
 **Später (evtl. Beta): getrennte Quellen mit „Source Record“**
 - Erst normale Aufnahme bauen und optimieren. Später optional: Plugin „Source Record“ (Exeldro) nimmt z. B. Kamera und Gameplay als eigene Dateien auf, mit eigenem Replay-Puffer pro Quelle; steuerbar über obs-websocket (vendor `source-record`: record_start/stop, replay_buffer_start/stop/save).
@@ -205,30 +205,9 @@ Grundprinzip: alles wird mit der echten Uhrzeit gespeichert → Chat, Ereignisse
 
 
 ## Änderungsliste von Kevin (08.12.2026) – noch offen
-Globale Variablen
-- Auswahl zwischen „Globale Variablen“ und „Eigene Variablen“; bei Eigene alle Buttons mit Button-ID, aufklappbar mit den dauerhaften Variablen und Werten.
-
-Allgemein
-- Oben bei „OBS 0/1 verbunden“ ein Popup zum Aktualisieren bzw. neu Verbinden.
-- Der Video-Player im Content Creator wird unsichtbar, sobald ein Popup aus der oberen Leiste aufgeht – beheben.
-- Decks, Commands, Soundboards: dritte Ansicht (nach dem Aufklappen nochmal klicken → schmale Zeilen, kleine Icons, ohne Beschreibung, enger zusammen; dann nochmal klicken → zu). Abstände im aufgeklappten Zustand etwas kleiner.
-- Emoji-Auswahl (z. B. bei Decks): ALLE Emojis.
-- Twitch-Kanal live → am Profilbild „LIVE“ wie auf Twitch.
-
-Buttons
-
-Commands
-- Eigene ID und Gruppen-ID für Commands (damit sie in Warteschlangen gehen).
-- „Aktive Trigger“ zeigt Commands zwischen den Buttons.
-- Commands bekommen dieselben Trigger wie Buttons (ohne Trigger = Chat wie bisher).
-- Eingabefelder wachsen mit jedem Zeilenumbruch (auch bei Kategorie-Blöcken von Buttons und Commands).
-
-Content Creator
-- „Clip zu Clip“: ±10 Sekunden; verschiedene Modi (Clips, Button-Trigger, Raids, Follows, Subs, Marker …), immer sichtbar.
-- Twitch-VOD herunterladen (Knopf neben „Clip erstellen“, lokal im bl0kz-Ordner, mit Kompression/Bitrate).
-- Eigene VOD-Videodatei importieren, Chat synchronisieren (Hilfe, falls vorne/hinten geschnitten – Idee nötig).
-- Streamliste: Filter als Dropdown (Heute, 7/14/30/60/90 Tage, Letztes Jahr, Alle) mit Seiten und Anzahl pro Seite (max. 50).
-- Schnitt: Texte/Bilder drehbar; Sounds einfügen (lokal, später Soundboard) mit Waveform in der Timeline, Lautstärke, Fade in/out; Untertitel: Plus für neuen Satz darunter, Zeit anpassbar, Länge in der Timeline ziehbar; Zoom in der Timeline; beim Neu-Erzeugen fragen, ob eigene Sätze bleiben; Klick auf Untertitel in der Timeline öffnet die Zeile; Fade/Animationen für Texte und Bilder; Mikrofon-Knopf für Voice-Overs (rot bei Aufnahme, Waveform in der Timeline, Lautstärke, Fade, Audio-Ducking).
-
 Sound / Audio
 - bl0kz-Ton und Sound-Link-Blöcke als eigene Apps in Wave Link, Windows-Mixer und OBS (aktuell kommt alles als „bl0kz“ bzw. in „System“; Defender blockiert veränderte Programm-Kopien). Stabilere Lösung überlegen.
+
+Zum Prüfen auf dem echten PC (Build 93)
+- Schnitt: Sounds, Mikrofon (Windows fragt evtl. nach der Erlaubnis), Fade/Gleiten und Drehung im Export; VOD-Download (braucht ffmpeg und Twitch); Remote-Drehregler am Handy.
+- Cooldown-Variablen zeigen die eingestellte Zeit, nicht die Restzeit.

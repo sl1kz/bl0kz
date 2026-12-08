@@ -892,7 +892,7 @@ pub fn link_vol(slot: usize, vol: f32) {
 /// Anfrage an das bl0kz eines anderen PCs (nur Remote-Decks): Ansicht holen oder Button drücken
 #[tauri::command(async)]
 pub fn link_fetch(peer: String, path: String, body: String) -> Result<String, String> {
-    if path != "/api/rdeck" && path != "/api/rpress" {
+    if path != "/api/rdeck" && path != "/api/rpress" && path != "/api/rknob" {
         return Err("Nicht erlaubt".into());
     }
     let (ip, http, key) = with(|i| {

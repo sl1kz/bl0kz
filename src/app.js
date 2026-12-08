@@ -117,9 +117,22 @@
     let last = ''; let busy = 0;
     setInterval(() => {
       const host = document.getElementById('ccHost'); const url = ((comp.state.view === 'cc' || comp._ccPreload) && comp.state.ccUrl) || '';
-      const ov = Array.from(document.querySelectorAll('[role="dialog"],[role="menu"],[role="listbox"],[role="alertdialog"]')).some((e) => e.getClientRects().length && !(host && host.contains(e)));
-      const show = !!(host && url && !ov && host.getClientRects().length);
-      const r = show ? host.getBoundingClientRect() : { x: 0, y: 0, width: 0, height: 0 };
+      let r = host && host.getClientRects().length ? host.getBoundingClientRect() : { x: 0, y: 0, width: 0, height: 0, left: 0, top: 0, right: 0, bottom: 0 };
+      let cut = { x: r.x, y: r.y, w: r.width, h: r.height }; let hide = !(host && url && host.getClientRects().length);
+      if (!hide) {
+        // Popups (Menüs, Fenster) liegen unter der Player-Ansicht: der Player weicht ihnen aus, statt zu verschwinden
+        const pops = Array.from(document.querySelectorAll('[role="dialog"],[role="menu"],[role="listbox"],[role="alertdialog"],.twpop,.obspop')).filter((e) => e.getClientRects().length && !(host && host.contains(e)) && (!/twpop|obspop/.test(e.className) || parseFloat(getComputedStyle(e).opacity) > 0.3));
+        for (const e of pops) {
+          const q = e.getBoundingClientRect(); const L = cut.x, T0 = cut.y, R = cut.x + cut.w, B = cut.y + cut.h;
+          if (q.right <= L || q.left >= R || q.bottom <= T0 || q.top >= B) continue;
+          const area = cut.w * cut.h; const ov = (Math.min(R, q.right) - Math.max(L, q.left)) * (Math.min(B, q.bottom) - Math.max(T0, q.top));
+          if (ov > area * 0.6) { hide = true; break; }
+          const opts = [{ x: L, y: Math.max(T0, q.bottom), w: cut.w, h: B - Math.max(T0, q.bottom) }, { x: L, y: T0, w: cut.w, h: Math.min(B, q.top) - T0 }, { x: Math.max(L, q.right), y: T0, w: R - Math.max(L, q.right), h: cut.h }, { x: L, y: T0, w: Math.min(R, q.left) - L, h: cut.h }];
+          const best = opts.filter((o) => o.w > 0 && o.h > 0).sort((m, n) => n.w * n.h - m.w * m.h)[0]; if (!best) { hide = true; break; } cut = best;
+        }
+        if (cut.w < 160 || cut.h < 90) hide = true;
+      }
+      const show = !hide; r = show ? { x: cut.x, y: cut.y, width: cut.w, height: cut.h } : { x: 0, y: 0, width: 0, height: 0 };
       const k = show ? [url, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join('|') : 'aus|' + url;
       if (k === last || busy || comp.state.ccViewFail) return; last = k; busy = Date.now();
       const fail = (why) => { busy = 0; if (comp.state.ccViewFail) return; console.error('[bl0kz] Player-Ansicht', why); comp.log && comp.log('Content', 'Player-Ansicht geht nicht (' + why + ') – Player läuft eingebettet, Twitch-VODs gehen dann evtl. nicht'); comp.setState({ ccViewFail: true }); invoke('cc_view', { url: '', x: 0, y: 0, w: 0, h: 0, show: false }).catch(() => {}); };
@@ -253,11 +266,12 @@
         // Remote-Deck von einem anderen bl0kz: nur geteilte Decks anzeigen und drücken – sonst nichts
         if (p.remote) {
           const b0 = JSON.parse(p.body || '{}'); const sd = (comp.state.decks || []).find((x) => String(x.id) === String(b0.d) && x.share);
-          if (p.path !== '/api/rdeck' && p.path !== '/api/rpress') { reply({ error: 'Nicht erlaubt' }); return; }
+          if (p.path !== '/api/rdeck' && p.path !== '/api/rpress' && p.path !== '/api/rknob') { reply({ error: 'Nicht erlaubt' }); return; }
           if (!sd) { reply({ error: 'Dieses Deck wird nicht mehr geteilt' }); return; }
           if (p.path === '/api/rdeck') { reply({ deck: comp.rdBuild(sd) }); return; }
           const bt = (sd.slots || []).find((x) => x && x.id === b0.b);
-          if (bt && bt.active !== false) { try { comp.run(bt.id, 'Remote'); } catch (e) { console.error(e); } }
+          if (p.path === '/api/rknob') { if (bt && bt.kind === 'knob' && bt.active !== false) { try { const v = Number(b0.v); if (isFinite(v)) { const o = comp.knobVal(bt); const nv = comp.knobSet(bt, v, true); comp.knobEnd(bt, nv - o, 'turn'); } } catch (e) { console.error(e); } } reply({ ok: true }); return; }
+          if (bt && bt.active !== false) { try { if (bt.kind === 'knob') comp.knobClick(bt); else comp.run(bt.id, 'Remote'); } catch (e) { console.error(e); } }
           reply({ ok: true }); return;
         }
         if (String(p.path || '').indexOf('/api/cc/') === 0) { Promise.resolve(comp.ccApi ? comp.ccApi(p.path.slice(8), q, p.body) : { error: 'nicht bereit' }).then((o) => reply(o || {})).catch((e) => reply({ error: String(e && e.message || e) })); return; }
@@ -340,6 +354,7 @@
     comp.lkBlock = (slot, b) => invoke('link_block', { slot: slot, block: b }).then((r) => { if (r && r.note) comp.notify && comp.notify(r.note); comp.lkDevices(); return r; }).catch((e) => { comp.notify && comp.notify(String(e && e.message || e)); throw e; });
     comp.rdData = {}; let rdBusy = false;
     comp.rdFetch = (r) => { if (rdBusy) return; rdBusy = true; invoke('link_fetch', { peer: r.pid, path: '/api/rdeck', body: JSON.stringify({ d: r.did }) }).then((txt) => { const j = JSON.parse(txt); const nv = j.error ? { err: j.error } : { deck: j.deck }; const a = JSON.stringify(nv), b = JSON.stringify(comp.rdData[r.id] || null); comp.rdData[r.id] = nv; if (a !== b) comp.forceUpdate(); }).catch((e) => { const nv = { err: String(e && e.message || e) }; const same = JSON.stringify(comp.rdData[r.id]) === JSON.stringify(nv); comp.rdData[r.id] = nv; if (!same) comp.forceUpdate(); }).then(() => { rdBusy = false; }); };
+    comp.rdKnob = (r, bid, v) => invoke('link_fetch', { peer: r.pid, path: '/api/rknob', body: JSON.stringify({ d: r.did, b: bid, v: v }) }).catch(() => {});
     comp.rdPress = (r, bid) => invoke('link_fetch', { peer: r.pid, path: '/api/rpress', body: JSON.stringify({ d: r.did, b: bid }) }).catch((e) => comp.notify && comp.notify(String(e && e.message || e)));
     setInterval(() => { const st = comp.state; if (!st || st.view !== 'remote' || !(st.tg || {}).lnk) return; const r = (st.remoteDecks || []).find((x) => x.id === st.rdSel); if (r) comp.rdFetch(r); }, 1200);
     comp.invokeLk = (cmd, args) => invoke(cmd, args).catch(() => {});
