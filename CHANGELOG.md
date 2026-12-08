@@ -3,7 +3,7 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
-## Build 87 – 08.12.2026
+## Build 88 – 08.12.2026
 - Einstellungen: neuer Bereich „Netzwerk“ – bl0kz mit anderen bl0kz im Heimnetz verbinden (Name des PCs, Verbindungs-Code zum Kopieren, Code vom anderen PC eintragen, Neuen Code erzeugen, gefundene PCs, IP von Hand). Der Code gilt für alles; es gibt keine Rollen wie Erst- oder Zweit-PC, beide dürfen dieselben Konten haben
 - Decks: neuer Schalter „Mit anderen bl0kz teilen“ in den Deck-Einstellungen
 - Decks: neu „Remote Deck …“ im Plus-Menü – ein geteiltes Deck von einem anderen PC auswählen; es erscheint in der Deck-Liste unter „Remote“ mit 🔗 vor dem Namen, zeigt nur das Deck-Raster (nicht bearbeitbar), wird grau wenn der andere PC nicht erreichbar ist, und alles, was du drückst, läuft auf dem PC, dem das Deck gehört
