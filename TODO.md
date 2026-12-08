@@ -211,3 +211,11 @@ Sound / Audio
 Zum Prüfen auf dem echten PC (Build 93)
 - Schnitt: Sounds, Mikrofon (Windows fragt evtl. nach der Erlaubnis), Fade/Gleiten und Drehung im Export; VOD-Download (braucht ffmpeg und Twitch); Remote-Drehregler am Handy.
 - Cooldown-Variablen zeigen die eingestellte Zeit, nicht die Restzeit.
+
+## Statistiken richtig tracken (Kevin, 09.12.2026 – nur notiert, noch nicht freigegeben)
+Besprochen am 08./09.12.2026 am Beispiel Subs. Stand heute: Twitch-Ereignisse (Subs, Follows, Raids, Bits, Kanalpunkte) landen mit Uhrzeit in der Statistik des aktiven Profils und – nur während einer Stream-Aufzeichnung – zusätzlich im Stream-Ordner (`chat.jsonl`). Offene Fragen und Lücken:
+- Gibt es einen Sub mehrfach? Bei Community-Geschenken meldet Twitch das Geschenk und jeden einzelnen Sub: Statistik zählt vermutlich doppelt (noch prüfen).
+- Ereignisse außerhalb eines Streams landen nur in der Statistik, in keinem Stream-Ordner; ist bl0kz aus oder offline, wird nichts erfasst (Twitch liefert nichts nach). Idee: beim Start Subscriber-Liste, Follower usw. mit dem letzten Stand abgleichen und Lücken kenntlich machen.
+- Berechtigung prüfen: Sub-Meldungen kommen nur an, wenn Twitch die Sub-Berechtigung erteilt hat; fehlt sie, sollte bl0kz das sichtbar melden.
+- Alles sauber nach Streams sortieren (Statistik und Stream-Ordner zusammenführen), damit die Seite „Streams“ und der Player dieselben Zahlen zeigen.
+- Gehört zusammen mit „Seite Streams mit eigenen Statistiken“ (oben).
