@@ -99,7 +99,8 @@ mod imp {
 #[cfg(windows)]
 mod imp {
     use super::Fail;
-    use windows::core::{Interface, HSTRING, PROPVARIANT, PWSTR};
+    use windows::core::{Interface, HSTRING, PWSTR};
+    use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
     use windows::Win32::Devices::FunctionDiscovery::{PKEY_DeviceInterface_FriendlyName, PKEY_Device_DeviceDesc, PKEY_Device_FriendlyName};
     use windows::Win32::Foundation::E_ACCESSDENIED;
     use windows::Win32::Media::Audio::{eCapture, eConsole, eRender, IAudioSessionControl2, IAudioSessionManager2, IMMDevice, IMMDeviceEnumerator, MMDeviceEnumerator, DEVICE_STATE_ACTIVE};

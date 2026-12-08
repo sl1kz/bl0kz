@@ -1,8 +1,8 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
-  "build": 85,
-  "title": "Build 85",
+  "build": 87,
+  "title": "Build 87",
   "date": "08.12.2026",
   "items": [
    "Einstellungen: neuer Bereich „Netzwerk“ – bl0kz mit anderen bl0kz im Heimnetz verbinden (Name des PCs, Verbindungs-Code zum Kopieren, Code vom anderen PC eintragen, Neuen Code erzeugen, gefundene PCs, IP von Hand). Der Code gilt für alles; es gibt keine Rollen wie Erst- oder Zweit-PC, beide dürfen dieselben Konten haben",
