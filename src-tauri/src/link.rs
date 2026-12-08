@@ -59,6 +59,12 @@ pub struct Block {
     /// Name, den das Kabel-Mikrofon gerade in Windows hat
     #[serde(default)]
     pub mic_name: String,
+    /// Block eingeschaltet (nur dann läuft sein Programm)
+    #[serde(default = "d_true")]
+    pub active: bool,
+}
+fn d_true() -> bool {
+    true
 }
 fn d_vol() -> f32 {
     100.0
@@ -73,6 +79,9 @@ pub struct Config {
     pub blocks: Vec<Option<Block>>,
     #[serde(default)]
     pub manual: Vec<String>,
+    /// Entfernte PCs (werden nicht mehr angezeigt)
+    #[serde(default)]
+    pub ignored: Vec<String>,
 }
 
 struct Peer {
@@ -190,6 +199,7 @@ fn load_cfg(path: &PathBuf) -> Config {
         code: gen_code(),
         blocks: vec![None; SLOTS],
         manual: vec![],
+        ignored: vec![],
     }
 }
 fn save(i: &Inner) {
@@ -259,15 +269,17 @@ fn worker_exe(name: &str) -> Result<PathBuf, String> {
     let safe = if safe.is_empty() { "Block".to_string() } else { safe };
     let ext = me.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
     let target = dir.join(format!("bl0kz - {}{}", safe, ext));
-    let need = match (std::fs::metadata(&me), std::fs::metadata(&target)) {
-        (Ok(a), Ok(b)) => a.len() != b.len() || a.modified().ok() != b.modified().ok(),
-        _ => true,
+    // Eigene Kopie (kein Hardlink) mit eigenem Namen in den Versionsangaben – Merkzettel daneben, damit nur bei Änderung neu gebaut wird
+    let mark = dir.join(format!("bl0kz - {}.ver", safe));
+    let stamp = match std::fs::metadata(&me) {
+        Ok(a) => format!("{}|{:?}|{}|2", a.len(), a.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()), safe),
+        _ => String::new(),
     };
-    if need {
+    if !target.exists() || std::fs::read_to_string(&mark).unwrap_or_default() != stamp {
         let _ = std::fs::remove_file(&target);
-        if std::fs::hard_link(&me, &target).is_err() {
-            std::fs::copy(&me, &target).map_err(|e| format!("Programm für den Block ließ sich nicht anlegen: {e}"))?;
-        }
+        std::fs::copy(&me, &target).map_err(|e| format!("Programm für den Block ließ sich nicht anlegen: {e}"))?;
+        let _ = crate::brand::brand_exe(&target, &safe);
+        let _ = std::fs::write(&mark, &stamp);
     }
     Ok(target)
 }
@@ -296,6 +308,10 @@ fn start_worker(slot: usize) {
         emit("link-status", json!({"slot": slot, "reset": true}));
         return;
     };
+    if !b.active {
+        set_status(slot, json!({"msg": "Block ist aus", "ok": false}));
+        return;
+    }
     if !run || port == 0 {
         set_status(slot, json!({"msg": "Sound Link ist aus", "ok": false}));
         return;
@@ -395,7 +411,7 @@ fn handle_remote(buf: &[u8], from: SocketAddr) {
             let id = j["id"].as_str().unwrap_or("").to_string();
             let changed = with(|i| {
                 let myh = format!("{:016x}", code_hash(&i.cfg.code));
-                if id.is_empty() || id == i.cfg.id || j["h"].as_str() != Some(myh.as_str()) {
+                if id.is_empty() || id == i.cfg.id || i.cfg.ignored.contains(&id) || j["h"].as_str() != Some(myh.as_str()) {
                     return false;
                 }
                 let name = j["name"].as_str().unwrap_or("?").chars().take(40).collect::<String>();
@@ -647,7 +663,7 @@ pub fn init(app: &tauri::AppHandle) {
 fn state_json(i: &Inner) -> Value {
     json!({
         "on": i.on, "sound": i.sound, "id": i.cfg.id, "name": i.cfg.name, "code": i.cfg.code, "deckKey": deck_key(&i.cfg.code),
-        "blocks": i.cfg.blocks, "manual": i.cfg.manual, "peers": peers_json(i), "status": i.status, "err": i.err
+        "blocks": i.cfg.blocks, "manual": i.cfg.manual, "ignored": i.cfg.ignored.len(), "peers": peers_json(i), "status": i.status, "err": i.err
     })
 }
 fn emit_state() {
@@ -727,6 +743,24 @@ pub fn link_code(code: Option<String>) -> Value {
     emit_peers();
     emit_state();
     link_state()
+}
+
+/// Einen PC aus der Liste entfernen (bis „wieder zulassen“)
+#[tauri::command]
+pub fn link_forget(id: String, undo: bool) {
+    with(|i| {
+        if undo {
+            i.cfg.ignored.clear();
+        } else {
+            if !i.cfg.ignored.contains(&id) {
+                i.cfg.ignored.push(id.clone());
+            }
+            i.peers.remove(&id);
+        }
+        save(i);
+    });
+    emit_peers();
+    emit_state();
 }
 
 #[tauri::command]
@@ -855,4 +889,25 @@ pub fn link_vol(slot: usize, vol: f32) {
         save(i);
     });
     send_vol(slot);
+}
+
+/// Anfrage an das bl0kz eines anderen PCs (nur Remote-Decks): Ansicht holen oder Button drücken
+#[tauri::command(async)]
+pub fn link_fetch(peer: String, path: String, body: String) -> Result<String, String> {
+    if path != "/api/rdeck" && path != "/api/rpress" {
+        return Err("Nicht erlaubt".into());
+    }
+    let (ip, http, key) = with(|i| {
+        let p = i.peers.get(&peer)?;
+        Some((p.addr.ip().to_string(), p.http, deck_key(&i.cfg.code)))
+    })
+    .flatten()
+    .ok_or("PC nicht gefunden")?;
+    if http == 0 {
+        return Err("Der Deck-Server auf dem anderen PC läuft nicht".into());
+    }
+    let url = format!("http://{ip}:{http}{path}?k={key}");
+    let client = reqwest::blocking::Client::builder().timeout(Duration::from_millis(2500)).build().map_err(|e| e.to_string())?;
+    let r = client.post(&url).body(body).send().map_err(|e| format!("Keine Antwort: {e}"))?;
+    r.text().map_err(|e| e.to_string())
 }

@@ -252,18 +252,19 @@
       try {
         // Remote-Deck von einem anderen bl0kz: nur geteilte Decks anzeigen und drücken – sonst nichts
         if (p.remote) {
-          if (p.path !== '/api/state' && p.path !== '/api/act') { reply({ error: 'Nicht erlaubt' }); return; }
-          const want = String(q.get('d') || ''); const sd = (comp.state.decks || []).find((x) => x.id === want && x.share);
+          const b0 = JSON.parse(p.body || '{}'); const sd = (comp.state.decks || []).find((x) => String(x.id) === String(b0.d) && x.share);
+          if (p.path !== '/api/rdeck' && p.path !== '/api/rpress') { reply({ error: 'Nicht erlaubt' }); return; }
           if (!sd) { reply({ error: 'Dieses Deck wird nicht mehr geteilt' }); return; }
-          const rc = clients['r|' + (q.get('c') || 'x')] || (clients['r|' + (q.get('c') || 'x')] = { deckId: sd.id }); rc.deckId = sd.id; rc.at = Date.now();
-          if (p.path === '/api/act') { const b0 = JSON.parse(p.body || '{}'); if (/^pop(Prev|Next|Close|Copy)$/.test(String(b0.path || ''))) { reply({ ok: true }); return; } }
-          q.set('c', 'r|' + (q.get('c') || 'x'));
+          if (p.path === '/api/rdeck') { reply({ deck: comp.rdBuild(sd) }); return; }
+          const bt = (sd.slots || []).find((x) => x && x.id === b0.b);
+          if (bt && bt.active !== false) { try { comp.run(bt.id, 'Remote'); } catch (e) { console.error(e); } }
+          reply({ ok: true }); return;
         }
         if (String(p.path || '').indexOf('/api/cc/') === 0) { Promise.resolve(comp.ccApi ? comp.ccApi(p.path.slice(8), q, p.body) : { error: 'nicht bereit' }).then((o) => reply(o || {})).catch((e) => reply({ error: String(e && e.message || e) })); return; }
         if (p.path === '/api/dock' || p.path === '/api/dockact') { dockReq(p, q, reply); return; }
         if (p.path === '/api/audio') { reply({ items: comp.ovPoll ? comp.ovPoll(q.get('c') || 'x') : [] }); return; }
         if (p.path === '/api/audiodone') { const b = JSON.parse(p.body || '{}'); if (comp.ovDone) comp.ovDone(String(b.id || ''), b.ev); reply({ ok: true }); return; }
-        const c = p.remote ? clients[q.get('c')] : client(q.get('c') || 'x', q.get('d'));
+        const c = client(q.get('c') || 'x', q.get('d'));
         const W = Number(q.get('w')) || 400, H = Number(q.get('h')) || 600;
         if (p.path === '/api/state') {
           const ck = netRev + '|' + c.deckId + '|' + W + 'x' + H;
@@ -314,13 +315,22 @@
     comp.lkDev = { inputs: [], outputs: [], cables: 0 };
     let ready = false; let lastPow = ''; let lastKey = null;
     const set = (v) => { if (v && typeof v === 'object') { comp.lk = Object.assign({}, comp.lk, v); comp.forceUpdate(); } };
-    T.event.listen('link-state', (ev) => set(ev.payload));
-    T.event.listen('link-peers', (ev) => { comp.lk = Object.assign({}, comp.lk, { peers: ev.payload || [] }); comp.forceUpdate(); });
+    let lastSt = '', lastPe = '';
+    T.event.listen('link-state', (ev) => { const j = JSON.stringify(ev.payload || {}); if (j === lastSt) return; lastSt = j; set(ev.payload); });
+    T.event.listen('link-peers', (ev) => { const j = JSON.stringify(ev.payload || []); if (j === lastPe) return; lastPe = j; comp.lk = Object.assign({}, comp.lk, { peers: ev.payload || [] }); comp.forceUpdate(); });
     T.event.listen('link-status', (ev) => {
-      const p = ev.payload || {}; const st = (comp.lk.status || []).slice(); const i = p.slot;
-      if (typeof i !== 'number') return;
-      const cur = Object.assign({}, st[i] || {}); if (p.reset) { st[i] = {}; } else { Object.keys(p).forEach((k) => { if (k !== 'slot') cur[k] = p[k]; }); st[i] = cur; }
-      comp.lk = Object.assign({}, comp.lk, { status: st }); comp.lkTick = (comp.lkTick || 0) + 1; comp.forceUpdate();
+      const p = ev.payload || {}; const i = p.slot; if (typeof i !== 'number') return;
+      const st = (comp.lk.status || []).slice(); const cur = Object.assign({}, st[i] || {});
+      if (p.reset) { st[i] = {}; comp.lk = Object.assign({}, comp.lk, { status: st }); comp.forceUpdate(); return; }
+      // Pegel und kbps kommen mehrmals pro Sekunde: nur die Anzeige direkt ändern, die Oberfläche nicht neu zeichnen
+      const fast = Object.keys(p).every((k) => k === 'slot' || k === 'lvl' || k === 'kbps');
+      Object.keys(p).forEach((k) => { if (k !== 'slot') cur[k] = p[k]; }); st[i] = cur; comp.lk.status = st;
+      if (fast) {
+        const bar = document.querySelector('[data-lvl="' + i + '"]'); if (bar) bar.style.width = Math.round(Math.min(1, Math.sqrt(cur.lvl || 0)) * 100) + '%';
+        if (p.kbps != null) { const kb = document.querySelector('[data-kbps="' + i + '"]'); if (kb) kb.textContent = cur.kbps ? ' · ' + cur.kbps + ' kbps' : ''; }
+        return;
+      }
+      comp.forceUpdate();
     });
     invoke('link_state').then((v) => { set(v); ready = true; comp.lkDevices(); }).catch(() => { ready = true; });
     comp.lkDevices = () => invoke('link_devices').then((d) => { comp.lkDev = d || comp.lkDev; comp.forceUpdate(); return d; }).catch(() => {});
@@ -328,6 +338,11 @@
     comp.lkCode = (c) => invoke('link_code', { code: c == null ? null : String(c) }).then((r) => { lastKey = null; return r; });
     comp.lkManual = (list) => invoke('link_manual', { list: list });
     comp.lkBlock = (slot, b) => invoke('link_block', { slot: slot, block: b }).then((r) => { if (r && r.note) comp.notify && comp.notify(r.note); comp.lkDevices(); return r; }).catch((e) => { comp.notify && comp.notify(String(e && e.message || e)); throw e; });
+    comp.rdData = {}; let rdBusy = false;
+    comp.rdFetch = (r) => { if (rdBusy) return; rdBusy = true; invoke('link_fetch', { peer: r.pid, path: '/api/rdeck', body: JSON.stringify({ d: r.did }) }).then((txt) => { const j = JSON.parse(txt); const nv = j.error ? { err: j.error } : { deck: j.deck }; const a = JSON.stringify(nv), b = JSON.stringify(comp.rdData[r.id] || null); comp.rdData[r.id] = nv; if (a !== b) comp.forceUpdate(); }).catch((e) => { const nv = { err: String(e && e.message || e) }; const same = JSON.stringify(comp.rdData[r.id]) === JSON.stringify(nv); comp.rdData[r.id] = nv; if (!same) comp.forceUpdate(); }).then(() => { rdBusy = false; }); };
+    comp.rdPress = (r, bid) => invoke('link_fetch', { peer: r.pid, path: '/api/rpress', body: JSON.stringify({ d: r.did, b: bid }) }).catch((e) => comp.notify && comp.notify(String(e && e.message || e)));
+    setInterval(() => { const st = comp.state; if (!st || st.view !== 'remote' || !(st.tg || {}).lnk) return; const r = (st.remoteDecks || []).find((x) => x.id === st.rdSel); if (r) comp.rdFetch(r); }, 1200);
+    comp.invokeLk = (cmd, args) => invoke(cmd, args).catch(() => {});
     comp.lkVol = (slot, v) => invoke('link_vol', { slot: slot, vol: v }).catch(() => {});
     return {
       sync() {

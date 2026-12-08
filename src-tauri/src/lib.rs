@@ -15,6 +15,7 @@ use tauri::{Emitter, Manager, WindowEvent};
 mod ccplay;
 mod sys;
 mod wavelink;
+pub mod brand;
 pub mod cable;
 mod link;
 pub mod linkworker;
@@ -2723,6 +2724,8 @@ pub fn run() {
             link::link_devices,
             link::link_block,
             link::link_vol,
+            link::link_fetch,
+            link::link_forget,
             snd::snd_play,
             snd::snd_set,
             snd::snd_stop,
