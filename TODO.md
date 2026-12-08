@@ -216,17 +216,12 @@ Allgemein
 - Twitch-Kanal live → am Profilbild „LIVE“ wie auf Twitch.
 
 Buttons
-- Cooldown pro Button als Variable ausgeben ({cooldown.user}, z. B. in „Send Twitch Chat Message“).
 
 Commands
 - Eigene ID und Gruppen-ID für Commands (damit sie in Warteschlangen gehen).
 - „Aktive Trigger“ zeigt Commands zwischen den Buttons.
 - Commands bekommen dieselben Trigger wie Buttons (ohne Trigger = Chat wie bisher).
 - Eingabefelder wachsen mit jedem Zeilenumbruch (auch bei Kategorie-Blöcken von Buttons und Commands).
-
-Aktive Trigger
-- Fertige Einträge langsam ausblenden statt sofort verschwinden.
-- Option „Alles“: Warteschlangen, Buttons und Commands zusammen.
 
 Content Creator
 - „Clip zu Clip“: ±10 Sekunden; verschiedene Modi (Clips, Button-Trigger, Raids, Follows, Subs, Marker …), immer sichtbar.
