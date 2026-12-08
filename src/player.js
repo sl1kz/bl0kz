@@ -734,7 +734,7 @@
       $('addTxt').onclick = () => { foldOthers(); const L = Object.assign(capDef(), { id: uid(), type: 'text', text: S.cur && S.cur.meta && S.cur.meta.twitch ? S.cur.meta.twitch.login : 'Dein Name', x: 0.5, y: E.mode === 'v' ? 0.12 : 0.88, size: E.mode === 'v' ? 0.06 : 0.045, bg: '#ff0082', sw: 0, shadow: false, a: null, b: null }); E.layers.push(L); E.lsel = L.id; renderSide(); edDraw(); };
       $('addLogo').onclick = () => { $('logoFile').value = ''; $('logoFile').click(); };
       const fa = $('foldAll'); if (fa) fa.onclick = () => { const open = LS.every((L) => L.fold); LS.forEach((L) => { L.fold = !open; }); renderSide(); };
-      P.querySelectorAll('.lay').forEach((box) => { const L = E.layers.find((q) => q.id === box.dataset.id); box.onpointerdown = () => { if (E.lsel !== L.id) { E.lsel = L.id; P.querySelectorAll('.lay').forEach((x) => x.classList.toggle('sel', x === box)); edDraw(); } };
+      P.querySelectorAll('.lay').forEach((box) => { const L = E.layers.find((q) => q.id === box.dataset.id); box.onpointerdown = () => { E.selKind = 'lay'; if (E.lsel !== L.id) { E.lsel = L.id; P.querySelectorAll('.lay').forEach((x) => x.classList.toggle('sel', x === box)); edDraw(); } };
         bindStyle(box, L); box.querySelector('.lyt').onclick = () => { L.fold = !L.fold; renderSide(); };
         box.querySelectorAll('[data-a]').forEach((b) => { b.onclick = () => { if (b.dataset.a === 'del') { E.layers = E.layers.filter((q) => q !== L); if (E.lsel === L.id) E.lsel = null; } else L.fold = !L.fold; renderSide(); edDraw(); }; });
         // Greifer: Ebene nach oben/unten ziehen
@@ -779,17 +779,18 @@
       const a = Math.max(E.a, Math.min(E.b - 0.5, $('ev').currentTime)); const q = { id: uid(), type: type || 'snd', name: String(name).replace(/\.[^.]+$/, ''), path: r.path, a: a, off: 0, len: Math.max(0.3, Math.min(pe.dur, E.b - a)), fdur: pe.dur, vol: 1, fi: 0, fo: 0, dk: type === 'vo', dko: false, pk: pe.pk };
       E.snds.push(q); E.lsel = q.id; setSide('snd'); edDraw(); return q; } catch (e) { toast('Sound ließ sich nicht lesen (' + (e && e.message || e) + ')'); return null; }
   }
-  $('edSndAdd').onclick = () => { $('sndFile').value = ''; $('sndFile').click(); };
+  const pickSnd = () => { $('sndFile').value = ''; $('sndFile').click(); };
   $('sndFile').onchange = () => { const f = $('sndFile').files[0]; if (f) addSound(f, f.name, 'snd'); };
   const REC = { mr: null, st: null, ch: [], t0: 0 };
   async function startRec() {
     if (REC.mr) return; let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { toast('Mikrofon nicht erlaubt oder nicht gefunden'); return; }
     const mr = new MediaRecorder(st); REC.mr = mr; REC.st = st; REC.ch = []; REC.t0 = Math.max(E.a, Math.min(E.b - 0.5, $('ev').currentTime)); mr.ondataavailable = (e) => { if (e.data && e.data.size) REC.ch.push(e.data); };
-    mr.onstop = async () => { const keep = REC.keep; const ch = REC.ch; REC.st.getTracks().forEach((t) => t.stop()); REC.mr = null; $('edMic').classList.remove('rec'); $('edMic').textContent = '🎤'; if (keep || !ch.length) return; const b = new Blob(ch, { type: mr.mimeType || 'audio/webm' }); const t0 = REC.t0; $('ev').currentTime = t0; const q = await addSound(b, 'Sprachaufnahme ' + new Date().toLocaleTimeString('de-DE').replace(/:/g, '-') + '.webm', 'vo'); if (q) { q.a = t0; q.name = 'Sprachaufnahme'; edDraw(); } };
-    REC.keep = false; REC.began = Date.now(); mr.start(); $('edMic').classList.add('rec'); $('edMic').textContent = '⏺ Stopp'; const v = $('ev'); v.currentTime = REC.t0; v.play().catch(() => {});
+    mr.onstop = async () => { const keep = REC.keep; const ch = REC.ch; REC.st.getTracks().forEach((t) => t.stop()); REC.mr = null; updRec(); if (keep || !ch.length) return; const b = new Blob(ch, { type: mr.mimeType || 'audio/webm' }); const t0 = REC.t0; $('ev').currentTime = t0; const q = await addSound(b, 'Sprachaufnahme ' + new Date().toLocaleTimeString('de-DE').replace(/:/g, '-') + '.webm', 'vo'); if (q) { q.a = t0; q.name = 'Sprachaufnahme'; edDraw(); } };
+    REC.keep = false; REC.began = Date.now(); mr.start(); updRec(); const v = $('ev'); v.currentTime = REC.t0; v.play().catch(() => {});
   }
   function stopRec(discard) { if (!REC.mr) return; REC.keep = !!discard; try { REC.mr.stop(); } catch (e) {} $('ev').pause(); }
-  $('edMic').onclick = () => { if (REC.mr) stopRec(false); else startRec(); };
+  const updRec = () => { if (E.open && E.side === 'snd') renderSnd(); };
+  const toggleRec = () => { if (REC.mr) stopRec(false); else startRec(); };
   // Vorschau: Sounds im Takt des Videos abspielen, Clip-Ton bei „leiser“ absenken
   function sndTick(v) {
     const t = v.currentTime; const base = +$('vol').value; let duck = 1; const playing = !v.paused; if (REC.mr && !playing && Date.now() - REC.began > 1500) stopRec(false);
@@ -804,14 +805,14 @@
   }
   function renderSnd() {
     const P = $('pSnd'); const sel = E.lsel;
-    P.innerHTML = '<div class="r" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="sAdd">🔊 Sound-Datei einfügen</button><button class="btn' + (REC.mr ? ' pri' : '') + '" id="sRec">' + (REC.mr ? '⏺ Aufnahme stoppen' : '🎤 Aufnehmen') + '</button></div>' +
+    P.innerHTML = '<div class="r" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="sAdd">＋ Sound-Datei einfügen</button><button class="btn mic' + (REC.mr ? ' rec' : '') + '" id="sRec" title="Sprachaufnahme: startet an der Stelle des Cursors, das Video läuft mit und die Aufnahme endet am Ende des Videos (oder mit Klick auf Stopp)"><span class="micd"></span>' + (REC.mr ? 'Stopp' : 'Aufnehmen') + '</button></div>' +
       '<small style="color:#a49fcf;line-height:1.5">Der Sound startet an der Stelle, an der das Video gerade steht. In der Zeitleiste verschiebst du ihn mit der Maus und kürzt ihn an den Enden. Aufnahme: Das Video läuft mit, du sprichst – nochmal klicken beendet.</small>' +
       '<div class="kv"><div class="l">Clip leiser auf</div><div class="m" style="grid-column:2/4"><input type="range" min="0" max="1" step="0.05" id="sDuck" value="' + E.duck + '" title="So laut bleibt der Clip-Ton (bzw. andere Sounds), wenn „leiser“ angehakt ist"> <span id="sDuckT">' + Math.round(E.duck * 100) + ' %</span></div></div>' +
       E.snds.map((q) => '<div class="lay' + (q.id === sel ? ' sel' : '') + '" data-id="' + q.id + '"><div class="lyh"><span class="lyt" style="cursor:default">' + (q.type === 'vo' ? '🎤 ' : '🔊 ') + esc(q.name) + '</span><small>' + tTxt(q.a) + '–' + tTxt(q.a + q.len) + '</small><button class="btn" data-a="del" style="padding:2px 7px" title="Sound löschen">🗑</button></div><div class="lb"><div class="kv"><div class="l">Lautstärke</div><div class="m" style="grid-column:2/4"><input type="range" min="0" max="2" step="0.05" data-k="vol" value="' + q.vol + '"> <span data-t="vol">' + Math.round(q.vol * 100) + ' %</span></div><div class="l">Einblenden</div><div class="m"><input class="in" type="number" min="0" max="30" step="0.1" data-k="fi" value="' + q.fi + '" style="width:64px"> s</div><div class="m"></div><div class="l">Ausblenden</div><div class="m"><input class="in" type="number" min="0" max="30" step="0.1" data-k="fo" value="' + q.fo + '" style="width:64px"> s</div><div class="m"></div></div>' +
         '<label style="display:block;font-size:12px;margin-top:4px"><input type="checkbox" data-k="dk"' + (q.dk ? ' checked' : '') + '> Clip-Ton (Video) leiser, solange dieser Sound läuft</label><label style="display:block;font-size:12px"><input type="checkbox" data-k="dko"' + (q.dko ? ' checked' : '') + '> Andere Sounds leiser, solange dieser läuft</label></div></div>').join('') + (E.snds.length ? '' : '<small style="color:#6f6a9c">Noch keine Sounds.</small>');
-    $('sAdd').onclick = () => $('edSndAdd').click(); $('sRec').onclick = () => $('edMic').click();
+    $('sAdd').onclick = pickSnd; $('sRec').onclick = toggleRec;
     $('sDuck').oninput = (e) => { E.duck = +e.target.value; $('sDuckT').textContent = Math.round(E.duck * 100) + ' %'; };
-    P.querySelectorAll('.lay').forEach((box) => { const q = E.snds.find((x) => x.id === box.dataset.id); box.onpointerdown = () => { if (E.lsel !== q.id) { E.lsel = q.id; P.querySelectorAll('.lay').forEach((x) => x.classList.toggle('sel', x === box)); edDraw(); } };
+    P.querySelectorAll('.lay').forEach((box) => { const q = E.snds.find((x) => x.id === box.dataset.id); box.onpointerdown = () => { E.selKind = 'snd'; if (E.lsel !== q.id) { E.lsel = q.id; P.querySelectorAll('.lay').forEach((x) => x.classList.toggle('sel', x === box)); edDraw(); } };
       box.querySelector('[data-a=del]').onclick = () => { const au = E.auds[q.id]; if (au) { au.pause(); delete E.auds[q.id]; } E.snds = E.snds.filter((x) => x !== q); if (E.lsel === q.id) E.lsel = null; renderSnd(); edDraw(); };
       box.querySelectorAll('[data-k]').forEach((el) => { const k = el.dataset.k; el.oninput = el.onchange = () => { if (el.type === 'checkbox') q[k] = el.checked; else q[k] = Math.max(0, +el.value || 0); if (k === 'vol') box.querySelector('[data-t=vol]').textContent = Math.round(q.vol * 100) + ' %'; }; }); });
   }
@@ -842,7 +843,7 @@
   // ---- Zeitleiste: ziehen, Schnitte
   const edT = (e) => { const r = $('edTl').getBoundingClientRect(); return Math.max(0, Math.min(E.dur, ((e.clientX - r.left) / r.width) * E.dur)); };
   (() => { let drag = null;
-    $('edTl').addEventListener('pointerdown', (e) => { if (!E.dur) return; const h = e.target.id === 'edHL' ? 'a' : e.target.id === 'edHR' ? 'b' : ''; if (h) { drag = h; $('edTl').setPointerCapture(e.pointerId); e.preventDefault(); return; } const sg = e.target.closest('.esg'); if (sg) E.sel = +sg.dataset.i; $('ev').currentTime = edT(e); drag = 'p'; $('edTl').setPointerCapture(e.pointerId); edDraw(); });
+    $('edTl').addEventListener('pointerdown', (e) => { if (!E.dur) return; const h = e.target.id === 'edHL' ? 'a' : e.target.id === 'edHR' ? 'b' : ''; if (h) { drag = h; $('edTl').setPointerCapture(e.pointerId); e.preventDefault(); return; } E.selKind = 'seg'; const sg = e.target.closest('.esg'); if (sg) E.sel = +sg.dataset.i; $('ev').currentTime = edT(e); drag = 'p'; $('edTl').setPointerCapture(e.pointerId); edDraw(); });
     $('edTl').addEventListener('pointermove', (e) => { if (!drag) return; const t = edT(e); if (drag === 'a') { E.a = Math.min(t, E.b - 0.5); $('ev').currentTime = E.a; } else if (drag === 'b') { E.b = Math.max(t, E.a + 0.5); $('ev').currentTime = E.b; } else $('ev').currentTime = t; edDraw(); });
     $('edTl').addEventListener('pointerup', () => { drag = null; });
   })();
@@ -850,7 +851,7 @@
   (() => { let d = null; const box = $('edLanes'); const lt = (e) => { const r = box.getBoundingClientRect(); return Math.max(0, Math.min(E.dur, ((e.clientX - r.left) / r.width) * E.dur)); };
     const find = (bar) => { if (bar.dataset.id) { const L = E.layers.find((q) => q.id === bar.dataset.id); return L && { t: 'lay', o: L, w: layWin(L) }; } if (bar.dataset.cap != null) { const l = E.cap.lines[+bar.dataset.cap]; return l && { t: 'cap', o: l, i: +bar.dataset.cap, w: [l.a, l.b] }; } if (bar.dataset.sid) { const q = E.snds.find((x) => x.id === bar.dataset.sid); return q && { t: 'snd', o: q, w: [q.a, q.a + q.len] }; } return null; };
     box.addEventListener('pointerdown', (e) => { if (!E.dur) return; const bar = e.target.closest('.ebar'); const t = lt(e); if (!bar) { $('ev').currentTime = t; return; } const it = find(bar); if (!it) return; d = { it: it, k: e.target.classList.contains('l') ? 'l' : e.target.classList.contains('r') ? 'r' : 'm', t0: t, a0: it.w[0], b0: it.w[1], moved: false, off0: it.t === 'snd' ? it.o.off : 0 };
-      if (it.t === 'lay') { E.lsel = it.o.id; renderSide(); } else if (it.t === 'snd') { E.lsel = it.o.id; if (E.side !== 'snd') setSide('snd'); else renderSide(); }
+      E.selKind = it.t; if (it.t === 'cap') E.capSel = it.i; if (it.t === 'lay') { E.lsel = it.o.id; renderSide(); } else if (it.t === 'snd') { E.lsel = it.o.id; if (E.side !== 'snd') setSide('snd'); else renderSide(); }
       box.setPointerCapture(e.pointerId); e.preventDefault(); edDraw(); });
     box.addEventListener('pointermove', (e) => { if (!d) return; const dt = lt(e) - d.t0; if (Math.abs(dt) > 0.02) d.moved = true; const it = d.it; const v = $('ev'); let a = d.a0, b = d.b0; const lo = E.a, hi = E.b;
       if (d.k === 'm') { const len = d.b0 - d.a0; a = Math.max(lo, Math.min(Math.max(lo, hi - len), d.a0 + dt)); b = a + len; }
@@ -900,7 +901,7 @@
     } catch (e) { toast('Export ging nicht: ' + (e && e.message || e)); }
     btn.disabled = false; btn.textContent = expLabel();
   };
-  document.addEventListener('keydown', (e) => { if (!E.open) return; if (e.target.closest('input,select,textarea')) { if (e.key === 'Escape') e.target.blur(); e.stopImmediatePropagation(); return; } const v = $('ev'); if (e.key === 'Escape') edClose(); else if (e.code === 'Space') { e.preventDefault(); $('edPlay').click(); } else if (e.key === 's' || e.key === 'S') $('edCut').click(); else if (e.key === 'i' || e.key === 'I') $('edIn').click(); else if (e.key === 'o' || e.key === 'O') $('edOut').click(); else if (e.key === 'Delete' || e.key === 'Backspace') { if (E.lsel && E.lsel !== '__cap') { E.layers = E.layers.filter((q) => q.id !== E.lsel); E.lsel = null; renderSide(); edDraw(); } else $('edDel').click(); } else if (e.code === 'ArrowLeft') v.currentTime = Math.max(0, v.currentTime - (e.shiftKey ? 1 : 0.1)); else if (e.code === 'ArrowRight') v.currentTime = Math.min(E.dur, v.currentTime + (e.shiftKey ? 1 : 0.1)); else return; e.stopImmediatePropagation(); }, true);
+  document.addEventListener('keydown', (e) => { if (!E.open) return; if (e.target.closest('input,select,textarea')) { if (e.key === 'Escape') e.target.blur(); e.stopImmediatePropagation(); return; } const v = $('ev'); if (e.key === 'Escape') edClose(); else if (e.code === 'Space') { e.preventDefault(); $('edPlay').click(); } else if (e.key === 's' || e.key === 'S') $('edCut').click(); else if (e.key === 'i' || e.key === 'I') $('edIn').click(); else if (e.key === 'o' || e.key === 'O') $('edOut').click(); else if (e.key === 'Delete' || e.key === 'Backspace') { const k = E.selKind; if (k === 'lay' && E.lsel && E.layers.some((q) => q.id === E.lsel)) { E.layers = E.layers.filter((q) => q.id !== E.lsel); E.lsel = null; E.selKind = ''; renderSide(); edDraw(); } else if (k === 'snd' && E.lsel && E.snds.some((q) => q.id === E.lsel)) { const au = E.auds[E.lsel]; if (au) { au.pause(); delete E.auds[E.lsel]; } E.snds = E.snds.filter((q) => q.id !== E.lsel); E.lsel = null; E.selKind = ''; renderSide(); edDraw(); } else if (k === 'cap' && E.capSel >= 0 && E.cap.lines[E.capSel]) { E.cap.lines.splice(E.capSel, 1); E.capSel = -1; E.selKind = ''; renderSide(); edDraw(); } else $('edDel').click(); } else if (e.code === 'ArrowLeft') v.currentTime = Math.max(0, v.currentTime - (e.shiftKey ? 1 : 0.1)); else if (e.code === 'ArrowRight') v.currentTime = Math.min(E.dur, v.currentTime + (e.shiftKey ? 1 : 0.1)); else return; e.stopImmediatePropagation(); }, true);
 
   // ---------------------------------------------------------------- Twitch-Clip-Fenster (ohne eigenes VOD)
   // Bereich im Twitch-VOD wählen (5–60 s) → Twitch-Clip erstellen → herunterladen → im Schnitt-Fenster öffnen

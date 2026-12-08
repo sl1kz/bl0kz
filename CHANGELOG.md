@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 94 – 08.12.2026
+- Fernbedienung (Remote-Deck): Drehregler sehen jetzt genauso aus und lassen sich genauso bedienen wie die Original-Regler (Ring, Punkt, Wert; ziehen, Mausrad, Klick)
+- Aktive Trigger: Fenster etwas breiter; die Reiter lassen sich mit der Maus zur Seite ziehen, damit „Commands“ nicht mehr abgeschnitten wird
+- Schnitt: „Sound-Datei einfügen“ und „Aufnehmen“ gibt es nur noch im Reiter „Audio“ (nicht mehr über der Zeitleiste); der Aufnahme-Knopf ist ein roter Punkt im Kreis und wird bei laufender Aufnahme komplett rot mit weißem Symbol und dem Text „Stopp“
+- Schnitt: Alles in der Zeitleiste außer dem Clip selbst (Texte, Bilder, Sounds, Sprachaufnahmen, Untertitel) lässt sich markieren und mit Entf löschen
+- Linux: Build-Anleitung ergänzt (Ton-Bibliothek), damit der Linux-Build nicht mehr abbricht
+
 ## Build 93 – 08.12.2026
 - Variablen: oben wählst du zwischen „Globale Variablen“ und „Eigene Variablen“; bei „Eigene“ stehen alle Buttons mit ihrer Button-ID, aufklappbar mit den dauerhaften Variablen und Werten
 - Allgemein: Klick auf „OBS 0/1 verbunden“ öffnet ein Fenster zum Aktualisieren bzw. neu Verbinden

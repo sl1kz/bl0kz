@@ -1,6 +1,36 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 93,
+  "title": "Build 93",
+  "date": "08.12.2026",
+  "items": [
+   "Variablen: oben wählst du zwischen „Globale Variablen“ und „Eigene Variablen“; bei „Eigene“ stehen alle Buttons mit ihrer Button-ID, aufklappbar mit den dauerhaften Variablen und Werten",
+   "Allgemein: Klick auf „OBS 0/1 verbunden“ öffnet ein Fenster zum Aktualisieren bzw. neu Verbinden",
+   "Content Creator: der Video-Player bleibt sichtbar, wenn oben ein Fenster aufgeht (er weicht nur aus)",
+   "Decks, Commands, Soundboards: dritte Ansicht – nach dem Aufklappen nochmal klicken zeigt schmale Zeilen mit kleinen Icons ohne Beschreibung; noch ein Klick klappt zu. Abstände im aufgeklappten Zustand etwas kleiner",
+   "Emoji-Auswahl: jetzt alle Emojis, in mehr Kategorien",
+   "Allgemein: ist dein Twitch-Kanal live, zeigt das Profilbild einen roten Ring mit „LIVE“",
+   "Commands: eigene Command-ID und Gruppen-ID (Warteschlangen funktionieren damit auch für Commands, gemeinsam mit Buttons)",
+   "Commands: bekommen dieselben Trigger wie Buttons (ohne Trigger reagiert der Command wie bisher im Chat)",
+   "Aktive Trigger: Commands erscheinen zwischen den Buttons",
+   "Buttons und Commands: Eingabefelder wachsen mit jedem Zeilenumbruch (auch bei den Kategorie-Blöcken)",
+   "Fernbedienung (Remote-Deck): Drehregler sind jetzt bedienbar (Mausrad oder Ziehen, Klick drückt den Regler)",
+   "Content Creator: „Clip zu Clip“ springt ±10 Sekunden und hat Modi (Clips, Button-Trigger, Raids, Follows, Subs, Marker …), immer sichtbar",
+   "Content Creator: Streamliste mit Zeitraum-Auswahl (Heute, 7/14/30/60/90 Tage, Letztes Jahr, Alle) und Seiten (Anzahl pro Seite einstellbar, höchstens 50)",
+   "Content Creator: Twitch-VOD herunterladen (Knopf neben „Clip erstellen“, mit Qualitäts- und Bitrate-Auswahl, wird im bl0kz-Ordner gespeichert)",
+   "Content Creator: eigene Videodatei zu einem Stream importieren; Abgleichshilfe für den Chat (Video beginnt/endet mit dem Stream, „Ereignis ist genau jetzt im Video“, Uhrzeit eingeben)",
+   "Schnitt: Texte und Bilder lassen sich drehen (Regler „Drehung“, Doppelklick = 0)",
+   "Schnitt: Texte und Bilder können ein- und ausgeblendet werden, auch mit Gleiten (von unten/oben/links/rechts), Dauer einstellbar – gilt in Vorschau und Export",
+   "Schnitt: neuer Reiter „Audio“ – Sound-Dateien einfügen, Waveform in der Zeitleiste, verschieben und kürzen, Lautstärke, Ein-/Ausblenden in Sekunden",
+   "Schnitt: Mikrofon-Knopf 🎤 für Sprachaufnahmen (Voice-over): Video läuft mit, Aufnahme erscheint als roter Balken mit Waveform",
+   "Schnitt: Sounds und Sprachaufnahmen können den Clip-Ton bzw. andere Sounds leiser machen (Haken pro Sound, Stärke einstellbar); der Export mischt alles in den Ton",
+   "Schnitt: Untertitel – Plus-Knopf fügt einen neuen Satz darunter ein, Start und Länge sind einstellbar, Länge und Lage lassen sich in der Zeitleiste ziehen, Klick auf einen Untertitel dort öffnet seine Zeile",
+   "Schnitt: „Untertitel erzeugen“ fragt, ob eigene oder geänderte Sätze behalten werden sollen",
+   "Schnitt: Zoom in der Zeitleiste (− und ＋ unten, oder Strg + Mausrad)"
+  ]
+ },
+ {
   "build": 92,
   "title": "Build 92",
   "date": "08.12.2026",
