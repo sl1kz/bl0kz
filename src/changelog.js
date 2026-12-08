@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 91,
+  "title": "Build 91",
+  "date": "08.12.2026",
+  "items": [
+   "Allgemein: neues Logo (App-Symbol, Startbild, Programm-Icon)",
+   "Allgemein: die Seitenleiste mit Profil, Dashboard usw. reicht jetzt ganz nach oben; die obere Leiste schließt rechts daran an, das Logo ist dort entfernt",
+   "Allgemein: bl0kz merkt sich Fenstergröße, Position und ob es maximiert war",
+   "Variablen: {time} zeigt jetzt auch die Sekunden (HH:mm:ss); {uhrzeit} bleibt HH:mm",
+   "Content Creator: der Knopf „Clip“ heißt „Clip erstellen“; der Knopf „Highlight“ ist entfernt"
+  ]
+ },
+ {
   "build": 90,
   "title": "Build 90",
   "date": "08.12.2026",

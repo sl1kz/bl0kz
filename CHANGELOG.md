@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 91 – 08.12.2026
+- Allgemein: neues Logo (App-Symbol, Startbild, Programm-Icon)
+- Allgemein: die Seitenleiste mit Profil, Dashboard usw. reicht jetzt ganz nach oben; die obere Leiste schließt rechts daran an, das Logo ist dort entfernt
+- Allgemein: bl0kz merkt sich Fenstergröße, Position und ob es maximiert war
+- Variablen: {time} zeigt jetzt auch die Sekunden (HH:mm:ss); {uhrzeit} bleibt HH:mm
+- Content Creator: der Knopf „Clip“ heißt „Clip erstellen“; der Knopf „Highlight“ ist entfernt
+
 ## Build 90 – 08.12.2026
 - Sound Link: Ansicht wie bei den Decks – leere Plätze gestrichelt mit großem Plus, höchstens 4 Blöcke pro Zeile (bei schmalem Fenster weniger)
 - Sound Link: Klick auf einen Block öffnet ihn über die ganze Seite; Änderungen gelten erst nach „Übernehmen“ (Abbrechen verwirft). Dadurch ruckelt die Namenseingabe nicht mehr, und beim Übernehmen wird der Block neu gestartet – ein Quellenwechsel gilt sofort

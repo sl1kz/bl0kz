@@ -202,3 +202,38 @@ Grundprinzip: alles wird mit der echten Uhrzeit gespeichert → Chat, Ereignisse
   - WizeBot: noch prüfen, was die Schnittstelle hergibt.
   - Weitere Bots/Dienste später ergänzen.
 - Ideen sammeln: was noch alles aufgezeichnet werden soll.
+
+
+## Änderungsliste von Kevin (08.12.2026) – noch offen
+Globale Variablen
+- Auswahl zwischen „Globale Variablen“ und „Eigene Variablen“; bei Eigene alle Buttons mit Button-ID, aufklappbar mit den dauerhaften Variablen und Werten.
+
+Allgemein
+- Oben bei „OBS 0/1 verbunden“ ein Popup zum Aktualisieren bzw. neu Verbinden.
+- Der Video-Player im Content Creator wird unsichtbar, sobald ein Popup aus der oberen Leiste aufgeht – beheben.
+- Decks, Commands, Soundboards: dritte Ansicht (nach dem Aufklappen nochmal klicken → schmale Zeilen, kleine Icons, ohne Beschreibung, enger zusammen; dann nochmal klicken → zu). Abstände im aufgeklappten Zustand etwas kleiner.
+- Emoji-Auswahl (z. B. bei Decks): ALLE Emojis.
+- Twitch-Kanal live → am Profilbild „LIVE“ wie auf Twitch.
+
+Buttons
+- Cooldown pro Button als Variable ausgeben ({cooldown.user}, z. B. in „Send Twitch Chat Message“).
+
+Commands
+- Eigene ID und Gruppen-ID für Commands (damit sie in Warteschlangen gehen).
+- „Aktive Trigger“ zeigt Commands zwischen den Buttons.
+- Commands bekommen dieselben Trigger wie Buttons (ohne Trigger = Chat wie bisher).
+- Eingabefelder wachsen mit jedem Zeilenumbruch (auch bei Kategorie-Blöcken von Buttons und Commands).
+
+Aktive Trigger
+- Fertige Einträge langsam ausblenden statt sofort verschwinden.
+- Option „Alles“: Warteschlangen, Buttons und Commands zusammen.
+
+Content Creator
+- „Clip zu Clip“: ±10 Sekunden; verschiedene Modi (Clips, Button-Trigger, Raids, Follows, Subs, Marker …), immer sichtbar.
+- Twitch-VOD herunterladen (Knopf neben „Clip erstellen“, lokal im bl0kz-Ordner, mit Kompression/Bitrate).
+- Eigene VOD-Videodatei importieren, Chat synchronisieren (Hilfe, falls vorne/hinten geschnitten – Idee nötig).
+- Streamliste: Filter als Dropdown (Heute, 7/14/30/60/90 Tage, Letztes Jahr, Alle) mit Seiten und Anzahl pro Seite (max. 50).
+- Schnitt: Texte/Bilder drehbar; Sounds einfügen (lokal, später Soundboard) mit Waveform in der Timeline, Lautstärke, Fade in/out; Untertitel: Plus für neuen Satz darunter, Zeit anpassbar, Länge in der Timeline ziehbar; Zoom in der Timeline; beim Neu-Erzeugen fragen, ob eigene Sätze bleiben; Klick auf Untertitel in der Timeline öffnet die Zeile; Fade/Animationen für Texte und Bilder; Mikrofon-Knopf für Voice-Overs (rot bei Aufnahme, Waveform in der Timeline, Lautstärke, Fade, Audio-Ducking).
+
+Sound / Audio
+- bl0kz-Ton und Sound-Link-Blöcke als eigene Apps in Wave Link, Windows-Mixer und OBS (aktuell kommt alles als „bl0kz“ bzw. in „System“; Defender blockiert veränderte Programm-Kopien). Stabilere Lösung überlegen.

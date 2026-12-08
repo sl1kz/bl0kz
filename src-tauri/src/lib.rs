@@ -2518,6 +2518,60 @@ async fn local_http(
 
 // ------------------------------------------------------------------ Start
 
+
+// ---- Fenstergröße und -position merken (Datei „fenster.json“ im Daten-Ordner)
+fn win_file(app: &tauri::AppHandle) -> Option<PathBuf> {
+    data_dir(app).ok().map(|d| d.join("fenster.json"))
+}
+static WIN_LAST: AtomicU64 = AtomicU64::new(0);
+static WIN_READY: AtomicBool = AtomicBool::new(false);
+fn win_save(window: &tauri::Window, force: bool) {
+    if !WIN_READY.load(Ordering::SeqCst) {
+        return;
+    }
+    if window.is_minimized().unwrap_or(false) {
+        return;
+    }
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0);
+    if !force && now.saturating_sub(WIN_LAST.load(Ordering::Relaxed)) < 600 {
+        return;
+    }
+    WIN_LAST.store(now, Ordering::Relaxed);
+    let Some(f) = win_file(window.app_handle()) else { return };
+    let mut v: serde_json::Value = std::fs::read_to_string(&f).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(serde_json::json!({}));
+    let max = window.is_maximized().unwrap_or(false);
+    v["max"] = serde_json::json!(max);
+    if !max {
+        if let (Ok(p), Ok(sz)) = (window.outer_position(), window.inner_size()) {
+            v["x"] = serde_json::json!(p.x);
+            v["y"] = serde_json::json!(p.y);
+            v["w"] = serde_json::json!(sz.width);
+            v["h"] = serde_json::json!(sz.height);
+        }
+    }
+    let _ = std::fs::write(&f, v.to_string());
+}
+fn win_restore(app: &tauri::AppHandle) {
+    WIN_READY.store(true, Ordering::SeqCst);
+    let Some(f) = win_file(app) else { return };
+    let Some(v) = std::fs::read_to_string(&f).ok().and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok()) else { return };
+    let Some(w) = app.get_webview_window("main") else { return };
+    if let (Some(ww), Some(hh)) = (v["w"].as_u64(), v["h"].as_u64()) {
+        if ww >= 600 && hh >= 400 && ww < 20000 && hh < 20000 {
+            let _ = w.set_size(tauri::PhysicalSize::new(ww as u32, hh as u32));
+            if let (Some(x), Some(y)) = (v["x"].as_i64(), v["y"].as_i64()) {
+                if x > -3000 && y > -3000 && x < 20000 && y < 20000 {
+                    let _ = w.set_position(tauri::PhysicalPosition::new(x as i32, y as i32));
+                }
+            }
+        }
+    }
+    if v["max"].as_bool().unwrap_or(false) {
+        let _ = w.maximize();
+    }
+}
+
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // WebView2: im Hintergrund nicht drosseln (Trigger und Timer laufen sonst verzögert, wenn OBS
@@ -2552,6 +2606,7 @@ pub fn run() {
         .setup(|app| {
             link::init(app.handle());
             snd::init(app.handle());
+            win_restore(app.handle());
             // Sicherheitsnetz: falls die Oberfläche nicht „fertig“ meldet, nach 40 s trotzdem öffnen
             {
                 let h = app.handle().clone();
@@ -2595,7 +2650,9 @@ pub fn run() {
                 return;
             }
             match event {
+                WindowEvent::Resized(_) | WindowEvent::Moved(_) => win_save(window, false),
                 WindowEvent::CloseRequested { api, .. } => {
+                    win_save(window, true);
                     if CLOSE_TO_TRAY.load(Ordering::SeqCst) && !QUITTING.load(Ordering::SeqCst) {
                         api.prevent_close();
                         let _ = window.hide();
