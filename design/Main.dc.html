@@ -6076,6 +6076,7 @@ async ccApi(p, q, body) {
       const sj = src.replace(/[\\/]VOD[\\/][^\\/]+$/, '') + this.ccSep() + 'stream.json'; const M = await this.ccReadJson(sj); if (M && Array.isArray(M.vods)) { M.vods.forEach((v) => { if (v.file === src) v.file = out; }); await this.ufs.write(sj, JSON.stringify(M, null, 2), false); } const L = this.ccL(); if (L && Array.isArray(L.vods) && L.vods.some((v) => v.file === src)) this.ccLiveSet({ vods: L.vods.map((v) => (v.file === src ? Object.assign({}, v, { file: out }) : v)) });
       this._ccJobs[id] = { done: true }; this.log('Content', 'In MP4 umgewandelt: ' + out); } catch (e) { this._ccJobs[id] = { done: true, error: e && e.message || String(e) }; } })();
     return { job: id, out: out }; }
+  if (p === 'crop') return { v: this._ccView || null };
   if (p === 'job') return (this._ccJobs || {})[g('id')] || { done: true, error: 'Unbekannt' };
   if (p === 'tpl') { if (body) { let B = {}; try { B = JSON.parse(body); } catch (e) {} if (Array.isArray(B.list)) this.setState({ ccTpl: B.list.slice(0, 100) }); return { ok: true }; } return { list: this.state.ccTpl || [] }; }
   if (p === 'asset') { let B = {}; try { B = JSON.parse(body || '{}'); } catch (e) {} const sub = B.sub === '.tmp' ? '.tmp' : String(B.sub || 'Assets').replace(/[^a-zA-Z0-9 ._-]/g, '_').replace(/^\.+/, '') || 'Assets'; const nm = this.ccSan(String(B.name || 'datei.png'), 80) || 'datei.png'; const dir = B.dir ? this.ccJ(base, String(B.dir).replace(/[\\/]/g, ''), sub) : this.ccJ(base, sub); const f = this.ccJ(dir, nm);

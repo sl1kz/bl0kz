@@ -114,11 +114,11 @@
     let port = 0; let win = null;
     comp.ccServe = () => invoke('cc_serve', { base: String((comp.state.val || {}).ccDir || ''), key: key }).then((p) => { port = p; return 'http://localhost:' + p + '/player?k=' + key; });
     // Player als eigene Webansicht über dem Platzhalter #ccHost (Twitch erlaubt das Einbetten nur, wenn oben „localhost“ steht)
-    let last = ''; let busy = 0;
+    let last = ''; let busy = 0; let cropKey = ''; let cropT = 0;
     setInterval(() => {
       const host = document.getElementById('ccHost'); const url = ((comp.state.view === 'cc' || comp._ccPreload) && comp.state.ccUrl) || '';
       let r = host && host.getClientRects().length ? host.getBoundingClientRect() : { x: 0, y: 0, width: 0, height: 0, left: 0, top: 0, right: 0, bottom: 0 };
-      let cut = { x: r.x, y: r.y, w: r.width, h: r.height }; let hide = !(host && url && host.getClientRects().length);
+      const R0 = { x: r.x, y: r.y, w: r.width, h: r.height }; let cut = { x: r.x, y: r.y, w: r.width, h: r.height }; let hide = !(host && url && host.getClientRects().length);
       if (!hide) {
         // Popups (Menüs, Fenster) liegen unter der Player-Ansicht: der Player weicht ihnen aus, statt zu verschwinden
         const pops = Array.from(document.querySelectorAll('[role="dialog"],[role="menu"],[role="listbox"],[role="alertdialog"],.twpop,.obspop')).filter((e) => e.getClientRects().length && !(host && host.contains(e)) && (!/twpop|obspop/.test(e.className) || parseFloat(getComputedStyle(e).opacity) > 0.3));
@@ -132,12 +132,18 @@
         }
         if (cut.w < 160 || cut.h < 90) hide = true;
       }
-      const show = !hide; r = show ? { x: cut.x, y: cut.y, width: cut.w, height: cut.h } : { x: 0, y: 0, width: 0, height: 0 };
+      const show = !hide;
+      // Der Inhalt behält seine volle Größe; die Ansicht wird nur beschnitten (der Player wird nicht zusammengequetscht)
+      const cropped = show && (Math.abs(cut.w - R0.w) > 1 || Math.abs(cut.h - R0.h) > 1 || Math.abs(cut.x - R0.x) > 1 || Math.abs(cut.y - R0.y) > 1);
+      const ck = cropped ? [Math.round(R0.w), Math.round(R0.h), Math.round(cut.x - R0.x), Math.round(cut.y - R0.y)].join(',') : '';
+      if (ck !== cropKey) { cropKey = ck; cropT = Date.now(); comp._ccView = cropped ? { w: Math.round(R0.w), h: Math.round(R0.h), ox: Math.round(cut.x - R0.x), oy: Math.round(cut.y - R0.y) } : null; }
+      if (show && Date.now() - cropT < 450) return;
+      r = show ? { x: cut.x, y: cut.y, width: cut.w, height: cut.h } : { x: 0, y: 0, width: 0, height: 0 };
       const k = show ? [url, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join('|') : 'aus|' + url;
       if (k === last || busy || comp.state.ccViewFail) return; last = k; busy = Date.now();
       const fail = (why) => { busy = 0; if (comp.state.ccViewFail) return; console.error('[bl0kz] Player-Ansicht', why); comp.log && comp.log('Content', 'Player-Ansicht geht nicht (' + why + ') – Player läuft eingebettet, Twitch-VODs gehen dann evtl. nicht'); comp.setState({ ccViewFail: true }); invoke('cc_view', { url: '', x: 0, y: 0, w: 0, h: 0, show: false }).catch(() => {}); };
       const to = setTimeout(() => fail('keine Antwort'), 6000);
-      invoke('cc_view', { url: url, x: r.x, y: r.y, w: r.width, h: r.height, show: show }).then(() => { clearTimeout(to); busy = 0; comp._ccViewOk = true; }).catch((e) => { clearTimeout(to); fail(String(e && e.message || e)); });
+      invoke('cc_view', { url: url ? url + (url.indexOf('?') < 0 ? '?' : '&') + 'embed=1' : url, x: r.x, y: r.y, w: r.width, h: r.height, show: show }).then(() => { clearTimeout(to); busy = 0; comp._ccViewOk = true; }).catch((e) => { clearTimeout(to); fail(String(e && e.message || e)); });
     }, 200);
     comp.ccPopWin = (url) => {
       const WV = T && T.webviewWindow && T.webviewWindow.WebviewWindow; if (!WV) { window.open(url, '_blank'); return; }

@@ -65,9 +65,23 @@
     .ev b{font-weight:800}
     .sys{margin:4px 0;color:var(--dim);font-size:11.5px;text-align:center}
     /* Steuerleiste + Timeline */
-    .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line);background:var(--panel)}
-    .bar .time{font-variant-numeric:tabular-nums;color:var(--sub);min-width:150px}
-    .bar .sp{flex:1}
+    .bar{display:flex;flex-direction:column;gap:6px;padding:6px 12px 10px;border-top:1px solid var(--line);background:var(--panel)}
+    .bar .brow{display:flex;align-items:center;gap:8px}
+    .bar .tm{justify-content:center;min-height:16px}
+    .bar .time{font-variant-numeric:tabular-nums;color:var(--sub);font-size:11.5px;min-width:0;text-align:center}
+    .bar .ct{justify-content:center;gap:10px}
+    .bar .gapx{width:26px;flex:none}
+    .bar .btn.sm{padding:3px 6px;font-size:11px;border-radius:8px}
+    .bar .btn.rnd{border-radius:50%;width:36px;height:36px}
+    .bar .btn.play{border-radius:50%;width:48px;height:48px;background:var(--hl);border-color:var(--hl);color:#fff}
+    .bar .btn.play:hover{filter:brightness(1.12)}
+    .bar .volw{display:flex;align-items:center;gap:6px;color:var(--sub)}
+    .bar .volw input{width:96px}
+    .bar .ac{display:grid;grid-template-columns:1fr auto 1fr;gap:12px}
+    .bar .gl,.bar .gr,.bar .gc{display:flex;align-items:center;gap:8px}
+    .bar .gl{justify-self:start}.bar .gr{justify-self:end}
+    .bar .gc select{min-width:150px}
+    .bar .btn svg{flex:none}
     .bar input[type=range]{accent-color:var(--hl)}
     .tl{position:relative;padding:8px 12px 10px;background:var(--panel);border-top:1px solid var(--line);user-select:none}
     .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
@@ -293,22 +307,34 @@
         </div>
         <div class="split" id="split" title="Ziehen, um Video und Timeline größer oder kleiner zu machen"></div>
         <div class="bar" id="bar">
-          <button class="btn ib" id="bPlay" aria-label="Abspielen">▶</button>
-          <button class="btn ib" id="bBack" title="10 s zurück" aria-label="10 Sekunden zurück">⟲ 10</button>
-          <button class="btn ib" id="bFwd" title="10 s vor" aria-label="10 Sekunden vor">10 ⟳</button>
-          <span class="time" id="time">–</span>
-          <select class="btn" id="speed" aria-label="Geschwindigkeit"><option value="1">1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="0.5">0,5×</option></select>
-          <span class="sp"></span>
-          <span aria-hidden="true">🔊</span><input type="range" id="vol" min="0" max="1" step="0.05" value="1" aria-label="Lautstärke" />
-          <select class="btn hidden" id="quality" aria-label="Qualität"></select>
-          <div class="seg" id="skipSeg" title="Von Stelle zu Stelle springen – wähle, wohin"><button id="sPrev" title="Zur vorherigen Stelle" aria-label="Vorherige Stelle">⏮</button><select id="skipMode" class="btn" style="border:0;background:transparent;padding:4px 6px" aria-label="Wohin springen?"><option value="clip">Clips</option><option value="run">Buttons &amp; Commands</option><option value="raid">Raids</option><option value="follow">Follows</option><option value="sub">Subs &amp; Bits</option><option value="mark">Marker</option><option value="reward">Kanalpunkte</option><option value="hype">Hype &amp; Umfragen</option><option value="mod">Moderation</option><option value="all">Alle Ereignisse</option></select><button id="sNext" title="Zur nächsten Stelle" aria-label="Nächste Stelle">⏭</button></div>
-          <button class="btn hidden" id="bJump" title="Ohne VOD: von Clip zu Clip springen oder die Timeline durchlaufen lassen">⏭ Clip zu Clip</button>
-          <button class="btn" id="bClip" title="Clip an dieser Stelle erstellen">✂ Clip erstellen</button>
-          <button class="btn" id="bImport" title="Eigene Video-Datei zu diesem Stream hinzufügen">📂 Eigenes Video</button>
-          <button class="btn hidden" id="bSync" title="Video und Chat zeitlich abgleichen">🎯 Abgleichen</button>
-          <button class="btn hidden" id="bVodDl" title="Twitch-VOD auf diesen PC herunterladen" aria-label="VOD herunterladen">⬇ VOD laden</button>
-          <button class="btn ib" id="bChat" title="Chat ein-/ausklappen" aria-label="Chat ein- oder ausklappen">💬</button>
-          <button class="btn ib" id="bFull" title="Vollbild" aria-label="Vollbild">⛶</button>
+          <div class="brow tm"><span class="time" id="time">–</span></div>
+          <div class="brow ct">
+            <select class="btn sm" id="speed" aria-label="Geschwindigkeit" title="Geschwindigkeit"><option value="1">1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="0.5">0,5×</option></select>
+            <span class="gapx"></span>
+            <button class="btn ib rnd" id="bBack" title="10 Sekunden zurück" aria-label="10 Sekunden zurück"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 19l-9-7 9-7z" fill="currentColor"/><path d="M22 19l-9-7 9-7z" fill="currentColor"/></svg></button>
+            <button class="btn ib play" id="bPlay" aria-label="Abspielen"></button>
+            <button class="btn ib rnd" id="bFwd" title="10 Sekunden vor" aria-label="10 Sekunden vor"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 19l9-7-9-7z" fill="currentColor"/><path d="M2 19l9-7-9-7z" fill="currentColor"/></svg></button>
+            <span class="gapx"></span>
+            <span class="volw" title="Lautstärke"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><input type="range" id="vol" min="0" max="1" step="0.05" value="1" aria-label="Lautstärke" /></span>
+            <select class="btn hidden" id="quality" aria-label="Qualität"></select>
+          </div>
+          <div class="brow ac">
+            <div class="gl">
+              <button class="btn" id="bImport" title="Eigene Video-Datei zu diesem Stream hinzufügen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>VOD hinzufügen</button>
+              <button class="btn hidden" id="bSync" title="Video und Chat zeitlich abgleichen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Abgleichen</button>
+              <button class="btn hidden" id="bVodDl" title="Twitch-VOD auf diesen PC herunterladen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>VOD herunterladen</button>
+            </div>
+            <div class="gc">
+              <button class="btn ib" id="sPrev" title="Zur vorherigen Stelle" aria-label="Vorherige Stelle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 20L9 12l10-8z" fill="currentColor"/><path d="M5 19V5"/></svg></button>
+              <select id="skipMode" class="btn" aria-label="Wohin springen?" title="Wohin die Springen-Knöpfe führen"><option value="clip">Clips</option><option value="run">Buttons &amp; Commands</option><option value="raid">Raids</option><option value="follow">Follows</option><option value="sub">Subs &amp; Bits</option><option value="mark">Marker</option><option value="reward">Kanalpunkte</option><option value="hype">Hype &amp; Umfragen</option><option value="mod">Moderation</option><option value="all">Alle Ereignisse</option></select>
+              <button class="btn ib" id="sNext" title="Zur nächsten Stelle" aria-label="Nächste Stelle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l10 8-10 8z" fill="currentColor"/><path d="M19 5v14"/></svg></button>
+            </div>
+            <div class="gr">
+              <button class="btn" id="bClip" title="Clip an dieser Stelle erstellen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Clip erstellen</button>
+              <button class="btn" id="bChat" title="Chat ein-/ausklappen" aria-label="Chat ein- oder ausklappen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg><span id="bChatT">Chat EIN</span></button>
+              <button class="btn ib" id="bFull" title="Vollbild" aria-label="Vollbild"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            </div>
+          </div>
         </div>
         <div class="tl" id="tl">
           <div class="chips" id="chips"></div>

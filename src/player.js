@@ -11,6 +11,11 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const qs = (o) => Object.keys(o || {}).map((k) => '&' + k + '=' + encodeURIComponent(o[k] == null ? '' : o[k])).join('');
+  // Eingebettet im Hauptfenster: wird die Ansicht von einem Popup verdeckt, bleibt das Layout gleich und es wird nur beschnitten
+  if (/[?&]embed=1/.test(location.search)) { let ck = ''; setInterval(() => { fetch('/api/cc/crop?k=' + K).then((r) => r.json()).then((r) => { const c = r && r.v; const k = c ? [c.w, c.h, c.ox, c.oy].join() : ''; if (k === ck) return; ck = k; const d = document.documentElement.style; if (c) { d.width = c.w + 'px'; d.height = c.h + 'px'; d.transformOrigin = '0 0'; d.transform = 'translate(' + (-c.ox) + 'px,' + (-c.oy) + 'px)'; } else { ['width', 'height', 'transform', 'transformOrigin'].forEach((x) => d.removeProperty(x === 'transformOrigin' ? 'transform-origin' : x)); } }).catch(() => {}); }, 250); }
+  const PLAY_I = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>', PAUSE_I = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor"/></svg>';
+  function setPlay(paused) { const b = document.getElementById('bPlay'); const k = paused ? 'p' : 'q'; if (b.dataset.k !== k) { b.dataset.k = k; b.innerHTML = paused ? PLAY_I : PAUSE_I; } }
+  setPlay(true);
   const api = (p, o) => fetch('/api/cc/' + p + '?k=' + K + qs(o)).then((r) => r.json()).catch((e) => ({ error: String(e && e.message || e) }));
   const furl = (p) => '/f?k=' + K + '&p=' + encodeURIComponent(p);
   const ls = (p) => fetch('/ls?k=' + K + '&p=' + encodeURIComponent(p)).then((r) => r.json()).catch(() => []);
@@ -43,7 +48,7 @@
   let filt = {}; try { filt = JSON.parse(localStorage.getItem('bl0kz.ccFilt') || '{}'); } catch (e) {}
   const filtOn = (id) => filt[id] !== false;
 
-  let jump0 = true; try { jump0 = localStorage.getItem('bl0kz.ccJump') !== '0'; } catch (e) {}
+  let jump0 = true;
   const S = { jump: jump0, v0: 0, v1: 1, streams: [], cur: null, items: [], del: {}, em: {}, bd: {}, vods: [], tw: null, clips: [], twClips: null, src: null, P: null, tab: 'vod', R0: 0, R1: 1, shown: -1, hi: [], follow: true, itemsOwn: [], itemsTw: [], autoChat: {} };
   try { S.chatSrc = localStorage.getItem('bl0kz.ccChatSrc') || 'own'; } catch (e) { S.chatSrc = 'own'; }
 
@@ -245,7 +250,7 @@
     v.onloadedmetadata = () => { if (src.kind === 'clip') src.t0 = src.to - v.duration * 1000; else if (!src.t0) src.t0 = (src.mtime || Date.now()) - v.duration * 1000; src.dur = v.duration; if (atSec > 0) v.currentTime = Math.min(atSec, v.duration - 0.5); calcRange(); drawTimeline(); renderChat(true); if (autoplay) v.play().catch(() => {}); };
     v.onerror = () => { const mkv = /\.(mkv|flv)$/i.test(src.file); box.innerHTML = '<div class="msg"><b>Dieses Video kann der Player nicht abspielen</b>' + (mkv ? 'Aufnahmen im Format MKV/FLV muss bl0kz erst in MP4 umwandeln. Das geht ohne Qualitätsverlust und dauert nur Sekunden bis wenige Minuten.<button class="btn pri" id="remux">In MP4 umwandeln</button>' : esc(src.file)) + '</div>'; const r = $('remux'); if (r) r.onclick = () => remux(src); };
     v.onclick = () => (v.paused ? v.play() : v.pause());
-    v.onplay = v.onpause = () => { $('bPlay').textContent = v.paused ? '▶' : '❚❚'; };
+    v.onplay = v.onpause = () => { setPlay((v.paused ? '▶' : '❚❚') === '▶'); };
     S.P = { el: v, dur: () => (isFinite(v.duration) ? v.duration : 0), cur: () => v.currentTime, seek: (x) => { v.currentTime = Math.max(0, x); }, play: () => v.play().catch(() => {}), pause: () => v.pause(), paused: () => v.paused, vol: (x) => { v.volume = x; }, rate: (r) => { v.playbackRate = r; }, dur: () => v.duration || 0, destroy: () => { v.pause(); v.removeAttribute('src'); v.load(); } };
     $('quality').classList.add('hidden');
   }
@@ -262,10 +267,10 @@
       try { p = new window.Twitch.Player('tw', { video: 'v' + String(src.id).replace(/^v/, ''), parent: ['localhost', 'tauri.localhost'], autoplay: !!autoplay, muted: false, width: '100%', height: '100%', time: Math.floor(sec / 3600) + 'h' + (Math.floor(sec / 60) % 60) + 'm' + (sec % 60) + 's', controls: false }); } catch (e) { box.innerHTML = '<div class="msg"><b>Twitch-Player konnte nicht starten</b>' + esc(e.message) + '</div>'; return; }
       const E = window.Twitch.Player;
       let ready = false; let paused = !autoplay;
-      p.addEventListener(E.READY, () => { ready = true; try { p.setVolume(+$('vol').value); } catch (e) {} try { const qs2 = p.getQualities() || []; const sel = $('quality'); sel.innerHTML = qs2.map((q) => '<option value="' + esc(q.group || q.name) + '">' + esc(q.name) + '</option>').join(''); sel.classList.toggle('hidden', !qs2.length); } catch (e) {} drawTimeline(); renderChat(true); });
-      p.addEventListener(E.PLAY, () => { paused = false; $('bPlay').textContent = '❚❚'; });
-      p.addEventListener(E.PAUSE, () => { paused = true; $('bPlay').textContent = '▶'; });
-      p.addEventListener(E.ENDED, () => { paused = true; $('bPlay').textContent = '▶'; });
+      p.addEventListener(E.READY, () => { ready = true; try { p.setVolume(+$('vol').value); } catch (e) {} try { const qs2 = p.getQualities() || []; const sel = $('quality'); sel.innerHTML = qs2.map((q) => '<option value="' + esc(q.group || q.name) + '">' + esc(q.name) + '</option>').join(''); sel.classList.add('hidden'); } catch (e) {} drawTimeline(); renderChat(true); });
+      p.addEventListener(E.PLAY, () => { paused = false; setPlay(('❚❚') === '▶'); });
+      p.addEventListener(E.PAUSE, () => { paused = true; setPlay(('▶') === '▶'); });
+      p.addEventListener(E.ENDED, () => { paused = true; setPlay(('▶') === '▶'); });
       let pend = null; const rep = () => { const b = $('vid'); b.style.transform = 'translateZ(0)'; requestAnimationFrame(() => { b.style.transform = ''; }); };
       S.P = { tw: p, cur: () => { let c = 0; try { c = p.getCurrentTime() || 0; } catch (e) {} if (pend) { if (Math.abs(c - pend.x) > 1.5 && Date.now() - pend.t < 5000) return pend.x; pend = null; } return c; }, seek: (x) => { pend = { x: Math.max(0, x), t: Date.now() }; try { p.seek(Math.max(0, x)); } catch (e) {} let paused0 = true; try { paused0 = p.isPaused(); } catch (e) {} if (paused0) { const f = $('vid').querySelector('iframe'); if (f) { f.style.visibility = 'hidden'; clearTimeout(S.twHide); S.twHide = setTimeout(() => { f.style.visibility = ''; rep(); }, 450); } } setTimeout(rep, 400); setTimeout(rep, 1200); }, play: () => { try { p.play(); } catch (e) {} }, pause: () => { try { p.pause(); } catch (e) {} }, paused: () => { try { return p.isPaused(); } catch (e) { return paused; } }, vol: (x) => { try { p.setVolume(x); } catch (e) {} }, rate: () => {}, dur: () => { try { return p.getDuration() || src.dur; } catch (e) { return src.dur; } }, destroy: () => { try { p.pause(); } catch (e) {} killFrames(box); } };
       setTimeout(() => { if (S.src === src && !ready) { const f = box.querySelector('iframe'); if (!f) box.innerHTML = '<div class="msg"><b>Twitch-Player lädt nicht</b>Twitch erlaubt das Einbetten hier vielleicht nicht. Schau das VOD sonst direkt auf Twitch.' + (src.url ? '<a class="btn" href="' + esc(src.url) + '" target="_blank">Auf Twitch öffnen</a>' : '') + '</div>'; } }, 12000);
@@ -451,7 +456,7 @@
   function setTab(t, keep) { S.tab = t; $('tabs').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); $('stagewrap').classList.toggle('hidden', t !== 'vod'); $('clips').classList.toggle('hidden', t !== 'clips'); updSrcSeg(); if (t === 'clips') renderClips(); else if (!keep && !S.P && S.cur) { if (S.vods.length) play(S.vods[0], 0); else if (S.tw) play(S.tw, 0); } }
   $('tabs').querySelectorAll('button').forEach((b) => { b.onclick = () => setTab(b.dataset.t); });
   $('srcSeg').querySelectorAll('button').forEach((b) => { b.onclick = () => { if (b.disabled) return; const ms = nowMs(); const was = S.P && !S.P.paused(); if (b.dataset.s === 'twitch' && S.tw) play(S.tw, (ms - S.tw.t0) / 1000, was); else if (b.dataset.s === 'local' && S.vods.length) { const v = S.vods.find((x) => ms >= x.t0 && (!x.dur || ms <= x.t0 + x.dur * 1000)) || S.vods[0]; play(v, (ms - v.t0) / 1000, was); } }; });
-  $('bPlay').onclick = () => { if (!S.P) return; if (S.P.paused()) { S.P.play(); if (!S.P.el && !S.P.tw) $('bPlay').textContent = '❚❚'; } else { S.P.pause(); if (!S.P.el && !S.P.tw) $('bPlay').textContent = '▶'; } };
+  $('bPlay').onclick = () => { if (!S.P) return; if (S.P.paused()) { S.P.play(); if (!S.P.el && !S.P.tw) setPlay(('❚❚') === '▶'); } else { S.P.pause(); if (!S.P.el && !S.P.tw) setPlay(('▶') === '▶'); } };
   $('bBack').onclick = () => { if (S.P) S.P.seek(S.P.cur() - 10); S.shown = -1; };
   $('bFwd').onclick = () => { if (S.P) S.P.seek(S.P.cur() + 10); };
   $('speed').onchange = () => { if (S.P) S.P.rate(+$('speed').value); const cv = $('cv'); if (cv) cv.playbackRate = +$('speed').value; };
@@ -470,12 +475,11 @@
   function skip(dir) {
     if (!S.cur) return; const mode = $('skipMode').value; const L = skipPoints(mode);
     if (!L.length) { toast('Keine Stellen für „' + $('skipMode').selectedOptions[0].textContent + '“ in diesem Stream'); return; }
-    const now = nowMs(); const t = dir > 0 ? L.find((x) => x > now + 1500) : [...L].reverse().find((x) => x < now - 3000);
+    const now = nowMs(); const tg = (x) => Math.max(S.R0, x - 3000); const t = dir > 0 ? L.find((x) => tg(x) > now + 800) : [...L].reverse().find((x) => tg(x) < now - 800);
     if (t == null) { toast(dir > 0 ? 'Das war die letzte Stelle' : 'Das ist die erste Stelle'); return; }
     seekTo(Math.max(S.R0, t - 3000), true);
   }
   $('sPrev').onclick = () => skip(-1); $('sNext').onclick = () => skip(1);
-  $('bJump').onclick = () => { S.jump = !S.jump; try { localStorage.setItem('bl0kz.ccJump', S.jump ? '1' : '0'); } catch (e) {} toast(S.jump ? 'Springt von Clip zu Clip' : 'Läuft durch – auch zwischen den Clips (Chat, Buttons, Ereignisse)'); };
   $('chatDl').onclick = () => { if (S.cur && S.tw) twChatLoad(S.tw.id, S.cur.name); };
   $('chatLoadBtn').onclick = () => { if (S.cur && S.tw) twChatLoad(S.tw.id, S.cur.kind === 'local' ? S.cur.name : ''); };
   $('chatSrc').querySelectorAll('button').forEach((b) => { b.onclick = () => setChatSrc(b.dataset.c); });
@@ -533,10 +537,10 @@
   $('cpEd').onclick = () => { if (S.src && S.src.kind === 'twitch') { $('clipPop').classList.add('hidden'); tcOpen(S.P.cur(), +$('cpDur').value || 30, $('cpTitle').value); return; } if (!S.src || S.src.kind !== 'local') return; const dur = Math.max(1, +$('cpDur').value || 30); const t = S.P.cur(); $('clipPop').classList.add('hidden'); edOpen({ file: S.src.file, a: Math.max(0, t - dur), b: t, title: $('cpTitle').value || 'Clip', from: Math.round(nowMs() - dur * 1000) }); };
   $('cpLocal').onclick = async () => { const dur = Math.max(1, +$('cpDur').value || 30); const t = S.P.cur(); const at = Math.max(0, t - dur); const r = await api('localclip', { p: S.src.file, dir: S.cur.name, at: at, dur: Math.min(dur, t), title: $('cpTitle').value, to: Math.round(nowMs()) }); if (r && r.error) { toast(r.error); return; } $('clipPop').classList.add('hidden'); toast('Clip wird geschnitten …'); for (let i = 0; i < 300; i++) { await new Promise((ok) => setTimeout(ok, 1000)); const j = await api('job', { id: r.job }); if (j.done) { toast(j.error ? 'Ging nicht: ' + j.error : 'Clip gespeichert'); if (!j.error) { const ms = nowMs(); await select(S.cur, ms); } return; } } };
   $('cpTw').onclick = async () => { const dur = Math.min(60, Math.max(5, +$('cpDur').value || 30)); const off = Math.round(S.P.cur()); if (off < dur) { toast('So früh im VOD geht nur ein kürzerer Clip'); return; } const r = await api('twvodclip', { vod: S.tw.id, offset: off, dur: dur, title: $('cpTitle').value || 'Clip' }); if (r && r.error) { toast(r.error); return; } $('clipPop').classList.add('hidden'); S.twClips = null; twClipWait(r.id); };
-  const chatToggle = (on) => { $('chat').classList.toggle('off', !on); try { localStorage.setItem('bl0kz.ccChat', on ? '1' : '0'); } catch (e) {} if (on) renderChat(true); setTimeout(updHead, 50); };
+  const chatToggle = (on) => { $('chat').classList.toggle('off', !on); $('bChatT').textContent = on ? 'Chat EIN' : 'Chat AUS'; try { localStorage.setItem('bl0kz.ccChat', on ? '1' : '0'); } catch (e) {} if (on) renderChat(true); setTimeout(updHead, 50); };
   $('bChat').onclick = () => chatToggle($('chat').classList.contains('off'));
   $('chatClose').onclick = () => chatToggle(false);
-  try { if (localStorage.getItem('bl0kz.ccChat') === '0') $('chat').classList.add('off'); } catch (e) {}
+  try { if (localStorage.getItem('bl0kz.ccChat') === '0') { $('chat').classList.add('off'); $('bChatT').textContent = 'Chat AUS'; } } catch (e) {}
   $('bFull').onclick = () => { const el = $('stagewrap'); if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => toast('Vollbild geht hier gerade nicht')); };
   $('btnFolder').onclick = () => { if (S.cur) api('open', { p: S.cur.dir }); };
   if ($('btnPop')) $('btnPop').onclick = () => { const u = location.origin + '/player?k=' + K + '&pop=1' + (S.cur ? '&dir=' + encodeURIComponent(S.cur.name) + '&t=' + Math.round(nowMs()) + '&src=' + (S.src ? S.src.kind : '') : ''); if (S.P) S.P.pause(); api('popout', { url: u }).then((r) => { if (r && r.error) window.open(u, '_blank'); }); };
@@ -971,10 +975,9 @@
     if (!S.cur) return;
     const n = nowMs(); const t = S.P ? S.P.cur() : 0; const d = S.P ? S.P.dur() : 0;
     $('time').textContent = (S.P ? hms(t) + (d ? ' / ' + hms(d) : '') : '–') + ' · ' + clock(n, 1) + ' Uhr';
-    if (S.P && !S.P.el && !S.P.tw) $('bPlay').textContent = S.P.paused() ? '▶' : '❚❚';
+    if (S.P && !S.P.el && !S.P.tw) setPlay((S.P.paused() ? '▶' : '❚❚') === '▶');
     $('bVodDl').classList.toggle('hidden', !(S.tw && S.tw.id));
     $('bSync').classList.toggle('hidden', !(S.src && S.src.kind === 'local' && S.cur && S.cur.kind === 'local'));
-    const jb = $('bJump'); const jv = !!(S.src && S.src.kind === 'none' && S.clips.length); jb.classList.toggle('hidden', !jv); jb.classList.toggle('pri', S.jump);
     clipTick();
     if (S.P && !S.P.paused() && (S.v1 - S.v0) < 0.999) { const x = X(n); if (x > 95 || x < 0) { const span = S.v1 - S.v0; const f = (n - S.R0) / (S.R1 - S.R0); S.v0 = Math.max(0, f - span * 0.1); S.v1 = Math.min(1, S.v0 + span); drawTimeline(); } }
     updHead(); renderChat(false);

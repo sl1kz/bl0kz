@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 95 – 08.12.2026
+- Content Creator, Player: Steuerleiste neu geordnet – oben die Zeitangabe (klein, mittig), darunter mittig Geschwindigkeit, 10 Sekunden zurück, runder Play-Knopf, 10 Sekunden vor und Lautstärke (alles mit Icons); darunter links „VOD hinzufügen“ und „VOD herunterladen“, in der Mitte die Springen-Knöpfe (Icons) mit dem Dropdown (Clips, Raids, Follows …), rechts „Clip erstellen“, „Chat EIN/AUS“ und Vollbild
+- Content Creator, Player: „Eigenes Video“ heißt jetzt „VOD hinzufügen“; der Knopf „Clip zu Clip“ und die Anzeige „(Auto)“ (Qualität) sind entfernt
+- Content Creator, Player: Springen zur nächsten Stelle blieb beim ersten Eintrag hängen (z. B. bei Clips) – behoben
+- Content Creator, Player: öffnet oben ein Fenster, wird der Player nicht mehr zusammengequetscht, sondern nur dort beschnitten, wo das Fenster liegt
+
 ## Build 94 – 08.12.2026
 - Fernbedienung (Remote-Deck): Drehregler sehen jetzt genauso aus und lassen sich genauso bedienen wie die Original-Regler (Ring, Punkt, Wert; ziehen, Mausrad, Klick)
 - Aktive Trigger: Fenster etwas breiter; die Reiter lassen sich mit der Maus zur Seite ziehen, damit „Commands“ nicht mehr abgeschnitten wird
