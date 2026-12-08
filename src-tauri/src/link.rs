@@ -269,17 +269,15 @@ fn worker_exe(name: &str) -> Result<PathBuf, String> {
     let safe = if safe.is_empty() { "Block".to_string() } else { safe };
     let ext = me.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
     let target = dir.join(format!("bl0kz - {}{}", safe, ext));
-    // Eigene Kopie (kein Hardlink) mit eigenem Namen in den Versionsangaben – Merkzettel daneben, damit nur bei Änderung neu gebaut wird
-    let mark = dir.join(format!("bl0kz - {}.ver", safe));
-    let stamp = match std::fs::metadata(&me) {
-        Ok(a) => format!("{}|{:?}|{}|2", a.len(), a.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()), safe),
-        _ => String::new(),
+    let need = match (std::fs::metadata(&me), std::fs::metadata(&target)) {
+        (Ok(a), Ok(b)) => a.len() != b.len() || a.modified().ok() != b.modified().ok(),
+        _ => true,
     };
-    if !target.exists() || std::fs::read_to_string(&mark).unwrap_or_default() != stamp {
+    if need {
         let _ = std::fs::remove_file(&target);
-        std::fs::copy(&me, &target).map_err(|e| format!("Programm für den Block ließ sich nicht anlegen: {e}"))?;
-        let _ = crate::brand::brand_exe(&target, &safe);
-        let _ = std::fs::write(&mark, &stamp);
+        if std::fs::hard_link(&me, &target).is_err() {
+            std::fs::copy(&me, &target).map_err(|e| format!("Programm für den Block ließ sich nicht anlegen: {e}"))?;
+        }
     }
     Ok(target)
 }

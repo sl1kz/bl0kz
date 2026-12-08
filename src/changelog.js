@@ -1,11 +1,10 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
-  "build": 89,
-  "title": "Build 89",
+  "build": 90,
+  "title": "Build 90",
   "date": "08.12.2026",
   "items": [
-   "Sound Link: jeder Block bekommt eine eigene Programm-Kopie mit eigenem Namen in den Versionsangaben („bl0kz - Name“) – Wave Link und der Windows-Mixer sollten jeden Block jetzt als eigene App unter seinem Namen zeigen (vorher nur einmal „bl0kz“). Bitte in Wave Link prüfen",
    "Sound Link: Ansicht wie bei den Decks – leere Plätze gestrichelt mit großem Plus, höchstens 4 Blöcke pro Zeile (bei schmalem Fenster weniger)",
    "Sound Link: Klick auf einen Block öffnet ihn über die ganze Seite; Änderungen gelten erst nach „Übernehmen“ (Abbrechen verwirft). Dadurch ruckelt die Namenseingabe nicht mehr, und beim Übernehmen wird der Block neu gestartet – ein Quellenwechsel gilt sofort",
    "Sound Link: jeder Block hat einen An/Aus-Punkt wie die Deck-Buttons; Titel „Block 1 „Name“ bearbeiten“; Feld heißt nur noch „Name“",
@@ -13,7 +12,8 @@ window.BL0KZ_CHANGELOG = [
    "Seitenleiste: Dashboard, Statistiken, Content Creator, Sound Link und OBS Studio stehen zu zweit in einer Zeile (bei sehr schmaler Leiste eine pro Zeile), alle gleich schmal; „Sound Link“ ist nicht mehr eingerückt",
    "Decks: das Menü der drei Punkte öffnet sich bei Decks am unteren Rand nach oben und liegt nicht mehr unter „Extensions / Einstellungen“",
    "Remote Decks: schlichte Ansicht wie ein normales Deck (Name, Spalten und Reihen ausgegraut, nur das Raster); Buttons drücken führt sie auf dem PC aus, dem das Deck gehört, ohne dort das Popout-Deck zu öffnen",
-   "Netzwerk: verbundene PCs lassen sich mit „Entfernen“ aus der Liste nehmen (und wieder zulassen)"
+   "Netzwerk: verbundene PCs lassen sich mit „Entfernen“ aus der Liste nehmen (und wieder zulassen)",
+   "Sound Link: Block-Programme starten wieder (Windows Defender hatte die veränderte Programm-Kopie blockiert, „os error 225“)"
   ]
  },
  {

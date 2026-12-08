@@ -15,7 +15,6 @@ use tauri::{Emitter, Manager, WindowEvent};
 mod ccplay;
 mod sys;
 mod wavelink;
-pub mod brand;
 pub mod cable;
 mod link;
 pub mod linkworker;
