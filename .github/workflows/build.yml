@@ -17,6 +17,8 @@ jobs:
   windows:
     name: Windows-Installer bauen
     runs-on: windows-latest
+    env:
+      CMAKE_POLICY_VERSION_MINIMUM: "3.5"
     steps:
       - name: Code holen
         uses: actions/checkout@v4
@@ -110,6 +112,8 @@ jobs:
     name: Linux-Pakete bauen
     runs-on: ubuntu-22.04
     needs: windows
+    env:
+      CMAKE_POLICY_VERSION_MINIMUM: "3.5"
     steps:
       - name: Code holen
         uses: actions/checkout@v4
