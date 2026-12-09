@@ -2,11 +2,6 @@
 
 Offene Punkte, die wir später angehen. Erledigtes wandert in `CHANGELOG.md`.
 
-## Schnitt-Fenster: Untertitel (Fund von Kevin, Build 107 – noch nicht behoben)
-- Länge der Blöcke falsch: Untertitel-, Ton- und Ebenen-Blöcke haben eine Mindestbreite von 0,4 % der Zeitleiste. Beim starken Reinzoomen (50×) sind das über 200 Pixel – die Blöcke sind viel zu lang, überdecken sich und die Greifer an den Enden lassen sich nicht mehr greifen. Mindestbreite muss in Pixeln gelten (0,4 % geteilt durch den Zoom). Stellen: Untertitel-Zeile, Ton-Zeilen, Ebenen-Zeilen, Untertitel-Streifen unter der Zeitleiste.
-- Start im Satz-Feld: zeigt die Sekunde in der ganzen Videodatei (z. B. 5381). Soll ab dem Anfang des Auswahlbereichs zählen (0 = wo der Clip beginnt). Betrifft auch die Zeitangabe neben dem Satz (zeigt 1:29:40 statt Zeit im Clip).
-- Kevin sammelt weitere Fehler, dann zusammen beheben.
-
 
 ## Extensions auf das neue System umziehen
 Das Extension-System mit eigenem Code steht (Build 19, Anleitung: `extensions/README.md`, erstes Beispiel: Spotify).

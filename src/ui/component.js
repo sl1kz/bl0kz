@@ -3456,6 +3456,8 @@ async ccApi(p, q, body) {
       const R = JSON.parse(await inv('tw_gql', { body: JSON.stringify({ operationName: 'PlaybackAccessToken_Template', query: gq, variables: { isLive: false, login: '', isVod: true, vodID: vid, playerType: 'site' } }) })); const T = R && R.data && R.data.videoPlaybackAccessToken; if (!T || !T.value) throw new Error('Twitch gibt dieses VOD nicht frei (vielleicht nur für Abonnenten oder schon abgelaufen)');
       const url = 'https://usher.ttvnw.net/vod/' + vid + '.m3u8?allow_source=true&allow_audio_only=true&allow_spectre=true&player=twitchweb&playlist_include_framerate=true&nauth=' + encodeURIComponent(T.value) + '&nauthsig=' + T.signature;
       job.step = enc ? 'Wird geladen und kleiner gerechnet – das kann lange dauern' : 'Wird geladen'; await this.ccFf();
+      const dsec = Math.max(0, parseFloat(g('dur')) || 0); let srcK = 0; try { const pj = JSON.parse(await this.ccFfInv('ffmpeg_run', { tool: 'ffprobe', args: ['-v', 'error', '-show_entries', 'program=program_id:program_tags=variant_bitrate', '-of', 'json', url] })); (pj.programs || []).forEach((q) => { const b = parseInt(q.tags && q.tags.variant_bitrate, 10) || 0; if (b / 1000 > srcK) srcK = b / 1000; }); } catch (e) {}
+      if (!srcK) srcK = 6000; if (dsec) { const aud = 160; const encK = kb ? kb + 128 : ({ high: srcK * 0.5, mid: 2800, low: 1200 }[g('q')] || srcK); job.orig = Math.round(dsec * srcK * 1000 / 8); job.total = Math.round(dsec * (enc ? Math.min(encK, srcK) : srcK) * 1000 / 8); job.out = out; job.srcK = Math.round(srcK); }
       const args = ['-y', '-hide_banner', '-loglevel', 'error', '-i', url, '-map', '0:v:0', '-map', '0:a:0?'].concat(enc ? Q.concat(kb ? ['-b:v', kb + 'k', '-maxrate', Math.round(kb * 1.3) + 'k', '-bufsize', kb * 2 + 'k'] : []) : ['-c', 'copy', '-bsf:a', 'aac_adtstoasc']).concat(['-movflags', '+faststart', out]);
       await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: args });
       job.done = true; job.file = out; this.log('Content', 'Twitch-VOD gespeichert: ' + out); } catch (e) { job.done = true; job.error = String(e && e.message || e); this.log('Content', 'Twitch-VOD konnte nicht geladen werden: ' + job.error); } })();
@@ -3490,6 +3492,12 @@ async ccApi(p, q, body) {
     const dn = g('dir').replace(/[\\/]/g, ''); const f = g('file').replace(/[\\/]/g, ''); const id = g('id'); if (!dn || !f || !base) return { error: 'Angaben fehlen' }; const sj = this.ccJ(base, dn, 'stream.json'); const M = await this.ccReadJson(sj); const bn = (x) => String(x.file || '').split(/[\\/]/).pop();
     if (g('del') === '1') { try { await this.ufs.del(this.ccJ(base, dn, 'VOD', f)); } catch (e) { return { error: e && e.message || String(e) }; } }
     if (M && Array.isArray(M.vods)) { M.vods = M.vods.filter((v) => (g('del') === '1' ? bn(v) !== f : (id ? (v.id || bn(v)) !== id : bn(v) !== f))); await this.ufs.write(sj, JSON.stringify(M, null, 2), false); } this.log('Content', 'Element entfernt: ' + f); return { ok: true }; }
+  if (p === 'vodset') {
+    const dn = g('dir').replace(/[\\/]/g, ''); if (!dn || !base) return { error: 'Kein Stream' }; const sj = this.ccJ(base, dn, 'stream.json'); const M = (await this.ccReadJson(sj)) || { format: 'bl0kz-stream', version: 1 };
+    if (!body) return { vods: Array.isArray(M.vods) ? M.vods : [] };
+    let B = {}; try { B = JSON.parse(body); } catch (e) { return { error: 'Ungültige Daten' }; } if (!Array.isArray(B.vods)) return { error: 'Ungültige Daten' };
+    const ok = B.vods.every((v) => v && typeof v.file === 'string' && v.file && !isNaN(Date.parse(v.start))); if (!ok) return { error: 'Ungültige Daten' };
+    M.vods = B.vods; await this.ufs.write(sj, JSON.stringify(M, null, 2), false); this.log('Content', 'Schnitt-Stand wiederhergestellt'); return { ok: true }; }
   if (p === 'vodsync') {
     const dn = g('dir').replace(/[\\/]/g, ''); if (!dn || !base) return { error: 'Kein Stream' }; const sj = this.ccJ(base, dn, 'stream.json'); const M = (await this.ccReadJson(sj)) || { format: 'bl0kz-stream', version: 1 }; if (!Array.isArray(M.vods)) M.vods = [];
     const f = g('file'); const id = g('id'); const st = +g('start'); const en = +g('end'); if (!f || !st) return { error: 'Angaben fehlen' }; const bn = (x) => String(x.file || '').split(/[\\/]/).pop();

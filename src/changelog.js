@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 109,
+  "title": "Build 109",
+  "date": "09.12.2026",
+  "items": [
+   "Player, Chat-Suche: Der Filter durchsucht jetzt den ganzen Chat, egal wo der Cursor steht (vorher nur bis zur aktuellen Stelle); ein Klick auf einen Treffer springt dorthin",
+   "Player, Timeline: Neue Knöpfe „Rückgängig“ und „Wiederholen“ (auch Strg+Z / Strg+Y) für Verschieben, Kürzen, Zeilenwechsel, Schneiden, Löschen eines Stücks und Abgleich. Ein komplett gelöschtes Video oder ein neuer Import setzt den Verlauf zurück",
+   "Schnitt-Fenster, Untertitel: Mindestbreite der Blöcke jetzt in Pixeln – Längen stimmen auch bei starkem Zoom und die Griffe lassen sich fassen",
+   "Schnitt-Fenster, Untertitel: „Start“ und die Zeit neben jedem Satz zählen ab Beginn des Auswahlbereichs (0 = hier beginnt der Clip)",
+   "Twitch-VOD herunterladen: Fortschrittsbalken mit „x MB von ca. y GB“; vorab Schätzung der Größe im Original und nach Neuberechnung (wird genauer, sobald der Download läuft)"
+  ]
+ },
+ {
   "build": 108,
   "title": "Build 108",
   "date": "09.12.2026",
