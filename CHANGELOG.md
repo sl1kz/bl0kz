@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 108 – 09.12.2026
+- Content Creator: Twitch-Clips eines Streams werden gleich beim Öffnen gesucht – sie erscheinen sofort in der Timeline und im Springen-Knopf, nicht erst nach einem Klick auf „Clips“
+
 ## Build 107 – 09.12.2026
 - Player, Springen zu Clips/Stellen: „Zurück“ springt jetzt zur vorherigen Stelle (vorher oft nur an den Anfang der aktuellen)
 - Clip (lokales VOD): Das Schnitt-Fenster zeigt beim Öffnen etwa 2 Minuten links und rechts vom Cursor; mit dem Zoom lässt es sich bis zum ganzen Video rauszoomen (Zoom jetzt bis 200×)

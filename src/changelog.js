@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 108,
+  "title": "Build 108",
+  "date": "09.12.2026",
+  "items": [
+   "Content Creator: Twitch-Clips eines Streams werden gleich beim Öffnen gesucht – sie erscheinen sofort in der Timeline und im Springen-Knopf, nicht erst nach einem Klick auf „Clips“"
+  ]
+ },
+ {
   "build": 107,
   "title": "Build 107",
   "date": "09.12.2026",

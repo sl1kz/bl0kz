@@ -236,7 +236,7 @@
     files.filter((f) => VIDEXT.test(f.n) && !S.clips.some((c) => c.file.endsWith(f.n) || c.vfile.endsWith(f.n))).forEach((f) => S.clips.push({ kind: 'clip', title: f.n.replace(/\.[^.]+$/, ''), by: '', file: J(s.dir, 'Clips', f.n), vfile: '', to: f.m, from: f.m - 30000, len: 0 }));
     S.clips.sort((a, b) => a.to - b.to);
     S.exports = (expLs || []).filter((f) => !f.d && /\.mp4$/i.test(f.n)).map((f) => ({ title: f.n.replace(/\.mp4$/i, ''), file: J(s.dir, 'Exporte', f.n), m: f.m, size: f.s })).sort((a, b) => b.m - a.m);
-    S.twClips = null;
+    S.twClips = null; S.twP = null; setTimeout(loadTwClips, 400);
     // Twitch-VOD
     S.tw = s.twVod ? { kind: 'twitch', id: s.twVod.id, t0: s.twVod.start, dur: s.twVod.dur || 0, url: s.twVod.url || '' } : null;
     (s.twVod ? Promise.resolve({ id: s.twVod.id, start: s.twVod.start, dur: s.twVod.dur, url: s.twVod.url }) : api('vod', { dir: s.name })).then((r) => { if (S.cur !== s) return; if (r && r.id) { S.tw = { kind: 'twitch', id: r.id, t0: r.start, dur: r.dur || 0, url: r.url || '', expires: r.expires || '' }; } updSrcSeg(); autoTwChat(s); loadMarkers(s); calcRange(); drawTimeline(); if (!S.P && (!S.vods.length || srcWant === 'twitch') && S.tw && S.tab === 'vod') play(S.tw, at ? (at - S.tw.t0) / 1000 : 0); else if (!S.P && !S.vods.length && S.tab === 'vod') noVideo(); });
@@ -279,6 +279,12 @@
   const eLo = (v) => v.lo || 0, eHi = (v) => v.hi || v.dur || 0, eA = (v) => v.t0 + eLo(v) * 1000, eB = (v) => (eHi(v) ? v.t0 + eHi(v) * 1000 : 0);
   const byRow = (a, b) => ((b.row || 0) - (a.row || 0)) || ((eHi(a) ? 0 : 1) - (eHi(b) ? 0 : 1)) || (b.t0 - a.t0);
   function compactRows() { const rs = Array.from(new Set(S.vods.map((v) => v.row || 0))).sort((a, b) => a - b); S.vods.forEach((v) => { v.row = rs.indexOf(v.row || 0); }); }
+  // Twitch-Clips dieses Streams gleich beim Öffnen suchen (nicht erst beim Klick auf „Clips“)
+  async function loadTwClips() {
+    const s = S.cur; if (!s || S.twClips) return; if (S.twP && S.twPs === s) return S.twP; S.twPs = s;
+    S.twP = (async () => { const r = await api('twclips', { from: new Date(Math.min(S.R0 || s.start, s.start) - 60000).toISOString(), to: new Date(Math.max(S.R1 || 0, s.end || Date.now()) + 60000).toISOString() }); if (S.cur !== s) return; S.twClips = (r && r.clips) || []; S.twErr = (r && r.error) || ''; buildChips(); drawTimeline(); })();
+    return S.twP;
+  }
   function calcRange() {
     const s = S.cur; if (!s) return; let a = s.start, b = s.end || Date.now();
     S.vods.forEach((v) => { if (v.t0) { a = Math.min(a, eA(v)); if (eHi(v)) b = Math.max(b, eB(v)); } });
@@ -567,7 +573,7 @@
     box.querySelectorAll('[data-xp]').forEach((b) => { b.onclick = () => { const c = S.exports[+b.dataset.xp]; setTab('vod', true); play({ kind: 'clip', file: c.file, to: c.m, t0: 0, dur: 0 }, 0, true); }; });
     box.querySelectorAll('[data-xe]').forEach((b) => { b.onclick = () => { const c = S.exports[+b.dataset.xe]; edOpen({ file: c.file, title: c.title }); }; });
     box.querySelectorAll('[data-vod]').forEach((b) => { b.onclick = () => { setTab('vod'); const c = S.clips[+b.dataset.vod]; setTimeout(() => seekTo(c.from, true), 300); }; });
-    if (!S.twClips) { const s = S.cur; const r = await api('twclips', { from: new Date(S.R0 - 60000).toISOString(), to: new Date(S.R1 + 60000).toISOString() }); if (S.cur !== s) return; S.twClips = (r && r.clips) || []; S.twErr = (r && r.error) || ''; drawTimeline(); }
+    if (!S.twClips) { const s = S.cur; await loadTwClips(); if (S.cur !== s || !S.twClips) return; }
     const tw = S.twClips || []; const n = $('twcN');
     $('twc').innerHTML = tw.map((c, i) => '<div class="card"><div class="th"><img src="' + esc(c.thumb) + '" alt=""><span class="dur">' + Math.round(c.dur) + ' s</span></div><div class="bd2"><b title="' + esc(c.title) + '">🟣 ' + esc(c.title) + '</b><small>' + clock(c.start) + ' · von ' + esc(c.creator) + ' · ' + c.views + ' Aufrufe</small><div class="acts"><button class="btn pri" data-tp="' + i + '">▶ Abspielen</button><button class="btn" data-td="' + i + '" title="In den Clips-Ordner dieses Streams laden">⬇ Laden</button><button class="btn" data-te="' + i + '" title="Laden und im Schnitt-Fenster bearbeiten">✂</button></div></div></div>').join('') || '<div style="grid-column:1/-1;color:#a49fcf">Keine Twitch-Clips in diesem Zeitraum.</div>';
     $('twc').querySelectorAll('[data-tp]').forEach((b) => { b.onclick = () => { const c = tw[+b.dataset.tp]; setTab('vod'); if (S.tw && c.vodOffset != null) setTimeout(() => play(S.tw, c.vodOffset, true), 200); else setTimeout(() => { stopPlayer(); S.src = { kind: 'none', t0: c.start, dur: c.dur }; S.P = mkNone(); $('vid').innerHTML = '<iframe src="https://clips.twitch.tv/embed?clip=' + encodeURIComponent(c.id) + '&parent=localhost&parent=tauri.localhost&autoplay=true" allowfullscreen></iframe>'; S.P.play(); }, 200); }; });
