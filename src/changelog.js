@@ -1,6 +1,22 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 110,
+  "title": "Build 110",
+  "date": "10.12.2026",
+  "items": [
+   "Player, Schloss: Das Schloss gilt jetzt pro Video und bleibt gespeichert (auch nach dem Schließen und beim nächsten Öffnen). Ein gesperrtes Video lässt sich nicht verschieben, kürzen, schneiden oder löschen",
+   "Player, Rückgängig: Ältere Videos ohne gespeicherte Startzeit blockierten das Zurückholen eines Schritts – behoben",
+   "Player, Timeline: Clips stehen nur dann untereinander, wenn sie sich überschneiden; sonst teilen sie sich eine Zeile",
+   "Player, Timeline: Die Knöpfe unter der Timeline (Rückgängig, Schnitt hier, Schloss, Löschen) bleiben immer sichtbar, auch wenn die Timeline höher ist als der Platz",
+   "Schnitt-Fenster: Neuer Zeitstrahl über der Zeitleiste – oben die Zeit ab Beginn der Auswahl (0 = hier beginnt der Clip), darunter die Zeit im VOD",
+   "Schnitt-Fenster, Clip aus dem VOD: Das Fenster zeigt jetzt 4 Minuten vor und 1 Minute nach dem Cursor (wie bei Twitch: der Moment, der gerade lief)",
+   "Schnitt-Fenster, Untertitel: Der gelbe Rahmen umschließt jetzt den ganzen Satz samt Start- und Länge-Feld",
+   "Untertitel-Erkennung: Wörter, die laut Erkennung mitten in einer Sprechpause beginnen, rücken ans Ende der Pause (Sätze erscheinen nicht mehr so früh, wenn der Ton Pausen hat)",
+   "Twitch-Clip-Fenster: Zeitstrahl über der Zeitleiste (0 = Beginn des Clips, darunter die Zeit im VOD)"
+  ]
+ },
+ {
   "build": 109,
   "title": "Build 109",
   "date": "09.12.2026",

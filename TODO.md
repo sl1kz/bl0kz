@@ -3,6 +3,11 @@
 Offene Punkte, die wir später angehen. Erledigtes wandert in `CHANGELOG.md`.
 
 
+## Von Kevin (Build 109 Test) – noch offen
+- Twitch-VOD, Knopf „Clip“: Der Bereich mit dem Twitch-Clip-Player soll dunkel werden und ein Hinweis erscheinen („Erstelle einen Clip auf Twitch, er wird heruntergeladen und lässt sich im Content Creator weiterbearbeiten“). Das laufende VOD darf nicht dunkel werden. Wie genau das aussehen soll, mit Kevin klären
+- Untertitel-Erkennung: Timing teils ungenau (Satz erscheint vor dem Sprechen). Pausen-Korrektur ist drin (Build 110); falls es weiter nicht passt: größeres Erkennungsmodell, Sprachaktivitäts-Erkennung (VAD) oder Feld „alle Untertitel verschieben“
+- Remote-Deck: Kevin konnte es noch nicht testen
+
 ## Extensions auf das neue System umziehen
 Das Extension-System mit eigenem Code steht (Build 19, Anleitung: `extensions/README.md`, erstes Beispiel: Spotify).
 Erledigt: Spotify, ElevenLabs (Build 20), YouTube Music, Gemini, StreamElements (Build 22).

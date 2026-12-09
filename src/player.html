@@ -169,7 +169,7 @@
     .lane .src.vodseg{background:rgba(228,255,0,.55);cursor:grab;top:2px;bottom:2px;border:1px solid #e4ff00;z-index:2}
     .lane .src.vodseg.sel{background:var(--hl);border-color:#fff;box-shadow:0 0 0 1px var(--hl)}
     .lane .src.vodseg:not(.sel){cursor:pointer}
-    .tlfoot{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:8px}
+    .tlfoot{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:8px;position:sticky;bottom:-10px;z-index:5;background:var(--panel);padding:6px 0 10px;margin-bottom:-10px}
     #bLock.on,#bLink.on{color:var(--hl);border-color:var(--hl)}
     #bCut:disabled{opacity:.4;cursor:default}
     .lane .src.vodseg .gl,.lane .src.vodseg .gr{position:absolute;top:-2px;bottom:-2px;width:8px;background:#fff;border-radius:3px;cursor:ew-resize;z-index:3;box-shadow:0 0 0 1px var(--hl)}
@@ -327,7 +327,11 @@
     .btn.mic.rec{background:#d32f2f;border-color:#ff8a80;color:#fff}
     .btn.mic.rec .micd{border-color:#fff}
     .btn.mic.rec .micd::after{background:#fff}
-    .capl.sel{outline:1px solid #e4ff00;border-radius:6px}
+    .capg{padding:5px 6px 1px;margin:0 -6px 3px;border:1px solid transparent;border-radius:8px}
+    .capg.sel{border-color:#e4ff00}
+    .edrul{position:relative;height:28px;margin:6px 0 2px;border-radius:5px;background:#0e0a20;overflow:hidden;pointer-events:none}
+    .edrul .tk{position:absolute;top:0;bottom:0;border-left:1px solid #4a4580;padding-left:4px;font-size:10px;line-height:12px;color:var(--sub);white-space:nowrap}
+    .edrul .tk b{display:block;font-weight:600;color:#cfc9ff}.edrul .tk i{display:block;font-style:normal;color:var(--dim)}
     .capt{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--dim);margin:-2px 0 4px 52px}
     .capt input{width:64px}
     .sndc{display:grid;grid-template-columns:70px 1fr;gap:5px 8px;align-items:center;font-size:12px}
@@ -514,7 +518,7 @@
         <input type="file" id="sndFile" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" class="hidden">
         <button class="btn ib" id="edZm" title="Zeitleiste verkleinern" aria-label="Zeitleiste verkleinern">−</button><span class="time" id="edZl">1×</span><button class="btn ib" id="edZp" title="Zeitleiste vergrößern" aria-label="Zeitleiste vergrößern">＋</button>
       </div>
-      <div class="edzs" id="edZs"><div id="edZin"><div class="edtl" id="edTl"><div class="edtrack" id="edTrack"></div><div class="edcap" id="edCapT"></div><div class="edhd" id="edHd"></div><div class="edh l" id="edHL" title="Anfang ziehen"></div><div class="edh r" id="edHR" title="Ende ziehen"></div></div>
+      <div class="edzs" id="edZs"><div id="edZin"><div class="edrul" id="edRul" title="Oben: Zeit ab Beginn der Auswahl (0 = hier beginnt der Clip) · unten: Zeit im VOD"></div><div class="edtl" id="edTl"><div class="edtrack" id="edTrack"></div><div class="edcap" id="edCapT"></div><div class="edhd" id="edHd"></div><div class="edh l" id="edHL" title="Anfang ziehen"></div><div class="edh r" id="edHR" title="Ende ziehen"></div></div>
       <div class="edlw hidden" id="edLW"><div id="edLanes"></div><div class="edhd" id="edHd2"></div></div></div></div>
       <div class="edfoot"><span id="edInfo"></span><span class="sp"></span><span style="font-size:12px">Exportieren als</span><div class="seg" id="edFmt"><button data-f="h" class="on" title="Querformat">▭ 16:9</button><button data-f="v" title="Hochformat">▯ 9:16</button><button data-f="hv" title="Beide Formate nacheinander – jedes mit seinen eigenen Ebenen">Beide</button></div><button class="btn" id="edCancel">Abbrechen</button><button class="btn pri" id="edExport">⬇ Als MP4 exportieren</button></div>
     </div>
@@ -532,7 +536,7 @@
         <button class="btn" id="tcIn" title="Anfang an die aktuelle Stelle (Taste I)">⇤ Anfang hier</button>
         <button class="btn" id="tcOut" title="Ende an die aktuelle Stelle (Taste O)">Ende hier ⇥</button>
       </div>
-      <div class="edtl" id="tcTl"><div class="edtrack"><div class="edmask" id="tcM1"></div><div class="esg sel" id="tcSel" style="cursor:grab"><span id="tcLen"></span></div><div class="edmask" id="tcM2"></div></div><div class="edhd" id="tcHd"></div><div class="edh l" id="tcHL" title="Anfang ziehen"></div><div class="edh r" id="tcHR" title="Ende ziehen"></div></div>
+      <div class="edrul" id="tcRul" title="Oben: Zeit ab Beginn des Clips (0 = hier beginnt der Clip) · unten: Zeit im VOD"></div><div class="edtl" id="tcTl"><div class="edtrack"><div class="edmask" id="tcM1"></div><div class="esg sel" id="tcSel" style="cursor:grab"><span id="tcLen"></span></div><div class="edmask" id="tcM2"></div></div><div class="edhd" id="tcHd"></div><div class="edh l" id="tcHL" title="Anfang ziehen"></div><div class="edh r" id="tcHR" title="Ende ziehen"></div></div>
       <div class="edfoot"><span id="tcInfo"></span><span class="sp"></span><button class="btn" id="tcCancel">Abbrechen</button><button class="btn pri" id="tcGo" title="Erstellt den Clip auf deinem Twitch-Kanal, lädt ihn herunter und öffnet ihn zum Schneiden">🟣 Clip erstellen und bearbeiten</button></div>
       <div class="tcbusy hidden" id="tcBusy"><div class="box"><b style="font-size:15px">🟣 Twitch-Clip</b><div class="tcsteps" id="tcSteps"></div><b id="tcStep"></b><div id="tcBtns"></div></div></div>
     </div>

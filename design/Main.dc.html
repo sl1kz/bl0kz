@@ -6094,14 +6094,14 @@ async ccApi(p, q, body) {
     const dn = g('dir').replace(/[\\/]/g, ''); if (!dn || !base) return { error: 'Kein Stream' }; const sj = this.ccJ(base, dn, 'stream.json'); const M = (await this.ccReadJson(sj)) || { format: 'bl0kz-stream', version: 1 };
     if (!body) return { vods: Array.isArray(M.vods) ? M.vods : [] };
     let B = {}; try { B = JSON.parse(body); } catch (e) { return { error: 'Ungültige Daten' }; } if (!Array.isArray(B.vods)) return { error: 'Ungültige Daten' };
-    const ok = B.vods.every((v) => v && typeof v.file === 'string' && v.file && !isNaN(Date.parse(v.start))); if (!ok) return { error: 'Ungültige Daten' };
+    const ok = B.vods.every((v) => v && typeof v.file === 'string' && v.file && (v.start == null || !isNaN(Date.parse(v.start)))); if (!ok) return { error: 'Ungültige Daten' };
     M.vods = B.vods; await this.ufs.write(sj, JSON.stringify(M, null, 2), false); this.log('Content', 'Schnitt-Stand wiederhergestellt'); return { ok: true }; }
   if (p === 'vodsync') {
     const dn = g('dir').replace(/[\\/]/g, ''); if (!dn || !base) return { error: 'Kein Stream' }; const sj = this.ccJ(base, dn, 'stream.json'); const M = (await this.ccReadJson(sj)) || { format: 'bl0kz-stream', version: 1 }; if (!Array.isArray(M.vods)) M.vods = [];
     const f = g('file'); const id = g('id'); const st = +g('start'); const en = +g('end'); if (!f || !st) return { error: 'Angaben fehlen' }; const bn = (x) => String(x.file || '').split(/[\\/]/).pop();
     let v = id ? M.vods.find((x) => (x.id || bn(x)) === id) : M.vods.find((x) => bn(x) === f); if (!v) { v = { file: f }; if (id && id !== f) v.id = id; M.vods.push(v); }
     v.start = new Date(st).toISOString(); if (en) v.end = new Date(en).toISOString(); else delete v.end; if (g('part') !== '') v.part = g('part') === '1';
-    const num = (k, key) => { if (g(k) === '') return; const x = +g(k); if (x > 0) v[key] = x; else delete v[key]; }; num('in', 'in'); num('out', 'out'); num('row', 'row');
+    const num = (k, key) => { if (g(k) === '') return; const x = +g(k); if (x > 0) v[key] = x; else delete v[key]; }; num('in', 'in'); num('out', 'out'); num('row', 'row'); if (g('lock') !== '') { if (g('lock') === '1') v.lock = true; else delete v.lock; }
     await this.ufs.write(sj, JSON.stringify(M, null, 2), false); this.log('Content', 'Video abgeglichen: ' + f + ' beginnt ' + v.start); return { ok: true }; }
   if (p === 'remux') {
     const src = g('p'); if (src.toLowerCase().indexOf(base.toLowerCase()) !== 0 || !/\.(mkv|flv|mov)$/i.test(src)) return { error: 'Diese Datei kann nicht umgewandelt werden' };
@@ -6136,6 +6136,9 @@ async ccApi(p, q, body) {
         job.step = 'Sprache erkennen (kann etwas dauern)'; job.prog = 0.6; const th = String(Math.max(2, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)));
         await this.ccFfInv('ffmpeg_run', { tool: 'whisper', args: ['-m', mp, '-f', wav, '-l', String(B.lang || 'de'), '-ml', '1', '-sow', '-oj', '-of', outP, '-np', '-t', th] });
         const J = await this.ccReadJson(outP + '.json'); const words = []; ((J && J.transcription) || []).forEach((x) => { const w = String(x.text || '').trim(); if (!w || /^\[.*\]$/.test(w)) return; const o = x.offsets || {}; words.push({ t0: a + (+o.from || 0) / 1000, t1: a + (+o.to || 0) / 1000, w: w }); });
+        // Pausen im Ton suchen: Wörter, die laut Erkennung mitten in einer Stille beginnen, rücken an das Ende der Stille (Whisper setzt Anfänge oft zu früh)
+        try { const sd = String(await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-hide_banner', '-nostats', '-i', wav, '-af', 'silencedetect=noise=-32dB:d=0.3', '-f', 'null', '-'] })); const sil = []; let st = null; sd.split(/\r?\n/).forEach((ln) => { let m = /silence_start:\s*(-?[\d.]+)/.exec(ln); if (m) st = Math.max(0, +m[1]); m = /silence_end:\s*([\d.]+)/.exec(ln); if (m && st != null) { sil.push([a + st, a + +m[1]]); st = null; } });
+          words.forEach((w) => { const q = sil.find((x) => w.t0 > x[0] + 0.02 && w.t0 < x[1]); if (q && q[1] < w.t1 - 0.05) w.t0 = q[1]; const q2 = sil.find((x) => w.t1 > x[0] + 0.05 && w.t1 <= x[1] + 0.02 && x[0] > w.t0 + 0.1); if (q2) w.t1 = q2[0]; }); } catch (e) {}
         this.ufs.del(wav).catch(() => {}); this.ufs.del(outP + '.json').catch(() => {});
         job.words = words; job.done = true; job.prog = 1; this.log('Content', 'Untertitel erkannt: ' + words.length + ' Wörter'); }
       catch (e) { job.done = true; job.error = e && e.message || String(e); this.log('Content', 'Untertitel: ' + job.error); } finally { if (un) un(); } })();
