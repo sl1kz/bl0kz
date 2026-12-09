@@ -126,7 +126,7 @@
           const q = e.getBoundingClientRect(); const L = cut.x, T0 = cut.y, R = cut.x + cut.w, B = cut.y + cut.h;
           if (q.right <= L || q.left >= R || q.bottom <= T0 || q.top >= B) continue;
           const area = cut.w * cut.h; const ov = (Math.min(R, q.right) - Math.max(L, q.left)) * (Math.min(B, q.bottom) - Math.max(T0, q.top));
-          if (ov > area * 0.6) { hide = true; break; }
+          if (ov > area * 0.6 || !comp.state.ccPlayer) { hide = true; break; } // in der Liste: Popups liegen immer ganz oben, die Liste verschwindet kurz
           const opts = [{ x: L, y: Math.max(T0, q.bottom), w: cut.w, h: B - Math.max(T0, q.bottom) }, { x: L, y: T0, w: cut.w, h: Math.min(B, q.top) - T0 }, { x: Math.max(L, q.right), y: T0, w: R - Math.max(L, q.right), h: cut.h }, { x: L, y: T0, w: Math.min(R, q.left) - L, h: cut.h }];
           const best = opts.filter((o) => o.w > 0 && o.h > 0).sort((m, n) => n.w * n.h - m.w * m.h)[0]; if (!best) { hide = true; break; } cut = best;
         }

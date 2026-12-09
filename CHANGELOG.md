@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 98 – 09.12.2026
+- Schnitt, Audio: Sprachaufnahme wurde nicht eingefügt („Keine Daten“) – behoben
+- Schnitt: Meldungen erscheinen jetzt über dem Schnitt-Fenster statt dahinter
+- Content Creator, Liste: öffnet sich ein Fenster aus der oberen Leiste, verschwindet die Liste kurz, statt sich zu verschieben
+
 ## Build 97 – 09.12.2026
 - Content Creator, Liste: Einträge sind schlanker; Titel, Infos, Quellen-Auswahl und Knöpfe sitzen mittig, die Anzeigen „Lokal“ und „Twitch“ bleiben oben rechts
 - Content Creator, Liste: gibt es kein VOD, heißt der Knopf „Im Player ansehen“ – du siehst dann Timeline, Clips, Chat, Buttons und Ereignisse

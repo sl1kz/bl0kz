@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 98,
+  "title": "Build 98",
+  "date": "09.12.2026",
+  "items": [
+   "Schnitt, Audio: Sprachaufnahme wurde nicht eingefügt („Keine Daten“) – behoben",
+   "Schnitt: Meldungen erscheinen jetzt über dem Schnitt-Fenster statt dahinter",
+   "Content Creator, Liste: öffnet sich ein Fenster aus der oberen Leiste, verschwindet die Liste kurz, statt sich zu verschieben"
+  ]
+ },
+ {
   "build": 97,
   "title": "Build 97",
   "date": "09.12.2026",
