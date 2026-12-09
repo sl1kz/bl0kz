@@ -67,8 +67,8 @@
     /* Steuerleiste + Timeline */
     .bar{display:flex;flex-direction:column;gap:6px;padding:6px 12px 10px;border-top:1px solid var(--line);background:var(--panel)}
     .bar .brow{display:flex;align-items:center;gap:8px}
-    .bar .tm{justify-content:center;min-height:16px}
-    .bar .time{font-variant-numeric:tabular-nums;color:var(--sub);font-size:11.5px;min-width:0;text-align:center}
+    .bar .tm{justify-content:flex-start;min-height:16px}
+    .bar .time{font-variant-numeric:tabular-nums;color:var(--sub);font-size:11.5px;min-width:0;text-align:left}
     .bar .ct{justify-content:center;gap:10px}
     .bar .gapx{width:26px;flex:none}
     .bar .btn.sm{padding:3px 6px;font-size:11px;border-radius:8px}
@@ -90,6 +90,9 @@
     .chip.on{color:#fff;border-color:var(--c)}
     .lanes{position:relative;cursor:pointer}
     .lane{position:relative;height:18px;margin:3px 0 3px 92px;border-radius:5px;background:#120d29}
+    .lane.ruler{height:28px;background:#0e0a20;cursor:pointer;overflow:hidden}
+    .lane .tk{position:absolute;top:0;bottom:0;border-left:1px solid #4a4580;padding-left:4px;font-size:10px;line-height:12px;color:var(--sub);white-space:nowrap;pointer-events:none}
+    .lane .tk b{display:block;font-weight:600;color:#cfc9ff}.lane .tk i{display:block;font-style:normal;color:var(--dim)}
     .lane label{position:absolute;right:100%;margin-right:8px;top:1px;width:84px;text-align:right;font-size:11px;color:var(--dim);white-space:nowrap}
     .lane .bar2{position:absolute;bottom:0;background:#5b4ba0;border-radius:2px 2px 0 0}
     .lane .dot{position:absolute;top:4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #120d29}
@@ -406,6 +409,7 @@
           </div>
           <div class="bg">
             <button class="btn" id="bImport" title="Eigene Video-Datei zu diesem Stream hinzufügen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>VOD</button>
+            <button class="btn hidden" id="bVodDel" title="Dieses importierte Video aus dem Stream-Ordner löschen" style="color:#ff5a6e;border-color:rgba(255,90,110,.5)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>Video löschen</button>
             <button class="btn hidden" id="bSync" title="Video und Chat zeitlich abgleichen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Abgleichen</button>
             <button class="btn hidden" id="bVodDl" title="Twitch-VOD auf diesen PC herunterladen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>VOD</button>
             <button class="btn" id="bClip" title="Clip an dieser Stelle erstellen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Clip</button>
@@ -450,7 +454,7 @@
     <b style="font-size:14px">Video und Chat abgleichen</b>
     <small id="syInfo" style="color:#a49fcf;line-height:1.4"></small>
     <small id="syCur" style="color:#e4ff00;line-height:1.4">Klicke in die Timeline an die Stelle, die du meinst.</small>
-    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="syCStart">VOD-Ausschnitt beginnt genau hier</button><button class="btn" id="syCEnd">VOD-Ausschnitt endet genau hier</button><button class="btn" id="syDel" style="margin-left:auto">Video löschen</button></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="syCStart">VOD-Ausschnitt beginnt genau hier</button><button class="btn" id="syCEnd">VOD-Ausschnitt endet genau hier</button></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="syStart">Video beginnt mit dem Stream</button><button class="btn" id="syEnd">Video endet mit dem Stream</button></div>
     <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a49fcf">Oder: Ein Ereignis aus dem Stream im Video wiederfinden<select id="syEv" class="btn"></select></label>
     <small style="color:#8d87c0;line-height:1.4">Spiele dein Video bis zu der Stelle, an der dieses Ereignis passiert (z. B. der Follow-Alarm), halte an und klick unten.</small>

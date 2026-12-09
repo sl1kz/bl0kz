@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 103 – 09.12.2026
+- Content Creator, Abgleich und Import: Gespeicherte Video-Positionen werden jetzt wirklich übernommen (vorher sprang das Video nach dem Speichern auf die alte Stelle zurück, z. B. nach 7 Stunden)
+- Abgleich: Nach „beginnt/endet genau hier“, „beginnt/endet mit dem Stream“, Ereignis und Uhrzeit bleibt der Cursor an der gewählten Stelle
+- Timeline: neue Zeitleiste oben mit Zeit seit Stream-Beginn und Uhrzeit; Klick darauf springt dorthin
+- Timeline: Klick auf einen Video-Block wählt dieses Video aus
+- „Video löschen“ (rot, mit Mülleimer) steht jetzt neben „+ VOD“, sobald ein importiertes Video ausgewählt ist
+- Zeitanzeige unter dem Play-Knopf sitzt ganz links
+
 ## Build 102 – 09.12.2026
 - VOD-Import: Der Ladebalken zeigt jetzt den echten Fortschritt (vorher sofort 99 %)
 - VOD-Import: Die Startzeit des Ausschnitts wird als Abstand zum Stream-Beginn eingegeben (02:00:00 = 2 Stunden nach Start), nicht mehr als Tageszeit

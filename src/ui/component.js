@@ -3481,7 +3481,7 @@ async ccApi(p, q, body) {
   if (p === 'vodsync') {
     const dn = g('dir').replace(/[\\/]/g, ''); if (!dn || !base) return { error: 'Kein Stream' }; const sj = this.ccJ(base, dn, 'stream.json'); const M = (await this.ccReadJson(sj)) || { format: 'bl0kz-stream', version: 1 }; if (!Array.isArray(M.vods)) M.vods = [];
     const f = g('file'); const st = +g('start'); const en = +g('end'); if (!f || !st) return { error: 'Angaben fehlen' }; let v = M.vods.find((x) => String(x.file || '').split(/[\\/]/).pop() === f); if (!v) { v = { file: f }; M.vods.push(v); }
-    v.start = new Date(st).toISOString(); if (en) v.end = new Date(en).toISOString(); if (g('part') !== '') v.part = g('part') === '1'; await this.ufs.write(sj, JSON.stringify(M, null, 2), false); this.log('Content', 'Video abgeglichen: ' + f + ' beginnt ' + v.start); return { ok: true }; }
+    v.start = new Date(st).toISOString(); if (en) v.end = new Date(en).toISOString(); else delete v.end; if (g('part') !== '') v.part = g('part') === '1'; await this.ufs.write(sj, JSON.stringify(M, null, 2), false); this.log('Content', 'Video abgeglichen: ' + f + ' beginnt ' + v.start); return { ok: true }; }
   if (p === 'remux') {
     const src = g('p'); if (src.toLowerCase().indexOf(base.toLowerCase()) !== 0 || !/\.(mkv|flv|mov)$/i.test(src)) return { error: 'Diese Datei kann nicht umgewandelt werden' };
     const out = src.replace(/\.[^.\\/]+$/, '.mp4'); const id = 'j' + Date.now(); this._ccJobs = this._ccJobs || {}; this._ccJobs[id] = { done: false };

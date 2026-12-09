@@ -203,6 +203,7 @@
   // ---------------------------------------------------------------- Stream öffnen
   async function select(s, at, srcWant) {
     S.cur = s; renderList(); stopPlayer();
+    if (s.kind === 'local' && s.dir) { const mm = await fjson(J(s.dir, 'stream.json')); if (mm) s.meta = mm; }
     const m = s.meta || {};
     $('title').firstChild.textContent = m.title || s.name;
     $('subtitle').textContent = dayStr(s.start) + ' · ' + clock(s.start) + (s.end ? '–' + clock(s.end) : ' · läuft') + (m.game ? ' · ' + (m.games || []).map((g) => g.name).filter((x, i, a) => a.indexOf(x) === i).join(', ') : '');
@@ -468,6 +469,7 @@
       lanes.push('<div class="lane" style="height:' + Math.max(15 * k, 4 + P.rows * (CH + 2)) + 'px"><label>Clips</label>' + P.items.map((x) => { const it = x.it; if (it.loc != null) { const c = S.clips[it.loc]; return bar(x, 'data-clip="' + it.loc + '"', '#ff0082', c.title, '🎬 ' + c.title + (c.by ? ' · von ' + c.by : '') + ' · ' + clock(clipT0(c)) + '–' + clock(clipT1(c)) + ' · Doppelklick: bearbeiten'); } const c = S.twClips[it.tw]; return bar(x, 'data-twclip="' + it.tw + '"', '#9146ff', c.title, '🟣 ' + c.title + ' · ' + c.creator + ' · Doppelklick: laden und bearbeiten'); }).join('') + '</div>');
     }
     if ((S.markers || []).length) lanes.unshift('<div class="lane mkl"><label>Marker</label>' + S.markers.map((m, i) => { const x = X(m.t); return x < -1 || x > 101 ? '' : '<div class="mk" data-mk="' + i + '" style="left:' + x + '%" data-tip="' + esc('📍 ' + (m.desc || 'Marker') + ' · ' + clock(m.t, 1)) + '"><i></i></div>'; }).join('') + '</div>');
+    { const span = V1() - V0(); const st = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600].map((x) => x * 1000); const step = st.find((x) => span / x <= 14) || st[st.length - 1]; const s0 = S.cur.start; let tk = ''; for (let q = Math.ceil((V0() - s0) / step); s0 + q * step <= V1(); q++) { const t = s0 + q * step; const x = X(t); if (x < 0 || x > 99.5) continue; let el = hms(Math.max(0, q * step) / 1000); if (step >= 60000) el = el.replace(/:\d\d$/, ''); tk += '<div class="tk" style="left:' + x + '%"><b>' + el + '</b><i>' + clock(t, step < 60000) + '</i></div>'; } lanes.unshift('<div class="lane ruler"><label>Zeit</label>' + tk + '</div>'); }
     $('lanes').innerHTML = lanes.join('') + '<div class="head" id="head"></div>'; $('lanes').style.setProperty('--mkh', Math.max(20, $('lanes').offsetHeight - 12) + 'px');
     if (!K) { const avail = $('tl').clientHeight - $('chips').offsetHeight - 52; const used = $('lanes').offsetHeight; const f = used > 0 ? Math.min(4, avail / used) : 1; if (f > 1.08) { drawTimeline(f); return; } }
     updHead(); updZoom();
@@ -483,7 +485,7 @@
     addEventListener('pointermove', mv); addEventListener('pointerup', up);
   });
   $('lanes').addEventListener('click', (e) => {
-    if (S.noClick) return; if (e.target.closest('.vodseg')) return;
+    if (S.noClick) return; const vs = e.target.closest('.vodseg'); if (vs && !S.aligning) { const v = S.vods.find((x) => x.name === vs.dataset.vn); const f0 = fracAt(e); if (v && f0 >= 0 && f0 <= 1) { setTab('vod', true); const ms = V0() + f0 * (V1() - V0()); play(v, Math.max(0, (ms - v.t0) / 1000), false); } return; }
     const mk = e.target.closest('[data-mk]'); if (mk) { const m = (S.markers || [])[+mk.dataset.mk]; if (m) seekTo(m.t, true); return; }
     const cl = e.target.closest('[data-clip]'); if (cl) { const c = S.clips[+cl.dataset.clip]; if (c) seekTo(clipT0(c), true); return; }
     const tc = e.target.closest('[data-twclip]'); if (tc) { const c = (S.twClips || [])[+tc.dataset.twclip]; if (c) seekTo(c.start, true); return; }
@@ -614,21 +616,24 @@
     $('syEv').innerHTML = '<option value="">– Ereignis wählen –</option>' + evs.map((o, i) => '<option value="' + o.t + '">' + clock(o.t) + ' · ' + esc(((CC[catOf(o)] || {}).name || '') + ' ' + (o.d && (o.d.user || o.d.name) || o.m || o.title || '')).slice(0, 70) + '</option>').join('');
     $('syState').textContent = ''; $('syncPop').classList.remove('hidden');
   }
-  async function syncSave(start) {
-    const v = S.vods.find((x) => x.name === S.syncFile); if (!v || !S.cur || S.cur.kind !== 'local') return; const dur = v.dur || (S.src && S.src.name === v.name && S.P && S.P.dur ? S.P.dur() : 0);
+  async function syncSave(start, at) {
+    const v = S.vods.find((x) => x.name === S.syncFile); if (!v || !S.cur || S.cur.kind !== 'local') return; $('syState').textContent = 'Speichert …';
+    const dur = v.dur || syDur() || await probeDur(v.file);
     const r = await api('vodsync', { dir: S.cur.name, file: v.name, start: Math.round(start), end: dur ? Math.round(start + dur * 1000) : 0 }); if (!r || r.error) { $('syState').textContent = (r && r.error) || 'Hat nicht geklappt'; return; }
-    $('syState').textContent = 'Gespeichert – das Video wird neu geladen …'; const cur = S.cur; const keep = (S.src && S.P ? S.P.cur() : 0); S.aligning = false; setTimeout(async () => { await select(cur, 0, ''); $('syncPop').classList.add('hidden'); toast('Abgleich gespeichert'); void keep; }, 300);
+    $('syState').textContent = 'Gespeichert – das Video wird neu geladen …'; const cur = S.cur; const name = v.name; S.aligning = false;
+    await select(cur, 0, ''); const nv = S.vods.find((x) => x.name === name); if (nv) { const d2 = nv.dur || dur || 0; let sec = ((at == null ? nv.t0 : at) - nv.t0) / 1000; sec = Math.max(0, d2 ? Math.min(sec, d2 - 1) : sec); play(nv, sec); }
+    $('syncPop').classList.add('hidden'); toast('Abgleich gespeichert');
   }
   $('bSync').onclick = () => { if (S.src && S.src.kind === 'local') syncOpen(S.src.name); };
   $('syClose').onclick = async () => { $('syncPop').classList.add('hidden'); if (S.aligning) { S.aligning = false; if (S.cur) await select(S.cur, 0, ''); } };
   const syDur = () => { const v = S.vods.find((x) => x.name === S.syncFile); return (v && v.dur) || (S.src && v && S.src.name === v.name && S.P && S.P.dur ? S.P.dur() : 0); };
-  $('syDel').onclick = async () => { const v = S.vods.find((x) => x.name === S.syncFile); if (!v || !S.cur || S.cur.kind !== 'local') return; if (!confirm('Das Video „' + v.name + '“ wirklich löschen?\n\nDie Datei wird aus dem Stream-Ordner gelöscht.')) return; const r = await api('vodrm', { dir: S.cur.name, file: v.name }); if (!r || r.error) { $('syState').textContent = (r && r.error) || 'Löschen ging nicht'; return; } S.aligning = false; $('syncPop').classList.add('hidden'); stopPlayer(); await select(S.cur, 0, ''); toast('Video gelöscht'); };
-  $('syCStart').onclick = () => { if (!S.alignMs) { $('syState').textContent = 'Klicke erst in die Zeitleiste an die Stelle.'; return; } syncSave(S.alignMs); };
-  $('syCEnd').onclick = () => { const d = syDur(); if (!S.alignMs) { $('syState').textContent = 'Klicke erst in die Zeitleiste an die Stelle.'; return; } if (!d) { $('syState').textContent = 'Die Länge des Videos ist noch nicht bekannt.'; return; } syncSave(S.alignMs - d * 1000); };
-  $('syStart').onclick = () => { if (S.cur) syncSave(S.cur.start); };
-  $('syEnd').onclick = () => { const v = S.vods.find((x) => x.name === S.syncFile); const dur = syDur(); if (!S.cur || !dur) { $('syState').textContent = 'Die Länge des Videos ist noch nicht bekannt – erst abspielen.'; return; } syncSave((S.cur.end || Date.now()) - dur * 1000); };
-  $('syHere').onclick = () => { const t = +$('syEv').value; if (!t || !S.P) { $('syState').textContent = 'Wähle erst ein Ereignis.'; return; } syncSave(t - S.P.cur() * 1000); };
-  $('syClockGo').onclick = () => { const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec($('syClock').value.trim()); if (!m || !S.cur) { $('syState').textContent = 'Bitte so schreiben: 20:15:30'; return; } const d = new Date(S.cur.start); d.setHours(+m[1], +m[2], +(m[3] || 0), 0); let t = d.getTime(); if (t < S.cur.start - 6 * 3600e3) t += 864e5; syncSave(t); };
+  $('bVodDel').onclick = async () => { const v = S.src && S.src.kind === 'local' ? S.src : null; if (!v || !S.cur || S.cur.kind !== 'local') return; if (!confirm('Das Video „' + v.name + '“ wirklich löschen?\n\nDie Datei wird aus dem Stream-Ordner gelöscht.')) return; const r = await api('vodrm', { dir: S.cur.name, file: v.name }); if (!r || r.error) { toast((r && r.error) || 'Löschen ging nicht'); return; } const cur = S.cur; stopPlayer(); S.src = null; await select(cur, 0, ''); toast('Video gelöscht'); };
+  $('syCStart').onclick = () => { if (!S.alignMs) { $('syState').textContent = 'Klicke erst in die Zeitleiste an die Stelle.'; return; } syncSave(S.alignMs, S.alignMs); };
+  $('syCEnd').onclick = () => { const d = syDur(); if (!S.alignMs) { $('syState').textContent = 'Klicke erst in die Zeitleiste an die Stelle.'; return; } if (!d) { $('syState').textContent = 'Die Länge des Videos ist noch nicht bekannt.'; return; } syncSave(S.alignMs - d * 1000, S.alignMs); };
+  $('syStart').onclick = () => { if (S.cur) syncSave(S.cur.start, S.cur.start); };
+  $('syEnd').onclick = () => { const v = S.vods.find((x) => x.name === S.syncFile); const dur = syDur(); if (!S.cur || !dur) { $('syState').textContent = 'Die Länge des Videos ist noch nicht bekannt – erst abspielen.'; return; } const en = S.cur.end || Date.now(); syncSave(en - dur * 1000, en); };
+  $('syHere').onclick = () => { const t = +$('syEv').value; if (!t || !S.P) { $('syState').textContent = 'Wähle erst ein Ereignis.'; return; } syncSave(t - S.P.cur() * 1000, t); };
+  $('syClockGo').onclick = () => { const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec($('syClock').value.trim()); if (!m || !S.cur) { $('syState').textContent = 'Bitte so schreiben: 20:15:30'; return; } const d = new Date(S.cur.start); d.setHours(+m[1], +m[2], +(m[3] || 0), 0); let t = d.getTime(); if (t < S.cur.start - 6 * 3600e3) t += 864e5; syncSave(t, t); };
   // Twitch-VOD auf diesen PC herunterladen
   $('vdCancel').onclick = () => $('vodPop').classList.add('hidden');
   $('bVodDl').onclick = () => { if (!S.tw || !S.tw.id) { toast('Zu diesem Stream gibt es kein Twitch-VOD'); return; } $('vdState').textContent = ''; $('vdGo').disabled = false; $('vodPop').classList.remove('hidden'); };
@@ -1108,6 +1113,7 @@
   // Takt: Zeit, Abspielkopf, Chat
   setInterval(() => {
     if (!S.cur) return;
+    { const b = $('bVodDel'); const show = !!(S.src && S.src.kind === 'local' && S.cur && S.cur.kind === 'local' && (S.src.part || /^Import /.test(S.src.name || ''))); if (b.classList.contains('hidden') === show) b.classList.toggle('hidden', !show); }
     const n = nowMs(); const t = S.P ? S.P.cur() : 0; const d = S.P ? S.P.dur() : 0;
     const sl = ((S.cur.end || S.R1) - S.cur.start) / 1000; $('time').textContent = (S.P ? hms((n - S.cur.start) / 1000) + ' / ' + hms(sl) : '–') + ' · ' + clock(n, 1) + ' Uhr'; void t; void d;
     if (S.P && !S.P.el && !S.P.tw) setPlay((S.P.paused() ? '▶' : '❚❚') === '▶');
