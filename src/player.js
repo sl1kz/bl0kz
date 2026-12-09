@@ -72,6 +72,12 @@
     });
     return s.inf;
   }
+  // Raids, Subs (jedes Geschenk zählt einzeln) und neue Follower aus dem aufgezeichneten Protokoll
+  function evCount(s) {
+    if (s.evc) return s.evc; if (s.kind !== 'local') return (s.evc = Promise.resolve(null));
+    s.evc = ftext(J(s.dir, 'chat.jsonl')).then((tx) => { const c = { raid: 0, sub: 0, follow: 0 }; let gb = 0, gs = 0; String(tx || '').split('\n').forEach((ln) => { if (ln.indexOf('"tw.') < 0) return; try { const o = JSON.parse(ln); const d = o.d || {}; if (o.tt === 'tw.raid') c.raid++; else if (o.tt === 'tw.follow') c.follow++; else if (o.tt === 'tw.sub') { c.sub++; if (d.kind === 'Geschenk') gs++; } else if (o.tt === 'tw.giftbomb') gb += parseInt(d.amount, 10) || 0; } catch (e) {} }); if (gb > gs) c.sub += gb - gs; return c; });
+    return s.evc;
+  }
   const srcOpts = (s, inf) => { const o = []; if (inf.vods.length) o.push(['local', 'Lokal']); if (s.twVod) o.push(['twitch', 'Twitch']); if (inf.self.length && inf.dl.length) o.push(['twdl', 'Twitch-Download']); return o; };
   const twCount = (s) => (S.twAll ? S.twAll.filter((c) => c.start >= s.start - 60000 && c.start <= (s.end || Date.now()) + 60000).length : null);
   async function loadTwAll() {
@@ -105,7 +111,7 @@
     if (s.kind !== 'local' || s.thTried || inf.th.length >= 10 || !s.end || !inf.vods.length) return; s.thTried = true;
     const f = (inf.self[0] || inf.dl[0]); const hit = ((s.meta && s.meta.vods) || []).find((v) => String(v.file || '').split(/[\\/]/).pop() === f.n);
     const dur = hit && hit.start && hit.end ? (Date.parse(hit.end) - Date.parse(hit.start)) / 1000 : (s.end - s.start) / 1000; if (dur < 20) return;
-    S.thQ = S.thQ.then(async () => { if (S.mode !== 'list') return; const r = await api('thumbs', { dir: s.name, file: J(s.dir, 'VOD', f.n), dur: dur }); if (r && !r.error) { s.inf = null; const i2 = await infoOf(s); const el = document.querySelector('.row[data-n="' + CSS.escape(s.name) + '"]'); if (el) paintRow(el, s, i2); } });
+    S.thQ = S.thQ.then(async () => { if (S.mode !== 'list') { s.thTried = false; return; } s.thBusy = true; { const e0 = document.querySelector('.row[data-n="' + CSS.escape(s.name) + '"]'); if (e0) paintRow(e0, s, inf); } const r = await api('thumbs', { dir: s.name, file: J(s.dir, 'VOD', f.n), dur: dur }); s.thBusy = false; if (r && r.error) toast('Vorschaubilder: ' + r.error); if (r && !r.error && r.n === 0) toast('Vorschaubilder konnten nicht erstellt werden – Details im Protokoll (System)'); if (r && !r.error) { s.inf = null; const i2 = await infoOf(s); const el = document.querySelector('.row[data-n="' + CSS.escape(s.name) + '"]'); if (el) paintRow(el, s, i2); } });
   }
   const thUrls = (s, inf) => { const u = inf.th.map((n) => furl(J(s.dir, 'Thumbnails', n))); if (!u.length && s.twVod && s.twVod.thumb) u.push(s.twVod.thumb); return u; };
   // ---------------------------------------------------------------- Liste zeichnen
@@ -115,18 +121,20 @@
     const live = s.kind === 'local' && !s.end; const dur = s.end ? hms((s.end - s.start) / 1000) : 'läuft'; const o = srcOpts(s, inf); const tc = twCount(s); const th = thUrls(s, inf);
     const loaded = !!o0; if (loaded && (!s.pick || !o.some((x) => x[0] === s.pick))) s.pick = o.length === 1 ? o[0][0] : ''; else if (!loaded && !s.pick) s.pick = '';
     const games = ((s.meta && s.meta.games) || []).map((g) => g.name).filter((x, i, a) => a.indexOf(x) === i).join(', ');
-    el.innerHTML = '<div class="thw">' + (th.length ? '<img src="' + esc(th[0]) + '" alt="">' : '<span class="nth">' + (live ? '🔴' : '🎬') + '</span>') + '<span class="dur">' + dur + '</span><div class="bar10"><i></i></div></div>'
+    const ec = s.evcV; const noSrc = !o.length;
+    el.innerHTML = '<div class="thw">' + (th.length ? '<img src="' + esc(th[0]) + '" alt="">' : '<span class="nth">' + (live ? '🔴' : '🎬') + '</span>') + '<span class="dur">' + dur + '</span>' + (s.thBusy ? '<span class="thb">Vorschau wird erstellt …</span>' : '') + '<div class="bar10"><i></i></div></div>'
       + '<div class="rb"><div class="rt" title="' + esc(titleOf(s)) + '">' + esc(titleOf(s)) + '</div><div class="rs">' + esc(dayStr(s.start)) + ' · ' + clock(s.start) + ' Uhr · ' + dur + (games ? ' · ' + esc(games) : '') + '</div>'
-      + '<div class="rc"><span title="Clips auf Twitch">' + IC.tw + (tc == null ? '…' : tc) + '</span><span title="Lokale Clips">' + IC.fo + inf.clips + '</span><span title="Exporte">' + IC.di + inf.exp + '</span></div>'
+      + '<div class="rc"><b>Clips:</b><span title="Clips auf Twitch">' + IC.tw + 'Twitch ' + (tc == null ? '…' : tc) + '</span><span title="Lokale Clips">' + IC.fo + 'Lokal ' + inf.clips + '</span><span title="Exporte">' + IC.di + 'Exporte ' + inf.exp + '</span></div>'
+      + (ec ? '<div class="rc"><span>Raids: <b>' + ec.raid + '</b></span><span>Subs: <b>' + ec.sub + '</b></span><span>Neue Follower: <b>' + ec.follow + '</b></span></div>' : '')
       + (S.match[s.name] ? '<div class="rm">' + esc(S.match[s.name]) + '</div>' : '') + '</div>'
-      + '<div class="rr"><div class="inds"><span class="ind' + (inf.vods.length ? ' on' : '') + '">Lokal</span><span class="ind tw' + (s.twVod ? ' on' : '') + '">Twitch</span>' + (inf.self.length && inf.dl.length ? '<span class="ind dl on">Twitch-Download</span>' : '') + '</div>'
-      + '<div class="ras"><select class="btn" data-a="src" aria-label="Quelle wählen">' + (o.length ? '<option value="">Quelle wählen</option>' : '<option value="">Kein VOD</option>') + o.map((x) => '<option value="' + x[0] + '"' + (s.pick === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select>'
-      + '<button class="btn pri" data-a="vod"' + (s.pick ? '' : ' disabled') + '>VOD ansehen</button><button class="btn" data-a="clips">Stream Clips ansehen</button></div></div>';
+      + '<div class="inds"><span class="ind' + (inf.vods.length ? ' on' : '') + '">Lokal</span><span class="ind tw' + (s.twVod ? ' on' : '') + '">Twitch</span>' + (inf.self.length && inf.dl.length ? '<span class="ind dl on">Twitch-Download</span>' : '') + '</div>'
+      + '<div class="rr"><div class="ras"><select class="btn" data-a="src" aria-label="Quelle wählen"' + (noSrc ? ' hidden' : '') + '>' + (o.length ? '<option value="">Quelle wählen</option>' : '') + o.map((x) => '<option value="' + x[0] + '"' + (s.pick === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select>'
+      + '<button class="btn pri" data-a="vod"' + (s.pick || (noSrc && o0) ? '' : ' disabled') + '>' + (noSrc && o0 ? 'Im Player ansehen' : 'VOD ansehen') + '</button><button class="btn" data-a="clips">Stream Clips ansehen</button></div></div>';
     const sel = el.querySelector('[data-a=src]'); sel.onchange = () => { s.pick = sel.value; el.querySelector('[data-a=vod]').disabled = !s.pick; };
-    el.querySelector('[data-a=vod]').onclick = () => { if (s.pick) openStream(s, s.pick, 'vod'); };
+    el.querySelector('[data-a=vod]').onclick = () => { if (s.pick || (!o.length && o0)) openStream(s, s.pick || '', 'vod'); };
     el.querySelector('[data-a=clips]').onclick = () => openStream(s, s.pick || '', 'clips');
     const w = el.querySelector('.thw'); const im = w.querySelector('img');
-    w.onclick = () => { if (s.pick) openStream(s, s.pick, 'vod'); };
+    w.onclick = () => { if (s.pick || (!o.length && o0)) openStream(s, s.pick || '', 'vod'); };
     if (th.length > 1 && im) { let last = 0; w.onmouseenter = () => th.forEach((u) => { const p = new Image(); p.src = u; }); w.onmousemove = (e) => { const r = w.getBoundingClientRect(); const i = Math.max(0, Math.min(th.length - 1, Math.floor(((e.clientX - r.left) / r.width) * th.length))); if (i !== last) { last = i; im.src = th[i]; } w.querySelector('.bar10 i').style.width = ((i + 1) / th.length) * 100 + '%'; }; w.onmouseleave = () => { last = 0; im.src = th[0]; }; }
   }
   function renderList() {
@@ -138,7 +146,7 @@
     if (S.q.trim() && (S.qf.clips || S.qf.maker)) { loadIdx(); loadTwAll(); }
     if (!items.length) { L.innerHTML = '<div class="empty">' + (S.q.trim() ? (S.idxBusy ? 'Suche läuft …' : 'Dazu wurde nichts gefunden.') : S.streams.length ? 'In diesem Zeitraum gab es keinen Stream. Wähle oben einen größeren Zeitraum.' : 'Noch keine Streams. Sobald du live gehst, erscheinen sie hier.') + '</div>'; return; }
     L.innerHTML = ''; L.scrollTop = 0;
-    items.forEach((s) => { const el = document.createElement('div'); el.className = 'row'; el.dataset.n = s.name; L.appendChild(el); paintRow(el, s, null); infoOf(s).then((inf) => { if (!el.isConnected) return; paintRow(el, s, inf); genThumbs(s, inf); }); });
+    items.forEach((s) => { const el = document.createElement('div'); el.className = 'row'; el.dataset.n = s.name; L.appendChild(el); paintRow(el, s, null); infoOf(s).then((inf) => { if (!el.isConnected) return; paintRow(el, s, inf); genThumbs(s, inf); evCount(s).then((c) => { if (c && el.isConnected && !s.evcV) { s.evcV = c; paintRow(el, s, inf); } }); }); });
     loadTwAll();
     const hl = $('lvHist'); hl.innerHTML = '<option value="">Verlauf</option>' + S.hist.map((h, i) => { const s = streamOf(h.name); return s ? '<option value="' + i + '">' + esc(clock(s.start) + ' · ' + dayStr(s.start).replace(/^[^,]*, /, '') + ' · ' + titleOf(s)) + '</option>' : ''; }).join('');
   }
@@ -852,16 +860,28 @@
   async function addSound(blob, name, type) {
     try { const buf = await blob.arrayBuffer(); const pe = await peaksOf(buf.slice(0)); const data = await blobData(blob); const r = await apiPost('asset', { sub: 'Audio', name: name, data: data }); if (r.error) { toast('Sound: ' + r.error); return null; }
       const a = Math.max(E.a, Math.min(E.b - 0.5, $('ev').currentTime)); const q = { id: uid(), type: type || 'snd', name: String(name).replace(/\.[^.]+$/, ''), path: r.path, a: a, off: 0, len: Math.max(0.3, Math.min(pe.dur, E.b - a)), fdur: pe.dur, vol: 1, fi: 0, fo: 0, dk: type === 'vo', dko: false, pk: pe.pk };
-      E.snds.push(q); E.lsel = q.id; setSide('snd'); edDraw(); return q; } catch (e) { toast('Sound ließ sich nicht lesen (' + (e && e.message || e) + ')'); return null; }
+      E.snds.forEach((x) => { x.fold = true; }); E.snds.push(q); E.lsel = q.id; setSide('snd'); edDraw(); return q; } catch (e) { toast('Sound ließ sich nicht lesen (' + (e && e.message || e) + ')'); return null; }
   }
   const pickSnd = () => { $('sndFile').value = ''; $('sndFile').click(); };
   $('sndFile').onchange = () => { const f = $('sndFile').files[0]; if (f) addSound(f, f.name, 'snd'); };
-  const REC = { mr: null, st: null, ch: [], t0: 0 };
+  const REC = { mr: null, st: null, ch: [], t0: 0, dev: '' };
+  api('kv', { n: 'mic' }).then((r) => { if (r && r.v) REC.dev = String(r.v); });
   async function startRec() {
-    if (REC.mr) return; let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { toast('Mikrofon nicht erlaubt oder nicht gefunden'); return; }
-    const mr = new MediaRecorder(st); REC.mr = mr; REC.st = st; REC.ch = []; REC.t0 = Math.max(E.a, Math.min(E.b - 0.5, $('ev').currentTime)); mr.ondataavailable = (e) => { if (e.data && e.data.size) REC.ch.push(e.data); };
-    mr.onstop = async () => { const keep = REC.keep; const ch = REC.ch; REC.st.getTracks().forEach((t) => t.stop()); REC.mr = null; updRec(); if (keep || !ch.length) return; const b = new Blob(ch, { type: mr.mimeType || 'audio/webm' }); const t0 = REC.t0; $('ev').currentTime = t0; const q = await addSound(b, 'Sprachaufnahme ' + new Date().toLocaleTimeString('de-DE').replace(/:/g, '-') + '.webm', 'vo'); if (q) { q.a = t0; q.name = 'Sprachaufnahme'; edDraw(); } };
-    REC.keep = false; REC.began = Date.now(); mr.start(); updRec(); const v = $('ev'); v.currentTime = REC.t0; v.play().catch(() => {});
+    if (REC.mr || REC.wait) return; let st; REC.wait = true;
+    const to = setTimeout(() => toast('Windows fragt nach der Mikrofon-Erlaubnis – bitte bestätigen. Solange passiert nichts.'), 3000);
+    try { st = await navigator.mediaDevices.getUserMedia({ audio: REC.dev ? { deviceId: { exact: REC.dev } } : true }); }
+    catch (e) { clearTimeout(to); REC.wait = false; const n = e && e.name; toast('Mikrofon: ' + (n === 'NotAllowedError' ? 'keine Erlaubnis (Windows › Einstellungen › Datenschutz › Mikrofon: Zugriff für Desktop-Apps erlauben)' : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'das gewählte Mikrofon wurde nicht gefunden' : String(e && e.message || e))); return; }
+    clearTimeout(to); REC.wait = false;
+    let mime = ''; ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].some((m) => { try { if (MediaRecorder.isTypeSupported(m)) { mime = m; return true; } } catch (e) {} return false; });
+    let mr; try { mr = mime ? new MediaRecorder(st, { mimeType: mime }) : new MediaRecorder(st); } catch (e) { st.getTracks().forEach((x) => x.stop()); toast('Aufnahme nicht möglich: ' + (e && e.message || e)); return; }
+    REC.mr = mr; REC.st = st; REC.ch = []; REC.peak = 0; REC.t0 = Math.max(E.a, Math.min(E.b - 0.5, $('ev').currentTime));
+    // Pegelanzeige: zeigt, ob das Mikrofon etwas hört
+    try { const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC(); const an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(st).connect(an); REC.ac = ac; const buf = new Uint8Array(an.fftSize); const tick = () => { if (REC.mr !== mr) return; an.getByteTimeDomainData(buf); let m = 0; for (let i = 0; i < buf.length; i++) m = Math.max(m, Math.abs(buf[i] - 128) / 128); REC.peak = Math.max(REC.peak, m); const el = $('sLvl'); if (el) el.style.width = Math.min(100, m * 160) + '%'; requestAnimationFrame(tick); }; tick(); } catch (e) {}
+    mr.ondataavailable = (e) => { if (e.data && e.data.size) REC.ch.push(e.data); };
+    mr.onerror = (e) => toast('Aufnahmefehler: ' + ((e && e.error && e.error.message) || 'unbekannt'));
+    mr.onstop = async () => { const keep = REC.keep; const ch = REC.ch; const peak = REC.peak; REC.st.getTracks().forEach((x) => x.stop()); try { REC.ac && REC.ac.close(); } catch (e) {} REC.mr = null; updRec(); if (keep) return; if (!ch.length) { toast('Die Aufnahme ist leer – es kam nichts vom Mikrofon an'); return; }
+      const b = new Blob(ch, { type: mr.mimeType || 'audio/webm' }); const t0 = REC.t0; $('ev').currentTime = t0; const q = await addSound(b, 'Sprachaufnahme ' + new Date().toLocaleTimeString('de-DE').replace(/:/g, '-') + '.webm', 'vo'); if (q) { q.a = t0; q.name = 'Sprachaufnahme'; edDraw(); if (peak < 0.02) toast('Aufnahme eingefügt – aber sie ist fast stumm. Ist das richtige Mikrofon gewählt?'); else toast('Sprachaufnahme eingefügt'); } };
+    REC.keep = false; REC.began = Date.now(); try { mr.start(250); } catch (e) { toast('Aufnahme startet nicht: ' + (e && e.message || e)); REC.mr = null; return; } updRec(); const v = $('ev'); v.currentTime = REC.t0; v.play().catch(() => {});
   }
   function stopRec(discard) { if (!REC.mr) return; REC.keep = !!discard; try { REC.mr.stop(); } catch (e) {} $('ev').pause(); }
   const updRec = () => { if (E.open && E.side === 'snd') renderSnd(); };
@@ -881,13 +901,22 @@
   function renderSnd() {
     const P = $('pSnd'); const sel = E.lsel;
     P.innerHTML = '<div class="r" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="sAdd">＋ Sound-Datei einfügen</button><button class="btn mic' + (REC.mr ? ' rec' : '') + '" id="sRec" title="Sprachaufnahme: startet an der Stelle des Cursors, das Video läuft mit und die Aufnahme endet am Ende des Videos (oder mit Klick auf Stopp)"><span class="micd"></span>' + (REC.mr ? 'Stopp' : 'Aufnehmen') + '</button></div>' +
+      '<div class="kv"><div class="l">Mikrofon</div><div class="m" style="grid-column:2/4"><select id="sDev" class="btn"><option value="">Standard von Windows</option></select></div><div class="l">Pegel</div><div class="m" style="grid-column:2/4"><div class="lvl"><i id="sLvl"></i></div></div></div>' +
       '<small style="color:#a49fcf;line-height:1.5">Der Sound startet an der Stelle, an der das Video gerade steht. In der Zeitleiste verschiebst du ihn mit der Maus und kürzt ihn an den Enden. Aufnahme: Das Video läuft mit, du sprichst – nochmal klicken beendet.</small>' +
       '<div class="kv"><div class="l">Clip leiser auf</div><div class="m" style="grid-column:2/4"><input type="range" min="0" max="1" step="0.05" id="sDuck" value="' + E.duck + '" title="So laut bleibt der Clip-Ton (bzw. andere Sounds), wenn „leiser“ angehakt ist"> <span id="sDuckT">' + Math.round(E.duck * 100) + ' %</span></div></div>' +
-      E.snds.map((q) => '<div class="lay' + (q.id === sel ? ' sel' : '') + '" data-id="' + q.id + '"><div class="lyh"><span class="lyt" style="cursor:default">' + (q.type === 'vo' ? '🎤 ' : '🔊 ') + esc(q.name) + '</span><small>' + tTxt(q.a) + '–' + tTxt(q.a + q.len) + '</small><button class="btn" data-a="del" style="padding:2px 7px" title="Sound löschen">🗑</button></div><div class="lb"><div class="kv"><div class="l">Lautstärke</div><div class="m" style="grid-column:2/4"><input type="range" min="0" max="2" step="0.05" data-k="vol" value="' + q.vol + '"> <span data-t="vol">' + Math.round(q.vol * 100) + ' %</span></div><div class="l">Einblenden</div><div class="m"><input class="in" type="number" min="0" max="30" step="0.1" data-k="fi" value="' + q.fi + '" style="width:64px"> s</div><div class="m"></div><div class="l">Ausblenden</div><div class="m"><input class="in" type="number" min="0" max="30" step="0.1" data-k="fo" value="' + q.fo + '" style="width:64px"> s</div><div class="m"></div></div>' +
-        '<label style="display:block;font-size:12px;margin-top:4px"><input type="checkbox" data-k="dk"' + (q.dk ? ' checked' : '') + '> Clip-Ton (Video) leiser, solange dieser Sound läuft</label><label style="display:block;font-size:12px"><input type="checkbox" data-k="dko"' + (q.dko ? ' checked' : '') + '> Andere Sounds leiser, solange dieser läuft</label></div></div>').join('') + (E.snds.length ? '' : '<small style="color:#6f6a9c">Noch keine Sounds.</small>');
+      '<div class="laylist" id="sndList">' + E.snds.map((q) => '<div class="lay' + (q.id === sel ? ' sel' : '') + '" data-id="' + q.id + '"><div class="lyh"><span class="grip" title="Ziehen: Reihenfolge ändern (oben = obere Spur)">⠿</span><span class="lyt" title="Ein-/Ausklappen">' + (q.type === 'vo' ? '🎤 ' : '🔊 ') + esc(q.name) + '</span><small>' + tTxt(q.a) + '–' + tTxt(q.a + q.len) + '</small><button class="btn" data-a="fold" style="padding:2px 7px" title="Ein-/Ausklappen">' + (q.fold ? '▸' : '▾') + '</button><button class="btn" data-a="del" style="padding:2px 7px" title="Sound löschen">🗑</button></div>' + (q.fold ? '' : '<div class="lb"><div class="kv"><div class="l">Lautstärke</div><div class="m" style="grid-column:2/4"><input type="range" min="0" max="2" step="0.05" data-k="vol" value="' + q.vol + '"> <span data-t="vol">' + Math.round(q.vol * 100) + ' %</span></div><div class="l">Einblenden</div><div class="m"><input class="in" type="number" min="0" max="30" step="0.1" data-k="fi" value="' + q.fi + '" style="width:64px"> s</div><div class="m"></div><div class="l">Ausblenden</div><div class="m"><input class="in" type="number" min="0" max="30" step="0.1" data-k="fo" value="' + q.fo + '" style="width:64px"> s</div><div class="m"></div></div>' +
+        '<label style="display:block;font-size:12px;margin-top:4px"><input type="checkbox" data-k="dk"' + (q.dk ? ' checked' : '') + '> Clip-Ton (Video) leiser, solange dieser Sound läuft</label><label style="display:block;font-size:12px"><input type="checkbox" data-k="dko"' + (q.dko ? ' checked' : '') + '> Andere Sounds leiser, solange dieser läuft</label></div>') + '</div>').join('') + '</div>' + (E.snds.length ? '' : '<small style="color:#6f6a9c">Noch keine Sounds.</small>');
     $('sAdd').onclick = pickSnd; $('sRec').onclick = toggleRec;
+    navigator.mediaDevices.enumerateDevices().then((L) => { const sel = $('sDev'); if (!sel) return; L.filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default' && d.deviceId !== 'communications').forEach((d, i) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || 'Mikrofon ' + (i + 1); sel.appendChild(o); }); sel.value = REC.dev; if (sel.value !== REC.dev) sel.value = ''; }).catch(() => {});
+    $('sDev').onchange = () => { REC.dev = $('sDev').value; apiPost('kv', { n: 'mic', v: REC.dev }); };
     $('sDuck').oninput = (e) => { E.duck = +e.target.value; $('sDuckT').textContent = Math.round(E.duck * 100) + ' %'; };
     P.querySelectorAll('.lay').forEach((box) => { const q = E.snds.find((x) => x.id === box.dataset.id); box.onpointerdown = () => { E.selKind = 'snd'; if (E.lsel !== q.id) { E.lsel = q.id; P.querySelectorAll('.lay').forEach((x) => x.classList.toggle('sel', x === box)); edDraw(); } };
+      box.querySelector('.lyt').onclick = () => { q.fold = !q.fold; renderSnd(); };
+      box.querySelector('[data-a=fold]').onclick = () => { q.fold = !q.fold; renderSnd(); };
+      { const g = box.querySelector('.grip'); g.onpointerdown = (e) => { const list = $('sndList'); box.classList.add('drag'); e.preventDefault(); e.stopPropagation();
+          const mv = (ev) => { const nx = [...list.children].filter((c) => c !== box).find((c) => { const r = c.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; }); if (nx) { if (box.nextSibling !== nx) list.insertBefore(box, nx); } else if (list.lastChild !== box) list.appendChild(box); };
+          const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); box.classList.remove('drag'); const ids = [...list.children].map((c) => c.dataset.id); const cur = E.snds; E.snds = ids.map((id) => cur.find((x) => x.id === id)).filter(Boolean); edDraw(); };
+          addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); }; }
       box.querySelector('[data-a=del]').onclick = () => { const au = E.auds[q.id]; if (au) { au.pause(); delete E.auds[q.id]; } E.snds = E.snds.filter((x) => x !== q); if (E.lsel === q.id) E.lsel = null; renderSnd(); edDraw(); };
       box.querySelectorAll('[data-k]').forEach((el) => { const k = el.dataset.k; el.oninput = el.onchange = () => { if (el.type === 'checkbox') q[k] = el.checked; else q[k] = Math.max(0, +el.value || 0); if (k === 'vol') box.querySelector('[data-t=vol]').textContent = Math.round(q.vol * 100) + ' %'; }; }); });
   }

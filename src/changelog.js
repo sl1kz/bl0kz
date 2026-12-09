@@ -1,6 +1,38 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 97,
+  "title": "Build 97",
+  "date": "09.12.2026",
+  "items": [
+   "Content Creator, Liste: Einträge sind schlanker; Titel, Infos, Quellen-Auswahl und Knöpfe sitzen mittig, die Anzeigen „Lokal“ und „Twitch“ bleiben oben rechts",
+   "Content Creator, Liste: gibt es kein VOD, heißt der Knopf „Im Player ansehen“ – du siehst dann Timeline, Clips, Chat, Buttons und Ereignisse",
+   "Content Creator, Liste: Zähler mit Beschriftung („Clips: Twitch, Lokal, Exporte“) plus Raids, Subs (jedes Geschenk zählt einzeln) und neue Follower",
+   "Content Creator, Liste: während die Vorschaubilder erstellt werden, steht „Vorschau wird erstellt …“ am Bild; klappt es nicht, steht der Grund im Protokoll (System)",
+   "Schnitt, Audio: Sounds lassen sich ein- und ausklappen und mit dem Greifer nach oben/unten ziehen (wie Text und Bild); neue Sounds klappen die anderen zu",
+   "Schnitt, Audio: Mikrofon wählbar, Pegelanzeige beim Aufnehmen, verständliche Meldungen (keine Erlaubnis, nichts angekommen, fast stumm)",
+   "Decks: ob Decks und Commands kompakt oder aufgeklappt sind, bleibt nach dem Neustart erhalten"
+  ]
+ },
+ {
+  "build": 96,
+  "title": "Build 96",
+  "date": "09.12.2026",
+  "items": [
+   "Content Creator: komplett neu aufgebaut – zuerst eine Liste deiner Streams mit der Überschrift „Content Creator“ (wie auf den anderen Seiten), der Kalender und die linke Leiste sind weg",
+   "Content Creator, Liste: oben Zeiträume „Letzter Stream, Letzte Woche, Letzter Monat, Letztes Jahr, Gesamt“, Lupe zum Suchen (nach VOD, Clips und Ersteller), „Verlauf“ mit den letzten 10 geöffneten Streams und der Einstellungen-Knopf",
+   "Content Creator, Liste: unter der Überschrift steht der Ordner, in dem bl0kz die Inhalte speichert, mit Knopf zum Öffnen",
+   "Content Creator, Liste: jeder Stream mit Vorschaubild (10 Bilder pro Stream im Unterordner „Thumbnails“, beim Darüberfahren mit der Maus laufen sie von links nach rechts durch), Titel, Tag, Datum, Startzeit, Länge und Anzahl der Clips auf Twitch, lokal und Exporte",
+   "Content Creator, Liste: rechts oben Anzeigen „Lokal“, „Twitch“ und „Twitch-Download“; darunter Quellen-Auswahl, „VOD ansehen“ und „Stream Clips ansehen“",
+   "Content Creator, Liste: Seiten mit 20 Streams, einstellbar bis 100",
+   "Content Creator, Player: „Zurück“-Knopf zur Liste; die obere Leiste von bl0kz ist im Player ausgeblendet; Umschalter Lokal / Twitch / Twitch-Download, die Kapitelliste für YouTube ist entfernt",
+   "Content Creator, Player: Steuerleiste in einer Zeile (Abspielen links, Springen in der Mitte, „+ VOD“, „↓ VOD“, „Clip“, „Chat EIN“, „Vollbild“ rechts); wird es eng, rutschen nur die Knöpfe in die zweite Zeile",
+   "Content Creator, Player: „↓ VOD“ erscheint nur beim Twitch-VOD",
+   "Content Creator, Player: Vollbild füllt jetzt das ganze Fenster (auch über dem Hauptmenü), Esc oder der Knopf beendet es",
+   "Content Creator, Player: Schnitt- und Clip-Fenster fahren von unten hoch; der Positionsstrich ist auch über dem gewählten Bereich gut zu sehen"
+  ]
+ },
+ {
   "build": 95,
   "title": "Build 95",
   "date": "08.12.2026",

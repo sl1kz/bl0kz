@@ -3486,7 +3486,8 @@ async ccApi(p, q, body) {
   if (p === 'thumbs') {
     if (!base) return { error: 'Kein Content-Ordner' }; const dn = g('dir').replace(/[\\/]/g, ''); const src = g('file'); const dur = parseFloat(g('dur')) || 0; if (!dn || !src || dur < 10) return { error: 'Angaben fehlen' };
     const dir = this.ccJ(base, dn, 'Thumbnails'); try { await this.ufs.mkdir(dir); await this.ccFf(); } catch (e) { return { error: e && e.message || String(e) }; }
-    let n = 0; for (let i = 0; i < 10; i++) { const out = this.ccJ(dir, 't' + String(i + 1).padStart(2, '0') + '.jpg'); const at = Math.max(0, Math.min(dur - 2, dur * (i + 0.5) / 10)); try { await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-y', '-hide_banner', '-loglevel', 'error', '-ss', at.toFixed(2), '-i', src, '-frames:v', '1', '-vf', 'scale=480:-2', '-q:v', '5', out] }); n++; } catch (e) {} }
+    let n = 0, fe = ''; for (let i = 0; i < 10; i++) { const out = this.ccJ(dir, 't' + String(i + 1).padStart(2, '0') + '.jpg'); const at = Math.max(0, Math.min(dur - 2, dur * (i + 0.5) / 10)); try { await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-y', '-hide_banner', '-loglevel', 'error', '-ss', at.toFixed(2), '-i', src, '-frames:v', '1', '-vf', 'scale=480:-2', '-q:v', '5', out] }); n++; } catch (e) { if (!fe) fe = e && e.message || String(e); } }
+    if (fe) this.log('Content', 'Vorschaubilder (' + dn + '): ' + fe);
     return { n: n }; }
   if (p === 'crop') return { v: this._ccView || null };
   if (p === 'job') return (this._ccJobs || {})[g('id')] || { done: true, error: 'Unbekannt' };

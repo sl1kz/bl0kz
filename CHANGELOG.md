@@ -3,6 +3,15 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 97 – 09.12.2026
+- Content Creator, Liste: Einträge sind schlanker; Titel, Infos, Quellen-Auswahl und Knöpfe sitzen mittig, die Anzeigen „Lokal“ und „Twitch“ bleiben oben rechts
+- Content Creator, Liste: gibt es kein VOD, heißt der Knopf „Im Player ansehen“ – du siehst dann Timeline, Clips, Chat, Buttons und Ereignisse
+- Content Creator, Liste: Zähler mit Beschriftung („Clips: Twitch, Lokal, Exporte“) plus Raids, Subs (jedes Geschenk zählt einzeln) und neue Follower
+- Content Creator, Liste: während die Vorschaubilder erstellt werden, steht „Vorschau wird erstellt …“ am Bild; klappt es nicht, steht der Grund im Protokoll (System)
+- Schnitt, Audio: Sounds lassen sich ein- und ausklappen und mit dem Greifer nach oben/unten ziehen (wie Text und Bild); neue Sounds klappen die anderen zu
+- Schnitt, Audio: Mikrofon wählbar, Pegelanzeige beim Aufnehmen, verständliche Meldungen (keine Erlaubnis, nichts angekommen, fast stumm)
+- Decks: ob Decks und Commands kompakt oder aufgeklappt sind, bleibt nach dem Neustart erhalten
+
 ## Build 96 – 09.12.2026
 - Content Creator: komplett neu aufgebaut – zuerst eine Liste deiner Streams mit der Überschrift „Content Creator“ (wie auf den anderen Seiten), der Kalender und die linke Leiste sind weg
 - Content Creator, Liste: oben Zeiträume „Letzter Stream, Letzte Woche, Letzter Monat, Letztes Jahr, Gesamt“, Lupe zum Suchen (nach VOD, Clips und Ersteller), „Verlauf“ mit den letzten 10 geöffneten Streams und der Einstellungen-Knopf
