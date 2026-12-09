@@ -167,7 +167,11 @@
     .pgb{height:8px;border-radius:4px;background:#251d4a;overflow:hidden}
     .pgb i{display:block;height:100%;width:0;background:var(--hl);transition:width .3s}
     .lane .src.vodseg{background:rgba(228,255,0,.55);cursor:grab;top:2px;bottom:2px;border:1px solid #e4ff00;z-index:2}
-    .lane .src.vodseg:active{cursor:grabbing}
+    .lane .src.vodseg.sel{background:var(--hl);border-color:#fff;box-shadow:0 0 0 1px var(--hl)}
+    .lane .src.vodseg:not(.sel){cursor:pointer}
+    .tlfoot{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:8px}
+    #bLock.on{color:var(--hl);border-color:var(--hl)}
+    #bElDel:disabled{opacity:.4;cursor:default}
     .lvl{height:8px;border-radius:4px;background:#251d4a;overflow:hidden;width:100%}
     .lvl i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4caf50,#e4ff00,#ff3b30)}
     .row{position:relative;align-items:center;padding:8px 12px;gap:14px}
@@ -412,10 +416,10 @@
           </div>
           <div class="bg">
             <button class="btn" id="bImport" title="Eigene Video-Datei zu diesem Stream hinzufügen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>VOD</button>
-            <button class="btn hidden" id="bVodDel" title="Dieses importierte Video aus dem Stream-Ordner löschen" style="color:#ff5a6e;border-color:rgba(255,90,110,.5)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>Video löschen</button>
+            
             <button class="btn hidden" id="bSync" title="Video und Chat zeitlich abgleichen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Abgleichen</button>
             <button class="btn hidden" id="bVodDl" title="Twitch-VOD auf diesen PC herunterladen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>VOD</button>
-            <button class="btn" id="bClip" title="Clip an dieser Stelle erstellen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Clip</button>
+            <button class="btn" id="bClip" title="Clip an dieser Stelle erstellen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 11l-.6-3.6 15.9-2.8.6 3.6M8 7.6l2.6 3M13 6.8l2.6 3.2"/></svg>Clip</button>
             <button class="btn" id="bChat" title="Chat ein-/ausklappen" aria-label="Chat ein- oder ausklappen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg><span id="bChatT">Chat EIN</span></button>
             <button class="btn" id="bFull" title="Vollbild" aria-label="Vollbild"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="bFullT">Vollbild</span></button>
           </div>
@@ -424,6 +428,7 @@
           <div class="chips" id="chips"></div>
           <div class="lanes" id="lanes"></div>
           <div class="zoom" id="zoom" title="Zoom: Ränder ziehen = rein-/rauszoomen, Mitte ziehen = verschieben, Doppelklick = alles zeigen"><div class="win" id="zwin"><i class="l"></i><i class="r"></i></div></div>
+          <div class="tlfoot"><button class="btn ib" id="bLock" aria-label="Sperre"></button><button class="btn" id="bElDel" disabled title="Das markierte Element löschen" style="color:#ff5a6e;border-color:rgba(255,90,110,.5)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>Element löschen</button></div>
         </div>
       </div>
       <div class="clips hidden" id="clips"></div>

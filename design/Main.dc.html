@@ -6072,6 +6072,7 @@ async ccApi(p, q, body) {
       else { await this.ccFf(); await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-y', '-hide_banner', '-loglevel', 'error', '-i', src, '-map', '0:v:0', '-map', '0:a?', '-c', 'copy', '-movflags', '+faststart', out] }); if (move) await this.ufs.del(src); }
       job.done = true; job.file = out; this.log('Content', 'Video ' + (move ? 'verschoben' : 'kopiert') + ': ' + out); } catch (e) { job.done = true; job.error = String(e && e.message || e); } })();
     return { job: jid, name: out.split(/[\\/]/).pop(), total: total }; }
+  if (p === 'emcache') { const k = g('key'); const u = g('url'); if (/^tw_\d+_[\w.-]*$/.test(k) && /^https:\/\/static-cdn\.jtvnw\.net\/emoticons\//.test(u)) this.ccEmSeen(k, u, 'gif'); return { ok: true }; }
   if (p === 'vodrm') {
     const dn = g('dir').replace(/[\\/]/g, ''); const f = g('file').replace(/[\\/]/g, ''); if (!dn || !f || !base) return { error: 'Angaben fehlen' }; const sj = this.ccJ(base, dn, 'stream.json'); const M = await this.ccReadJson(sj);
     try { await this.ufs.del(this.ccJ(base, dn, 'VOD', f)); } catch (e) { return { error: e && e.message || String(e) }; }
@@ -6214,7 +6215,7 @@ async ccTwChat(vodId, dirName, job) {
       let last = off;
       (C.edges || []).forEach((ed) => { const nd = ed.node || {}; if (!nd.id || seen[nd.id]) return; seen[nd.id] = 1; const o = +nd.contentOffsetSeconds || 0; if (o > last) last = o; const M = nd.message || {}; const frs = M.fragments || []; const text = frs.map((f) => f.text || '').join(''); const fr = frs.filter((f) => f.emote && f.emote.emoteID).map((f) => ({ ty: 'emote', x: f.text, e: f.emote.emoteID })); const cm = nd.commenter || {};
         const L = { t: start + o * 1000, k: 'msg', id: nd.id, u: cm.login || '', n: cm.displayName || cm.login || '?', c: M.userColor || '', b: (M.userBadges || []).filter((b) => b.setID).map((b) => [b.setID, b.version]), m: text, src: 'twitch' }; if (fr.length) L.fr = fr; buf.push(JSON.stringify(L)); n++;
-        fr.forEach((f) => this.ccEmSeen('tw_' + f.e, 'https://static-cdn.jtvnw.net/emoticons/v2/' + f.e + '/static/dark/2.0', 'png')); });
+        fr.forEach((f) => this.ccEmSeen('tw_' + f.e + '_' + String(f.x || '').replace(/[^\w.-]/g, '_'), 'https://static-cdn.jtvnw.net/emoticons/v2/' + f.e + '/default/dark/2.0', 'gif')); });
       job.n = n; job.prog = dur ? Math.min(0.99, off / dur) : 0;
       if (buf.length >= 1500) { const t = buf.join('\n') + '\n'; buf = []; await this.ufs.write(out, t, true); }
       if (!C.pageInfo || !C.pageInfo.hasNextPage) break;
@@ -6259,7 +6260,7 @@ ccTw(type, tt, d, e) {
 }
 ccChatMsg(ev) {
   if (!this.ccActive() || !this.state.tg.ccChat) return; const m = ev.message || {};
-  const fr = (m.fragments || []).filter((f) => f.type !== 'text').map((f) => { const o = { ty: f.type, x: f.text }; if (f.emote) { o.e = f.emote.id; if ((f.emote.format || []).indexOf('animated') >= 0) o.a = 1; this.ccEmSeen('tw_' + f.emote.id, 'https://static-cdn.jtvnw.net/emoticons/v2/' + f.emote.id + '/' + (o.a ? 'animated' : 'static') + '/dark/2.0', o.a ? 'gif' : 'png'); } if (f.cheermote) { o.b = f.cheermote.bits; o.p = f.cheermote.prefix; } if (f.mention) o.u = f.mention.user_login; return o; });
+  const fr = (m.fragments || []).filter((f) => f.type !== 'text').map((f) => { const o = { ty: f.type, x: f.text }; if (f.emote) { o.e = f.emote.id; if ((f.emote.format || []).indexOf('animated') >= 0) o.a = 1; this.ccEmSeen('tw_' + f.emote.id + '_' + String(f.text || '').replace(/[^\w.-]/g, '_'), 'https://static-cdn.jtvnw.net/emoticons/v2/' + f.emote.id + '/default/dark/2.0', 'gif'); } if (f.cheermote) { o.b = f.cheermote.bits; o.p = f.cheermote.prefix; } if (f.mention) o.u = f.mention.user_login; return o; });
   const L = { id: ev.message_id || '', u: ev.chatter_user_login || '', n: ev.chatter_user_name || '', c: ev.color || '', b: (ev.badges || []).map((b) => [b.set_id, b.id]), m: m.text || '' };
   if (fr.length) L.fr = fr; if (ev.message_type && ev.message_type !== 'text') L.ty = ev.message_type; if (ev.cheer && ev.cheer.bits) L.bits = ev.cheer.bits; if (ev.channel_points_custom_reward_id) L.rw = ev.channel_points_custom_reward_id;
   if (ev.reply) L.re = { u: ev.reply.parent_user_login || '', m: String(ev.reply.parent_message_body || '').slice(0, 200), id: ev.reply.parent_message_id || '' };

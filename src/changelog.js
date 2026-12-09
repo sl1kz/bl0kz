@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 105,
+  "title": "Build 105",
+  "date": "09.12.2026",
+  "items": [
+   "Chat: Twitch-Emotes sind jetzt animiert (wenn es sie animiert gibt) und werden mit ihrem Namen im Emotes-Ordner gespeichert (z. B. tw_123_Kappa.gif); ältere Streams laden sie online animiert und speichern sie beim Ansehen nach",
+   "Timeline: Klick auf ein Video bewegt den Cursor nicht mehr, sondern markiert das Video in der Highlight-Farbe (nochmal klicken oder Esc hebt die Markierung auf)",
+   "Timeline: nur das markierte Video lässt sich verschieben, und nur solange das Schloss (unter der Timeline, rechts) offen ist",
+   "„Video löschen“ heißt jetzt „Element löschen“ und steht unter der Timeline rechts, neben dem Schloss",
+   "Zeitleiste: Zeiten vor dem Stream-Beginn werden mit Minus angezeigt",
+   "Clip-Knopf: Filmklappe statt Schere"
+  ]
+ },
+ {
   "build": 104,
   "title": "Build 104",
   "date": "09.12.2026",

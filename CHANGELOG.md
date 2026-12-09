@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 105 – 09.12.2026
+- Chat: Twitch-Emotes sind jetzt animiert (wenn es sie animiert gibt) und werden mit ihrem Namen im Emotes-Ordner gespeichert (z. B. tw_123_Kappa.gif); ältere Streams laden sie online animiert und speichern sie beim Ansehen nach
+- Timeline: Klick auf ein Video bewegt den Cursor nicht mehr, sondern markiert das Video in der Highlight-Farbe (nochmal klicken oder Esc hebt die Markierung auf)
+- Timeline: nur das markierte Video lässt sich verschieben, und nur solange das Schloss (unter der Timeline, rechts) offen ist
+- „Video löschen“ heißt jetzt „Element löschen“ und steht unter der Timeline rechts, neben dem Schloss
+- Zeitleiste: Zeiten vor dem Stream-Beginn werden mit Minus angezeigt
+- Clip-Knopf: Filmklappe statt Schere
+
 ## Build 104 – 09.12.2026
 - Content Creator, Chat: neuer Filter (Trichter-Symbol oben im Chat) – nach Name, Wort oder Emote suchen und nur Mods, VIPs, Subs oder den Streamer zeigen; Klick auf eine Nachricht springt dorthin
 - Timeline: Beim Verschieben eines Videos bleibt der Cursor an seiner Stelle
