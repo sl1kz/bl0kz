@@ -225,7 +225,7 @@
     applyChatSrc(); S.del = del; S.em = (em && em.emotes) || {}; S.bd = (bd && bd.badges) || {}; S.shown = -1;
     // lokale VODs
     const mv = m.vods || [];
-    S.vods = (vodLs || []).filter((f) => !f.d && VIDEXT.test(f.n)).map((f) => { const full = J(s.dir, 'VOD', f.n); const hit = mv.find((v) => String(v.file || '').split(/[\\/]/).pop() === f.n); const nm = /(\d{4})-(\d\d)-(\d\d)[ _](\d\d)-(\d\d)-(\d\d)/.exec(f.n); const t0 = hit && hit.start ? Date.parse(hit.start) : nm ? new Date(+nm[1], +nm[2] - 1, +nm[3], +nm[4], +nm[5], +nm[6]).getTime() : 0; return { kind: 'local', file: full, name: f.n, size: f.s, t0: t0, mtime: f.m, dur: hit && hit.end && hit.start ? (Date.parse(hit.end) - Date.parse(hit.start)) / 1000 : 0, part: !!(hit && hit.part) }; }).sort((a, b) => a.t0 - b.t0);
+    S.vods = (vodLs || []).filter((f) => !f.d && VIDEXT.test(f.n)).map((f) => { const full = J(s.dir, 'VOD', f.n); const hit = mv.find((v) => String(v.file || '').split(/[\\/]/).pop() === f.n); const nm = /(\d{4})-(\d\d)-(\d\d)[ _](\d\d)-(\d\d)-(\d\d)/.exec(f.n); const t0 = hit && hit.start ? Date.parse(hit.start) : nm ? new Date(+nm[1], +nm[2] - 1, +nm[3], +nm[4], +nm[5], +nm[6]).getTime() : s.start; return { kind: 'local', file: full, name: f.n, size: f.s, t0: t0, mtime: f.m, dur: hit && hit.end && hit.start ? (Date.parse(hit.end) - Date.parse(hit.start)) / 1000 : 0, part: !!(hit && hit.part) }; }).sort((a, b) => a.t0 - b.t0);
     // lokale Clips (Infodatei + Video)
     const files = (clipLs || []).filter((f) => !f.d);
     const metas = await Promise.all(files.filter((f) => /\.json$/i.test(f.n)).map((f) => fjson(J(s.dir, 'Clips', f.n))));
@@ -448,7 +448,7 @@
     if (!S.cur) { $('lanes').innerHTML = ''; return; }
     const k = K || 1; const RH = 7 * k; const lanes = [];
     const seg = (a, b, extra, title, vn) => { const x0 = Math.max(0, X(a)), x1 = Math.min(100, Math.max(X(a) + 0.3, X(b))); return x1 > x0 ? '<div class="src' + (vn ? ' vodseg' : '') + '"' + (vn ? ' data-vn="' + esc(vn) + '"' : '') + ' title="' + esc(title) + '" style="' + extra + 'left:' + x0 + '%;width:' + (x1 - x0) + '%"></div>' : ''; };
-    const cov = S.vods.filter((v) => v.t0).map((v) => seg(v.t0, v.t0 + (v.dur || 0) * 1000, '', v.part ? 'Ausschnitt: ' + v.name + ' – mit der Maus verschieben' : 'Lokal: ' + v.name, v.part ? v.name : '')).join('') + (S.tw && S.tw.t0 ? seg(S.tw.t0, S.tw.t0 + (S.tw.dur || 0) * 1000, 'background:#4b2a8a;top:11px;', 'Twitch-VOD') : '');
+    const cov = S.vods.filter((v) => v.t0).map((v) => seg(v.t0, v.t0 + (v.dur || 0) * 1000, '', (v.part ? 'Ausschnitt: ' : 'Lokal: ') + v.name + ' – mit der Maus verschieben', v.name)).join('') + (S.tw && S.tw.t0 ? seg(S.tw.t0, S.tw.t0 + (S.tw.dur || 0) * 1000, 'background:#4b2a8a;top:11px;', 'Twitch-VOD') : '');
     lanes.push('<div class="lane" style="height:' + 18 * k + 'px"><label>Video</label>' + cov + '</div>');
     if (filtOn('chat') && S.items.length) {
       const N = 160; const a = V0(), span = V1() - a; const cnt = new Array(N).fill(0); S.items.forEach((o) => { if (o.k !== 'msg') return; const i = Math.floor(((o.t - a) / span) * N); if (i >= 0 && i < N) cnt[i]++; }); const m2 = Math.max(1, ...cnt); const w = 100 / N;
@@ -491,7 +491,7 @@
     const f = fracAt(e); if (f < 0 || f > 1) return; seekTo(V0() + f * (V1() - V0()));
   });
   const tip = $('tip');
-  $('lanes').addEventListener('mousemove', (e) => { const el = e.target.closest('[data-tip]'); if (!el) { const f = fracAt(e); if (f >= 0 && f <= 1) { tip.textContent = clock(V0() + f * (V1() - V0()), 1); tip.style.display = 'block'; tip.style.left = e.clientX + 12 + 'px'; tip.style.top = e.clientY - 34 + 'px'; return; } tip.style.display = 'none'; return; } tip.textContent = el.dataset.tip; tip.style.display = 'block'; tip.style.left = Math.min(innerWidth - 330, e.clientX + 12) + 'px'; tip.style.top = e.clientY - 34 + 'px'; });
+  $('lanes').addEventListener('mousemove', (e) => { const el = e.target.closest('[data-tip]'); if (!el) { const f = fracAt(e); if (f >= 0 && f <= 1) { { const ms = V0() + f * (V1() - V0()); tip.textContent = hms((ms - S.cur.start) / 1000) + ' – ' + clock(ms, 1) + ' Uhr'; } tip.style.display = 'block'; tip.style.left = e.clientX + 12 + 'px'; tip.style.top = e.clientY - 34 + 'px'; return; } tip.style.display = 'none'; return; } tip.textContent = el.dataset.tip; tip.style.display = 'block'; tip.style.left = Math.min(innerWidth - 330, e.clientX + 12) + 'px'; tip.style.top = e.clientY - 34 + 'px'; });
   $('lanes').addEventListener('mouseleave', () => { tip.style.display = 'none'; });
   // Doppelklick auf einen Clip-Balken: direkt im Schnitt-Fenster öffnen (Twitch-Clips werden vorher geladen)
   $('lanes').addEventListener('dblclick', async (e) => {
@@ -583,7 +583,7 @@
   // Eigenes Video einfügen und mit dem Chat abgleichen
   // ---------------------------------------------------------------- Eigenes Video importieren
   const probeDur = (file) => new Promise((ok) => { const v = document.createElement('video'); v.preload = 'metadata'; let d = false; const fin = (x) => { if (d) return; d = true; try { v.removeAttribute('src'); v.load(); } catch (e) {} ok(x); }; v.onloadedmetadata = () => fin(isFinite(v.duration) ? v.duration : 0); v.onerror = () => fin(0); setTimeout(() => fin(0), 10000); v.src = furl(file); });
-  const parseClock = (s) => { const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(String(s || '').trim()); if (!m || !S.cur) return 0; const d = new Date(S.cur.start); d.setHours(+m[1], +m[2], +(m[3] || 0), 0); let x = d.getTime(); if (x < S.cur.start - 6 * 3600e3) x += 864e5; return x; };
+  const parseClock = (s) => { const m = /^(\d{1,3}):(\d{1,2})(?::(\d{1,2}))?$/.exec(String(s || '').trim()); if (!m || !S.cur) return null; const sec = m[3] != null ? (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) : (+m[1]) * 60 + (+m[2]); return S.cur.start + sec * 1000; };
   const radio = (n) => { const r = document.querySelector('input[name=' + n + ']:checked'); return r ? r.value : ''; };
   document.querySelectorAll('input[name=impKind]').forEach((r) => { r.onchange = () => $('impAtW').classList.toggle('hidden', radio('impKind') !== 'part'); });
   $('impCancel').onclick = () => { if (S.impBusy) return; $('impPop').classList.add('hidden'); };
@@ -594,8 +594,8 @@
     $('impState').textContent = ''; $('impBar').classList.add('hidden'); $('impGo').disabled = false; $('impAt').value = ''; document.querySelector('input[name=impKind][value=full]').checked = true; $('impAtW').classList.add('hidden'); $('impPop').classList.remove('hidden');
   };
   $('impGo').onclick = async () => {
-    if (S.impBusy || !S.imp || !S.cur) return; const kind = radio('impKind'), mode = radio('impMode'); const cur = S.cur; const at = kind === 'part' ? parseClock($('impAt').value) : 0;
-    if (kind === 'part' && $('impAt').value.trim() && !at) { $('impState').textContent = 'Bitte die Uhrzeit so schreiben: 20:15:30'; return; }
+    if (S.impBusy || !S.imp || !S.cur) return; const kind = radio('impKind'), mode = radio('impMode'); const cur = S.cur; const at = kind === 'part' && $('impAt').value.trim() ? parseClock($('impAt').value) : 0;
+    if (kind === 'part' && $('impAt').value.trim() && at === null) { $('impState').textContent = 'Bitte so schreiben: 02:00:00 (Stunden:Minuten:Sekunden nach Stream-Beginn)'; return; }
     S.impBusy = true; $('impGo').disabled = true; $('impBar').classList.remove('hidden'); $('impBar').firstChild.style.width = '0'; $('impState').textContent = mode === 'move' ? 'Video wird verschoben …' : 'Video wird kopiert …';
     const r = await api('impvod', { dir: cur.name, src: S.imp.src, mode: mode }); const fail = (m) => { $('impState').textContent = m; S.impBusy = false; $('impGo').disabled = false; };
     if (!r || r.error || !r.job) { fail((r && r.error) || 'Das ging nicht'); return; }
@@ -622,6 +622,7 @@
   $('bSync').onclick = () => { if (S.src && S.src.kind === 'local') syncOpen(S.src.name); };
   $('syClose').onclick = async () => { $('syncPop').classList.add('hidden'); if (S.aligning) { S.aligning = false; if (S.cur) await select(S.cur, 0, ''); } };
   const syDur = () => { const v = S.vods.find((x) => x.name === S.syncFile); return (v && v.dur) || (S.src && v && S.src.name === v.name && S.P && S.P.dur ? S.P.dur() : 0); };
+  $('syDel').onclick = async () => { const v = S.vods.find((x) => x.name === S.syncFile); if (!v || !S.cur || S.cur.kind !== 'local') return; if (!confirm('Das Video „' + v.name + '“ wirklich löschen?\n\nDie Datei wird aus dem Stream-Ordner gelöscht.')) return; const r = await api('vodrm', { dir: S.cur.name, file: v.name }); if (!r || r.error) { $('syState').textContent = (r && r.error) || 'Löschen ging nicht'; return; } S.aligning = false; $('syncPop').classList.add('hidden'); stopPlayer(); await select(S.cur, 0, ''); toast('Video gelöscht'); };
   $('syCStart').onclick = () => { if (!S.alignMs) { $('syState').textContent = 'Klicke erst in die Zeitleiste an die Stelle.'; return; } syncSave(S.alignMs); };
   $('syCEnd').onclick = () => { const d = syDur(); if (!S.alignMs) { $('syState').textContent = 'Klicke erst in die Zeitleiste an die Stelle.'; return; } if (!d) { $('syState').textContent = 'Die Länge des Videos ist noch nicht bekannt.'; return; } syncSave(S.alignMs - d * 1000); };
   $('syStart').onclick = () => { if (S.cur) syncSave(S.cur.start); };
@@ -1108,7 +1109,7 @@
   setInterval(() => {
     if (!S.cur) return;
     const n = nowMs(); const t = S.P ? S.P.cur() : 0; const d = S.P ? S.P.dur() : 0;
-    $('time').textContent = (S.P ? hms(t) + (d ? ' / ' + hms(d) : '') : '–') + ' · ' + clock(n, 1) + ' Uhr';
+    const sl = ((S.cur.end || S.R1) - S.cur.start) / 1000; $('time').textContent = (S.P ? hms((n - S.cur.start) / 1000) + ' / ' + hms(sl) : '–') + ' · ' + clock(n, 1) + ' Uhr'; void t; void d;
     if (S.P && !S.P.el && !S.P.tw) setPlay((S.P.paused() ? '▶' : '❚❚') === '▶');
     $('bVodDl').classList.toggle('hidden', !(S.tw && S.tw.id && S.src && S.src.kind === 'twitch'));
     $('bSync').classList.toggle('hidden', !(S.src && S.src.kind === 'local' && S.cur && S.cur.kind === 'local'));

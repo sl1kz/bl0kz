@@ -437,7 +437,7 @@
       <label><input type="radio" name="impKind" value="full" checked> Der komplette Stream</label>
       <label><input type="radio" name="impKind" value="part"> Nur ein Ausschnitt</label>
     </div>
-    <label id="impAtW" class="hidden" style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a49fcf">Ausschnitt beginnt um (hh:mm:ss) – optional, wenn du es weißt<input id="impAt" class="btn" placeholder="leer = danach in der Timeline einstellen"></label>
+    <label id="impAtW" class="hidden" style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a49fcf">Ausschnitt beginnt nach (hh:mm:ss ab Stream-Beginn, 00:00:00 = Stream-Start) – optional<input id="impAt" class="btn" placeholder="z. B. 02:00:00 – leer = danach in der Timeline einstellen"></label>
     <div class="radios" role="radiogroup" aria-label="Kopieren oder verschieben">
       <label><input type="radio" name="impMode" value="copy" checked> Kopieren (Original bleibt liegen)</label>
       <label><input type="radio" name="impMode" value="move"> Verschieben (Original wird gelöscht)</label>
@@ -450,7 +450,7 @@
     <b style="font-size:14px">Video und Chat abgleichen</b>
     <small id="syInfo" style="color:#a49fcf;line-height:1.4"></small>
     <small id="syCur" style="color:#e4ff00;line-height:1.4">Klicke in die Timeline an die Stelle, die du meinst.</small>
-    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="syCStart">VOD-Ausschnitt beginnt genau hier</button><button class="btn" id="syCEnd">VOD-Ausschnitt endet genau hier</button></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="syCStart">VOD-Ausschnitt beginnt genau hier</button><button class="btn" id="syCEnd">VOD-Ausschnitt endet genau hier</button><button class="btn" id="syDel" style="margin-left:auto">Video löschen</button></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="syStart">Video beginnt mit dem Stream</button><button class="btn" id="syEnd">Video endet mit dem Stream</button></div>
     <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a49fcf">Oder: Ein Ereignis aus dem Stream im Video wiederfinden<select id="syEv" class="btn"></select></label>
     <small style="color:#8d87c0;line-height:1.4">Spiele dein Video bis zu der Stelle, an der dieses Ereignis passiert (z. B. der Follow-Alarm), halte an und klick unten.</small>

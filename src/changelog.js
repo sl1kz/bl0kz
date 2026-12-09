@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 102,
+  "title": "Build 102",
+  "date": "09.12.2026",
+  "items": [
+   "VOD-Import: Der Ladebalken zeigt jetzt den echten Fortschritt (vorher sofort 99 %)",
+   "VOD-Import: Die Startzeit des Ausschnitts wird als Abstand zum Stream-Beginn eingegeben (02:00:00 = 2 Stunden nach Start), nicht mehr als Tageszeit",
+   "Timeline: Videos ohne gespeicherte Zeit liegen am Stream-Anfang statt weit rechts; alle lokalen Videos lassen sich mit der Maus verschieben",
+   "Abgleich: neuer Knopf „Video löschen“",
+   "Zeitanzeige unter dem Play-Knopf: Zeit seit Stream-Beginn / feste Stream-Länge (unabhängig von der Länge der Videodatei), dahinter die Uhrzeit",
+   "Timeline: beim Darüberfahren steht „h:mm:ss – hh:mm:ss Uhr“ (Zeit seit Stream-Beginn und Uhrzeit)"
+  ]
+ },
+ {
   "build": 101,
   "title": "Build 101",
   "date": "09.12.2026",

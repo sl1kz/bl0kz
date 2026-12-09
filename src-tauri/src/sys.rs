@@ -87,6 +87,21 @@ pub fn ufile_write(app: tauri::AppHandle, path: String, text: String, append: Op
     Ok(full)
 }
 
+/// Datei in 8-MB-Stücken kopieren (die Zieldatei wächst Stück für Stück – so lässt sich der Fortschritt messen)
+fn copy_chunked(a: &std::path::Path, b: &std::path::Path) -> std::io::Result<()> {
+    use std::io::{Read, Write};
+    let mut r = fs::File::open(a)?;
+    let mut w = fs::File::create(b)?;
+    let mut buf = vec![0u8; 8 * 1024 * 1024];
+    loop {
+        let n = r.read(&mut buf)?;
+        if n == 0 { break; }
+        w.write_all(&buf[..n])?;
+    }
+    w.flush()?;
+    Ok(())
+}
+
 /// Datei verschieben/umbenennen (gleiches Laufwerk: sofort; sonst kopieren + löschen). Gibt den Zielpfad zurück; vorhandene Ziele bekommen „ (2)“ usw.
 #[tauri::command]
 pub async fn ufile_move(app: tauri::AppHandle, from: String, to: String) -> Result<String, String> {
@@ -120,7 +135,7 @@ pub async fn ufile_move(app: tauri::AppHandle, from: String, to: String) -> Resu
     let (a2, b2) = (a.clone(), b.clone());
     tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
         if fs::rename(&a2, &b2).is_ok() { return Ok(()); }
-        fs::copy(&a2, &b2).map_err(|e| format!("{}: {e}", b2.display()))?;
+        copy_chunked(&a2, &b2).map_err(|e| format!("{}: {e}", b2.display()))?;
         fs::remove_file(&a2).map_err(|e| format!("{}: {e}", a2.display()))?;
         Ok(())
     }).await.map_err(|e| e.to_string())??;
@@ -185,7 +200,7 @@ pub fn ufile_copy(app: tauri::AppHandle, from: String, to: String, overwrite: Op
     if let Some(d) = b.parent() {
         fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
     }
-    fs::copy(&a, &b).map_err(|e| format!("{} → {}: {e}", a.display(), b.display()))?;
+    copy_chunked(&a, &b).map_err(|e| format!("{} → {}: {e}", a.display(), b.display()))?;
     Ok(true)
 }
 

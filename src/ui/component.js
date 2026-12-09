@@ -3474,6 +3474,10 @@ async ccApi(p, q, body) {
       else { await this.ccFf(); await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-y', '-hide_banner', '-loglevel', 'error', '-i', src, '-map', '0:v:0', '-map', '0:a?', '-c', 'copy', '-movflags', '+faststart', out] }); if (move) await this.ufs.del(src); }
       job.done = true; job.file = out; this.log('Content', 'Video ' + (move ? 'verschoben' : 'kopiert') + ': ' + out); } catch (e) { job.done = true; job.error = String(e && e.message || e); } })();
     return { job: jid, name: out.split(/[\\/]/).pop(), total: total }; }
+  if (p === 'vodrm') {
+    const dn = g('dir').replace(/[\\/]/g, ''); const f = g('file').replace(/[\\/]/g, ''); if (!dn || !f || !base) return { error: 'Angaben fehlen' }; const sj = this.ccJ(base, dn, 'stream.json'); const M = await this.ccReadJson(sj);
+    try { await this.ufs.del(this.ccJ(base, dn, 'VOD', f)); } catch (e) { return { error: e && e.message || String(e) }; }
+    if (M && Array.isArray(M.vods)) { M.vods = M.vods.filter((v) => String(v.file || '').split(/[\\/]/).pop() !== f); await this.ufs.write(sj, JSON.stringify(M, null, 2), false); } this.log('Content', 'Video gelöscht: ' + f); return { ok: true }; }
   if (p === 'vodsync') {
     const dn = g('dir').replace(/[\\/]/g, ''); if (!dn || !base) return { error: 'Kein Stream' }; const sj = this.ccJ(base, dn, 'stream.json'); const M = (await this.ccReadJson(sj)) || { format: 'bl0kz-stream', version: 1 }; if (!Array.isArray(M.vods)) M.vods = [];
     const f = g('file'); const st = +g('start'); const en = +g('end'); if (!f || !st) return { error: 'Angaben fehlen' }; let v = M.vods.find((x) => String(x.file || '').split(/[\\/]/).pop() === f); if (!v) { v = { file: f }; M.vods.push(v); }
