@@ -285,6 +285,9 @@
     .ed.tcdock{inset:auto 0 0 0;padding:0;background:transparent;align-items:flex-end;pointer-events:none}
     .ed.tcdock .edbox{pointer-events:auto;width:100%;height:auto;border-radius:16px 16px 0 0;border-bottom:0}
     .ed.tcdock .tcbusy{border-radius:16px 16px 0 0}
+    .tchint{margin:0;padding:9px 16px;background:#2a1d5c;border-bottom:1px solid #4a3a9a;color:#e4dcff;font-size:12.5px;line-height:1.45}
+    .tchint b{color:#fff}
+    body.tcmode .top,body.tcmode .bar,body.tcmode .tl,body.tcmode .chat,body.tcmode .split,body.tcmode .vsel{opacity:.18;filter:grayscale(.6);pointer-events:none;transition:opacity .25s}
     #srcSeg button.on{background:var(--hl);color:#fff}
     .lane.mkl{height:12px;overflow:visible}
     .mk{position:absolute;top:0;width:12px;height:10px;margin-left:-6px;cursor:pointer;z-index:4}
@@ -525,7 +528,7 @@
   </div>
   <div class="ed tcdock hidden" id="tc" role="dialog" aria-label="Twitch-Clip erstellen">
     <div class="edbox" style="position:relative">
-      <div class="edtop"><b>🟣 Twitch-Clip</b><input id="tcTitle" class="in" maxlength="100" placeholder="Titel" style="flex:1"><button class="btn ib" id="tcX" title="Schließen (Esc)" aria-label="Schließen">✕</button></div>
+      <div class="tchint"><b>Du clippst gerade ein Twitch-VOD.</b> Der Clip wird auf Twitch gespeichert und danach auf diesen PC heruntergeladen. Dann kannst du ihn hier im Content Creator weiterbearbeiten – mit Text, Untertiteln, 9:16 und mehr.</div><div class="edtop"><b>🟣 Twitch-Clip</b><input id="tcTitle" class="in" maxlength="100" placeholder="Titel" style="flex:1"><button class="btn ib" id="tcX" title="Schließen (Esc)" aria-label="Schließen">✕</button></div>
             <div class="edbar">
         <button class="btn ib" id="tcPlay" aria-label="Auswahl abspielen">▶</button>
         <span class="time" id="tcTime">0:00</span>

@@ -798,11 +798,11 @@
   function edOpen(o) {
     if (!S.cur || S.cur.kind !== 'local') { toast('Schneiden geht mit Dateien im Stream-Ordner'); return; }
     if (S.P) S.P.pause();
-    Object.assign(E, { open: true, file: o.file, dur: 0, a: o.a || 0, b: o.b || 0, cuts: [], off: {}, sel: -1, title: o.title || 'Clip', from: o.from || null, mode: 'h', fmt: 'h', LM: { h: [], v: [] }, init: { h: false, v: false }, tplDone: {}, lsel: null, crop: { top: { x: 0.64, y: 0.02, w: 0.34, h: 0 }, bot: { x: 0.25, y: 0, w: 0.5, h: 1 }, split: 0.4, lay: 'stack', full: { x: 0.34, y: 0, w: 0.32, h: 1 } }, cap: mkCap(), imgs: {}, snds: [], duck: 0.25, zoom: 1, capSel: -1, auds: {} });
+    Object.assign(E, { win: null, open: true, file: o.file, dur: 0, a: o.a || 0, b: o.b || 0, cuts: [], off: {}, sel: -1, title: o.title || 'Clip', from: o.from || null, mode: 'h', fmt: 'h', LM: { h: [], v: [] }, init: { h: false, v: false }, tplDone: {}, lsel: null, crop: { top: { x: 0.64, y: 0.02, w: 0.34, h: 0 }, bot: { x: 0.25, y: 0, w: 0.5, h: 1 }, split: 0.4, lay: 'stack', full: { x: 0.34, y: 0, w: 0.32, h: 1 } }, cap: mkCap(), imgs: {}, snds: [], duck: 0.25, zoom: 1, capSel: -1, auds: {} });
     E.t0ms = o.from != null ? o.from - (o.a || 0) * 1000 : null;
     $('edTitle').value = E.title; $('edSrc').textContent = String(o.file).split(/[\\/]/).pop(); $('edSrc').title = o.file; E.tmp = !!o.tmp; E.ctr = o.ctr != null ? o.ctr : null;
     const v = $('ev'); v.src = furl(o.file); v.volume = +$('vol').value;
-    v.onloadedmetadata = () => { E.dur = v.duration || 0; E.sw = v.videoWidth || 1920; E.sh = v.videoHeight || 1080; if (!E.b || E.b > E.dur) E.b = E.dur; E.a = Math.max(0, Math.min(E.a, E.b - 0.5)); v.currentTime = E.a; fixCrop(); ensureMode(E.mode); edDraw(); layout(); if (E.ctr != null && E.dur > 320) setZoom(Math.min(200, E.dur / 300), E.ctr - 90); };
+    v.onloadedmetadata = () => { E.dur = v.duration || 0; E.sw = v.videoWidth || 1920; E.sh = v.videoHeight || 1080; if (!E.b || E.b > E.dur) E.b = E.dur; E.a = Math.max(0, Math.min(E.a, E.b - 0.5)); v.currentTime = E.a; fixCrop(); ensureMode(E.mode); edDraw(); layout(); E.win = null; if (E.ctr != null && E.dur > 320) { let lo = Math.max(0, E.ctr - 240), hi = Math.min(E.dur, E.ctr + 60); if (hi - lo < 300) { if (lo <= 0) hi = Math.min(E.dur, 300); else lo = Math.max(0, hi - 300); } E.win = [lo, hi]; E.a = Math.max(lo, Math.min(E.a, hi - 0.5)); E.b = Math.min(hi, Math.max(E.b, E.a + 0.5)); v.currentTime = E.a; setZoom(E.dur / (hi - lo), (lo + hi) / 2); edDraw(); } };
     v.onerror = () => toast(/\.(mkv|flv)$/i.test(o.file) ? 'MKV erst im Player „In MP4 umwandeln“, dann schneiden' : 'Video lässt sich nicht öffnen');
     v.onplay = v.onpause = () => { $('edPlay').textContent = v.paused ? '▶' : '❚❚'; };
     setMode('h'); setSide('lay'); setZoom(1); $('ed').classList.remove('hidden'); edDraw(); loadTpls();
@@ -819,7 +819,7 @@
   function edRuler() {
     const el = $('edRul'); if (!el || !E.dur) return; const W = Math.max(200, $('edZin').offsetWidth || 800), pps = W / E.dur; const st = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600].find((x) => x * pps >= 84) || 3600;
     const f = (sec, sgn) => { const a = Math.abs(Math.round(sec)), h = Math.floor(a / 3600), m = Math.floor((a % 3600) / 60), q = a % 60; return (sgn && sec < -0.5 ? '-' : '') + (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(q).padStart(2, '0'); };
-    let h = ''; for (let q = Math.ceil(-E.a / st); E.a + q * st <= E.dur + 0.001; q++) { const t = E.a + q * st; if (t < 0) continue; const vt = E.t0ms != null && S.cur ? (E.t0ms + t * 1000 - S.cur.start) / 1000 : null; h += '<div class="tk" style="left:' + EX(t) + '%"><b>' + f(q * st, true) + '</b>' + (vt != null ? '<i>' + f(Math.max(0, vt)) + '</i>' : '') + '</div>'; }
+    let h = ''; for (let q = Math.ceil((WL() - E.a) / st); E.a + q * st <= WH() + 0.001; q++) { const t = E.a + q * st; if (t < 0) continue; const vt = E.t0ms != null && S.cur ? (E.t0ms + t * 1000 - S.cur.start) / 1000 : null; h += '<div class="tk" style="left:' + EX(t) + '%"><b>' + f(q * st, true) + '</b>' + (vt != null ? '<i>' + f(Math.max(0, vt)) + '</i>' : '') + '</div>'; }
     el.innerHTML = h;
   }
   function edDraw() {
@@ -1075,9 +1075,14 @@
       box.querySelectorAll('[data-k]').forEach((el) => { const k = el.dataset.k; el.oninput = el.onchange = () => { if (el.type === 'checkbox') q[k] = el.checked; else q[k] = Math.max(0, +el.value || 0); if (k === 'vol') box.querySelector('[data-t=vol]').textContent = Math.round(q.vol * 100) + ' %'; }; }); });
   }
   // ---- Zeitleiste vergrößern / verkleinern
-  function setZoom(z, ctr) { E.zoom = Math.max(1, Math.min(200, z)); $('edZin').style.width = (E.zoom * 100) + '%'; $('edZl').textContent = (Math.round(E.zoom * 10) / 10) + '×'; const zs = $('edZs'); const t = $('ev').currentTime; if (E.dur) { const c = ctr != null ? ctr : t; zs.scrollLeft = Math.max(0, (c / E.dur) * zs.scrollWidth - zs.clientWidth / 2); } }
+  // Bei Clips aus einem langen VOD ist nur das Fenster (4 Min vor, 1 Min nach dem Cursor) sichtbar und bearbeitbar
+  const WL = () => (E.win ? E.win[0] : 0), WH = () => (E.win ? E.win[1] : E.dur);
+  const zMin = () => (E.win ? Math.min(200, E.dur / Math.max(1, E.win[1] - E.win[0])) : 1);
+  function clampScroll() { if (!E.win || !E.dur) return; const zs = $('edZs'); const lo = (E.win[0] / E.dur) * zs.scrollWidth, hi = (E.win[1] / E.dur) * zs.scrollWidth - zs.clientWidth; const v = Math.max(lo, Math.min(Math.max(lo, hi), zs.scrollLeft)); if (Math.abs(v - zs.scrollLeft) > 0.5) zs.scrollLeft = v; }
+  function setZoom(z, ctr) { E.zoom = Math.max(zMin(), Math.min(200, z)); $('edZin').style.width = (E.zoom * 100) + '%'; $('edZl').textContent = E.win ? '5-Min-Fenster ' + (Math.round((E.zoom / zMin()) * 10) / 10) + '×' : (Math.round(E.zoom * 10) / 10) + '×'; const zs = $('edZs'); const t = $('ev').currentTime; if (E.dur) { const c = ctr != null ? ctr : t; zs.scrollLeft = Math.max(0, (c / E.dur) * zs.scrollWidth - zs.clientWidth / 2); clampScroll(); } edDraw(); }
   $('edZp').onclick = () => setZoom(E.zoom * 2); $('edZm').onclick = () => setZoom(E.zoom / 2);
-  $('edZs').addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); const zs = $('edZs'); const r = zs.getBoundingClientRect(); const fr = (zs.scrollLeft + e.clientX - r.left) / zs.scrollWidth; E.zoom = Math.max(1, Math.min(200, E.zoom * (e.deltaY < 0 ? 1.25 : 0.8))); $('edZin').style.width = (E.zoom * 100) + '%'; $('edZl').textContent = (Math.round(E.zoom * 10) / 10) + '×'; zs.scrollLeft = fr * zs.scrollWidth - (e.clientX - r.left); }, { passive: false });
+  $('edZs').addEventListener('scroll', clampScroll);
+  $('edZs').addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); const zs = $('edZs'); const r = zs.getBoundingClientRect(); const fr = (zs.scrollLeft + e.clientX - r.left) / zs.scrollWidth; E.zoom = Math.max(zMin(), Math.min(200, E.zoom * (e.deltaY < 0 ? 1.25 : 0.8))); $('edZin').style.width = (E.zoom * 100) + '%'; $('edZl').textContent = E.win ? '5-Min-Fenster ' + (Math.round((E.zoom / zMin()) * 10) / 10) + '×' : (Math.round(E.zoom * 10) / 10) + '×'; zs.scrollLeft = fr * zs.scrollWidth - (e.clientX - r.left); clampScroll(); edDraw(); }, { passive: false });
   // ---- Vorlagen
   let TPL = []; let TPLok = false;
   async function loadTpls() { const r = await api('tpl'); TPL = (r && r.list) || []; TPLok = true; if (E.side === 'tpl') renderTpl(); if (E.open) tplDefault(E.mode); }
@@ -1099,10 +1104,10 @@
     P.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { const T = TPL[+b.dataset.d]; const on = !T.def; TPL.forEach((x) => { if (x.mode === T.mode) delete x.def; }); if (on) T.def = T.mode; saveTpls(); renderTpl(); }; });
   }
   // ---- Zeitleiste: ziehen, Schnitte
-  const edT = (e) => { const r = $('edTl').getBoundingClientRect(); return Math.max(0, Math.min(E.dur, ((e.clientX - r.left) / r.width) * E.dur)); };
+  const edT = (e) => { const r = $('edTl').getBoundingClientRect(); return Math.max(WL(), Math.min(WH(), ((e.clientX - r.left) / r.width) * E.dur)); };
   (() => { let drag = null;
     $('edTl').addEventListener('pointerdown', (e) => { if (!E.dur) return; const h = e.target.id === 'edHL' ? 'a' : e.target.id === 'edHR' ? 'b' : ''; if (h) { drag = h; $('edTl').setPointerCapture(e.pointerId); e.preventDefault(); return; } E.selKind = 'seg'; const sg = e.target.closest('.esg'); if (sg) E.sel = +sg.dataset.i; $('ev').currentTime = edT(e); drag = 'p'; $('edTl').setPointerCapture(e.pointerId); edDraw(); });
-    $('edTl').addEventListener('pointermove', (e) => { if (!drag) return; const t = edT(e); if (drag === 'a') { E.a = Math.min(t, E.b - 0.5); $('ev').currentTime = E.a; } else if (drag === 'b') { E.b = Math.max(t, E.a + 0.5); $('ev').currentTime = E.b; } else $('ev').currentTime = t; edDraw(); });
+    $('edTl').addEventListener('pointermove', (e) => { if (!drag) return; const t = edT(e); if (drag === 'a') { E.a = Math.max(WL(), Math.min(t, E.b - 0.5)); $('ev').currentTime = E.a; } else if (drag === 'b') { E.b = Math.min(WH(), Math.max(t, E.a + 0.5)); $('ev').currentTime = E.b; } else $('ev').currentTime = t; edDraw(); });
     $('edTl').addEventListener('pointerup', () => { drag = null; });
   })();
   // Spuren: Balken verschieben, Enden ziehen = kürzer/länger (Ebenen, Untertitel, Sounds)
@@ -1121,8 +1126,8 @@
     box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
   })();
   $('edPlay').onclick = () => { const v = $('ev'); if (v.paused) { if (v.currentTime >= E.b - 0.05 || v.currentTime < E.a) v.currentTime = E.a; v.play().catch(() => {}); } else v.pause(); };
-  $('edIn').onclick = () => { E.a = Math.min($('ev').currentTime, E.b - 0.5); edDraw(); };
-  $('edOut').onclick = () => { E.b = Math.max($('ev').currentTime, E.a + 0.5); edDraw(); };
+  $('edIn').onclick = () => { E.a = Math.max(WL(), Math.min($('ev').currentTime, E.b - 0.5)); edDraw(); };
+  $('edOut').onclick = () => { E.b = Math.min(WH(), Math.max($('ev').currentTime, E.a + 0.5)); edDraw(); };
   $('edCut').onclick = () => { const t = $('ev').currentTime; if (t <= E.a + 0.05 || t >= E.b - 0.05) { toast('Schnitt nur zwischen Anfang und Ende'); return; } if (!E.cuts.some((c) => Math.abs(c - t) < 0.05)) E.cuts.push(t); const segs = edSegs(); E.sel = segs.findIndex((x) => Math.abs(x.a - t) < 0.06); edDraw(); };
   $('edDel').onclick = () => { const segs = edSegs(); const x = segs[E.sel]; if (!x) return; const k = x.a.toFixed(2); if (E.off[k]) delete E.off[k]; else { if (segs.filter((y) => y.keep).length <= 1 && x.keep) { toast('Mindestens ein Stück muss bleiben'); return; } E.off[k] = 1; } edDraw(); };
   $('edReset').onclick = () => { E.cuts = []; E.off = {}; E.sel = -1; E.a = 0; E.b = E.dur; edDraw(); };
@@ -1169,12 +1174,12 @@
     if (!S.tw || !S.tw.id) { toast('Kein Twitch-VOD'); return; } if (S.P) S.P.pause();
     const D = S.tw.dur || (S.P && S.P.dur()) || 0; len = Math.min(60, Math.max(5, len || 30));
     T.b = Math.max(len, endSec || 0); if (D) T.b = Math.min(T.b, D); T.a = Math.max(0, T.b - len); T.D = D; tcWin(T.a - 60);
-    if (!S.P || !S.P.tw) { toast('Erst das Twitch-VOD abspielen'); return; } Object.assign(T, { open: true, ready: false, cur: T.a, P: null, busy: false }); $('tcTitle').value = title || 'Clip'; $('tcBusy').classList.add('hidden'); $('tc').classList.remove('hidden'); $('tcPlay').textContent = '▶'; tcDraw();
+    if (!S.P || !S.P.tw) { toast('Erst das Twitch-VOD abspielen'); return; } Object.assign(T, { open: true, ready: false, cur: T.a, P: null, busy: false }); $('tcTitle').value = title || 'Clip'; $('tcBusy').classList.add('hidden'); $('tc').classList.remove('hidden'); document.body.classList.add('tcmode'); $('tcPlay').textContent = '▶'; tcDraw();
     // kein zweiter Twitch-Player (der hinterließ unter Windows ein Standbild) – die Leiste steuert den normalen Player
     const P0 = S.P; T.P = { pause: () => P0.pause(), play: () => P0.play(), seek: (x) => P0.seek(x), getCurrentTime: () => P0.cur(), isPaused: () => P0.paused() }; T.ready = true; tcSeek(T.a);
     cancelAnimationFrame(T.raf); const loop = () => { if (!T.open) return; tcTick(); T.raf = requestAnimationFrame(loop); }; T.raf = requestAnimationFrame(loop);
   }
-  function tcClose() { T.open = false; cancelAnimationFrame(T.raf); try { if (T.P) T.P.pause(); } catch (e) {} T.P = null; $('tc').classList.add('hidden'); }
+  function tcClose() { document.body.classList.remove('tcmode'); T.open = false; cancelAnimationFrame(T.raf); try { if (T.P) T.P.pause(); } catch (e) {} T.P = null; $('tc').classList.add('hidden'); }
   // Sichtbares Zeitfenster: 3 Minuten, mit „früher/später“ verschiebbar
   function tcWin(w0) { const W = 180; T.w0 = Math.max(0, w0); if (T.D) T.w0 = Math.max(0, Math.min(T.w0, T.D - W)); T.w1 = T.D ? Math.min(T.D, T.w0 + W) : T.w0 + W; }
   const TX = (t) => ((t - T.w0) / (T.w1 - T.w0)) * 100;

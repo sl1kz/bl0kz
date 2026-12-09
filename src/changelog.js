@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 111,
+  "title": "Build 111",
+  "date": "10.12.2026",
+  "items": [
+   "Schnitt-Fenster, Clip aus dem VOD: Der sichtbare Bereich ist jetzt auf das Fenster (4 Minuten vor, 1 Minute nach dem Cursor) festgelegt – man kann nicht mehr auf das ganze VOD herauszoomen oder wegscrollen; hineinzoomen geht weiter",
+   "Schnitt-Fenster, Clip aus dem VOD: Die Auswahl (Anfang/Ende) lässt sich nicht mehr aus diesem Fenster herausziehen, der Clip kann also nicht ungewollt Stunden lang werden",
+   "Twitch-Clip: Beim Clippen aus einem Twitch-VOD wird alles außer dem Video abgedunkelt (Chat, Steuerung, Timeline), nur das Video bleibt hell; dazu ein Hinweis, dass der Clip auf Twitch gespeichert, heruntergeladen und danach im Content Creator weiterbearbeitet wird"
+  ]
+ },
+ {
   "build": 110,
   "title": "Build 110",
   "date": "10.12.2026",
