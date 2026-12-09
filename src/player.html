@@ -52,6 +52,8 @@
     .chat.off{display:none}
     .chat header{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:800;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--sub)}
     .chat header span{flex:1}
+    .cfbar{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}.cfbar input{flex:1;min-width:0}
+    #chatFilt.on{color:var(--hl);border-color:var(--hl)}
     .cl{flex:1;overflow-y:auto;padding:8px 10px;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
     .m{padding:2px 4px;border-radius:6px}
     .m .ts{color:var(--dim);font-size:11px;margin-right:4px;font-variant-numeric:tabular-nums}
@@ -385,7 +387,8 @@
         <div class="stage" id="stage">
           <div class="vid" id="vid"><div class="msg"><b>Lädt …</b></div></div>
           <div class="chat" id="chat">
-            <header><span id="chatHead">Chat</span><div class="seg cseg hidden" id="chatSrc" title="Welchen Chat anzeigen?"><button data-c="own" title="Von bl0kz live aufgezeichnet – mit Ereignissen, gelöschten Nachrichten usw.">bl0kz</button><button data-c="tw" title="Von Twitch nachgeladen – so wie er im VOD zu sehen ist">Twitch</button></div><button class="btn hidden" id="chatDl" title="Chat dieses VODs von Twitch nachladen (ergänzt die eigene Aufzeichnung, überschreibt nichts)" style="padding:3px 8px;font-size:11px;text-transform:none;letter-spacing:0">⬇ Twitch-Chat</button><button class="btn ib" id="chatClose" title="Chat einklappen" aria-label="Chat einklappen" style="width:26px;height:26px">›</button></header>
+            <header><span id="chatHead">Chat</span><div class="seg cseg hidden" id="chatSrc" title="Welchen Chat anzeigen?"><button data-c="own" title="Von bl0kz live aufgezeichnet – mit Ereignissen, gelöschten Nachrichten usw.">bl0kz</button><button data-c="tw" title="Von Twitch nachgeladen – so wie er im VOD zu sehen ist">Twitch</button></div><button class="btn hidden" id="chatDl" title="Chat dieses VODs von Twitch nachladen (ergänzt die eigene Aufzeichnung, überschreibt nichts)" style="padding:3px 8px;font-size:11px;text-transform:none;letter-spacing:0">⬇ Twitch-Chat</button><button class="btn ib" id="chatFilt" title="Chat filtern: Name, Wort, Emote, Mods, VIPs …" aria-label="Chat filtern" style="width:26px;height:26px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button><button class="btn ib" id="chatClose" title="Chat einklappen" aria-label="Chat einklappen" style="width:26px;height:26px">›</button></header>
+            <div class="cfbar hidden" id="cfBar"><input id="cfQ" class="btn" placeholder="Name, Wort oder Emote …"><select id="cfRole" class="btn" aria-label="Nur bestimmte Gruppe"><option value="">Alle</option><option value="moderator">Mods</option><option value="vip">VIPs</option><option value="subscriber">Subs</option><option value="broadcaster">Streamer</option></select><button class="btn" id="cfClear" title="Filter zurücksetzen">✕</button></div>
             <div class="cl" id="cl"></div><div class="chatload hidden" id="chatLoad"><b>Noch kein Chat zu diesem VOD</b><span>Twitch speichert den Chat zu jedem VOD. bl0kz lädt ihn mit Abzeichen und Emotes und speichert ihn im Stream-Ordner – danach ist er immer da.</span><button class="btn pri" id="chatLoadBtn">⬇ Chat laden</button></div>
           </div>
         </div>

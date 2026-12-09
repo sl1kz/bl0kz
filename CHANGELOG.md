@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 104 – 09.12.2026
+- Content Creator, Chat: neuer Filter (Trichter-Symbol oben im Chat) – nach Name, Wort oder Emote suchen und nur Mods, VIPs, Subs oder den Streamer zeigen; Klick auf eine Nachricht springt dorthin
+- Timeline: Beim Verschieben eines Videos bleibt der Cursor an seiner Stelle
+
 ## Build 103 – 09.12.2026
 - Content Creator, Abgleich und Import: Gespeicherte Video-Positionen werden jetzt wirklich übernommen (vorher sprang das Video nach dem Speichern auf die alte Stelle zurück, z. B. nach 7 Stunden)
 - Abgleich: Nach „beginnt/endet genau hier“, „beginnt/endet mit dem Stream“, Ereignis und Uhrzeit bleibt der Cursor an der gewählten Stelle

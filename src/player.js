@@ -418,9 +418,24 @@
     return '';
   }
   function upper(ms) { let lo = 0, hi = S.items.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (S.items[mid].t <= ms) lo = mid + 1; else hi = mid; } return lo; }
+  S.cf = { q: '', role: '' };
+  const cfOn = () => !!(S.cf.q || S.cf.role);
+  const cfMatch = (o, q) => { if (S.cf.role) { const has = (o.b || []).some((b) => b[0] === S.cf.role); if (!has) return false; } if (!q) return true; return (String(o.n || '') + ' ' + String(o.u || '') + ' ' + String(o.m || '')).toLowerCase().indexOf(q) >= 0; };
+  function cfUpd() { S.cfKey = ''; $('chatFilt').classList.toggle('on', cfOn()); S.shown = -1; renderChat(true); }
+  $('chatFilt').onclick = () => { const b = $('cfBar'); b.classList.toggle('hidden'); if (!b.classList.contains('hidden')) $('cfQ').focus(); };
+  $('cfQ').oninput = () => { clearTimeout(S.cfT); S.cfT = setTimeout(() => { S.cf.q = $('cfQ').value.trim(); cfUpd(); }, 200); };
+  $('cfRole').onchange = () => { S.cf.role = $('cfRole').value; cfUpd(); };
+  $('cfClear').onclick = () => { $('cfQ').value = ''; $('cfRole').value = ''; S.cf.q = ''; S.cf.role = ''; cfUpd(); };
+  $('cl').addEventListener('click', (e) => { const m = e.target.closest('.m[data-t]'); if (m && cfOn()) { setTab('vod', true); seekTo(+m.dataset.t); } });
   function renderChat(force) {
     const cl = $('cl'); const now = nowMs(); const idx = upper(now);
     if (!force && idx === S.shown) return;
+    if (cfOn()) {
+      const key = S.items.length + '|' + S.cf.q + '|' + S.cf.role + '|' + S.itemsKey; if (S.cfKey !== key) { S.cfKey = key; const q = S.cf.q.toLowerCase(); S.cfAll = S.items.filter((o) => o.k === 'msg' && cfMatch(o, q)); }
+      let lo = 0, hi = S.cfAll.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (S.cfAll[mid].t <= now) lo = mid + 1; else hi = mid; }
+      const from = Math.max(0, lo - 300); cl.innerHTML = S.cfAll.slice(from, lo).map((o) => itemHtml(o, now).replace('<div class="m', '<div data-t="' + o.t + '" title="Klicken: dorthin springen" style="cursor:pointer" class="m')).join('') || '<div class="sys" style="margin-top:20px">Keine passenden Nachrichten bis zu dieser Stelle</div>';
+      S.shown = idx; cl.scrollTop = cl.scrollHeight; return;
+    }
     const atBottom = cl.scrollHeight - cl.scrollTop - cl.clientHeight < 60;
     if (!force && S.shown >= 0 && idx > S.shown && idx - S.shown < 60) { cl.insertAdjacentHTML('beforeend', S.items.slice(S.shown, idx).map((o) => itemHtml(o, now)).join('')); while (cl.childElementCount > 220) cl.firstElementChild.remove(); }
     else { const from = Math.max(0, idx - 160); cl.innerHTML = S.items.slice(from, idx).map((o) => itemHtml(o, now)).join('') || '<div class="sys" style="margin-top:20px">Noch keine Nachrichten an dieser Stelle</div>'; }
@@ -479,9 +494,9 @@
   // Ausschnitt in der Zeitleiste mit der Maus verschieben (wird gespeichert)
   $('lanes').addEventListener('pointerdown', (e) => {
     const el = e.target.closest('.vodseg'); if (!el || e.button !== 0) return; const v = S.vods.find((x) => x.name === el.dataset.vn); if (!v || !S.cur || S.cur.kind !== 'local') return;
-    e.preventDefault(); const x0 = e.clientX, t00 = v.t0, mpp = (V1() - V0()) / laneW(), w0 = parseFloat(el.style.width); let moved = false, nt = t00;
+    e.preventDefault(); const keepMs = nowMs(); const x0 = e.clientX, t00 = v.t0, mpp = (V1() - V0()) / laneW(), w0 = parseFloat(el.style.width); let moved = false, nt = t00;
     const mv = (ev) => { const dx = ev.clientX - x0; if (Math.abs(dx) > 3) moved = true; if (!moved) return; nt = Math.round(t00 + dx * mpp); el.style.left = X(nt) + '%'; el.title = 'Beginnt ' + clock(nt, 1); };
-    const up = async () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (!moved) return; S.noClick = true; setTimeout(() => { S.noClick = false; }, 50); v.t0 = nt; const r = await api('vodsync', { dir: S.cur.name, file: v.name, start: nt, end: v.dur ? Math.round(nt + v.dur * 1000) : 0 }); toast(r && r.error ? r.error : 'Ausschnitt beginnt jetzt um ' + clock(nt, 1)); void w0; drawTimeline(); };
+    const up = async () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (!moved) return; S.noClick = true; setTimeout(() => { S.noClick = false; }, 50); v.t0 = nt; if (S.src === v || S.P) { calcRange(); seekTo(keepMs); } const r = await api('vodsync', { dir: S.cur.name, file: v.name, start: nt, end: v.dur ? Math.round(nt + v.dur * 1000) : 0 }); toast(r && r.error ? r.error : 'Ausschnitt beginnt jetzt um ' + clock(nt, 1)); void w0; drawTimeline(); };
     addEventListener('pointermove', mv); addEventListener('pointerup', up);
   });
   $('lanes').addEventListener('click', (e) => {

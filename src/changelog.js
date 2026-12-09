@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 104,
+  "title": "Build 104",
+  "date": "09.12.2026",
+  "items": [
+   "Content Creator, Chat: neuer Filter (Trichter-Symbol oben im Chat) – nach Name, Wort oder Emote suchen und nur Mods, VIPs, Subs oder den Streamer zeigen; Klick auf eine Nachricht springt dorthin",
+   "Timeline: Beim Verschieben eines Videos bleibt der Cursor an seiner Stelle"
+  ]
+ },
+ {
   "build": 103,
   "title": "Build 103",
   "date": "09.12.2026",
