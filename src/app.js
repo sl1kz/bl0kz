@@ -276,7 +276,7 @@
           if (!sd) { reply({ error: 'Dieses Deck wird nicht mehr geteilt' }); return; }
           if (p.path === '/api/rdeck') { reply({ deck: comp.rdBuild(sd) }); return; }
           const bt = (sd.slots || []).find((x) => x && x.id === b0.b);
-          if (p.path === '/api/rknob') { if (bt && bt.kind === 'knob' && bt.active !== false) { try { const v = Number(b0.v); if (isFinite(v)) { const o = comp.knobVal(bt); const nv = comp.knobSet(bt, v, true); comp.knobEnd(bt, nv - o, 'turn'); } } catch (e) { console.error(e); } } setTimeout(() => { try { reply({ ok: true, deck: comp.rdBuild(sd) }); } catch (e) { reply({ ok: true }); } }, 40); return; }
+          if (p.path === '/api/rknob') { if (bt && bt.kind === 'knob' && bt.active !== false) { try { const v = Number(b0.v); if (isFinite(v)) { const o = comp.knobVal(bt); const nv = comp.knobSet(bt, v, true); comp.knobEnd(bt, nv - o, 'turn'); } } catch (e) { console.error(e); } } setTimeout(() => { try { reply({ ok: true, deck: comp.rdBuild((comp.state.decks || []).find((x) => x.id === sd.id) || sd) }); } catch (e) { reply({ ok: true }); } }, 40); return; }
           if (bt && bt.active !== false) { try { if (bt.kind === 'knob') comp.knobClick(bt); else comp.run(bt.id, 'Remote'); } catch (e) { console.error(e); } }
           reply({ ok: true }); return;
         }
@@ -362,7 +362,7 @@
     comp.rdFetch = (r) => { if (rdBusy) return; rdBusy = true; invoke('link_fetch', { peer: r.pid, path: '/api/rdeck', body: JSON.stringify({ d: r.did }) }).then((txt) => { const j = JSON.parse(txt); const nv = j.error ? { err: j.error } : { deck: j.deck }; const a = JSON.stringify(nv), b = JSON.stringify(comp.rdData[r.id] || null); comp.rdData[r.id] = nv; if (a !== b) comp.forceUpdate(); }).catch((e) => { const nv = { err: String(e && e.message || e) }; const same = JSON.stringify(comp.rdData[r.id]) === JSON.stringify(nv); comp.rdData[r.id] = nv; if (!same) comp.forceUpdate(); }).then(() => { rdBusy = false; }); };
     comp.rdKnob = (r, bid, v) => invoke('link_fetch', { peer: r.pid, path: '/api/rknob', body: JSON.stringify({ d: r.did, b: bid, v: v }) }).then((txt) => { try { const j = JSON.parse(txt); if (j && j.deck) { comp.rdData[r.id] = { deck: j.deck }; comp.forceUpdate(); } } catch (e) {} }).catch(() => {});
     comp.rdPress = (r, bid) => invoke('link_fetch', { peer: r.pid, path: '/api/rpress', body: JSON.stringify({ d: r.did, b: bid }) }).catch((e) => comp.notify && comp.notify(String(e && e.message || e)));
-    setInterval(() => { const st = comp.state; if (!st || st.view !== 'remote' || !(st.tg || {}).lnk) return; const r = (st.remoteDecks || []).find((x) => x.id === st.rdSel); if (r) comp.rdFetch(r); }, 600);
+    setInterval(() => { const st = comp.state; if (!st || st.view !== 'remote' || !(st.tg || {}).lnk) return; const r = (st.remoteDecks || []).find((x) => x.id === st.rdSel); if (r) comp.rdFetch(r); }, 250);
     comp.invokeLk = (cmd, args) => invoke(cmd, args).catch(() => {});
     comp.lkVol = (slot, v) => invoke('link_vol', { slot: slot, vol: v }).catch(() => {});
     return {

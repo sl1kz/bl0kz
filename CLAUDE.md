@@ -18,3 +18,8 @@
 
 ## To-do
 - Offene Punkte stehen in `TODO.md`. Erledigtes dort entfernen und in `CHANGELOG.md` eintragen.
+
+## Regeln für zusammenspielende Teile (bitte bei neuen Funktionen beachten)
+- Anzeigen, deren Daten woanders liegen (Popout-Deck im eigenen Fenster, Remote-Deck auf einem anderen PC): Änderungen werden **mitgeschickt**, nicht nur regelmäßig nachgefragt. Beispiel: Die Antwort auf `/api/rknob` enthält den ganzen neuen Deck-Stand, das Popout bekommt per Ereignis `deck-data` bei jeder Änderung den neuen Stand. Nachfragen (Polling) ist nur die Absicherung.
+- Was der Nutzer gerade anfasst (z. B. ein gezogener Regler), wird lokal sofort gezeichnet; die anderen Elemente kommen aus dem mitgeschickten Stand. Den Stand für die Antwort erst nach dem Verarbeiten der Änderung frisch aus `comp.state` lesen.
+- Der Content Creator ist eine eigene Fläche über dem Hauptfenster (`cc_view`). Alles, was im Hauptfenster als Popup oder obere Leiste erscheint, würde von ihr verdeckt – deshalb ist die obere Leiste im Content Creator ausgeblendet. Neue Popups im Hauptfenster dürfen nicht dort auftauchen, wo der Content Creator liegt.
