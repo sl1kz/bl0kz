@@ -5650,7 +5650,7 @@ const emojiPickTarget = !!s.bm;
 return {
 accent: accent,
 rootClass: (s.tg.glass ? 'glass' : '') + (s.tg.anim ? '' : ' noanim') + (this.drag ? ' dragging' : ''),
-showSidebar: !editorOpen && !s.ccFull, showHeader: !s.ccFull && !(s.view === 'cc' && s.ccPlayer),
+showSidebar: !editorOpen && !s.ccFull, showHeader: !s.ccFull && s.view !== 'cc', showHdrItems: s.view !== 'cc',
 deckView: !editorOpen && s.view === 'decks',
 settingsView: s.view === 'settings' || s.view === 'extensions', isExtView: s.view === 'extensions', setPageTitle: s.view === 'extensions' ? 'Extensions' : 'Einstellungen',
 openExtensions: () => this.guard(() => this.setState({ view: 'extensions', editorOpen: false, extId: (this.EXTS.find((x) => x.id === s.extId && !(s.extRemoved || {})[x.id]) || this.EXTS.find((x) => !(s.extRemoved || {})[x.id]) || {}).id })),
