@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 106,
+  "title": "Build 106",
+  "date": "09.12.2026",
+  "items": [
+   "Timeline: markierte Videos haben links und rechts Greifer zum Kürzen und Verlängern (nur bei offenem Schloss); die Länge wird im Stream gespeichert",
+   "Timeline: mehrere Video-Zeilen – ein Element nach oben aus der Zeile ziehen erstellt eine neue Zeile, leere Zeilen verschwinden von selbst; oben liegende Zeilen haben beim Abspielen Vorrang",
+   "Timeline: Andocken (Link-Symbol unter der Timeline) – Elemente rasten bei kleinem Abstand an Enden anderer Elemente und am Stream-Anfang/-Ende ein, auch über Zeilen hinweg; ausgeschaltet lässt sich frei verschieben",
+   "Timeline: „Schnitt hier“ teilt das markierte Video an der Cursor-Stelle in zwei Stücke, die sich einzeln verschieben, kürzen und löschen lassen",
+   "„Element löschen“ löscht bei einem Stück nur das Stück, die Videodatei bleibt; erst das letzte Stück eines importierten Videos löscht auch die Datei",
+   "Abspielen läuft von Stück zu Stück und von Datei zu Datei automatisch weiter"
+  ]
+ },
+ {
   "build": 105,
   "title": "Build 105",
   "date": "09.12.2026",

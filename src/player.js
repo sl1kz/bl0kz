@@ -226,7 +226,9 @@
     applyChatSrc(); S.del = del; S.em = (em && em.emotes) || {}; S.bd = (bd && bd.badges) || {}; S.shown = -1;
     // lokale VODs
     const mv = m.vods || [];
-    S.vods = (vodLs || []).filter((f) => !f.d && VIDEXT.test(f.n)).map((f) => { const full = J(s.dir, 'VOD', f.n); const hit = mv.find((v) => String(v.file || '').split(/[\\/]/).pop() === f.n); const nm = /(\d{4})-(\d\d)-(\d\d)[ _](\d\d)-(\d\d)-(\d\d)/.exec(f.n); const t0 = hit && hit.start ? Date.parse(hit.start) : nm ? new Date(+nm[1], +nm[2] - 1, +nm[3], +nm[4], +nm[5], +nm[6]).getTime() : s.start; return { kind: 'local', file: full, name: f.n, size: f.s, t0: t0, mtime: f.m, dur: hit && hit.end && hit.start ? (Date.parse(hit.end) - Date.parse(hit.start)) / 1000 : 0, part: !!(hit && hit.part) }; }).sort((a, b) => a.t0 - b.t0);
+    S.vods = []; (vodLs || []).filter((f) => !f.d && VIDEXT.test(f.n)).forEach((f) => { const full = J(s.dir, 'VOD', f.n); const hits = mv.filter((v) => String(v.file || '').split(/[\\/]/).pop() === f.n); const nm = /(\d{4})-(\d\d)-(\d\d)[ _](\d\d)-(\d\d)-(\d\d)/.exec(f.n);
+      (hits.length ? hits : [null]).forEach((hit) => { const t0 = hit && hit.start ? Date.parse(hit.start) : nm ? new Date(+nm[1], +nm[2] - 1, +nm[3], +nm[4], +nm[5], +nm[6]).getTime() : s.start; S.vods.push({ kind: 'local', file: full, name: f.n, id: (hit && hit.id) || f.n, size: f.s, t0: t0, mtime: f.m, dur: hit && hit.end && hit.start ? (Date.parse(hit.end) - Date.parse(hit.start)) / 1000 : 0, part: !!(hit && hit.part), lo: (hit && +hit.in) || 0, hi: (hit && +hit.out) || 0, row: (hit && +hit.row) || 0 }); }); });
+    S.vods.sort((a, b) => a.t0 - b.t0); compactRows();
     // lokale Clips (Infodatei + Video)
     const files = (clipLs || []).filter((f) => !f.d);
     const metas = await Promise.all(files.filter((f) => /\.json$/i.test(f.n)).map((f) => fjson(J(s.dir, 'Clips', f.n))));
@@ -274,9 +276,12 @@
     const want = (now - c.t0) / 1000; if (Math.abs(v.currentTime - want) > 0.6) v.currentTime = Math.max(0, want);
     if (run && v.paused) v.play().catch(() => {}); if (!run && !v.paused) v.pause();
   }
+  const eLo = (v) => v.lo || 0, eHi = (v) => v.hi || v.dur || 0, eA = (v) => v.t0 + eLo(v) * 1000, eB = (v) => (eHi(v) ? v.t0 + eHi(v) * 1000 : 0);
+  const byRow = (a, b) => (b.row || 0) - (a.row || 0);
+  function compactRows() { const rs = Array.from(new Set(S.vods.map((v) => v.row || 0))).sort((a, b) => a - b); S.vods.forEach((v) => { v.row = rs.indexOf(v.row || 0); }); }
   function calcRange() {
     const s = S.cur; if (!s) return; let a = s.start, b = s.end || Date.now();
-    S.vods.forEach((v) => { if (v.t0) { a = Math.min(a, v.t0); if (v.dur) b = Math.max(b, v.t0 + v.dur * 1000); } });
+    S.vods.forEach((v) => { if (v.t0) { a = Math.min(a, eA(v)); if (eHi(v)) b = Math.max(b, eB(v)); } });
     if (S.items.length) { a = Math.min(a, S.items[0].t); b = Math.max(b, S.items[S.items.length - 1].t); }
     S.R0 = a; S.R1 = Math.max(a + 60000, b);
     // Highlights: 30-Sekunden-Abschnitte mit viel Chat, Ereignissen und Clips
@@ -333,7 +338,7 @@
     if (src.kind === 'twitch') { playTwitch(src, atSec, autoplay); return; }
     box.innerHTML = '<video id="v" preload="metadata"></video>';
     const v = $('v'); v.src = furl(src.file); v.volume = +$('vol').value; v.playbackRate = +$('speed').value;
-    v.onloadedmetadata = () => { if (src.kind === 'clip') src.t0 = src.to - v.duration * 1000; else if (!src.t0) src.t0 = (src.mtime || Date.now()) - v.duration * 1000; src.dur = v.duration; if (atSec > 0) v.currentTime = Math.min(atSec, v.duration - 0.5); calcRange(); drawTimeline(); renderChat(true); if (autoplay) v.play().catch(() => {}); };
+    v.onloadedmetadata = () => { if (src.kind === 'clip') src.t0 = src.to - v.duration * 1000; else if (!src.t0) src.t0 = (src.mtime || Date.now()) - v.duration * 1000; src.dur = v.duration; atSec = Math.max(atSec || 0, src.lo || 0); if (atSec > 0) v.currentTime = Math.min(atSec, v.duration - 0.5); calcRange(); drawTimeline(); renderChat(true); if (autoplay) v.play().catch(() => {}); };
     v.onerror = () => { const mkv = /\.(mkv|flv)$/i.test(src.file); box.innerHTML = '<div class="msg"><b>Dieses Video kann der Player nicht abspielen</b>' + (mkv ? 'Aufnahmen im Format MKV/FLV muss bl0kz erst in MP4 umwandeln. Das geht ohne Qualitätsverlust und dauert nur Sekunden bis wenige Minuten.<button class="btn pri" id="remux">In MP4 umwandeln</button>' : esc(src.file)) + '</div>'; const r = $('remux'); if (r) r.onclick = () => remux(src); };
     v.onclick = () => (v.paused ? v.play() : v.pause());
     v.onplay = v.onpause = () => { setPlay((v.paused ? '▶' : '❚❚') === '▶'); };
@@ -375,9 +380,12 @@
   function seekTo(ms, auto) {
     if (!S.cur) return;
     if (S.aligning) { S.alignMs = ms; noneAt(ms); $('syCur').textContent = 'Gewählte Stelle: ' + clock(ms, 1) + ' Uhr'; return; }
-    const inSrc = (src) => src && src.t0 && ms >= src.t0 - 1000 && (!src.dur || ms <= src.t0 + src.dur * 1000 + 1000);
-    if (S.src && S.src.kind !== 'none' && inSrc(S.src)) { S.P.seek((ms - S.src.t0) / 1000); return; }
-    const v = S.vods.find(inSrc); if (v && S.tab === 'vod') { play(v, (ms - v.t0) / 1000, auto); return; }
+    const inSrc = (src) => src && src.t0 && ms >= src.t0 + (src.lo || 0) * 1000 - 1000 && (!(src.hi || src.dur) || ms <= src.t0 + (src.hi || src.dur) * 1000 + 1000);
+    const strict = (src) => src && src.t0 && ms >= src.t0 + (src.lo || 0) * 1000 && (!(src.hi || src.dur) || ms < src.t0 + (src.hi || src.dur) * 1000);
+    const top = S.vods.filter(strict).sort(byRow)[0] || S.vods.find(inSrc);
+    const sIn = S.src && S.src.kind !== 'none' && inSrc(S.src);
+    if (sIn && (!top || top === S.src || (strict(S.src) && (S.src.kind !== 'local' || (top.row || 0) <= (S.src.row || 0))))) { S.P.seek((ms - S.src.t0) / 1000); return; }
+    if (top && S.tab === 'vod') { if (S.src && S.src.kind === 'local' && S.src.file === top.file && S.P) { S.src = top; S.shown = -1; S.P.seek((ms - top.t0) / 1000); updSrcSeg(); renderChat(true); return; } play(top, (ms - top.t0) / 1000, auto); return; }
     if (S.tw && inSrc(S.tw)) { play(S.tw, (ms - S.tw.t0) / 1000, auto); return; }
     if (S.src && S.src.kind === 'none') { S.P.seek((ms - S.src.t0) / 1000); if (auto) S.P.play(); S.cc = undefined; clipTick(); renderChat(true); return; }
     toast('Für diese Stelle gibt es kein Video – Chat springt trotzdem hin'); if (S.P && S.src) { stopPlayer(); } S.src = { kind: 'none', t0: S.R0, dur: (S.R1 - S.R0) / 1000 }; S.P = mkNone(); S.P.seek((ms - S.R0) / 1000); $('vid').innerHTML = '<div class="msg"><b>Kein Video an dieser Stelle</b>Chat und Timeline laufen trotzdem – mit ▶ weiter.</div>'; renderChat(true);
@@ -464,9 +472,8 @@
   function drawTimeline(K) {
     if (!S.cur) { $('lanes').innerHTML = ''; return; }
     const k = K || 1; const RH = 7 * k; const lanes = [];
-    const seg = (a, b, extra, title, vn) => { const x0 = Math.max(0, X(a)), x1 = Math.min(100, Math.max(X(a) + 0.3, X(b))); return x1 > x0 ? '<div class="src' + (vn ? ' vodseg' + (vn === S.selVod ? ' sel' : '') : '') + '"' + (vn ? ' data-vn="' + esc(vn) + '"' : '') + ' title="' + esc(title) + '" style="' + extra + 'left:' + x0 + '%;width:' + (x1 - x0) + '%"></div>' : ''; };
-    const cov = S.vods.filter((v) => v.t0).map((v) => seg(v.t0, v.t0 + (v.dur || 0) * 1000, '', (v.part ? 'Ausschnitt: ' : 'Lokal: ') + v.name + ' – mit der Maus verschieben', v.name)).join('') + (S.tw && S.tw.t0 ? seg(S.tw.t0, S.tw.t0 + (S.tw.dur || 0) * 1000, 'background:#4b2a8a;top:11px;', 'Twitch-VOD') : '');
-    lanes.push('<div class="lane" style="height:' + 18 * k + 'px"><label>Video</label>' + cov + '</div>');
+    const seg = (a, b, extra, title, vn) => { const x0 = Math.max(0, X(a)), x1 = Math.min(100, Math.max(X(a) + 0.3, X(b))); return x1 > x0 ? '<div class="src' + (vn ? ' vodseg' + (vn === S.selVod ? ' sel' : '') : '') + '"' + (vn ? ' data-vn="' + esc(vn) + '"' : '') + ' title="' + esc(title) + '" style="' + extra + 'left:' + x0 + '%;width:' + (x1 - x0) + '%">' + (vn && vn === S.selVod && !S.lock ? '<i class="gl" title="Anfang ziehen"></i><i class="gr" title="Ende ziehen"></i>' : '') + '</div>' : ''; };
+    { const rowsN = S.vods.reduce((m, v) => Math.max(m, (v.row || 0) + 1), 1); let vl = ''; for (let r = rowsN - 1; r >= 0; r--) { const cov = S.vods.filter((v) => v.t0 && (v.row || 0) === r).map((v) => seg(eA(v), eB(v) || eA(v), '', (v.part ? 'Ausschnitt: ' : 'Lokal: ') + v.name + ' – anklicken zum Markieren', v.id)).join('') + (r === 0 && S.tw && S.tw.t0 ? seg(S.tw.t0, S.tw.t0 + (S.tw.dur || 0) * 1000, 'background:#4b2a8a;top:11px;', 'Twitch-VOD') : ''); vl += '<div class="lane vrow" data-row="' + r + '" style="height:' + 18 * k + 'px"><label>' + (r === 0 ? 'Video' : 'Video ' + (r + 1)) + '</label>' + cov + '</div>'; } lanes.push(vl); }
     if (filtOn('chat') && S.items.length) {
       const N = 160; const a = V0(), span = V1() - a; const cnt = new Array(N).fill(0); S.items.forEach((o) => { if (o.k !== 'msg') return; const i = Math.floor(((o.t - a) / span) * N); if (i >= 0 && i < N) cnt[i]++; }); const m2 = Math.max(1, ...cnt); const w = 100 / N;
       lanes.push('<div class="lane" style="height:' + 26 * k + 'px"><label>Chat</label>' + cnt.map((v, i) => (v ? '<div class="bar2" style="left:' + i * w + '%;width:' + w + '%;height:' + Math.max(8, (v / m2) * 100) + '%" data-tip="' + clock(a + (i * span) / N) + ' · ' + v + ' Nachrichten"></div>' : '')).join('') + '</div>');
@@ -493,15 +500,28 @@
   function updHead() { const h = $('head'); if (!h) return; const lane = $('lanes').querySelector('.lane'); if (!lane) return; const x = X(nowMs()); h.style.display = x < 0 || x > 100 ? 'none' : ''; h.style.left = (lane.offsetLeft + (x / 100) * lane.offsetWidth) + 'px'; }
   const fracAt = (e) => { const lane = $('lanes').querySelector('.lane'); if (!lane) return -1; const r = lane.getBoundingClientRect(); return (e.clientX - r.left) / r.width; };
   // Ausschnitt in der Zeitleiste mit der Maus verschieben (wird gespeichert)
+  const saveEl = (v) => api('vodsync', { dir: S.cur.name, file: v.name, id: v.id, start: Math.round(v.t0), end: v.dur ? Math.round(v.t0 + v.dur * 1000) : 0, in: v.lo || 0, out: v.hi || 0, row: v.row || 0 });
+  S.link = (() => { try { return localStorage.getItem('bl0kz.ccLink') !== '0'; } catch (e) { return true; } })();
   $('lanes').addEventListener('pointerdown', (e) => {
-    const el = e.target.closest('.vodseg'); if (!el || e.button !== 0) return; const v = S.vods.find((x) => x.name === el.dataset.vn); if (!v || !S.cur || S.cur.kind !== 'local' || S.selVod !== v.name || S.lock) return;
-    e.preventDefault(); const keepMs = nowMs(); const x0 = e.clientX, t00 = v.t0, mpp = (V1() - V0()) / laneW(), w0 = parseFloat(el.style.width); let moved = false, nt = t00;
-    const mv = (ev) => { const dx = ev.clientX - x0; if (Math.abs(dx) > 3) moved = true; if (!moved) return; nt = Math.round(t00 + dx * mpp); el.style.left = X(nt) + '%'; el.title = 'Beginnt ' + clock(nt, 1); };
-    const up = async () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (!moved) return; S.noClick = true; setTimeout(() => { S.noClick = false; }, 50); v.t0 = nt; if (S.src === v || S.P) { calcRange(); seekTo(keepMs); } const r = await api('vodsync', { dir: S.cur.name, file: v.name, start: nt, end: v.dur ? Math.round(nt + v.dur * 1000) : 0 }); toast(r && r.error ? r.error : 'Ausschnitt beginnt jetzt um ' + clock(nt, 1)); void w0; drawTimeline(); };
+    const el = e.target.closest('.vodseg'); if (!el || e.button !== 0) return; const v = S.vods.find((x) => x.id === el.dataset.vn); if (!v || !S.cur || S.cur.kind !== 'local' || S.selVod !== v.id || S.lock) return;
+    const grip = e.target.classList.contains('gl') ? 'l' : e.target.classList.contains('gr') ? 'r' : '';
+    e.preventDefault(); const keepMs = nowMs(); const x0 = e.clientX, y0 = e.clientY, mpp = (V1() - V0()) / laneW(), t00 = v.t0, lo0 = eLo(v), hi0 = eHi(v); let moved = false, nt = t00, nlo = lo0, nhi = hi0, ty = y0;
+    const cands = () => { const c = [S.cur.start]; if (S.cur.end) c.push(S.cur.end); S.vods.forEach((o) => { if (o === v || !o.t0) return; c.push(eA(o)); if (eB(o)) c.push(eB(o)); }); return c; };
+    const sd = (val) => { if (!S.link) return null; let best = null, bd = 9 * mpp; cands().forEach((c) => { const d = c - val; if (Math.abs(d) < bd) { bd = Math.abs(d); best = d; } }); return best; };
+    const mv = (ev) => { const dx = ev.clientX - x0; ty = ev.clientY; if (!moved && Math.abs(dx) <= 3 && Math.abs(ev.clientY - y0) <= 3) return; moved = true;
+      if (grip === 'l') { const a = t00 + lo0 * 1000 + dx * mpp; const d = sd(a); nlo = Math.max(0, Math.min(hi0 - 1, (a + (d || 0) - t00) / 1000)); el.style.left = X(t00 + nlo * 1000) + '%'; el.style.width = Math.max(0.3, X(t00 + hi0 * 1000) - X(t00 + nlo * 1000)) + '%'; }
+      else if (grip === 'r') { const b = t00 + hi0 * 1000 + dx * mpp; const d = sd(b); nhi = Math.max(lo0 + 1, (b + (d || 0) - t00) / 1000); if (v.dur) nhi = Math.min(v.dur, nhi); el.style.width = Math.max(0.3, X(t00 + nhi * 1000) - X(t00 + lo0 * 1000)) + '%'; }
+      else { const a = t00 + lo0 * 1000 + dx * mpp, b = hi0 ? t00 + hi0 * 1000 + dx * mpp : null; const da = sd(a), db = b == null ? null : sd(b); let d = 0; if (da != null && (db == null || Math.abs(da) <= Math.abs(db))) d = da; else if (db != null) d = db; nt = Math.round(t00 + dx * mpp + d); el.style.left = X(nt + lo0 * 1000) + '%'; el.style.transform = 'translateY(' + (ev.clientY - y0) + 'px)'; el.style.opacity = '.85'; } };
+    const up = async () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (!moved) return; S.noClick = true; setTimeout(() => { S.noClick = false; }, 50);
+      if (grip === 'l') { v.lo = nlo > 0.05 ? nlo : 0; }
+      else if (grip === 'r') { v.hi = v.dur && nhi >= v.dur - 0.05 ? 0 : nhi; }
+      else { v.t0 = nt; const lanes = Array.from($('lanes').querySelectorAll('.lane.vrow')); const old = S.vods.map((o) => [o, o.row || 0]); if (lanes.length) { const first = lanes[0].getBoundingClientRect(); if (ty < first.top - 4) v.row = lanes.length; else { const hit = lanes.find((l) => { const r = l.getBoundingClientRect(); return ty >= r.top && ty <= r.bottom; }); if (hit) v.row = +hit.dataset.row; } } compactRows(); const ch = old.filter((x) => (x[0].row || 0) !== x[1] && x[0] !== v); for (const x of ch) await saveEl(x[0]); }
+      calcRange(); if (S.src && S.src.kind === 'local') { if (S.src === v || S.P) seekTo(keepMs); }
+      drawTimeline(); const r = await saveEl(v); toast(r && r.error ? r.error : grip ? 'Länge geändert' : 'Element verschoben'); };
     addEventListener('pointermove', mv); addEventListener('pointerup', up);
   });
   $('lanes').addEventListener('click', (e) => {
-    if (S.noClick) return; const vs = e.target.closest('.vodseg'); if (vs && !S.aligning) { S.selVod = S.selVod === vs.dataset.vn ? null : vs.dataset.vn; drawTimeline(); updSel(); return; }
+    if (S.noClick) return; const vs = e.target.closest('.vodseg'); if (vs && !S.aligning) { if (/^(gl|gr)$/.test(e.target.className)) return; S.selVod = S.selVod === vs.dataset.vn ? null : vs.dataset.vn; drawTimeline(); updSel(); return; }
     const mk = e.target.closest('[data-mk]'); if (mk) { const m = (S.markers || [])[+mk.dataset.mk]; if (m) seekTo(m.t, true); return; }
     const cl = e.target.closest('[data-clip]'); if (cl) { const c = S.clips[+cl.dataset.clip]; if (c) seekTo(clipT0(c), true); return; }
     const tc = e.target.closest('[data-twclip]'); if (tc) { const c = (S.twClips || [])[+tc.dataset.twclip]; if (c) seekTo(c.start, true); return; }
@@ -623,38 +643,43 @@
     const dur = await probeDur(J(cur.dir, 'VOD', r.name)); const start = kind === 'full' ? cur.start : at || cur.start;
     const sv = await api('vodsync', { dir: cur.name, file: r.name, start: Math.round(start), end: dur ? Math.round(start + dur * 1000) : 0, part: kind === 'part' ? 1 : 0 }); if (!sv || sv.error) { fail((sv && sv.error) || 'Position konnte nicht gespeichert werden'); return; }
     S.impBusy = false; $('impPop').classList.add('hidden'); await select(cur, 0, '');
-    if (kind === 'part' && !at) { toast('Jetzt den Ausschnitt zeitlich einstellen'); syncOpen(r.name); } else { const nv = S.vods.find((x) => x.name === r.name); if (nv) play(nv, 0); toast(kind === 'full' ? 'Video hinzugefügt' : 'Ausschnitt hinzugefügt'); }
+    if (kind === 'part' && !at) { toast('Jetzt den Ausschnitt zeitlich einstellen'); syncOpen(r.name); } else { const nv = S.vods.find((x) => x.id === r.name); if (nv) play(nv, 0); toast(kind === 'full' ? 'Video hinzugefügt' : 'Ausschnitt hinzugefügt'); }
   };
   function syncOpen(name) {
-    const v = S.vods.find((x) => x.name === name) || (S.src && S.src.kind === 'local' ? S.src : null); if (!v) { toast('Erst das Video öffnen'); return; } S.syncFile = v.name; S.aligning = true; S.alignMs = null; $('syCur').textContent = 'Klicke in die Zeitleiste an die Stelle, die du meinst.'; if (!S.src || S.src.kind !== 'none') noneAt(S.cur.start);
+    const v = S.vods.find((x) => x.name === name) || (S.src && S.src.kind === 'local' ? S.src : null); if (!v) { toast('Erst das Video öffnen'); return; } S.syncFile = v.id; S.aligning = true; S.alignMs = null; $('syCur').textContent = 'Klicke in die Zeitleiste an die Stelle, die du meinst.'; if (!S.src || S.src.kind !== 'none') noneAt(S.cur.start);
     $('syInfo').textContent = 'Wenn dein Video am Anfang oder Ende geschnitten wurde, passen Video und Chat nicht zusammen. Hier stellst du den Startpunkt ein. Datei: ' + v.name;
     const evs = S.items.filter((o) => { const c = catOf(o); return c && c !== 'chat'; }).slice(0, 400);
     $('syEv').innerHTML = '<option value="">– Ereignis wählen –</option>' + evs.map((o, i) => '<option value="' + o.t + '">' + clock(o.t) + ' · ' + esc(((CC[catOf(o)] || {}).name || '') + ' ' + (o.d && (o.d.user || o.d.name) || o.m || o.title || '')).slice(0, 70) + '</option>').join('');
     $('syState').textContent = ''; $('syncPop').classList.remove('hidden');
   }
   async function syncSave(start, at) {
-    const v = S.vods.find((x) => x.name === S.syncFile); if (!v || !S.cur || S.cur.kind !== 'local') return; $('syState').textContent = 'Speichert …';
+    const v = S.vods.find((x) => x.id === S.syncFile); if (!v || !S.cur || S.cur.kind !== 'local') return; $('syState').textContent = 'Speichert …';
     const dur = v.dur || syDur() || await probeDur(v.file);
-    const r = await api('vodsync', { dir: S.cur.name, file: v.name, start: Math.round(start), end: dur ? Math.round(start + dur * 1000) : 0 }); if (!r || r.error) { $('syState').textContent = (r && r.error) || 'Hat nicht geklappt'; return; }
-    $('syState').textContent = 'Gespeichert – das Video wird neu geladen …'; const cur = S.cur; const name = v.name; S.aligning = false;
-    await select(cur, 0, ''); const nv = S.vods.find((x) => x.name === name); if (nv) { const d2 = nv.dur || dur || 0; let sec = ((at == null ? nv.t0 : at) - nv.t0) / 1000; sec = Math.max(0, d2 ? Math.min(sec, d2 - 1) : sec); play(nv, sec); }
+    const r = await api('vodsync', { dir: S.cur.name, file: v.name, id: v.id, start: Math.round(start), end: dur ? Math.round(start + dur * 1000) : 0 }); if (!r || r.error) { $('syState').textContent = (r && r.error) || 'Hat nicht geklappt'; return; }
+    $('syState').textContent = 'Gespeichert – das Video wird neu geladen …'; const cur = S.cur; const name = v.id; S.aligning = false;
+    await select(cur, 0, ''); const nv = S.vods.find((x) => x.id === name); if (nv) { const d2 = nv.dur || dur || 0; let sec = ((at == null ? nv.t0 : at) - nv.t0) / 1000; sec = Math.max(0, d2 ? Math.min(sec, d2 - 1) : sec); play(nv, sec); }
     $('syncPop').classList.add('hidden'); toast('Abgleich gespeichert');
   }
-  $('bSync').onclick = () => { if (S.src && S.src.kind === 'local') syncOpen(S.src.name); };
+  $('bSync').onclick = () => { if (S.src && S.src.kind === 'local') syncOpen(S.src.id || S.src.name); };
   $('syClose').onclick = async () => { $('syncPop').classList.add('hidden'); if (S.aligning) { S.aligning = false; if (S.cur) await select(S.cur, 0, ''); } };
-  const syDur = () => { const v = S.vods.find((x) => x.name === S.syncFile); return (v && v.dur) || (S.src && v && S.src.name === v.name && S.P && S.P.dur ? S.P.dur() : 0); };
+  const syDur = () => { const v = S.vods.find((x) => x.id === S.syncFile); return (v && v.dur) || (S.src && v && S.src.id === v.id && S.P && S.P.dur ? S.P.dur() : 0); };
   const delOk = (v) => !!(v && (v.part || /^Import /.test(v.name || '')));
-  function updSel() { const v = S.vods.find((x) => x.name === S.selVod); if (!v) S.selVod = null; const b = $('bElDel'); b.disabled = !S.selVod; $('bLock').innerHTML = S.lock ? LOCK_C : LOCK_O; $('bLock').title = S.lock ? 'Gesperrt – das markierte Element lässt sich nicht verschieben (klicken zum Entsperren)' : 'Entsperrt – das markierte Element lässt sich verschieben (klicken zum Sperren)'; $('bLock').classList.toggle('on', S.lock); }
+  function updSel() { const v = S.vods.find((x) => x.id === S.selVod); if (!v) S.selVod = null; const b = $('bElDel'); b.disabled = !S.selVod; $('bLock').innerHTML = S.lock ? LOCK_C : LOCK_O; $('bLock').title = S.lock ? 'Gesperrt – das markierte Element lässt sich nicht verschieben (klicken zum Entsperren)' : 'Entsperrt – das markierte Element lässt sich verschieben (klicken zum Sperren)'; $('bLock').classList.toggle('on', S.lock); $('bCut').disabled = !S.selVod; $('bLink').classList.toggle('on', S.link); $('bLink').title = S.link ? 'Andocken AN – Elemente rasten an anderen Elementen ein (klicken zum Ausschalten)' : 'Andocken AUS – Elemente lassen sich frei verschieben (klicken zum Einschalten)'; }
   const LOCK_O = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
   const LOCK_C = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
   S.lock = false; S.selVod = null; setTimeout(updSel, 0);
   $('bLock').onclick = () => { S.lock = !S.lock; updSel(); };
-  $('bElDel').onclick = async () => { const v = S.vods.find((x) => x.name === S.selVod); if (!v || !S.cur || S.cur.kind !== 'local') return; if (!delOk(v)) { toast('Nur importierte Videos lassen sich löschen'); return; } if (!confirm('Das Element „' + v.name + '“ wirklich löschen?\n\nDie Datei wird aus dem Stream-Ordner gelöscht.')) return; const r = await api('vodrm', { dir: S.cur.name, file: v.name }); if (!r || r.error) { toast((r && r.error) || 'Löschen ging nicht'); return; } const cur = S.cur; if (S.src && S.src.name === v.name) { stopPlayer(); S.src = null; } S.selVod = null; await select(cur, 0, ''); toast('Element gelöscht'); };
+  $('bElDel').onclick = async () => { const v = S.vods.find((x) => x.id === S.selVod); if (!v || !S.cur || S.cur.kind !== 'local') return; const same = S.vods.filter((x) => x.file === v.file).length; const killFile = same <= 1; if (killFile && !delOk(v)) { toast('Nur importierte Videos lassen sich löschen'); return; } if (!confirm('Das Element „' + v.name + '“ wirklich löschen?' + (killFile ? '\n\nDie Datei wird aus dem Stream-Ordner gelöscht.' : '\n\nNur dieses Stück verschwindet aus der Timeline, die Datei bleibt erhalten.'))) return; const r = await api('vodrm', { dir: S.cur.name, file: v.name, id: v.id, del: killFile ? '1' : '0' }); if (!r || r.error) { toast((r && r.error) || 'Löschen ging nicht'); return; } const cur = S.cur; if (S.src && S.src.id === v.id) { stopPlayer(); S.src = null; } S.selVod = null; await select(cur, 0, ''); toast('Element gelöscht'); };
+  $('bLink').onclick = () => { S.link = !S.link; try { localStorage.setItem('bl0kz.ccLink', S.link ? '1' : '0'); } catch (e) {} updSel(); };
+  $('bCut').onclick = async () => { const v = S.vods.find((x) => x.id === S.selVod); if (!v || !S.cur || S.cur.kind !== 'local') { toast('Erst ein Video-Element markieren'); return; } const ms = nowMs(); const sec = (ms - v.t0) / 1000; const hi = eHi(v); if (sec < eLo(v) + 0.5 || (hi && sec > hi - 0.5)) { toast('Der Cursor muss im markierten Element stehen'); return; } const nid = v.name + '#' + Date.now().toString(36); const end = v.dur ? Math.round(v.t0 + v.dur * 1000) : 0;
+    const r1 = await api('vodsync', { dir: S.cur.name, file: v.name, id: v.id, start: Math.round(v.t0), end: end, in: eLo(v), out: sec, row: v.row || 0 }); if (!r1 || r1.error) { toast((r1 && r1.error) || 'Schnitt ging nicht'); return; }
+    const r2 = await api('vodsync', { dir: S.cur.name, file: v.name, id: nid, start: Math.round(v.t0), end: end, in: sec, out: v.hi || 0, row: v.row || 0, part: v.part ? '1' : '0' }); if (!r2 || r2.error) { toast((r2 && r2.error) || 'Schnitt ging nicht'); return; }
+    const cur = S.cur; const keep = v.id; await select(cur, 0, ''); S.selVod = keep; seekTo(ms); drawTimeline(); updSel(); toast('Geschnitten – die Stücke lassen sich jetzt einzeln verschieben'); };
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.selVod && !e.target.closest('input,textarea,select')) { S.selVod = null; drawTimeline(); updSel(); } });
   $('syCStart').onclick = () => { if (!S.alignMs) { $('syState').textContent = 'Klicke erst in die Zeitleiste an die Stelle.'; return; } syncSave(S.alignMs, S.alignMs); };
   $('syCEnd').onclick = () => { const d = syDur(); if (!S.alignMs) { $('syState').textContent = 'Klicke erst in die Zeitleiste an die Stelle.'; return; } if (!d) { $('syState').textContent = 'Die Länge des Videos ist noch nicht bekannt.'; return; } syncSave(S.alignMs - d * 1000, S.alignMs); };
   $('syStart').onclick = () => { if (S.cur) syncSave(S.cur.start, S.cur.start); };
-  $('syEnd').onclick = () => { const v = S.vods.find((x) => x.name === S.syncFile); const dur = syDur(); if (!S.cur || !dur) { $('syState').textContent = 'Die Länge des Videos ist noch nicht bekannt – erst abspielen.'; return; } const en = S.cur.end || Date.now(); syncSave(en - dur * 1000, en); };
+  $('syEnd').onclick = () => { const v = S.vods.find((x) => x.id === S.syncFile); const dur = syDur(); if (!S.cur || !dur) { $('syState').textContent = 'Die Länge des Videos ist noch nicht bekannt – erst abspielen.'; return; } const en = S.cur.end || Date.now(); syncSave(en - dur * 1000, en); };
   $('syHere').onclick = () => { const t = +$('syEv').value; if (!t || !S.P) { $('syState').textContent = 'Wähle erst ein Ereignis.'; return; } syncSave(t - S.P.cur() * 1000, t); };
   $('syClockGo').onclick = () => { const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec($('syClock').value.trim()); if (!m || !S.cur) { $('syState').textContent = 'Bitte so schreiben: 20:15:30'; return; } const d = new Date(S.cur.start); d.setHours(+m[1], +m[2], +(m[3] || 0), 0); let t = d.getTime(); if (t < S.cur.start - 6 * 3600e3) t += 864e5; syncSave(t, t); };
   // Twitch-VOD auf diesen PC herunterladen
@@ -1136,7 +1161,8 @@
   // Takt: Zeit, Abspielkopf, Chat
   setInterval(() => {
     if (!S.cur) return;
-    if (S.selVod && !S.vods.some((x) => x.name === S.selVod)) { S.selVod = null; updSel(); }
+    if (S.selVod && !S.vods.some((x) => x.id === S.selVod)) { S.selVod = null; updSel(); }
+    if (S.src && S.src.kind === 'local' && S.P && !S.aligning && S.P.dur && S.P.dur() > 0) { const hi = eHi(S.src); if (hi && S.P.cur() >= hi - 0.03) { const ms = S.src.t0 + hi * 1000; const cand = S.vods.filter((x) => x !== S.src && x.t0 && ms + 50 >= eA(x) && (!eHi(x) || ms + 50 < eB(x))).sort(byRow)[0]; const was = !S.P.paused() || !!(S.P.el && S.P.el.ended); if (cand && cand.file === S.src.file) { S.src = cand; S.shown = -1; S.P.seek((ms + 1 - cand.t0) / 1000); if (was) S.P.play(); updSrcSeg(); renderChat(true); } else if (cand) play(cand, Math.max(0, (ms + 1 - cand.t0) / 1000), was); else if (!S.P.paused()) S.P.pause(); } }
     const n = nowMs(); const t = S.P ? S.P.cur() : 0; const d = S.P ? S.P.dur() : 0;
     const sl = ((S.cur.end || S.R1) - S.cur.start) / 1000; $('time').textContent = (S.P ? hms((n - S.cur.start) / 1000) + ' / ' + hms(sl) : '–') + ' · ' + clock(n, 1) + ' Uhr'; void t; void d;
     if (S.P && !S.P.el && !S.P.tw) setPlay((S.P.paused() ? '▶' : '❚❚') === '▶');

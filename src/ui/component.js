@@ -3476,13 +3476,16 @@ async ccApi(p, q, body) {
     return { job: jid, name: out.split(/[\\/]/).pop(), total: total }; }
   if (p === 'emcache') { const k = g('key'); const u = g('url'); if (/^tw_\d+_[\w.-]*$/.test(k) && /^https:\/\/static-cdn\.jtvnw\.net\/emoticons\//.test(u)) this.ccEmSeen(k, u, 'gif'); return { ok: true }; }
   if (p === 'vodrm') {
-    const dn = g('dir').replace(/[\\/]/g, ''); const f = g('file').replace(/[\\/]/g, ''); if (!dn || !f || !base) return { error: 'Angaben fehlen' }; const sj = this.ccJ(base, dn, 'stream.json'); const M = await this.ccReadJson(sj);
-    try { await this.ufs.del(this.ccJ(base, dn, 'VOD', f)); } catch (e) { return { error: e && e.message || String(e) }; }
-    if (M && Array.isArray(M.vods)) { M.vods = M.vods.filter((v) => String(v.file || '').split(/[\\/]/).pop() !== f); await this.ufs.write(sj, JSON.stringify(M, null, 2), false); } this.log('Content', 'Video gelöscht: ' + f); return { ok: true }; }
+    const dn = g('dir').replace(/[\\/]/g, ''); const f = g('file').replace(/[\\/]/g, ''); const id = g('id'); if (!dn || !f || !base) return { error: 'Angaben fehlen' }; const sj = this.ccJ(base, dn, 'stream.json'); const M = await this.ccReadJson(sj); const bn = (x) => String(x.file || '').split(/[\\/]/).pop();
+    if (g('del') === '1') { try { await this.ufs.del(this.ccJ(base, dn, 'VOD', f)); } catch (e) { return { error: e && e.message || String(e) }; } }
+    if (M && Array.isArray(M.vods)) { M.vods = M.vods.filter((v) => (g('del') === '1' ? bn(v) !== f : (id ? (v.id || bn(v)) !== id : bn(v) !== f))); await this.ufs.write(sj, JSON.stringify(M, null, 2), false); } this.log('Content', 'Element entfernt: ' + f); return { ok: true }; }
   if (p === 'vodsync') {
     const dn = g('dir').replace(/[\\/]/g, ''); if (!dn || !base) return { error: 'Kein Stream' }; const sj = this.ccJ(base, dn, 'stream.json'); const M = (await this.ccReadJson(sj)) || { format: 'bl0kz-stream', version: 1 }; if (!Array.isArray(M.vods)) M.vods = [];
-    const f = g('file'); const st = +g('start'); const en = +g('end'); if (!f || !st) return { error: 'Angaben fehlen' }; let v = M.vods.find((x) => String(x.file || '').split(/[\\/]/).pop() === f); if (!v) { v = { file: f }; M.vods.push(v); }
-    v.start = new Date(st).toISOString(); if (en) v.end = new Date(en).toISOString(); else delete v.end; if (g('part') !== '') v.part = g('part') === '1'; await this.ufs.write(sj, JSON.stringify(M, null, 2), false); this.log('Content', 'Video abgeglichen: ' + f + ' beginnt ' + v.start); return { ok: true }; }
+    const f = g('file'); const id = g('id'); const st = +g('start'); const en = +g('end'); if (!f || !st) return { error: 'Angaben fehlen' }; const bn = (x) => String(x.file || '').split(/[\\/]/).pop();
+    let v = id ? M.vods.find((x) => (x.id || bn(x)) === id) : M.vods.find((x) => bn(x) === f); if (!v) { v = { file: f }; if (id && id !== f) v.id = id; M.vods.push(v); }
+    v.start = new Date(st).toISOString(); if (en) v.end = new Date(en).toISOString(); else delete v.end; if (g('part') !== '') v.part = g('part') === '1';
+    const num = (k, key) => { if (g(k) === '') return; const x = +g(k); if (x > 0) v[key] = x; else delete v[key]; }; num('in', 'in'); num('out', 'out'); num('row', 'row');
+    await this.ufs.write(sj, JSON.stringify(M, null, 2), false); this.log('Content', 'Video abgeglichen: ' + f + ' beginnt ' + v.start); return { ok: true }; }
   if (p === 'remux') {
     const src = g('p'); if (src.toLowerCase().indexOf(base.toLowerCase()) !== 0 || !/\.(mkv|flv|mov)$/i.test(src)) return { error: 'Diese Datei kann nicht umgewandelt werden' };
     const out = src.replace(/\.[^.\\/]+$/, '.mp4'); const id = 'j' + Date.now(); this._ccJobs = this._ccJobs || {}; this._ccJobs[id] = { done: false };
