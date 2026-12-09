@@ -3,6 +3,17 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 101 – 09.12.2026
+- Content Creator, VOD importieren: neues Fenster – „Kompletter Stream“ oder „Ausschnitt“, optional mit Startuhrzeit in der Timeline
+- Content Creator, VOD importieren: Ladebalken beim Kopieren; wählbar „Kopieren“ (Original bleibt) oder „Verschieben“
+- Content Creator, Timeline: ein importierter Ausschnitt ist ein eigener gelber Block und lässt sich zeitlich ziehen; die Position wird im Stream gespeichert
+- Content Creator, Abgleich: neue Knöpfe „VOD-Ausschnitt beginnt genau hier“ und „VOD-Ausschnitt endet genau hier“ (am Cursor)
+- Content Creator, Abgleich: der Cursor lässt sich auch ohne passendes Video frei setzen
+
+## Build 100 – 09.12.2026
+- Content Creator: obere Leiste (Test-Trigger, aktive Trigger …) ist dort ausgeblendet
+- Remote Deck: Regler folgen schneller und flüssiger, wie beim Popout-Deck
+
 ## Build 98 – 09.12.2026
 - Schnitt, Audio: Sprachaufnahme wurde nicht eingefügt („Keine Daten“) – behoben
 - Schnitt: Meldungen erscheinen jetzt über dem Schnitt-Fenster statt dahinter

@@ -157,6 +157,12 @@
     .pg{display:flex;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
     #btnBack{flex:none}
     #lvHist{max-width:190px}
+    .radios{display:flex;flex-direction:column;gap:6px;font-size:13px}
+    .radios label{display:flex;gap:8px;align-items:center;cursor:pointer}
+    .pgb{height:8px;border-radius:4px;background:#251d4a;overflow:hidden}
+    .pgb i{display:block;height:100%;width:0;background:var(--hl);transition:width .3s}
+    .lane .src.vodseg{background:rgba(228,255,0,.55);cursor:grab;top:2px;bottom:2px;border:1px solid #e4ff00;z-index:2}
+    .lane .src.vodseg:active{cursor:grabbing}
     .lvl{height:8px;border-radius:4px;background:#251d4a;overflow:hidden;width:100%}
     .lvl i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4caf50,#e4ff00,#ff3b30)}
     .row{position:relative;align-items:center;padding:8px 12px;gap:14px}
@@ -424,9 +430,27 @@
     <small id="vdState" style="color:#e4ff00;line-height:1.4"></small>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="vdCancel">Schließen</button><button class="btn pri" id="vdGo">Herunterladen</button></div>
   </div>
+  <div class="pop hidden" id="impPop" role="dialog" aria-label="Video importieren">
+    <b style="font-size:14px">Video zu diesem Stream hinzufügen</b>
+    <small id="impFile" style="color:#a49fcf;line-height:1.4;word-break:break-all"></small>
+    <div class="radios" role="radiogroup" aria-label="Art des Videos">
+      <label><input type="radio" name="impKind" value="full" checked> Der komplette Stream</label>
+      <label><input type="radio" name="impKind" value="part"> Nur ein Ausschnitt</label>
+    </div>
+    <label id="impAtW" class="hidden" style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a49fcf">Ausschnitt beginnt um (hh:mm:ss) – optional, wenn du es weißt<input id="impAt" class="btn" placeholder="leer = danach in der Timeline einstellen"></label>
+    <div class="radios" role="radiogroup" aria-label="Kopieren oder verschieben">
+      <label><input type="radio" name="impMode" value="copy" checked> Kopieren (Original bleibt liegen)</label>
+      <label><input type="radio" name="impMode" value="move"> Verschieben (Original wird gelöscht)</label>
+    </div>
+    <div class="pgb hidden" id="impBar"><i></i></div>
+    <small id="impState" style="color:#e4ff00;line-height:1.4"></small>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="impCancel">Abbrechen</button><button class="btn pri" id="impGo">Importieren</button></div>
+  </div>
   <div class="pop hidden" id="syncPop" role="dialog" aria-label="Video abgleichen">
     <b style="font-size:14px">Video und Chat abgleichen</b>
     <small id="syInfo" style="color:#a49fcf;line-height:1.4"></small>
+    <small id="syCur" style="color:#e4ff00;line-height:1.4">Klicke in die Timeline an die Stelle, die du meinst.</small>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="syCStart">VOD-Ausschnitt beginnt genau hier</button><button class="btn" id="syCEnd">VOD-Ausschnitt endet genau hier</button></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="syStart">Video beginnt mit dem Stream</button><button class="btn" id="syEnd">Video endet mit dem Stream</button></div>
     <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a49fcf">Oder: Ein Ereignis aus dem Stream im Video wiederfinden<select id="syEv" class="btn"></select></label>
     <small style="color:#8d87c0;line-height:1.4">Spiele dein Video bis zu der Stelle, an der dieses Ereignis passiert (z. B. der Follow-Alarm), halte an und klick unten.</small>

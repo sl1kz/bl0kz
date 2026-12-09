@@ -412,6 +412,7 @@
       copy: (from, to, overwrite) => invoke('ufile_copy', { from: String(from == null ? '' : from), to: String(to == null ? '' : to), overwrite: !!overwrite }),
       move: (from, to) => invoke('ufile_move', { from: String(from == null ? '' : from), to: String(to == null ? '' : to) }),
       mkdir: (path) => invoke('ufile_mkdir', { path: String(path == null ? '' : path) }),
+      stat: (paths) => invoke('fs_stat', { paths: (paths || []).map(String) }),
       newest: (dir, sinceMs, exts) => invoke('ufile_newest', { dir: String(dir == null ? '' : dir), sinceMs: +sinceMs || 0, exts: exts || [] }),
     };
     comp.sysx = {

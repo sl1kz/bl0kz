@@ -1,6 +1,27 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 101,
+  "title": "Build 101",
+  "date": "09.12.2026",
+  "items": [
+   "Content Creator, VOD importieren: neues Fenster – „Kompletter Stream“ oder „Ausschnitt“, optional mit Startuhrzeit in der Timeline",
+   "Content Creator, VOD importieren: Ladebalken beim Kopieren; wählbar „Kopieren“ (Original bleibt) oder „Verschieben“",
+   "Content Creator, Timeline: ein importierter Ausschnitt ist ein eigener gelber Block und lässt sich zeitlich ziehen; die Position wird im Stream gespeichert",
+   "Content Creator, Abgleich: neue Knöpfe „VOD-Ausschnitt beginnt genau hier“ und „VOD-Ausschnitt endet genau hier“ (am Cursor)",
+   "Content Creator, Abgleich: der Cursor lässt sich auch ohne passendes Video frei setzen"
+  ]
+ },
+ {
+  "build": 100,
+  "title": "Build 100",
+  "date": "09.12.2026",
+  "items": [
+   "Content Creator: obere Leiste (Test-Trigger, aktive Trigger …) ist dort ausgeblendet",
+   "Remote Deck: Regler folgen schneller und flüssiger, wie beim Popout-Deck"
+  ]
+ },
+ {
   "build": 98,
   "title": "Build 98",
   "date": "09.12.2026",

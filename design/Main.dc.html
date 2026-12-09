@@ -6058,18 +6058,24 @@ async ccApi(p, q, body) {
       await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: args });
       job.done = true; job.file = out; this.log('Content', 'Twitch-VOD gespeichert: ' + out); } catch (e) { job.done = true; job.error = String(e && e.message || e); this.log('Content', 'Twitch-VOD konnte nicht geladen werden: ' + job.error); } })();
     return { job: jid, out: out }; }
-  if (p === 'impvod') {
-    if (!base) return { error: 'Bitte zuerst einen Content-Ordner festlegen' }; const dn = g('dir').replace(/[\\/]/g, ''); if (!dn) return { error: 'Zuerst einen lokalen Stream wählen' }; const sdir = this.ccJ(base, dn);
+  if (p === 'impfile') {
     const src = await new Promise((ok) => { try { const D = window.__TAURI__ && window.__TAURI__.dialog; if (!D || !D.open) { ok(''); return; } D.open({ directory: false, multiple: false, filters: [{ name: 'Video', extensions: ['mp4', 'mkv', 'mov', 'flv', 'webm', 'ts'] }] }).then((r) => ok(r ? String(r) : '')).catch(() => ok('')); } catch (e) { ok(''); } });
-    if (!src) return { cancelled: true };
-    const dir = this.ccJ(sdir, 'VOD'); await this.ufs.mkdir(dir); const nm = this.ccSan(src.split(/[\\/]/).pop().replace(/\.[^.]+$/, ''), 80) || 'Import'; const out = this.ccJ(dir, 'Import ' + nm + '.mp4');
-    const jid = 'i' + Date.now(); this._ccJobs = this._ccJobs || {}; const job = this._ccJobs[jid] = { done: false, step: 'Video wird in den Stream-Ordner kopiert' };
-    (async () => { try { await this.ccFf(); await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-y', '-hide_banner', '-loglevel', 'error', '-i', src, '-map', '0:v:0', '-map', '0:a?', '-c', 'copy', '-movflags', '+faststart', out] }); job.done = true; job.file = out; this.log('Content', 'Eigenes Video importiert: ' + out); } catch (e) { job.done = true; job.error = String(e && e.message || e); } })();
-    return { job: jid, name: out.split(/[\\/]/).pop() }; }
+    if (!src) return { cancelled: true }; let size = 0; try { size = +((await this.ufs.stat([src]))[0]) || 0; } catch (e) {} return { src: src, name: src.split(/[\\/]/).pop(), size: size }; }
+  if (p === 'impvod') {
+    if (!base) return { error: 'Bitte zuerst einen Content-Ordner festlegen' }; const dn = g('dir').replace(/[\\/]/g, ''); const src = g('src'); const move = g('mode') === 'move'; if (!dn || !src) return { error: 'Zuerst einen lokalen Stream und eine Datei wählen' }; const sdir = this.ccJ(base, dn);
+    const dir = this.ccJ(sdir, 'VOD'); await this.ufs.mkdir(dir); const nm = this.ccSan(src.split(/[\\/]/).pop().replace(/\.[^.]+$/, ''), 80) || 'Import'; let out = this.ccJ(dir, 'Import ' + nm + '.mp4');
+    try { if ((await this.ufs.stat([out]))[0] != null) out = this.ccJ(dir, 'Import ' + nm + ' ' + Date.now() + '.mp4'); } catch (e) {}
+    let total = 0; try { total = +((await this.ufs.stat([src]))[0]) || 0; } catch (e) {}
+    const jid = 'i' + Date.now(); this._ccJobs = this._ccJobs || {}; const job = this._ccJobs[jid] = { done: false, out: out, total: total, cur: 0 };
+    (async () => { try {
+      if (/\.mp4$/i.test(src)) { if (move) await this.ufs.move(src, out); else await this.ufs.copy(src, out, false); }
+      else { await this.ccFf(); await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-y', '-hide_banner', '-loglevel', 'error', '-i', src, '-map', '0:v:0', '-map', '0:a?', '-c', 'copy', '-movflags', '+faststart', out] }); if (move) await this.ufs.del(src); }
+      job.done = true; job.file = out; this.log('Content', 'Video ' + (move ? 'verschoben' : 'kopiert') + ': ' + out); } catch (e) { job.done = true; job.error = String(e && e.message || e); } })();
+    return { job: jid, name: out.split(/[\\/]/).pop(), total: total }; }
   if (p === 'vodsync') {
     const dn = g('dir').replace(/[\\/]/g, ''); if (!dn || !base) return { error: 'Kein Stream' }; const sj = this.ccJ(base, dn, 'stream.json'); const M = (await this.ccReadJson(sj)) || { format: 'bl0kz-stream', version: 1 }; if (!Array.isArray(M.vods)) M.vods = [];
     const f = g('file'); const st = +g('start'); const en = +g('end'); if (!f || !st) return { error: 'Angaben fehlen' }; let v = M.vods.find((x) => String(x.file || '').split(/[\\/]/).pop() === f); if (!v) { v = { file: f }; M.vods.push(v); }
-    v.start = new Date(st).toISOString(); if (en) v.end = new Date(en).toISOString(); await this.ufs.write(sj, JSON.stringify(M, null, 2), false); this.log('Content', 'Video abgeglichen: ' + f + ' beginnt ' + v.start); return { ok: true }; }
+    v.start = new Date(st).toISOString(); if (en) v.end = new Date(en).toISOString(); if (g('part') !== '') v.part = g('part') === '1'; await this.ufs.write(sj, JSON.stringify(M, null, 2), false); this.log('Content', 'Video abgeglichen: ' + f + ' beginnt ' + v.start); return { ok: true }; }
   if (p === 'remux') {
     const src = g('p'); if (src.toLowerCase().indexOf(base.toLowerCase()) !== 0 || !/\.(mkv|flv|mov)$/i.test(src)) return { error: 'Diese Datei kann nicht umgewandelt werden' };
     const out = src.replace(/\.[^.\\/]+$/, '.mp4'); const id = 'j' + Date.now(); this._ccJobs = this._ccJobs || {}; this._ccJobs[id] = { done: false };
@@ -6088,7 +6094,7 @@ async ccApi(p, q, body) {
     if (fe) this.log('Content', 'Vorschaubilder (' + dn + '): ' + fe);
     return { n: n }; }
   if (p === 'crop') return { v: this._ccView || null };
-  if (p === 'job') return (this._ccJobs || {})[g('id')] || { done: true, error: 'Unbekannt' };
+  if (p === 'job') { const j = (this._ccJobs || {})[g('id')]; if (!j) return { done: true, error: 'Unbekannt' }; if (!j.done && j.out && j.total) { try { j.cur = Math.max(0, +((await this.ufs.stat([j.out]))[0]) || 0); } catch (e) {} } return j; }
   if (p === 'tpl') { if (body) { let B = {}; try { B = JSON.parse(body); } catch (e) {} if (Array.isArray(B.list)) this.setState({ ccTpl: B.list.slice(0, 100) }); return { ok: true }; } return { list: this.state.ccTpl || [] }; }
   if (p === 'asset') { let B = {}; try { B = JSON.parse(body || '{}'); } catch (e) {} const sub = B.sub === '.tmp' ? '.tmp' : String(B.sub || 'Assets').replace(/[^a-zA-Z0-9 ._-]/g, '_').replace(/^\.+/, '') || 'Assets'; const nm = this.ccSan(String(B.name || 'datei.png'), 80) || 'datei.png'; const dir = B.dir ? this.ccJ(base, String(B.dir).replace(/[\\/]/g, ''), sub) : this.ccJ(base, sub); const f = this.ccJ(dir, nm);
     const m = /^data:[^,]*;base64,([\s\S]*)$/.exec(String(B.data || '')); if (!m) return { error: 'Keine Daten' }; try { await this.ufs.mkdir(dir); await window.__TAURI__.core.invoke('import_file_write', { name: '__tmp_' + Date.now() + '_' + nm, base64: m[1], append: false }).then((tmp) => this.ufs.move(tmp, f)); return { path: f }; } catch (e) { return { error: e && e.message || String(e) }; } }

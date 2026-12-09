@@ -208,6 +208,11 @@ Grundprinzip: alles wird mit der echten Uhrzeit gespeichert → Chat, Ereignisse
 Sound / Audio
 - bl0kz-Ton und Sound-Link-Blöcke als eigene Apps in Wave Link, Windows-Mixer und OBS (aktuell kommt alles als „bl0kz“ bzw. in „System“; Defender blockiert veränderte Programm-Kopien). Stabilere Lösung überlegen.
 
+Zum Prüfen auf dem echten PC (Build 101, VOD-Import)
+- Import: Fenster „Kompletter Stream / Ausschnitt“, Kopieren oder Verschieben, Ladebalken bei großen Dateien.
+- Ausschnitt: gelben Block in der Timeline ziehen; nach Neustart muss die Position gleich sein.
+- Abgleich: „beginnt/endet genau hier“ setzen, prüfen ob Chat zum Video passt.
+
 Zum Prüfen auf dem echten PC (Build 96, Content Creator neu)
 - Vorschaubilder: werden beim ersten Öffnen der Liste per ffmpeg erzeugt (10 pro Stream, Ordner „Thumbnails“); beim Darüberfahren mit der Maus laufen sie durch. Bei sehr langen Aufnahmen kann das pro Stream etwas dauern.
 - Vollbild: füllt das ganze Fenster inkl. Menü (Esc oder Knopf beendet). Braucht die neue Fenster-Berechtigung – falls es nicht klappt, blendet es wenigstens Leiste und Menü aus.
