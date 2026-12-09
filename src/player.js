@@ -277,7 +277,7 @@
     if (run && v.paused) v.play().catch(() => {}); if (!run && !v.paused) v.pause();
   }
   const eLo = (v) => v.lo || 0, eHi = (v) => v.hi || v.dur || 0, eA = (v) => v.t0 + eLo(v) * 1000, eB = (v) => (eHi(v) ? v.t0 + eHi(v) * 1000 : 0);
-  const byRow = (a, b) => (b.row || 0) - (a.row || 0);
+  const byRow = (a, b) => ((b.row || 0) - (a.row || 0)) || ((eHi(a) ? 0 : 1) - (eHi(b) ? 0 : 1)) || (b.t0 - a.t0);
   function compactRows() { const rs = Array.from(new Set(S.vods.map((v) => v.row || 0))).sort((a, b) => a - b); S.vods.forEach((v) => { v.row = rs.indexOf(v.row || 0); }); }
   function calcRange() {
     const s = S.cur; if (!s) return; let a = s.start, b = s.end || Date.now();
@@ -609,7 +609,7 @@
   function skip(dir) {
     if (!S.cur) return; const mode = $('skipMode').value; const L = skipPoints(mode);
     if (!L.length) { toast('Keine Stellen für „' + $('skipMode').selectedOptions[0].textContent + '“ in diesem Stream'); return; }
-    const now = nowMs(); const tg = (x) => Math.max(S.R0, x - 3000); const t = dir > 0 ? L.find((x) => tg(x) > now + 800) : [...L].reverse().find((x) => tg(x) < now - 800);
+    const now = nowMs(); const tg = (x) => Math.max(S.R0, x - 3000); let t; if (dir > 0) t = L.find((x) => tg(x) > now + 800); else { const ci = L.map(tg).reduce((m, x, i) => (x <= now + 800 ? i : m), -1); t = ci < 0 ? undefined : (now - tg(L[ci]) > 45000 ? L[ci] : L[ci - 1]); }
     if (t == null) { toast(dir > 0 ? 'Das war die letzte Stelle' : 'Das ist die erste Stelle'); return; }
     seekTo(Math.max(S.R0, t - 3000), true);
   }
@@ -694,10 +694,24 @@
     if (j && j.error) { st.textContent = j.error; st.style.color = '#ff8fa6'; $('vdGo').disabled = false; return; }
     st.textContent = 'Fertig – gespeichert im Stream-Ordner unter „VOD“.'; toast('VOD gespeichert'); $('vdGo').disabled = false;
   };
+  // Clip aus dem lokalen VOD: ±2 Minuten um den Cursor; geht der Bereich in eine andere Datei über, wird ein Fenster daraus zusammengesetzt
+  async function clipLocal(t) {
+    const ms = nowMs(), W = 120000, step = 1000;
+    const top = (x) => S.vods.filter((v) => v.t0 && x >= eA(v) && (!eHi(v) || x < eB(v))).sort(byRow)[0];
+    let cs = ms, ce = ms; while (cs - step >= ms - W && top(cs - step)) cs -= step; while (ce + step <= ms + W && top(ce + step)) ce += step;
+    const groups = []; for (let x = cs; x <= ce; x += step) { const v = top(x); if (!v) continue; const g = groups[groups.length - 1]; if (g && g.v.file === v.file && g.v.t0 === v.t0) g.e = x; else groups.push({ v: v, s: x, e: x }); }
+    groups.forEach((g, i) => { g.s = i === 0 ? cs : g.s; g.e = i === groups.length - 1 ? ce : groups[i + 1].s; });
+    if (groups.length <= 1) { edOpen({ file: S.src.file, a: Math.max(0, t - 30), b: t, title: 'Clip', from: Math.round(ms - 30000), ctr: t }); return; }
+    const slices = groups.map((g) => ({ file: g.v.file, a: Math.max(0, (g.s - g.v.t0) / 1000), b: Math.max(0, (g.e - g.v.t0) / 1000) }));
+    toast('Schnitt-Fenster über mehrere Dateien wird vorbereitet …'); if (S.P) S.P.pause();
+    const r = await apiPost('clipwin', { dir: S.cur.name, slices: slices }); if (!r || r.error) { toast((r && r.error) || 'Vorbereiten ging nicht'); return; }
+    for (let i = 0; i < 600; i++) { await new Promise((ok) => setTimeout(ok, 1000)); const st = await api('job', { id: r.job }); if (st && st.done) { if (st.error) { toast('Vorbereiten ging nicht: ' + st.error); return; } break; } if (i % 5 === 4) toast('Schnitt-Fenster wird vorbereitet … ' + Math.round(((st && st.prog) || 0) * 100) + ' %'); }
+    const off = (ms - cs) / 1000, a = Math.max(0, off - 30); edOpen({ file: r.out, a: a, b: Math.max(a + 1, off), title: 'Clip', from: Math.round(cs + a * 1000), tmp: true });
+  }
   $('bClip').onclick = () => {
     if (!S.cur || !S.P || !S.src) { toast('Erst einen Stream abspielen'); return; }
     const t = S.P.cur();
-    if (S.src.kind === 'local') { edOpen({ file: S.src.file, a: Math.max(0, t - 30), b: t, title: 'Clip', from: Math.round(nowMs() - 30000) }); return; }
+    if (S.src.kind === 'local') { clipLocal(t); return; }
     if (S.src.kind === 'twitch') { tcOpen(t, 30, 'Clip'); return; }
     toast('Clips gehen aus einem VOD (lokal oder Twitch)'); return;
     if (!S.cur || !S.P || !S.src) { toast('Erst einen Stream abspielen'); return; }
@@ -722,7 +736,7 @@
 
   // ---------------------------------------------------------------- Schnitt-Fenster (16:9 / 9:16, Ebenen, Untertitel, Vorlagen)
   // Zeiten (Schnitte, Ebenen, Untertitel) sind Sekunden in der Quelldatei; beim Export werden sie auf das Ergebnis umgerechnet.
-  const E = { open: false }; window.__ccE = E;
+  const E = { open: false }; window.__ccE = E; window.__ccS = S;
   // Jedes Format (16:9 / 9:16) hat eigene Ebenen und einen eigenen Untertitel-Stil
   Object.defineProperty(E, 'layers', { get() { return E.LM ? E.LM[E.mode] : []; }, set(v) { E.LM[E.mode] = v; } });
   const mkCap = () => ({ lines: [], S: { h: capDef(), v: capDef() }, get st() { return this.S[E.mode]; }, set st(v) { this.S[E.mode] = v; } });
@@ -742,15 +756,15 @@
     if (!S.cur || S.cur.kind !== 'local') { toast('Schneiden geht mit Dateien im Stream-Ordner'); return; }
     if (S.P) S.P.pause();
     Object.assign(E, { open: true, file: o.file, dur: 0, a: o.a || 0, b: o.b || 0, cuts: [], off: {}, sel: -1, title: o.title || 'Clip', from: o.from || null, mode: 'h', fmt: 'h', LM: { h: [], v: [] }, init: { h: false, v: false }, tplDone: {}, lsel: null, crop: { top: { x: 0.64, y: 0.02, w: 0.34, h: 0 }, bot: { x: 0.25, y: 0, w: 0.5, h: 1 }, split: 0.4, lay: 'stack', full: { x: 0.34, y: 0, w: 0.32, h: 1 } }, cap: mkCap(), imgs: {}, snds: [], duck: 0.25, zoom: 1, capSel: -1, auds: {} });
-    $('edTitle').value = E.title; $('edSrc').textContent = String(o.file).split(/[\\/]/).pop(); $('edSrc').title = o.file;
+    $('edTitle').value = E.title; $('edSrc').textContent = String(o.file).split(/[\\/]/).pop(); $('edSrc').title = o.file; E.tmp = !!o.tmp; E.ctr = o.ctr != null ? o.ctr : null;
     const v = $('ev'); v.src = furl(o.file); v.volume = +$('vol').value;
-    v.onloadedmetadata = () => { E.dur = v.duration || 0; E.sw = v.videoWidth || 1920; E.sh = v.videoHeight || 1080; if (!E.b || E.b > E.dur) E.b = E.dur; E.a = Math.max(0, Math.min(E.a, E.b - 0.5)); v.currentTime = E.a; fixCrop(); ensureMode(E.mode); edDraw(); layout(); };
+    v.onloadedmetadata = () => { E.dur = v.duration || 0; E.sw = v.videoWidth || 1920; E.sh = v.videoHeight || 1080; if (!E.b || E.b > E.dur) E.b = E.dur; E.a = Math.max(0, Math.min(E.a, E.b - 0.5)); v.currentTime = E.a; fixCrop(); ensureMode(E.mode); edDraw(); layout(); if (E.ctr != null && E.dur > 260) setZoom(Math.min(200, E.dur / 240), E.ctr); };
     v.onerror = () => toast(/\.(mkv|flv)$/i.test(o.file) ? 'MKV erst im Player „In MP4 umwandeln“, dann schneiden' : 'Video lässt sich nicht öffnen');
     v.onplay = v.onpause = () => { $('edPlay').textContent = v.paused ? '▶' : '❚❚'; };
     setMode('h'); setSide('lay'); setZoom(1); $('ed').classList.remove('hidden'); edDraw(); loadTpls();
     cancelAnimationFrame(E.raf); const loop = () => { if (!E.open) return; edTick(); render(); E.raf = requestAnimationFrame(loop); }; E.raf = requestAnimationFrame(loop);
   }
-  function edClose() { stopRec(true); Object.values(E.auds || {}).forEach((a) => { try { a.pause(); } catch (e) {} }); E.auds = {}; const v = $('ev'); v.pause(); v.removeAttribute('src'); v.load(); E.open = false; cancelAnimationFrame(E.raf); $('ed').classList.add('hidden'); }
+  function edClose() { if (E.tmp && E.file) api('tmprm', { p: E.file }); E.tmp = false; stopRec(true); Object.values(E.auds || {}).forEach((a) => { try { a.pause(); } catch (e) {} }); E.auds = {}; const v = $('ev'); v.pause(); v.removeAttribute('src'); v.load(); E.open = false; cancelAnimationFrame(E.raf); $('ed').classList.add('hidden'); }
   // ---- Stücke
   function edSegs() { const pts = [E.a].concat(E.cuts.filter((c) => c > E.a + 0.05 && c < E.b - 0.05).sort((x, y) => x - y)).concat([E.b]); const out = []; for (let i = 0; i < pts.length - 1; i++) out.push({ a: pts[i], b: pts[i + 1], keep: !E.off[pts[i].toFixed(2)] }); return out; }
   // Quellzeit-Bereich → Zeitfenster im Ergebnis
@@ -1009,9 +1023,9 @@
       box.querySelectorAll('[data-k]').forEach((el) => { const k = el.dataset.k; el.oninput = el.onchange = () => { if (el.type === 'checkbox') q[k] = el.checked; else q[k] = Math.max(0, +el.value || 0); if (k === 'vol') box.querySelector('[data-t=vol]').textContent = Math.round(q.vol * 100) + ' %'; }; }); });
   }
   // ---- Zeitleiste vergrößern / verkleinern
-  function setZoom(z) { E.zoom = Math.max(1, Math.min(32, z)); $('edZin').style.width = (E.zoom * 100) + '%'; $('edZl').textContent = (Math.round(E.zoom * 10) / 10) + '×'; const zs = $('edZs'); const t = $('ev').currentTime; if (E.dur) zs.scrollLeft = Math.max(0, (t / E.dur) * zs.scrollWidth - zs.clientWidth / 2); }
+  function setZoom(z, ctr) { E.zoom = Math.max(1, Math.min(200, z)); $('edZin').style.width = (E.zoom * 100) + '%'; $('edZl').textContent = (Math.round(E.zoom * 10) / 10) + '×'; const zs = $('edZs'); const t = $('ev').currentTime; if (E.dur) { const c = ctr != null ? ctr : t; zs.scrollLeft = Math.max(0, (c / E.dur) * zs.scrollWidth - zs.clientWidth / 2); } }
   $('edZp').onclick = () => setZoom(E.zoom * 2); $('edZm').onclick = () => setZoom(E.zoom / 2);
-  $('edZs').addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); const zs = $('edZs'); const r = zs.getBoundingClientRect(); const fr = (zs.scrollLeft + e.clientX - r.left) / zs.scrollWidth; E.zoom = Math.max(1, Math.min(32, E.zoom * (e.deltaY < 0 ? 1.25 : 0.8))); $('edZin').style.width = (E.zoom * 100) + '%'; $('edZl').textContent = (Math.round(E.zoom * 10) / 10) + '×'; zs.scrollLeft = fr * zs.scrollWidth - (e.clientX - r.left); }, { passive: false });
+  $('edZs').addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); const zs = $('edZs'); const r = zs.getBoundingClientRect(); const fr = (zs.scrollLeft + e.clientX - r.left) / zs.scrollWidth; E.zoom = Math.max(1, Math.min(200, E.zoom * (e.deltaY < 0 ? 1.25 : 0.8))); $('edZin').style.width = (E.zoom * 100) + '%'; $('edZl').textContent = (Math.round(E.zoom * 10) / 10) + '×'; zs.scrollLeft = fr * zs.scrollWidth - (e.clientX - r.left); }, { passive: false });
   // ---- Vorlagen
   let TPL = []; let TPLok = false;
   async function loadTpls() { const r = await api('tpl'); TPL = (r && r.list) || []; TPLok = true; if (E.side === 'tpl') renderTpl(); if (E.open) tplDefault(E.mode); }

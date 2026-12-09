@@ -6073,6 +6073,17 @@ async ccApi(p, q, body) {
       job.done = true; job.file = out; this.log('Content', 'Video ' + (move ? 'verschoben' : 'kopiert') + ': ' + out); } catch (e) { job.done = true; job.error = String(e && e.message || e); } })();
     return { job: jid, name: out.split(/[\\/]/).pop(), total: total }; }
   if (p === 'emcache') { const k = g('key'); const u = g('url'); if (/^tw_\d+_[\w.-]*$/.test(k) && /^https:\/\/static-cdn\.jtvnw\.net\/emoticons\//.test(u)) this.ccEmSeen(k, u, 'gif'); return { ok: true }; }
+  if (p === 'clipwin') {
+    let B = {}; try { B = JSON.parse(body || '{}'); } catch (e) {} const dn = String(B.dir || '').replace(/[\\/]/g, ''); const sl = Array.isArray(B.slices) ? B.slices.slice(0, 12) : []; if (!dn || !base || sl.length < 1) return { error: 'Angaben fehlen' };
+    for (const x of sl) { if (String(x.file || '').toLowerCase().indexOf(base.toLowerCase()) !== 0 || !(+x.b > +x.a)) return { error: 'Ungültige Angaben' }; }
+    const id = 'cw' + Date.now(); this._ccJobs = this._ccJobs || {}; const job = this._ccJobs[id] = { done: false, prog: 0 }; const td = this.ccJ(base, dn, '.tmp'); const out = this.ccJ(td, 'clipfenster_' + Date.now() + '.mp4'); job.out = out;
+    (async () => { try { await this.ccFf(); await this.ufs.mkdir(td); const parts = [];
+      for (let i = 0; i < sl.length; i++) { const x = sl[i]; const pt = this.ccJ(td, 'teil_' + Date.now() + '_' + i + '.mp4'); job.prog = i / (sl.length + 1);
+        await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-y', '-hide_banner', '-loglevel', 'error', '-ss', (+x.a).toFixed(3), '-i', x.file, '-t', (+x.b - +x.a).toFixed(3), '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', '60', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2', pt] }); parts.push(pt); }
+      if (parts.length === 1) { await this.ufs.move(parts[0], out); } else { const lst = this.ccJ(td, 'liste_' + Date.now() + '.txt'); await this.ufs.write(lst, parts.map((q) => "file '" + q.replace(/\\/g, '/').replace(/'/g, "'\\''") + "'").join('\n') + '\n', false); await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-y', '-hide_banner', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', '-movflags', '+faststart', out] }); for (const q of parts.concat([lst])) { try { await this.ufs.del(q); } catch (e) {} } }
+      job.prog = 1; job.done = true; } catch (e) { job.error = e && e.message || String(e); job.done = true; } })();
+    return { job: id, out: out }; }
+  if (p === 'tmprm') { const f = g('p'); if (f.toLowerCase().indexOf(base.toLowerCase()) !== 0 || !/[\\/]\.tmp[\\/]clipfenster_[^\\/]*\.mp4$/i.test(f)) return { ok: false }; try { await this.ufs.del(f); } catch (e) {} return { ok: true }; }
   if (p === 'vodrm') {
     const dn = g('dir').replace(/[\\/]/g, ''); const f = g('file').replace(/[\\/]/g, ''); const id = g('id'); if (!dn || !f || !base) return { error: 'Angaben fehlen' }; const sj = this.ccJ(base, dn, 'stream.json'); const M = await this.ccReadJson(sj); const bn = (x) => String(x.file || '').split(/[\\/]/).pop();
     if (g('del') === '1') { try { await this.ufs.del(this.ccJ(base, dn, 'VOD', f)); } catch (e) { return { error: e && e.message || String(e) }; } }

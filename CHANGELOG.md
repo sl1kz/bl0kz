@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 107 – 09.12.2026
+- Player, Springen zu Clips/Stellen: „Zurück“ springt jetzt zur vorherigen Stelle (vorher oft nur an den Anfang der aktuellen)
+- Clip (lokales VOD): Das Schnitt-Fenster zeigt beim Öffnen etwa 2 Minuten links und rechts vom Cursor; mit dem Zoom lässt es sich bis zum ganzen Video rauszoomen (Zoom jetzt bis 200×)
+- Clip über mehrere Videodateien: Liegt der Moment in einem Übergang zum nächsten Part, setzt bl0kz die Stücke aus allen betroffenen Videos zu einem Schnitt-Fenster zusammen (kurze Vorbereitung, danach normal schneiden); die Hilfsdatei wird beim Schließen gelöscht
+- Videos: Bei gleicher Zeile hat ein Video mit bekannter Länge Vorrang vor einem ohne bekannte Länge
+
 ## Build 106 – 09.12.2026
 - Timeline: markierte Videos haben links und rechts Greifer zum Kürzen und Verlängern (nur bei offenem Schloss); die Länge wird im Stream gespeichert
 - Timeline: mehrere Video-Zeilen – ein Element nach oben aus der Zeile ziehen erstellt eine neue Zeile, leere Zeilen verschwinden von selbst; oben liegende Zeilen haben beim Abspielen Vorrang
