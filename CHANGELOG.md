@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 113 – 10.12.2026
+- Twitch-Clip-Fenster: Der markierte Bereich lässt sich nicht mehr links oder rechts aus dem sichtbaren Zeitfenster ziehen; „früher/später“ verschiebt das Fenster nur so weit, dass die Auswahl drin bleibt
+- Schnitt-Fenster: Eigener Scrollbalken, der sich nur auf den bearbeitbaren Bereich (bei VOD-Clips die 5 Minuten) bezieht. Bei Zoom ×1 ist er ausgeblendet, mit jedem Zoom wird der Balken kleiner. Seitlich scrollen geht auch mit Shift + Mausrad
+
 ## Build 112 – 10.12.2026
 - Player, Rückgängig/Wiederholen: Die Meldung „Kein Stream“ ist behoben (der Stream-Name kam beim Zurückholen nicht an)
 - Player, Timeline: Twitch-VOD und lokale Videos haben jetzt getrennte Bereiche – das Twitch-VOD steht immer in einer eigenen Zeile ganz oben, lokale Videos behalten ihre Zeilen (Hochziehen erstellt weiter eine neue Video-Zeile)

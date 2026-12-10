@@ -316,7 +316,10 @@
     .grip:hover{color:#fff}
     .lay.drag .grip{cursor:grabbing}
     .lyt{flex:1;min-width:0;color:#fff;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
-    .edzs{margin:6px 16px 10px;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
+    .edzs{margin:6px 16px 4px;overflow:hidden;padding-bottom:2px}
+    .edzb{position:relative;height:10px;margin:0 16px 8px;border-radius:5px;background:#120d29}
+    .edzb i{position:absolute;top:1px;bottom:1px;border-radius:4px;background:#5a4aa8;cursor:grab}
+    .edzb i:hover{background:#7a68d8}
     #edZin{position:relative;min-width:100%}
     #edZin .edtl{margin:0 0 10px}
     #edZin .edlw{margin:-4px 0 4px;max-height:150px}
@@ -523,6 +526,7 @@
       </div>
       <div class="edzs" id="edZs"><div id="edZin"><div class="edrul" id="edRul" title="Oben: Zeit ab Beginn der Auswahl (0 = hier beginnt der Clip) · unten: Zeit im VOD"></div><div class="edtl" id="edTl"><div class="edtrack" id="edTrack"></div><div class="edcap" id="edCapT"></div><div class="edhd" id="edHd"></div><div class="edh l" id="edHL" title="Anfang ziehen"></div><div class="edh r" id="edHR" title="Ende ziehen"></div></div>
       <div class="edlw hidden" id="edLW"><div id="edLanes"></div><div class="edhd" id="edHd2"></div></div></div></div>
+      <div class="edzb hidden" id="edZb" title="Ausschnitt verschieben"><i id="edZt"></i></div>
       <div class="edfoot"><span id="edInfo"></span><span class="sp"></span><span style="font-size:12px">Exportieren als</span><div class="seg" id="edFmt"><button data-f="h" class="on" title="Querformat">▭ 16:9</button><button data-f="v" title="Hochformat">▯ 9:16</button><button data-f="hv" title="Beide Formate nacheinander – jedes mit seinen eigenen Ebenen">Beide</button></div><button class="btn" id="edCancel">Abbrechen</button><button class="btn pri" id="edExport">⬇ Als MP4 exportieren</button></div>
     </div>
   </div>

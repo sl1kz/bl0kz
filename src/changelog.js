@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 113,
+  "title": "Build 113",
+  "date": "10.12.2026",
+  "items": [
+   "Twitch-Clip-Fenster: Der markierte Bereich lässt sich nicht mehr links oder rechts aus dem sichtbaren Zeitfenster ziehen; „früher/später“ verschiebt das Fenster nur so weit, dass die Auswahl drin bleibt",
+   "Schnitt-Fenster: Eigener Scrollbalken, der sich nur auf den bearbeitbaren Bereich (bei VOD-Clips die 5 Minuten) bezieht. Bei Zoom ×1 ist er ausgeblendet, mit jedem Zoom wird der Balken kleiner. Seitlich scrollen geht auch mit Shift + Mausrad"
+  ]
+ },
+ {
   "build": 112,
   "title": "Build 112",
   "date": "10.12.2026",

@@ -1078,11 +1078,16 @@
   // Bei Clips aus einem langen VOD ist nur das Fenster (4 Min vor, 1 Min nach dem Cursor) sichtbar und bearbeitbar
   const WL = () => (E.win ? E.win[0] : 0), WH = () => (E.win ? E.win[1] : E.dur);
   const zMin = () => (E.win ? Math.min(200, E.dur / Math.max(1, E.win[1] - E.win[0])) : 1);
-  function clampScroll() { if (!E.win || !E.dur) return; const zs = $('edZs'); const lo = (E.win[0] / E.dur) * zs.scrollWidth, hi = (E.win[1] / E.dur) * zs.scrollWidth - zs.clientWidth; const v = Math.max(lo, Math.min(Math.max(lo, hi), zs.scrollLeft)); if (Math.abs(v - zs.scrollLeft) > 0.5) zs.scrollLeft = v; }
+  // Eigener Scrollbalken: bezieht sich nur auf den bearbeitbaren Bereich (5-Min-Fenster bzw. ganzes Video) und erscheint nur beim Hineinzoomen
+  function zbUpd() { const zs = $('edZs'), zb = $('edZb'), th = $('edZt'); if (!zb || !E.dur) return; const sw = zs.scrollWidth, cw = zs.clientWidth, lo = (WL() / E.dur) * sw, span = Math.max(1, ((WH() - WL()) / E.dur) * sw), vis = Math.min(1, cw / span); zb.classList.toggle('hidden', vis > 0.995); th.style.width = vis * 100 + '%'; const mx = Math.max(0, span - cw); th.style.left = (mx ? Math.max(0, Math.min(1, (zs.scrollLeft - lo) / mx)) * (100 - vis * 100) : 0) + '%'; }
+  (() => { let g = null; const zb = $('edZb'), th = $('edZt'); const mv = (e) => { const zs = $('edZs'), r = zb.getBoundingClientRect(), sw = zs.scrollWidth, cw = zs.clientWidth, lo = (WL() / E.dur) * sw, span = ((WH() - WL()) / E.dur) * sw, tw = th.offsetWidth; const pos = r.width - tw > 0 ? Math.max(0, Math.min(1, (e.clientX - r.left - g) / (r.width - tw))) : 0; zs.scrollLeft = lo + pos * Math.max(0, span - cw); zbUpd(); };
+    zb.addEventListener('pointerdown', (e) => { const tr = th.getBoundingClientRect(); g = e.target === th ? e.clientX - tr.left : tr.width / 2; zb.setPointerCapture(e.pointerId); e.preventDefault(); mv(e); });
+    zb.addEventListener('pointermove', (e) => { if (g != null && e.buttons) mv(e); }); zb.addEventListener('pointerup', () => { g = null; }); })();
+  function clampScroll() { zbUpd(); if (!E.win || !E.dur) return; const zs = $('edZs'); const lo = (E.win[0] / E.dur) * zs.scrollWidth, hi = (E.win[1] / E.dur) * zs.scrollWidth - zs.clientWidth; const v = Math.max(lo, Math.min(Math.max(lo, hi), zs.scrollLeft)); if (Math.abs(v - zs.scrollLeft) > 0.5) { zs.scrollLeft = v; zbUpd(); } }
   function setZoom(z, ctr) { E.zoom = Math.max(zMin(), Math.min(200, z)); $('edZin').style.width = (E.zoom * 100) + '%'; $('edZl').textContent = E.win ? '5-Min-Fenster ' + (Math.round((E.zoom / zMin()) * 10) / 10) + '×' : (Math.round(E.zoom * 10) / 10) + '×'; const zs = $('edZs'); const t = $('ev').currentTime; if (E.dur) { const c = ctr != null ? ctr : t; zs.scrollLeft = Math.max(0, (c / E.dur) * zs.scrollWidth - zs.clientWidth / 2); clampScroll(); } edDraw(); }
   $('edZp').onclick = () => setZoom(E.zoom * 2); $('edZm').onclick = () => setZoom(E.zoom / 2);
   $('edZs').addEventListener('scroll', clampScroll);
-  $('edZs').addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); const zs = $('edZs'); const r = zs.getBoundingClientRect(); const fr = (zs.scrollLeft + e.clientX - r.left) / zs.scrollWidth; E.zoom = Math.max(zMin(), Math.min(200, E.zoom * (e.deltaY < 0 ? 1.25 : 0.8))); $('edZin').style.width = (E.zoom * 100) + '%'; $('edZl').textContent = E.win ? '5-Min-Fenster ' + (Math.round((E.zoom / zMin()) * 10) / 10) + '×' : (Math.round(E.zoom * 10) / 10) + '×'; zs.scrollLeft = fr * zs.scrollWidth - (e.clientX - r.left); clampScroll(); edDraw(); }, { passive: false });
+  $('edZs').addEventListener('wheel', (e) => { if (!e.ctrlKey) { if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); $('edZs').scrollLeft += e.deltaX || e.deltaY; clampScroll(); } return; } e.preventDefault(); const zs = $('edZs'); const r = zs.getBoundingClientRect(); const fr = (zs.scrollLeft + e.clientX - r.left) / zs.scrollWidth; E.zoom = Math.max(zMin(), Math.min(200, E.zoom * (e.deltaY < 0 ? 1.25 : 0.8))); $('edZin').style.width = (E.zoom * 100) + '%'; $('edZl').textContent = E.win ? '5-Min-Fenster ' + (Math.round((E.zoom / zMin()) * 10) / 10) + '×' : (Math.round(E.zoom * 10) / 10) + '×'; zs.scrollLeft = fr * zs.scrollWidth - (e.clientX - r.left); clampScroll(); edDraw(); }, { passive: false });
   // ---- Vorlagen
   let TPL = []; let TPLok = false;
   async function loadTpls() { const r = await api('tpl'); TPL = (r && r.list) || []; TPLok = true; if (E.side === 'tpl') renderTpl(); if (E.open) tplDefault(E.mode); }
@@ -1199,16 +1204,16 @@
   }
   function tcTick() { if (T.P && T.ready) { try { T.cur = T.P.getCurrentTime() || T.cur; } catch (e) {} } if (tcPlaying() && T.cur >= T.b - 0.15) { try { T.P.pause(); } catch (e) {} } $('tcPlay').textContent = tcPlaying() ? '❚❚' : '▶'; const x = TX(T.cur); $('tcHd').style.display = x >= 0 && x <= 100 ? '' : 'none'; $('tcHd').style.left = 'calc(' + x + '% - 1px)'; $('tcTime').textContent = hms(T.cur) + ' · Auswahl ' + Math.round(T.b - T.a) + ' s'; }
   $('tcPlay').onclick = () => { if (!T.P) return; if (tcPlaying()) { T.P.pause(); return; } if (T.cur < T.a - 0.3 || T.cur >= T.b - 0.3) tcSeek(T.a); try { T.P.play(); } catch (e) {} };
-  $('tcIn').onclick = () => { T.a = Math.max(0, Math.min(T.cur, T.b - 5)); if (T.b - T.a > 60) T.b = T.a + 60; tcDraw(); };
-  $('tcOut').onclick = () => { T.b = Math.max(T.cur, T.a + 5); if (T.D) T.b = Math.min(T.b, T.D); if (T.b - T.a > 60) T.a = T.b - 60; tcDraw(); };
-  $('tcPrev').onclick = () => { tcWin(T.w0 - 120); tcDraw(); }; $('tcNext').onclick = () => { tcWin(T.w0 + 120); tcDraw(); };
+  $('tcIn').onclick = () => { T.a = Math.max(T.w0, Math.min(T.cur, T.b - 5)); if (T.b - T.a > 60) T.b = T.a + 60; tcDraw(); };
+  $('tcOut').onclick = () => { T.b = Math.max(T.cur, T.a + 5); if (T.D) T.b = Math.min(T.b, T.D); T.b = Math.min(T.b, T.w1); if (T.b - T.a > 60) T.a = T.b - 60; tcDraw(); };
+  $('tcPrev').onclick = () => { tcWin(Math.max(T.w0 - 120, T.b - 180)); tcDraw(); }; $('tcNext').onclick = () => { tcWin(Math.min(T.w0 + 120, T.a)); tcDraw(); };
   $('tcX').onclick = $('tcCancel').onclick = () => { if (!T.busy) tcClose(); };
   (() => { let d = null; const tl = $('tcTl'); const tAt = (e) => { const r = tl.getBoundingClientRect(); return Math.max(T.w0, Math.min(T.w1, T.w0 + ((e.clientX - r.left) / r.width) * (T.w1 - T.w0))); };
     tl.addEventListener('pointerdown', (e) => { if (T.busy) return; const t = tAt(e); const k = e.target.id === 'tcHL' ? 'a' : e.target.id === 'tcHR' ? 'b' : e.target.closest('#tcSel') ? 'm' : 'p'; d = { k: k, t0: t, a: T.a, b: T.b }; tl.setPointerCapture(e.pointerId); e.preventDefault(); if (k === 'p') tcSeek(t); });
     tl.addEventListener('pointermove', (e) => { if (!d) return; const t = tAt(e); const D = T.D || 1e9;
-      if (d.k === 'a') { T.a = Math.max(0, Math.min(t, T.b - 5)); if (T.b - T.a > 60) T.b = T.a + 60; }
-      else if (d.k === 'b') { T.b = Math.min(D, Math.max(t, T.a + 5)); if (T.b - T.a > 60) T.a = T.b - 60; }
-      else if (d.k === 'm') { const len = d.b - d.a; T.a = Math.max(0, Math.min(D - len, d.a + t - d.t0)); T.b = T.a + len; }
+      if (d.k === 'a') { T.a = Math.max(T.w0, Math.min(t, T.b - 5)); if (T.b - T.a > 60) T.b = T.a + 60; }
+      else if (d.k === 'b') { T.b = Math.min(D, T.w1, Math.max(t, T.a + 5)); if (T.b - T.a > 60) T.a = T.b - 60; }
+      else if (d.k === 'm') { const len = d.b - d.a; T.a = Math.max(T.w0, Math.min(Math.min(D, T.w1) - len, d.a + t - d.t0)); T.b = T.a + len; }
       else T.cur = t; tcDraw(); });
     const up = () => { if (!d) return; if (d.k === 'a' || d.k === 'm') tcSeek(T.a); else if (d.k === 'b') tcSeek(Math.max(T.a, T.b - 2)); else tcSeek(T.cur); d = null; };
     tl.addEventListener('pointerup', up); tl.addEventListener('pointercancel', up); })();
