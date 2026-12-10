@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 119,
+  "title": "Build 119",
+  "date": "10.12.2026",
+  "items": [
+   "Untertitel: Neuer Schalter „Nur Sprache erkennen (VAD)“ unter „Untertitel erzeugen“ (standardmäßig an). Whisper hört dann nur dort hin, wo wirklich gesprochen wird – weniger Zufallswörter bei Musik und Spielsound. Beim ersten Mal lädt bl0kz dafür ein kleines Zusatzmodell; klappt das nicht, wird ohne VAD erkannt",
+   "Untertitel: Bekannte Whisper-Fehltexte aus Fernseh-Abspännen („Copyright WDR 2021“, „Untertitel im Auftrag …“, „Vielen Dank fürs Zuschauen“, „[Musik]“) werden automatisch aussortiert",
+   "Untertitel: Der Reiter hat jetzt zwei Unterreiter – „Texte“ (die erkannten Sätze) und „Stil“ (Aussehen der Untertitel)"
+  ]
+ },
+ {
   "build": 118,
   "title": "Build 118",
   "date": "10.12.2026",

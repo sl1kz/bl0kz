@@ -707,7 +707,8 @@ async fn tw_gql(body: String) -> Result<String, String> {
 
 /// Untertitel: whisper.cpp (CPU) und ein Sprachmodell einmalig laden – nach „Tools/whisper“. Fortschritt als „whisper-progress“.
 #[tauri::command]
-async fn whisper_get(app: tauri::AppHandle, model: String) -> Result<String, String> {
+async fn whisper_get(app: tauri::AppHandle, model: String, vad: Option<bool>) -> Result<String, String> {
+    let want_vad = vad.unwrap_or(false);
     let model = match model.as_str() { "base" | "small" | "medium" => model, _ => "small".to_string() };
     let dir = app_root(&app)?.join("Tools").join("whisper");
     let app2 = app.clone();
@@ -760,6 +761,12 @@ async fn whisper_get(app: tauri::AppHandle, model: String) -> Result<String, Str
         let mp = dir.join("models").join(format!("ggml-{model}.bin"));
         if !mp.is_file() {
             fetch(&format!("https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-{model}.bin"), &mp, "Sprachmodell")?;
+        }
+        if want_vad {
+            let vp = dir.join("models").join("ggml-silero-v5.1.2.bin");
+            if !vp.is_file() {
+                fetch("https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin", &vp, "Sprach-Erkennung (VAD)")?;
+            }
         }
         let _ = app2.emit("whisper-progress", serde_json::json!({ "finished": true }));
         Ok(mp.to_string_lossy().to_string())

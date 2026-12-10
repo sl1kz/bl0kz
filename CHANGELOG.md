@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 119 – 10.12.2026
+- Untertitel: Neuer Schalter „Nur Sprache erkennen (VAD)“ unter „Untertitel erzeugen“ (standardmäßig an). Whisper hört dann nur dort hin, wo wirklich gesprochen wird – weniger Zufallswörter bei Musik und Spielsound. Beim ersten Mal lädt bl0kz dafür ein kleines Zusatzmodell; klappt das nicht, wird ohne VAD erkannt
+- Untertitel: Bekannte Whisper-Fehltexte aus Fernseh-Abspännen („Copyright WDR 2021“, „Untertitel im Auftrag …“, „Vielen Dank fürs Zuschauen“, „[Musik]“) werden automatisch aussortiert
+- Untertitel: Der Reiter hat jetzt zwei Unterreiter – „Texte“ (die erkannten Sätze) und „Stil“ (Aussehen der Untertitel)
+
 ## Build 118 – 10.12.2026
 - Schnitt-Fenster: Der Knopf ↺ (setzte den Bereich auf das ganze VOD) ist ersetzt durch echtes Rückgängig und Wiederholen (Symbole, auch Strg+Z / Strg+Y); es merkt sich Bereich, Schnitte, Ebenen, Untertitel, Sounds und den 9:16-Ausschnitt
 - Schnitt-Fenster: Der zuletzt eingestellte 9:16-Ausschnitt (Aufteilung, Vollbild/gestapelt, Rahmen) wird gespeichert und beim nächsten Clip wieder geladen
