@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 120 – 10.12.2026
+- Export: Sind Untertitel dabei, legt bl0kz im Ordner „Exporte“ neben das Video eine Datei „<Name>.untertitel.json“ – mit Clip-Titel, Export-Titel, Quelldatei, Bereich, Schnitten, den Whisper-Rohzeiten, den Zeiten nach der Korrektur, den gefundenen Pausen im Ton und den Einstellungen (VAD, Modell). Damit lässt sich das Untertitel-Timing genau auswerten, ohne Screenshots
+
 ## Build 119 – 10.12.2026
 - Untertitel: Neuer Schalter „Nur Sprache erkennen (VAD)“ unter „Untertitel erzeugen“ (standardmäßig an). Whisper hört dann nur dort hin, wo wirklich gesprochen wird – weniger Zufallswörter bei Musik und Spielsound. Beim ersten Mal lädt bl0kz dafür ein kleines Zusatzmodell; klappt das nicht, wird ohne VAD erkannt
 - Untertitel: Bekannte Whisper-Fehltexte aus Fernseh-Abspännen („Copyright WDR 2021“, „Untertitel im Auftrag …“, „Vielen Dank fürs Zuschauen“, „[Musik]“) werden automatisch aussortiert
