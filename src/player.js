@@ -791,7 +791,7 @@
 
   // ---------------------------------------------------------------- Schnitt-Fenster (16:9 / 9:16, Ebenen, Untertitel, Vorlagen)
   // Zeiten (Schnitte, Ebenen, Untertitel) sind Sekunden in der Quelldatei; beim Export werden sie auf das Ergebnis umgerechnet.
-  const E = { open: false }; window.__ccE = E; window.__ccOpen = (o) => edOpen(o); window.__ccS = S; window.__ccDraw = () => drawTimeline();
+  const E = { open: false }; window.__ccE = E; window.__ccOpen = (o) => edOpen(o); window.__ccS = S; window.__ccDraw = () => drawTimeline(); window.__ccEd = () => edDraw();
   // Jedes Format (16:9 / 9:16) hat eigene Ebenen und einen eigenen Untertitel-Stil
   Object.defineProperty(E, 'layers', { get() { return E.LM ? E.LM[E.mode] : []; }, set(v) { E.LM[E.mode] = v; } });
   const mkCap = () => ({ lines: [], S: { h: capDef(), v: capDef() }, get st() { return this.S[E.mode]; }, set st(v) { this.S[E.mode] = v; } });
@@ -1002,8 +1002,11 @@
       const cc = $('capClr'); if (cc) cc.onclick = () => { E.cap.lines = []; renderSide(); edDraw(); };
       P.querySelectorAll('.capl').forEach((row) => { const i = +row.dataset.i; const l = E.cap.lines[i]; const tr = P.querySelector('.capt[data-ti="' + i + '"]'); row.querySelector('small').onclick = () => { $('ev').currentTime = l.a; E.capSel = i; P.querySelectorAll('.capl').forEach((x) => x.parentNode.classList.toggle('sel', x === row)); edDraw(); }; row.querySelector('input').oninput = (e) => { l.text = e.target.value; l.own = true; capEven(l); edDraw(); }; row.querySelector('input').onfocus = () => { E.capSel = i; edDraw(); };
         row.querySelector('[data-x]').onclick = () => { E.cap.lines.splice(i, 1); E.capSel = -1; renderSide(); edDraw(); };
-        row.querySelector('[data-p]').onclick = () => { const a = Math.min(E.b - 0.5, l.b), b = Math.min(E.b, a + 2); const n = { a: a, b: Math.max(a + 0.5, b), text: 'Neuer Satz', own: true }; capEven(n); E.cap.lines.splice(i + 1, 0, n); E.capSel = i + 1; renderSide(); edDraw(); const inp = P.querySelector('.capl[data-i="' + (i + 1) + '"] input'); if (inp) { inp.focus(); inp.select(); } };
-        const ta = tr.querySelector('[data-ta]'), tl = tr.querySelector('[data-tl]'); const apply = () => { const a = Math.min(E.b - 0.2, E.a + Math.max(0, +ta.value || 0)), len = Math.max(0.2, +tl.value || 0.2); capRetime(l, a, a + len); l.own = true; row.querySelector('small').textContent = tTxt(l.a - E.a); ta.value = Math.max(0, l.a - E.a).toFixed(1); tl.value = (l.b - l.a).toFixed(1); edDraw(); }; ta.onchange = apply; tl.onchange = apply; });
+        row.querySelector('[data-p]').onclick = () => { const a = Math.min(E.b - 0.5, l.b), b = Math.min(E.b, a + 2); const n = { a: a, b: Math.max(a + 0.5, b), text: 'Neuer Satz', own: true }; capEven(n); E.cap.lines.splice(i + 1, 0, n); capFix(); E.capSel = E.cap.lines.indexOf(n); renderSide(); edDraw(); const inp = P.querySelector('.capl[data-i="' + (i + 1) + '"] input'); if (inp) { inp.focus(); inp.select(); } };
+        const ta = tr.querySelector('[data-ta]'), tl = tr.querySelector('[data-tl]'); const fin = () => { l.own = true; row.querySelector('small').textContent = tTxt(l.a - E.a); ta.value = Math.max(0, l.a - E.a).toFixed(1); tl.value = (l.b - l.a).toFixed(1); edDraw(); };
+          const onA = () => { const lim = capLim(l, l.a, l.b), len = l.b - l.a; let a = E.a + Math.max(0, +ta.value || 0); a = Math.max(lim[0], Math.min(lim[1] - len, a)); capRetime(l, a, a + len); fin(); };
+          const onL = () => { const lim = capLim(l, l.a, l.b); const len = Math.max(0.1, Math.min(lim[1] - l.a, +tl.value || 0.2)); capRetime(l, l.a, l.a + len); fin(); };
+          ta.onchange = onA; tl.onchange = onL; });
     } else if (E.side === 'snd') renderSnd();
     else renderTpl();
   }
@@ -1012,10 +1015,14 @@
   async function capGen() {
     const b = $('capGen'); b.disabled = true; const pr = $('capProg'); pr.textContent = 'Startet …';
     const r = await apiPost('captions', { src: E.file, a: E.a, b: E.b, lang: 'de' }); if (r.error) { pr.textContent = r.error; b.disabled = false; return; }
-    for (let i = 0; i < 3600; i++) { await new Promise((ok) => setTimeout(ok, 1000)); const j = await api('job', { id: r.job }); if (!E.open) return; pr.textContent = (j.step || '') + ' … ' + Math.round((j.prog || 0) * 100) + ' %'; if (j.done) { b.disabled = false; if (j.error) { pr.textContent = 'Ging nicht: ' + j.error; return; } const keep = E.cap.lines.filter((l) => l.own); const fresh = toLines(j.words || []); if (keep.length && confirm('Du hast ' + keep.length + ' eigene oder geänderte Sätze.\n\nOK = eigene Sätze behalten (neu erkannte Sätze kommen dazu, überlappende fallen weg)\nAbbrechen = alles neu erzeugen')) E.cap.lines = fresh.filter((f) => !keep.some((k) => f.a < k.b && f.b > k.a)).concat(keep).sort((x, y) => x.a - y.a); else E.cap.lines = fresh; pr.textContent = (j.words || []).length + ' Wörter erkannt'; renderSide(); edDraw(); return; } }
+    for (let i = 0; i < 3600; i++) { await new Promise((ok) => setTimeout(ok, 1000)); const j = await api('job', { id: r.job }); if (!E.open) return; pr.textContent = (j.step || '') + ' … ' + Math.round((j.prog || 0) * 100) + ' %'; if (j.done) { b.disabled = false; if (j.error) { pr.textContent = 'Ging nicht: ' + j.error; return; } const keep = E.cap.lines.filter((l) => l.own); const fresh = toLines(j.words || []); if (keep.length && confirm('Du hast ' + keep.length + ' eigene oder geänderte Sätze.\n\nOK = eigene Sätze behalten (neu erkannte Sätze kommen dazu, überlappende fallen weg)\nAbbrechen = alles neu erzeugen')) E.cap.lines = fresh.filter((f) => !keep.some((k) => f.a < k.b && f.b > k.a)).concat(keep).sort((x, y) => x.a - y.a); else E.cap.lines = fresh; capFix(); pr.textContent = (j.words || []).length + ' Wörter erkannt'; renderSide(); edDraw(); return; } }
   }
   // Untertitel: Wörter gleichmäßig verteilen / Zeitraum ändern (Wörter werden mitgestreckt)
   function capEven(l) { const ws = String(l.text || '').split(/\s+/).filter(Boolean); const d = (l.b - l.a) / Math.max(1, ws.length); l.words = ws.map((w, k) => ({ w: w, t0: l.a + k * d, t1: l.a + (k + 1) * d })); }
+  // Untertitel dürfen sich nie überlappen: Grenzen = Ende des Vorgängers / Anfang des Nachfolgers (nach Mitte der Zeile bestimmt)
+  function capLim(l, a0, b0) { let lo = E.a, hi = E.b; const m = (a0 + b0) / 2; E.cap.lines.forEach((q) => { if (q === l) return; if ((q.a + q.b) / 2 <= m) lo = Math.max(lo, q.b); else hi = Math.min(hi, q.a); }); return [Math.min(lo, a0), Math.max(hi, b0)]; }
+  // alle Zeilen der Reihe nach sortieren und Überlappungen abschneiden
+  function capFix() { const L = E.cap.lines; L.sort((x, y) => x.a - y.a); for (let i = 0; i < L.length - 1; i++) { const x = L[i], y = L[i + 1]; if (x.b > y.a) { const nb = Math.max(x.a + 0.05, y.a); if (nb !== x.b) capRetime(x, x.a, nb); if (x.b > y.a) capRetime(y, x.b, Math.max(x.b + 0.05, y.b)); } } }
   function capRetime(l, a, b) { const oa = l.a, ol = Math.max(0.01, l.b - l.a), nl = Math.max(0.05, b - a); (l.words || []).forEach((w) => { w.t0 = a + (w.t0 - oa) / ol * nl; w.t1 = a + (w.t1 - oa) / ol * nl; }); l.a = a; l.b = a + nl; }
   // Klick auf einen Untertitel in der Zeitleiste: Reiter „Untertitel“ öffnen und die Zeile zeigen
   function openCapRow(i) { E.capSel = i; const l = E.cap.lines[i]; if (l) $('ev').currentTime = l.a; setSide('cap'); const row = $('pCap').querySelector('.capl[data-i="' + i + '"]'); if (row) { row.scrollIntoView({ block: 'center' }); const inp = row.querySelector('input'); if (inp) inp.focus(); } edDraw(); }
@@ -1090,7 +1097,7 @@
   // Bei Clips aus einem langen VOD ist nur das Fenster (4 Min vor, 1 Min nach dem Cursor) sichtbar und bearbeitbar
   const WL = () => (E.win ? E.win[0] : 0), WH = () => (E.win ? E.win[1] : E.dur);
   const zMin = () => (E.win ? E.dur / Math.max(1, E.win[1] - E.win[0]) : 1);
-  const zMax = () => (E.win ? zMin() * 8 : 200); // im 5-Min-Fenster bis 8x hineinzoomen
+  const zMax = () => (E.win ? zMin() * 15 : 200); // im 5-Min-Fenster bis 15x hineinzoomen
   // Eigener Scrollbalken: bezieht sich nur auf den bearbeitbaren Bereich (5-Min-Fenster bzw. ganzes Video) und erscheint nur beim Hineinzoomen
   function zbUpd() { const zs = $('edZs'), zb = $('edZb'), th = $('edZt'); if (!zb || !E.dur) return; const sw = zs.scrollWidth, cw = zs.clientWidth, lo = (WL() / E.dur) * sw, span = Math.max(1, ((WH() - WL()) / E.dur) * sw), vis = Math.min(1, cw / span); zb.classList.toggle('hidden', vis > 0.995); th.style.width = vis * 100 + '%'; const mx = Math.max(0, span - cw); th.style.left = (mx ? Math.max(0, Math.min(1, (zs.scrollLeft - lo) / mx)) * (100 - vis * 100) : 0) + '%'; }
   (() => { let g = null; const zb = $('edZb'), th = $('edZt'); const mv = (e) => { const zs = $('edZs'), r = zb.getBoundingClientRect(), sw = zs.scrollWidth, cw = zs.clientWidth, lo = (WL() / E.dur) * sw, span = ((WH() - WL()) / E.dur) * sw, tw = th.offsetWidth; const pos = r.width - tw > 0 ? Math.max(0, Math.min(1, (e.clientX - r.left - g) / (r.width - tw))) : 0; zs.scrollLeft = lo + pos * Math.max(0, span - cw); zbUpd(); };
@@ -1134,10 +1141,12 @@
     box.addEventListener('pointerdown', (e) => { if (!E.dur) return; const bar = e.target.closest('.ebar'); const t = lt(e); if (!bar) { $('ev').currentTime = t; return; } const it = find(bar); if (!it) return; d = { it: it, k: e.target.classList.contains('l') ? 'l' : e.target.classList.contains('r') ? 'r' : 'm', t0: t, a0: it.w[0], b0: it.w[1], moved: false, off0: it.t === 'snd' ? it.o.off : 0 };
       E.selKind = it.t; if (it.t === 'cap') E.capSel = it.i; if (it.t === 'lay') { E.lsel = it.o.id; renderSide(); } else if (it.t === 'snd') { E.lsel = it.o.id; if (E.side !== 'snd') setSide('snd'); else renderSide(); }
       box.setPointerCapture(e.pointerId); e.preventDefault(); edDraw(); });
-    box.addEventListener('pointermove', (e) => { if (!d) return; const dt = lt(e) - d.t0; if (Math.abs(dt) > 0.02) d.moved = true; const it = d.it; const v = $('ev'); let a = d.a0, b = d.b0; const lo = E.a, hi = E.b;
-      if (d.k === 'm') { const len = d.b0 - d.a0; a = Math.max(lo, Math.min(Math.max(lo, hi - len), d.a0 + dt)); b = a + len; }
-      else if (d.k === 'l') { a = Math.max(lo, Math.min(d.b0 - 0.2, d.a0 + dt)); if (it.t === 'snd') a = Math.max(a, d.a0 - d.off0); v.currentTime = a; }
-      else { b = Math.min(hi, Math.max(d.a0 + 0.2, d.b0 + dt)); if (it.t === 'snd') b = Math.min(b, d.a0 + it.o.fdur - d.off0); v.currentTime = Math.max(a, b - 0.02); }
+    box.addEventListener('pointermove', (e) => { if (!d) return; const dt = lt(e) - d.t0; if (Math.abs(dt) > 0.02) d.moved = true; const it = d.it; const v = $('ev'); let a = d.a0, b = d.b0; let lo = E.a, hi = E.b;
+      let sn = []; if (it.t === 'cap') { const lm = capLim(it.o, d.a0, d.b0); lo = lm[0]; hi = lm[1]; sn = E.cap.lines.filter((q) => q !== it.o).flatMap((q) => [q.a, q.b]); const r = box.getBoundingClientRect(); d.snap = 10 / Math.max(1, r.width) * E.dur; }
+      const snapTo = (x) => { let best = x, bd = d.snap || 0; sn.forEach((p) => { const dd = Math.abs(p - x); if (dd < bd) { bd = dd; best = p; } }); return best; };
+      if (d.k === 'm') { const len = d.b0 - d.a0; a = Math.max(lo, Math.min(Math.max(lo, hi - len), d.a0 + dt)); if (it.t === 'cap') { const sa = snapTo(a), sb = snapTo(a + len); if (sa !== a) a = sa; else if (sb !== a + len) a = sb - len; a = Math.max(lo, Math.min(Math.max(lo, hi - len), a)); } b = a + len; }
+      else if (d.k === 'l') { a = Math.max(lo, Math.min(d.b0 - 0.2, d.a0 + dt)); if (it.t === 'cap') a = Math.max(lo, Math.min(d.b0 - 0.05, snapTo(a))); if (it.t === 'snd') a = Math.max(a, d.a0 - d.off0); v.currentTime = a; }
+      else { b = Math.min(hi, Math.max(d.a0 + 0.2, d.b0 + dt)); if (it.t === 'cap') b = Math.min(hi, Math.max(d.a0 + 0.05, snapTo(b))); if (it.t === 'snd') b = Math.min(b, d.a0 + it.o.fdur - d.off0); v.currentTime = Math.max(a, b - 0.02); }
       if (it.t === 'lay') { it.o.a = a; it.o.b = b; } else if (it.t === 'cap') capRetime(it.o, a, b); else { const q = it.o; if (d.k === 'l') q.off = d.off0 + (a - d.a0); q.a = a; q.len = b - a; }
       edDraw(); });
     const up = () => { if (!d) return; const it = d.it; if (it.t === 'lay') { const L = it.o; if (L.a != null && L.a <= E.a + 0.05) L.a = null; if (L.b != null && L.b >= E.b - 0.05) L.b = null; renderSide(); } else if (it.t === 'cap') { if (!d.moved) openCapRow(it.i); else { it.o.own = true; E.capSel = it.i; if (E.side === 'cap') renderSide(); } } else if (E.side === 'snd') renderSide(); d = null; edDraw(); };

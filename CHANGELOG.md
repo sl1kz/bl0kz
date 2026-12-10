@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 116 – 10.12.2026
+- Schnitt-Fenster: Man kann jetzt bis 15× in das 5-Minuten-Fenster hineinzoomen (vorher 8×)
+- Schnitt-Fenster, Untertitel: Untertitel-Blöcke können sich nicht mehr überlappen – beim Verschieben und beim Ziehen der Enden stoppen sie am Nachbarn und rasten magnetisch an dessen Anfang bzw. Ende ein; gilt auch für die Felder „Start“ und „Länge“ in der Seitenleiste, für neu erzeugte Untertitel und für eingefügte Sätze
+- Untertitel, Erkennung: Das Timing wird jetzt feiner am echten Ton ausgerichtet – der Schwellwert passt sich der Lautstärke an (auch mit Spielton im Hintergrund), jedes Wort rastet an Sprechbeginn und Sprechende ein, und eine gleichmäßige Verschiebung der ganzen Erkennung wird automatisch ausgeglichen
+
 ## Build 115 – 10.12.2026
 - Schnitt-Fenster, Clip aus dem VOD: Man kann jetzt bis 8× in das 5-Minuten-Fenster hineinzoomen (vorher je nach VOD-Länge nur etwa 3,6×), damit sich Untertitel und Ebenen genau anpassen lassen
 - Player, Timeline: Die Chat-Balken liegen jetzt auf einem festen Zeitraster und springen beim Zoomen oder Scrollen nicht mehr hin und her; ihre Höhe bleibt beim Scrollen gleich

@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 116,
+  "title": "Build 116",
+  "date": "10.12.2026",
+  "items": [
+   "Schnitt-Fenster: Man kann jetzt bis 15× in das 5-Minuten-Fenster hineinzoomen (vorher 8×)",
+   "Schnitt-Fenster, Untertitel: Untertitel-Blöcke können sich nicht mehr überlappen – beim Verschieben und beim Ziehen der Enden stoppen sie am Nachbarn und rasten magnetisch an dessen Anfang bzw. Ende ein; gilt auch für die Felder „Start“ und „Länge“ in der Seitenleiste, für neu erzeugte Untertitel und für eingefügte Sätze",
+   "Untertitel, Erkennung: Das Timing wird jetzt feiner am echten Ton ausgerichtet – der Schwellwert passt sich der Lautstärke an (auch mit Spielton im Hintergrund), jedes Wort rastet an Sprechbeginn und Sprechende ein, und eine gleichmäßige Verschiebung der ganzen Erkennung wird automatisch ausgeglichen"
+  ]
+ },
+ {
   "build": 115,
   "title": "Build 115",
   "date": "10.12.2026",
