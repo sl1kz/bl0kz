@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 117,
+  "title": "Build 117",
+  "date": "10.12.2026",
+  "items": [
+   "Player, Timeline: Das kurze Zucken eines Scrollbalkens am rechten Rand des ganzen Players beim Bewegen des Zoom-Balkens ist weg",
+   "Player, Timeline: Neue dünne Spur „Exporte“ (gelb-grün) über den Clips zeigt, welcher Zeitraum des Streams exportiert wurde (gilt für Exporte ab diesem Build; Mauszeiger darüber zeigt den Namen, Klick springt dorthin)",
+   "Untertitel, Erkennung: Whisper unterdrückt jetzt Geräusche und Musik gezielt (Schalter „-sns“ und „-nth“), Zeilen wie „[Musik]“ oder „♪“ werden aussortiert; kennt die Whisper-Version die Schalter nicht, läuft die Erkennung wie vorher"
+  ]
+ },
+ {
   "build": 116,
   "title": "Build 116",
   "date": "10.12.2026",

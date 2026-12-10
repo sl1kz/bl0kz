@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 117 – 10.12.2026
+- Player, Timeline: Das kurze Zucken eines Scrollbalkens am rechten Rand des ganzen Players beim Bewegen des Zoom-Balkens ist weg
+- Player, Timeline: Neue dünne Spur „Exporte“ (gelb-grün) über den Clips zeigt, welcher Zeitraum des Streams exportiert wurde (gilt für Exporte ab diesem Build; Mauszeiger darüber zeigt den Namen, Klick springt dorthin)
+- Untertitel, Erkennung: Whisper unterdrückt jetzt Geräusche und Musik gezielt (Schalter „-sns“ und „-nth“), Zeilen wie „[Musik]“ oder „♪“ werden aussortiert; kennt die Whisper-Version die Schalter nicht, läuft die Erkennung wie vorher
+
 ## Build 116 – 10.12.2026
 - Schnitt-Fenster: Man kann jetzt bis 15× in das 5-Minuten-Fenster hineinzoomen (vorher 8×)
 - Schnitt-Fenster, Untertitel: Untertitel-Blöcke können sich nicht mehr überlappen – beim Verschieben und beim Ziehen der Enden stoppen sie am Nachbarn und rasten magnetisch an dessen Anfang bzw. Ende ein; gilt auch für die Felder „Start“ und „Länge“ in der Seitenleiste, für neu erzeugte Untertitel und für eingefügte Sätze

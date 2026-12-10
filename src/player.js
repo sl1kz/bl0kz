@@ -242,6 +242,8 @@
     files.filter((f) => VIDEXT.test(f.n) && !S.clips.some((c) => c.file.endsWith(f.n) || c.vfile.endsWith(f.n))).forEach((f) => S.clips.push({ kind: 'clip', title: f.n.replace(/\.[^.]+$/, ''), by: '', file: J(s.dir, 'Clips', f.n), vfile: '', to: f.m, from: f.m - 30000, len: 0 }));
     S.clips.sort((a, b) => a.to - b.to);
     S.exports = (expLs || []).filter((f) => !f.d && /\.mp4$/i.test(f.n)).map((f) => ({ title: f.n.replace(/\.mp4$/i, ''), file: J(s.dir, 'Exporte', f.n), m: f.m, size: f.s })).sort((a, b) => b.m - a.m);
+    // Export-Markierungen: kleine Info-Dateien „exp-….json“ neben den Exporten (Zeitraum im Stream)
+    S.expMarks = []; { const js = (expLs || []).filter((f) => !f.d && /^exp-.*\.json$/i.test(f.n)); const rs = await Promise.all(js.map((f) => fjson(J(s.dir, 'Exporte', f.n)))); if (S.cur !== s) return; rs.forEach((r) => { if (r && +r.a > 0 && +r.b > +r.a) S.expMarks.push({ a: +r.a, b: +r.b, title: String(r.title || r.file || 'Export'), file: r.file || '' }); }); S.expMarks.sort((x, y) => x.a - y.a); }
     S.twClips = null; S.twP = null; setTimeout(loadTwClips, 400);
     // Twitch-VOD
     S.tw = s.twVod ? { kind: 'twitch', id: s.twVod.id, t0: s.twVod.start, dur: s.twVod.dur || 0, url: s.twVod.url || '' } : null;
@@ -510,6 +512,10 @@
       const P = pack(its.map((o) => ({ a: o.t, b: o.t, o: o })), 7);
       lanes.push('<div class="lane" style="height:' + Math.max(15 * k, 4 + P.rows * RH) + 'px"><label>' + esc(c.name) + '</label>' + P.items.map((x) => { const o = x.it.o; return '<div class="pk" style="--c:' + c.c + ';left:' + x.a + '%;width:' + x.w + '%;top:' + (2 + x.r * RH) + 'px;height:' + Math.max(5, 5 * k) + 'px" data-t="' + o.t + '" data-tip="' + esc(clock(o.t, 1) + ' · ' + (o.k === 'ev' ? evText(o).replace(/<[^>]+>/g, '') : o.k === 'run' ? 'Button „' + (o.l || '') + '“' : o.k === 'cmd' ? 'Command ' + (o.tr || '') + (o.u ? ' von ' + o.u : '') : '')) + '"></div>'; }).join('') + '</div>');
     });
+    if (filtOn('clip') && (S.expMarks || []).length) {
+      const xs = S.expMarks.map((m) => ({ a: m.a, b: m.b, m: m }));
+      lanes.push('<div class="lane" style="height:' + Math.max(12 * k, 5 + 6 * k) + 'px"><label>Exporte</label>' + xs.map((x) => { const a = X(x.a), b = Math.max(a + 0.25, X(x.b)); if (b < 0 || a > 100) return ''; const a2 = Math.max(0, a), b2 = Math.min(100, b); return '<div class="expm" data-t="' + x.a + '" style="left:' + a2 + '%;width:' + (b2 - a2) + '%;height:' + Math.round(5 * k) + 'px" data-tip="' + esc('⬇ Exportiert: ' + x.m.title + ' · ' + clock(x.a) + '–' + clock(x.b)) + '"></div>'; }).join('') + '</div>');
+    }
     if (filtOn('clip') && (S.clips.length || (S.twClips || []).length)) {
       // Clips untereinander, jeder in einer eigenen Zeile mit Titel (Doppelklick = im Schnitt-Fenster bearbeiten)
       const all = S.clips.map((c, i) => ({ a: clipT0(c), b: clipT1(c), loc: i })).concat((S.twClips || []).map((c, i) => ({ a: c.start, b: c.start + c.dur * 1000, tw: i })));
@@ -1181,7 +1187,7 @@
     } finally { E.mode = old; E.busy = false; }
     const r = await apiPost('export', { src: E.file, segs: segs, title: title + (m === 'v' ? ' (9x16)' : ''), dir: S.cur.name, from: E.from, mode: m, crop: m === 'v' ? E.crop : null, srcW: E.sw, srcH: E.sh, overlays: ov, sounds: soundList(), duck: E.duck });
     if (r && r.error) throw new Error(r.error);
-    for (let i = 0; i < 7200; i++) { await new Promise((ok) => setTimeout(ok, 800)); const j = await api('job', { id: r.job }); btn.textContent = tag + 'Exportiert … ' + Math.round((j.prog || 0) * 100) + ' %'; if (j.done) { if (j.error) throw new Error(j.error.slice(0, 200)); return j.file || ''; } }
+    for (let i = 0; i < 7200; i++) { await new Promise((ok) => setTimeout(ok, 800)); const j = await api('job', { id: r.job }); btn.textContent = tag + 'Exportiert … ' + Math.round((j.prog || 0) * 100) + ' %'; if (j.done) { if (j.error) throw new Error(j.error.slice(0, 200)); try { if (E.t0ms != null && segs.length && j.file) { const info = { file: String(j.file).split(/[\\/]/).pop(), title: title, a: Math.round(E.t0ms + segs[0][0] * 1000), b: Math.round(E.t0ms + segs[segs.length - 1][1] * 1000) }; await apiPost('asset', { sub: 'Exporte', name: 'exp-' + Date.now() + '-' + m + '.json', dir: S.cur.name, data: 'data:application/json;base64,' + btoa(unescape(encodeURIComponent(JSON.stringify(info)))) }); } } catch (e) {} return j.file || ''; } }
     throw new Error('dauert zu lange');
   }
   $('edExport').onclick = async () => {
