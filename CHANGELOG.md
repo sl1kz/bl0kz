@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 112 – 10.12.2026
+- Player, Rückgängig/Wiederholen: Die Meldung „Kein Stream“ ist behoben (der Stream-Name kam beim Zurückholen nicht an)
+- Player, Timeline: Twitch-VOD und lokale Videos haben jetzt getrennte Bereiche – das Twitch-VOD steht immer in einer eigenen Zeile ganz oben, lokale Videos behalten ihre Zeilen (Hochziehen erstellt weiter eine neue Video-Zeile)
+- Player, Timeline: Gesperrte Videos zeigen keine Ziehgriffe mehr
+- Schnitt-Fenster und Twitch-Clip-Fenster: Zeitstrahl ist starr und zeigt nur noch die Zeit im VOD (keine mitwandernde 0 mehr); beim Verschieben des markierten Bereichs bleibt der Zeitstrahl stehen
+- Schnitt-Fenster, Play: Die Vorschau startet immer am Anfangsmarker, wenn der Bereich geändert wurde oder der Cursor außerhalb steht. Vorher passierte beim Drücken von Play oft nichts, bis man in die Zeitleiste klickte (die Vorschau setzte sich dauernd selbst zurück, solange das Video noch suchte)
+
 ## Build 111 – 10.12.2026
 - Schnitt-Fenster, Clip aus dem VOD: Der sichtbare Bereich ist jetzt auf das Fenster (4 Minuten vor, 1 Minute nach dem Cursor) festgelegt – man kann nicht mehr auf das ganze VOD herauszoomen oder wegscrollen; hineinzoomen geht weiter
 - Schnitt-Fenster, Clip aus dem VOD: Die Auswahl (Anfang/Ende) lässt sich nicht mehr aus diesem Fenster herausziehen, der Clip kann also nicht ungewollt Stunden lang werden

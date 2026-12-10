@@ -6091,9 +6091,10 @@ async ccApi(p, q, body) {
     if (g('del') === '1') { try { await this.ufs.del(this.ccJ(base, dn, 'VOD', f)); } catch (e) { return { error: e && e.message || String(e) }; } }
     if (M && Array.isArray(M.vods)) { M.vods = M.vods.filter((v) => (g('del') === '1' ? bn(v) !== f : (id ? (v.id || bn(v)) !== id : bn(v) !== f))); await this.ufs.write(sj, JSON.stringify(M, null, 2), false); } this.log('Content', 'Element entfernt: ' + f); return { ok: true }; }
   if (p === 'vodset') {
-    const dn = g('dir').replace(/[\\/]/g, ''); if (!dn || !base) return { error: 'Kein Stream' }; const sj = this.ccJ(base, dn, 'stream.json'); const M = (await this.ccReadJson(sj)) || { format: 'bl0kz-stream', version: 1 };
+    let B = {}; if (body) { try { B = JSON.parse(body); } catch (e) { return { error: 'Ungültige Daten' }; } }
+    const dn = String(B.dir || g('dir')).replace(/[\\/]/g, ''); if (!dn || !base) return { error: 'Kein Stream' }; const sj = this.ccJ(base, dn, 'stream.json'); const M = (await this.ccReadJson(sj)) || { format: 'bl0kz-stream', version: 1 };
     if (!body) return { vods: Array.isArray(M.vods) ? M.vods : [] };
-    let B = {}; try { B = JSON.parse(body); } catch (e) { return { error: 'Ungültige Daten' }; } if (!Array.isArray(B.vods)) return { error: 'Ungültige Daten' };
+    if (!Array.isArray(B.vods)) return { error: 'Ungültige Daten' };
     const ok = B.vods.every((v) => v && typeof v.file === 'string' && v.file && (v.start == null || !isNaN(Date.parse(v.start)))); if (!ok) return { error: 'Ungültige Daten' };
     M.vods = B.vods; await this.ufs.write(sj, JSON.stringify(M, null, 2), false); this.log('Content', 'Schnitt-Stand wiederhergestellt'); return { ok: true }; }
   if (p === 'vodsync') {

@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 112,
+  "title": "Build 112",
+  "date": "10.12.2026",
+  "items": [
+   "Player, Rückgängig/Wiederholen: Die Meldung „Kein Stream“ ist behoben (der Stream-Name kam beim Zurückholen nicht an)",
+   "Player, Timeline: Twitch-VOD und lokale Videos haben jetzt getrennte Bereiche – das Twitch-VOD steht immer in einer eigenen Zeile ganz oben, lokale Videos behalten ihre Zeilen (Hochziehen erstellt weiter eine neue Video-Zeile)",
+   "Player, Timeline: Gesperrte Videos zeigen keine Ziehgriffe mehr",
+   "Schnitt-Fenster und Twitch-Clip-Fenster: Zeitstrahl ist starr und zeigt nur noch die Zeit im VOD (keine mitwandernde 0 mehr); beim Verschieben des markierten Bereichs bleibt der Zeitstrahl stehen",
+   "Schnitt-Fenster, Play: Die Vorschau startet immer am Anfangsmarker, wenn der Bereich geändert wurde oder der Cursor außerhalb steht. Vorher passierte beim Drücken von Play oft nichts, bis man in die Zeitleiste klickte (die Vorschau setzte sich dauernd selbst zurück, solange das Video noch suchte)"
+  ]
+ },
+ {
   "build": 111,
   "title": "Build 111",
   "date": "10.12.2026",

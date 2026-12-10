@@ -487,8 +487,8 @@
   function drawTimeline(K) {
     if (!S.cur) { $('lanes').innerHTML = ''; return; }
     const k = K || 1; const RH = 7 * k; const lanes = [];
-    const seg = (a, b, extra, title, vn) => { const x0 = Math.max(0, X(a)), x1 = Math.min(100, Math.max(X(a) + 0.3, X(b))); return x1 > x0 ? '<div class="src' + (vn ? ' vodseg' + (vn === S.selVod ? ' sel' : '') : '') + '"' + (vn ? ' data-vn="' + esc(vn) + '"' : '') + ' title="' + esc(title) + '" style="' + extra + 'left:' + x0 + '%;width:' + (x1 - x0) + '%">' + (vn && vn === S.selVod && !S.lock ? '<i class="gl" title="Anfang ziehen"></i><i class="gr" title="Ende ziehen"></i>' : '') + '</div>' : ''; };
-    { const rowsN = S.vods.reduce((m, v) => Math.max(m, (v.row || 0) + 1), 1); let vl = ''; for (let r = rowsN - 1; r >= 0; r--) { const cov = S.vods.filter((v) => v.t0 && (v.row || 0) === r).map((v) => seg(eA(v), eB(v) || eA(v), '', (v.part ? 'Ausschnitt: ' : 'Lokal: ') + v.name + ' – anklicken zum Markieren', v.id)).join('') + (r === 0 && S.tw && S.tw.t0 ? seg(S.tw.t0, S.tw.t0 + (S.tw.dur || 0) * 1000, 'background:#4b2a8a;top:11px;', 'Twitch-VOD') : ''); vl += '<div class="lane vrow" data-row="' + r + '" style="height:' + 18 * k + 'px"><label>' + (r === 0 ? 'Video' : 'Video ' + (r + 1)) + '</label>' + cov + '</div>'; } lanes.push(vl); }
+    const seg = (a, b, extra, title, vn) => { const x0 = Math.max(0, X(a)), x1 = Math.min(100, Math.max(X(a) + 0.3, X(b))); return x1 > x0 ? '<div class="src' + (vn ? ' vodseg' + (vn === S.selVod ? ' sel' : '') : '') + '"' + (vn ? ' data-vn="' + esc(vn) + '"' : '') + ' title="' + esc(title) + '" style="' + extra + 'left:' + x0 + '%;width:' + (x1 - x0) + '%">' + (vn && vn === S.selVod && !((S.vods.find((x) => x.id === vn) || {}).lock) ? '<i class="gl" title="Anfang ziehen"></i><i class="gr" title="Ende ziehen"></i>' : '') + '</div>' : ''; };
+    { const rowsN = S.vods.reduce((m, v) => Math.max(m, (v.row || 0) + 1), 1); let vl = ''; for (let r = rowsN - 1; r >= 0; r--) { const cov = S.vods.filter((v) => v.t0 && (v.row || 0) === r).map((v) => seg(eA(v), eB(v) || eA(v), '', (v.part ? 'Ausschnitt: ' : 'Lokal: ') + v.name + ' – anklicken zum Markieren', v.id)).join('') ; vl += '<div class="lane vrow" data-row="' + r + '" style="height:' + 18 * k + 'px"><label>' + (r === 0 ? 'Video' : 'Video ' + (r + 1)) + '</label>' + cov + '</div>'; } if (S.tw && S.tw.t0) lanes.push('<div class="lane twl" style="height:' + 18 * k + 'px"><label>Twitch</label>' + seg(S.tw.t0, S.tw.t0 + (S.tw.dur || 0) * 1000, 'background:#4b2a8a;', 'Twitch-VOD') + '</div>'); lanes.push(vl); }
     if (filtOn('chat') && S.items.length) {
       const N = 160; const a = V0(), span = V1() - a; const cnt = new Array(N).fill(0); S.items.forEach((o) => { if (o.k !== 'msg') return; const i = Math.floor(((o.t - a) / span) * N); if (i >= 0 && i < N) cnt[i]++; }); const m2 = Math.max(1, ...cnt); const w = 100 / N;
       lanes.push('<div class="lane" style="height:' + 26 * k + 'px"><label>Chat</label>' + cnt.map((v, i) => (v ? '<div class="bar2" style="left:' + i * w + '%;width:' + w + '%;height:' + Math.max(8, (v / m2) * 100) + '%" data-tip="' + clock(a + (i * span) / N) + ' · ' + v + ' Nachrichten"></div>' : '')).join('') + '</div>');
@@ -819,7 +819,7 @@
   function edRuler() {
     const el = $('edRul'); if (!el || !E.dur) return; const W = Math.max(200, $('edZin').offsetWidth || 800), pps = W / E.dur; const st = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600].find((x) => x * pps >= 84) || 3600;
     const f = (sec, sgn) => { const a = Math.abs(Math.round(sec)), h = Math.floor(a / 3600), m = Math.floor((a % 3600) / 60), q = a % 60; return (sgn && sec < -0.5 ? '-' : '') + (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(q).padStart(2, '0'); };
-    let h = ''; for (let q = Math.ceil((WL() - E.a) / st); E.a + q * st <= WH() + 0.001; q++) { const t = E.a + q * st; if (t < 0) continue; const vt = E.t0ms != null && S.cur ? (E.t0ms + t * 1000 - S.cur.start) / 1000 : null; h += '<div class="tk" style="left:' + EX(t) + '%"><b>' + f(q * st, true) + '</b>' + (vt != null ? '<i>' + f(Math.max(0, vt)) + '</i>' : '') + '</div>'; }
+    const T0 = E.t0ms != null && S.cur ? (E.t0ms - S.cur.start) / 1000 : 0; let h = ''; for (let vt = Math.ceil((T0 + WL()) / st) * st; vt <= T0 + WH() + 0.001; vt += st) { const t = vt - T0; if (t < 0) continue; h += '<div class="tk" style="left:' + EX(t) + '%"><b>' + f(Math.max(0, vt)) + '</b></div>'; }
     el.innerHTML = h;
   }
   function edDraw() {
@@ -841,7 +841,7 @@
     const v = $('ev'); if (!E.open || !E.dur) return; const t = v.currentTime;
     sndTick(v);
     $('edHd').style.left = $('edHd2').style.left = 'calc(' + EX(t) + '% - 1px)'; $('edTime').textContent = hms(t).replace(/^0:/, '') + ' / ' + hms(E.dur).replace(/^0:/, '');
-    if (!v.paused) { if (t >= E.b - 0.03) { v.pause(); v.currentTime = E.b; return; } const segs = edSegs(); const cur = segs.find((x) => t >= x.a && t < x.b); if (t < E.a) v.currentTime = E.a; else if (cur && !cur.keep) { const nx = segs.find((x) => x.a >= cur.b && x.keep); if (nx) v.currentTime = nx.a; else { v.pause(); v.currentTime = E.b; } } }
+    if (!v.paused) { if (t >= E.b - 0.03) { v.pause(); v.currentTime = E.b; return; } const segs = edSegs(); const cur = segs.find((x) => t >= x.a && t < x.b); if (v.seeking) return; if (t < E.a - 0.05) v.currentTime = E.a; else if (cur && !cur.keep) { const nx = segs.find((x) => x.a >= cur.b && x.keep); if (nx) v.currentTime = nx.a; else { v.pause(); v.currentTime = E.b; } } }
   }
   // ---- Modus 16:9 / 9:16 und Ausschnitte
   // Sichtbarkeit der Rahmen je nach Format und 9:16-Aufbau (gestapelt / Vollbild)
@@ -1125,7 +1125,10 @@
     const up = () => { if (!d) return; const it = d.it; if (it.t === 'lay') { const L = it.o; if (L.a != null && L.a <= E.a + 0.05) L.a = null; if (L.b != null && L.b >= E.b - 0.05) L.b = null; renderSide(); } else if (it.t === 'cap') { if (!d.moved) openCapRow(it.i); else { it.o.own = true; E.capSel = it.i; if (E.side === 'cap') renderSide(); } } else if (E.side === 'snd') renderSide(); d = null; edDraw(); };
     box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
   })();
-  $('edPlay').onclick = () => { const v = $('ev'); if (v.paused) { if (v.currentTime >= E.b - 0.05 || v.currentTime < E.a) v.currentTime = E.a; v.play().catch(() => {}); } else v.pause(); };
+  $('edPlay').onclick = () => { const v = $('ev'); if (!v.paused) { v.pause(); return; }
+    // Nach Änderung des Bereichs (oder wenn der Cursor außerhalb steht) beginnt die Vorschau immer am Anfangsmarker
+    const chg = E.pa !== E.a || E.pb !== E.b; E.pa = E.a; E.pb = E.b; let started = false; const go = () => { if (started) return; started = true; v.play().catch((e) => toast('Abspielen ging nicht' + (e && e.name ? ' (' + e.name + ')' : ''))); };
+    if (chg || v.currentTime >= E.b - 0.05 || v.currentTime < E.a - 0.05) { v.addEventListener('seeked', go, { once: true }); v.currentTime = E.a; setTimeout(go, 800); } else go(); };
   $('edIn').onclick = () => { E.a = Math.max(WL(), Math.min($('ev').currentTime, E.b - 0.5)); edDraw(); };
   $('edOut').onclick = () => { E.b = Math.min(WH(), Math.max($('ev').currentTime, E.a + 0.5)); edDraw(); };
   $('edCut').onclick = () => { const t = $('ev').currentTime; if (t <= E.a + 0.05 || t >= E.b - 0.05) { toast('Schnitt nur zwischen Anfang und Ende'); return; } if (!E.cuts.some((c) => Math.abs(c - t) < 0.05)) E.cuts.push(t); const segs = edSegs(); E.sel = segs.findIndex((x) => Math.abs(x.a - t) < 0.06); edDraw(); };
@@ -1186,7 +1189,7 @@
   const tcPlaying = () => { try { return T.P && !T.P.isPaused(); } catch (e) { return false; } };
   const tcSeek = (t) => { T.cur = t; try { if (T.P) T.P.seek(Math.max(0, t)); } catch (e) {} };
   function tcDraw() {
-    { const el = $('tcRul'); if (el) { const W = Math.max(200, $('tcTl').offsetWidth || 600), pps = W / Math.max(1, T.w1 - T.w0); const st = [5, 10, 15, 30, 60].find((x) => x * pps >= 70) || 60; const f = (sec, sg) => { const a = Math.abs(Math.round(sec)), h = Math.floor(a / 3600), m = Math.floor((a % 3600) / 60), q = a % 60; return (sg && sec < -0.5 ? '-' : '') + (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(q).padStart(2, '0'); }; let h = ''; for (let q = Math.ceil((T.w0 - T.a) / st); T.a + q * st <= T.w1; q++) { const t = T.a + q * st; if (t < T.w0) continue; h += '<div class="tk" style="left:' + TX(t) + '%"><b>' + f(q * st, true) + '</b><i>' + f(t) + '</i></div>'; } el.innerHTML = h; } }
+    { const el = $('tcRul'); if (el) { const W = Math.max(200, $('tcTl').offsetWidth || 600), pps = W / Math.max(1, T.w1 - T.w0); const st = [5, 10, 15, 30, 60].find((x) => x * pps >= 70) || 60; const f = (sec, sg) => { const a = Math.abs(Math.round(sec)), h = Math.floor(a / 3600), m = Math.floor((a % 3600) / 60), q = a % 60; return (sg && sec < -0.5 ? '-' : '') + (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(q).padStart(2, '0'); }; let h = ''; for (let t = Math.ceil(T.w0 / st) * st; t <= T.w1; t += st) { h += '<div class="tk" style="left:' + TX(t) + '%"><b>' + f(t) + '</b></div>'; } el.innerHTML = h; } }
     $('tcM1').style.cssText = 'left:0;width:' + Math.max(0, TX(T.a)) + '%'; $('tcM2').style.cssText = 'left:' + Math.min(100, TX(T.b)) + '%;right:0';
     $('tcSel').style.left = TX(T.a) + '%'; $('tcSel').style.width = (TX(T.b) - TX(T.a)) + '%'; $('tcLen').textContent = Math.round(T.b - T.a) + ' s';
     $('tcHL').style.left = TX(T.a) + '%'; $('tcHR').style.left = TX(T.b) + '%'; $('tcHL').style.display = T.a >= T.w0 && T.a <= T.w1 ? '' : 'none'; $('tcHR').style.display = T.b >= T.w0 && T.b <= T.w1 ? '' : 'none';
