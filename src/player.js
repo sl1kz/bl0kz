@@ -1224,7 +1224,7 @@
     throw new Error('dauert zu lange');
   }
   // ---------------------------------------------------------------- Export-Fenster (Vorschau + Social-Media-Texte)
-  const XP = { items: [], tab: 'yt', d: { ig: '', tt: '', ytT: '', ytD: '' } };
+  const XP = { items: [], on: {}, d: { t: '', d: '' } };
   const XPS = {
     ig: { name: 'Instagram', max: 2200, fmt: 'v', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/></svg>' },
     yt: { name: 'YouTube', max: 5000, fmt: 'h', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>' },
@@ -1233,8 +1233,8 @@
   function xpFile() { return XP.items[0]; }
   // Vorschau: je Format ein Video (bei beiden nebeneinander). Abspielen, Pause und Springen laufen gemeinsam; nur das erste Video hat Ton
   function xpShow() {
-    const box = $('xpVids'); box.innerHTML = XP.items.map((x, k) => '<figure><video data-xk="' + k + '" controls preload="metadata"' + (k ? ' muted' : '') + ' src="' + esc(furl(x.file)) + '"></video><figcaption>' + (x.mode === 'v' ? '9:16' : '16:9') + '</figcaption></figure>').join('');
-    $('xpName').textContent = XP.items.map((x) => String(x.file).split(/[\\/]/).pop()).join(' · ');
+    const box = $('xpVids'); box.innerHTML = XP.items.map((x, k) => '<figure><figcaption>' + (x.mode === 'v' ? '9:16' : '16:9') + '</figcaption><video data-xk="' + k + '" controls preload="metadata"' + (k ? ' muted' : '') + ' src="' + esc(furl(x.file)) + '"></video></figure>').join('');
+    const nm = XP.items.map((x) => '„' + String(x.file).split(/[\\/]/).pop() + '“'); $('xpHead').textContent = nm.length > 1 ? nm.join(' und ') + ' wurden exportiert!' : nm[0] + ' wurde exportiert!';
     const vs = [...box.querySelectorAll('video')]; let lock = false; const others = (v) => vs.filter((o) => o !== v);
     const sync = (fn) => { if (lock) return; lock = true; try { fn(); } finally { setTimeout(() => { lock = false; }, 60); } };
     vs.forEach((v, k) => { v.muted = k > 0; if (vs.length < 2) return;
@@ -1243,18 +1243,24 @@
       v.addEventListener('seeked', () => sync(() => others(v).forEach((o) => { if (Math.abs(o.currentTime - v.currentTime) > 0.25) o.currentTime = v.currentTime; })));
       v.addEventListener('ended', () => sync(() => others(v).forEach((o) => o.pause()))); });
   }
-  function xpTab(t) {
-    XP.tab = t; const c = XPS[t];
-    $('xpTabs').innerHTML = Object.keys(XPS).map((k) => '<button data-xt="' + k + '" class="' + (k === t ? 'on' : '') + '" title="' + XPS[k].name + '">' + XPS[k].svg + '</button>').join('');
-    $('xpTabs').querySelectorAll('[data-xt]').forEach((b) => { b.onclick = () => xpTab(b.dataset.xt); });
-    const fld = (id, key, max, lab, area) => '<label for="' + id + '">' + lab + '</label>' + (area ? '<textarea class="in" id="' + id + '" maxlength="' + max + '"></textarea>' : '<input class="in" id="' + id + '" maxlength="' + max + '">') + '<span class="cnt" id="' + id + 'N"></span>';
-    $('xpPanel').innerHTML = (t === 'yt' ? fld('xpF1', 'ytT', 100, 'Titel', false) + fld('xpF2', 'ytD', c.max, 'Beschreibung', true) : fld('xpF2', t === 'ig' ? 'ig' : 'tt', c.max, 'Beschreibung', true))
-      + '<div style="display:flex;gap:8px;align-items:center;margin-top:4px"><button class="btn pri" id="xpUp" title="Kommt später">⬆ Auf ' + c.name + ' hochladen</button></div><small style="color:var(--dim)">Noch nicht verknüpft. Später verbindest du dein Konto unter Einstellungen › Social Media.</small>';
-    const bind = (id, key, max) => { const el = $(id); if (!el) return; el.value = XP.d[key]; const n = $(id + 'N'); const upd = () => { XP.d[key] = el.value; n.textContent = el.value.length + ' / ' + max; n.classList.toggle('full', el.value.length >= max); }; el.oninput = upd; upd(); };
-    if (t === 'yt') { bind('xpF1', 'ytT', 100); bind('xpF2', 'ytD', c.max); } else bind('xpF2', t === 'ig' ? 'ig' : 'tt', c.max);
-    $('xpUp').onclick = () => toast('Hochladen geht noch nicht – kommt später. Dazu verknüpfst du dein ' + c.name + '-Konto unter Einstellungen › Social Media.');
+  function xpOn() { return Object.keys(XPS).filter((k) => XP.on[k]); }
+  function xpUpd() {
+    const on = xpOn(); const up = $('xpUp'); up.textContent = '⬆ ' + (on.length === 1 ? 'Auf ' + XPS[on[0]].name + ' hochladen' : 'Auf Plattformen hochladen'); up.disabled = !on.length; up.style.opacity = on.length ? '1' : '.5';
+    const lim = on.length ? Math.min(...on.map((k) => XPS[k].max)) : 5000; const who = on.length ? on.filter((k) => XPS[k].max === lim).map((k) => XPS[k].name).join('/') : '';
+    const d = $('xpD'), n = $('xpDN'); n.textContent = d.value.length + ' / ' + lim + (who ? ' (' + who + ')' : ''); n.classList.toggle('full', d.value.length > lim);
+    const yt = !!XP.on.yt; $('xpT').style.opacity = yt ? '1' : '.45'; $('xpTL').style.opacity = yt ? '1' : '.45'; $('xpTL').textContent = 'Titel (YouTube)';
+    try { localStorage.setItem('bl0kz.ccSocial', JSON.stringify(XP.on)); } catch (e) {}
   }
-  function xpOpen(items, title) { XP.items = items; XP.d = { ig: '', tt: '', ytT: title || '', ytD: '' }; $('xp').classList.remove('hidden'); xpShow(); xpTab('yt'); }
+  function xpForm() {
+    $('xpTabs').innerHTML = Object.keys(XPS).map((k) => '<button type="button" data-xt="' + k + '" class="' + (XP.on[k] ? 'on' : '') + '" title="Auf ' + XPS[k].name + ' hochladen, wenn angehakt">' + XPS[k].svg + '<span class="nm">' + XPS[k].name + '</span><input type="checkbox"' + (XP.on[k] ? ' checked' : '') + '></button>').join('');
+    $('xpTabs').querySelectorAll('[data-xt]').forEach((b) => { const k = b.dataset.xt, cb = b.querySelector('input'); const set = (v) => { XP.on[k] = v; cb.checked = v; b.classList.toggle('on', v); xpUpd(); }; cb.onclick = (e) => { e.stopPropagation(); set(cb.checked); }; b.onclick = () => set(!XP.on[k]); });
+    $('xpPanel').innerHTML = '<label id="xpTL" for="xpT">Titel (YouTube)</label><input class="in" id="xpT" maxlength="100"><span class="cnt" id="xpTN"></span><label for="xpD">Beschreibung</label><textarea class="in" id="xpD"></textarea><span class="cnt" id="xpDN"></span>';
+    const t = $('xpT'), d = $('xpD'); t.value = XP.d.t; d.value = XP.d.d;
+    const ut = () => { XP.d.t = t.value; $('xpTN').textContent = t.value.length + ' / 100'; $('xpTN').classList.toggle('full', t.value.length >= 100); };
+    t.oninput = ut; ut(); d.oninput = () => { XP.d.d = d.value; xpUpd(); }; xpUpd();
+    $('xpUp').onclick = () => { const on = xpOn(); if (!on.length) return; toast('Hochladen geht noch nicht – kommt später (Einstellungen › Social Media). Ausgewählt: ' + on.map((k) => XPS[k].name).join(', ')); };
+  }
+  function xpOpen(items, title) { XP.items = items; XP.d = { t: title || '', d: '' }; XP.on = { ig: true, yt: true, tt: true }; try { const o = JSON.parse(localStorage.getItem('bl0kz.ccSocial') || 'null'); if (o) XP.on = { ig: !!o.ig, yt: !!o.yt, tt: !!o.tt }; } catch (e) {} $('xp').classList.remove('hidden'); xpShow(); xpForm(); }
   window.__ccXp = (a, b) => xpOpen(a, b);
   function xpClose() { $('xpVids').querySelectorAll('video').forEach((v) => { try { v.pause(); } catch (e) {} v.removeAttribute('src'); v.load(); }); $('xpVids').innerHTML = ''; $('xp').classList.add('hidden'); }
   $('xpDone').onclick = xpClose; $('xp').addEventListener('mousedown', (e) => { if (e.target === $('xp')) xpClose(); });

@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 125 – 10.12.2026
+- Export-Fenster: Überschrift jetzt „Clipname.mp4“ wurde exportiert!; die Angaben 16:9 und 9:16 stehen über den Videos
+- Export-Fenster: Statt Reitern gibt es drei Plattform-Knöpfe (Instagram, YouTube, TikTok) mit Haken rechts – hochgeladen wird auf alle angehakten (die Auswahl wird gemerkt). Darunter ein Titel-Feld (nur YouTube) und eine Beschreibung für alle angehakten Plattformen; der Zeichenzähler zeigt das strengste Limit
+- Export-Fenster: „Ordner öffnen“ unten links, „Auf Plattformen hochladen“ (bei nur einer Plattform z. B. „Auf Instagram hochladen“) und „Fertig“ unten rechts auf einer Höhe. Der Hinweis „noch nicht verknüpft“ ist weg
+
 ## Build 124 – 10.12.2026
 - Export: Nach dem Export öffnet sich ein Fenster mit Vorschau (16:9 und/oder 9:16, bei beiden nebeneinander und gemeinsam abspielbar, nur ein Video mit Ton), Knopf „Ordner öffnen“ und „Fertig“ unten rechts
 - Export: Reiter für Instagram, YouTube und TikTok mit Beschreibung und Zeichenzähler (Instagram 2200, TikTok 4000; YouTube Titel 100 und Beschreibung 5000). Der Upload-Knopf ist noch ein Platzhalter und wird später mit Einstellungen › Social Media verknüpft

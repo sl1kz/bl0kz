@@ -127,10 +127,10 @@
     .xpb{width:min(860px,94vw);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
     .xpb h3{margin:0;font-size:16px}
     .xpg{display:flex;flex-direction:column;gap:14px}
-    .xpvs{display:flex;gap:14px;justify-content:center;align-items:flex-start}.xpvs figure{min-width:0}.xpvs figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}.xpvs figcaption{font-size:11.5px;color:var(--sub)}.xpv video{height:30vh;max-width:100%;background:#000;border-radius:10px;display:block}
+    .xpvs{display:flex;gap:14px;justify-content:center;align-items:flex-start}.xpvs figure{min-width:0}.xpvs figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}.xpvs figcaption{font-size:12.5px;font-weight:700;color:var(--sub)}.xpv video{height:30vh;max-width:100%;background:#000;border-radius:10px;display:block}
     .xpv .r{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center;justify-content:center}
     .xpt{display:flex;gap:6px;margin-bottom:10px}
-    .xpt button{width:46px;height:40px;border-radius:10px;border:1px solid var(--line2);background:#1c1640;display:flex;align-items:center;justify-content:center;color:var(--sub)}
+    .xpt button{flex:1;height:42px;border-radius:10px;border:1px solid var(--line2);background:#1c1640;display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--sub);font-weight:700;text-align:left}.xpt button .nm{flex:1}.xpt button input{width:17px;height:17px;accent-color:var(--hl);cursor:pointer}
     .xpt button.on{border-color:var(--hl);background:#2a1650;color:#fff}
     .xpt svg{width:22px;height:22px}
     .xpp{display:flex;flex-direction:column;gap:6px}
@@ -576,15 +576,11 @@
   </div>
   <div class="xpw hidden" id="xp" role="dialog" aria-label="Export fertig">
     <div class="xpb">
-      <h3>✅ Export fertig <span id="xpName" style="font-weight:400;color:var(--sub);font-size:12.5px"></span></h3>
-      <div class="xpg">
-        <div class="xpv"><div class="xpvs" id="xpVids"></div><div class="r"><button class="btn" id="xpDir" title="Zeigt die Datei im Ordner „Exporte“">📁 Ordner öffnen</button></div></div>
-        <div>
-          <div class="xpt" id="xpTabs"></div>
-          <div class="xpp" id="xpPanel"></div>
-        </div>
-      </div>
-      <div class="xpf"><button class="btn pri" id="xpDone">Fertig</button></div>
+      <h3 id="xpHead"></h3>
+      <div class="xpv"><div class="xpvs" id="xpVids"></div></div>
+      <div class="xpt" id="xpTabs"></div>
+      <div class="xpp" id="xpPanel"></div>
+      <div class="xpf"><button class="btn" id="xpDir" title="Zeigt die Datei im Ordner „Exporte“">📁 Ordner öffnen</button><span style="flex:1"></span><button class="btn pri" id="xpUp"></button><button class="btn pri" id="xpDone">Fertig</button></div>
     </div>
   </div>
   <input type="file" id="logoFile" accept="image/*" class="hidden">

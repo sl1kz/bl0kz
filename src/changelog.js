@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 125,
+  "title": "Build 125",
+  "date": "10.12.2026",
+  "items": [
+   "Export-Fenster: Überschrift jetzt „Clipname.mp4“ wurde exportiert!; die Angaben 16:9 und 9:16 stehen über den Videos",
+   "Export-Fenster: Statt Reitern gibt es drei Plattform-Knöpfe (Instagram, YouTube, TikTok) mit Haken rechts – hochgeladen wird auf alle angehakten (die Auswahl wird gemerkt). Darunter ein Titel-Feld (nur YouTube) und eine Beschreibung für alle angehakten Plattformen; der Zeichenzähler zeigt das strengste Limit",
+   "Export-Fenster: „Ordner öffnen“ unten links, „Auf Plattformen hochladen“ (bei nur einer Plattform z. B. „Auf Instagram hochladen“) und „Fertig“ unten rechts auf einer Höhe. Der Hinweis „noch nicht verknüpft“ ist weg"
+  ]
+ },
+ {
   "build": 124,
   "title": "Build 124",
   "date": "10.12.2026",
