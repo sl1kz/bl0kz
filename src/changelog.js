@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 118,
+  "title": "Build 118",
+  "date": "10.12.2026",
+  "items": [
+   "Schnitt-Fenster: Der Knopf ↺ (setzte den Bereich auf das ganze VOD) ist ersetzt durch echtes Rückgängig und Wiederholen (Symbole, auch Strg+Z / Strg+Y); es merkt sich Bereich, Schnitte, Ebenen, Untertitel, Sounds und den 9:16-Ausschnitt",
+   "Schnitt-Fenster: Der zuletzt eingestellte 9:16-Ausschnitt (Aufteilung, Vollbild/gestapelt, Rahmen) wird gespeichert und beim nächsten Clip wieder geladen",
+   "Untertitel, Erkennung: Wörter, die laut Whisper mitten in einer Pause beginnen, rücken ans Ende der Pause (egal wie lang); die Pausen werden nur im Sprachbereich des Tons gesucht, damit Musik und Spielsound sie weniger verdecken",
+   "Timeline, Exporte: Ein Klick auf einen Export-Balken springt jetzt genau an den Anfang des Exports (vorher 8 Sekunden früher)",
+   "Clips-Seite: Jeder lokale Clip und jeder Export hat einen Ordner-Knopf, der die Datei im Explorer anzeigt; „Abspielen“ heißt jetzt „Play“",
+   "Clips-Seite: Oben rechts auf den Vorschaubildern stehen die Formate 16:9 und/oder 9:16 (je nachdem, was es gibt); Exporte zeigen jetzt auch ihre Länge in Sekunden; neue Exporte haben einen „Im VOD“-Knopf; Twitch-Clips haben einen „Im VOD“-Knopf"
+  ]
+ },
+ {
   "build": 117,
   "title": "Build 117",
   "date": "10.12.2026",

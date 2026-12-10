@@ -236,6 +236,22 @@ fn open_folder(path: String) -> Result<(), String> {
     Ok(())
 }
 
+/// Datei im Explorer / Dateimanager anzeigen (Windows: markiert)
+#[tauri::command]
+fn reveal_file(path: String) -> Result<(), String> {
+    let path = fix_path(&path);
+    let p = PathBuf::from(&path);
+    if cfg!(windows) {
+        let w = path.replace('/', "\\");
+        std::process::Command::new("explorer").arg(format!("/select,{}", w)).spawn().map_err(|e| format!("Explorer ließ sich nicht öffnen: {e}"))?;
+    } else {
+        let dir = if p.is_dir() { p.clone() } else { p.parent().map(|x| x.to_path_buf()).unwrap_or_else(|| p.clone()) };
+        let prog = if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
+        std::process::Command::new(prog).arg(&dir).spawn().map_err(|e| format!("Ordner konnte nicht geöffnet werden: {e}"))?;
+    }
+    Ok(())
+}
+
 #[derive(serde::Serialize)]
 struct BackupEntry {
     name: String,
@@ -2720,6 +2736,7 @@ pub fn run() {
             win_nudge,
             win_drag,
             whisper_get,
+            reveal_file,
             tw_gql,
             ccplay::cc_serve,
             ccplay::cc_view,
