@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 123 – 10.12.2026
+- Clips: Reihenfolge der Knöpfe ist jetzt Play, Im VOD, Ordner, danach das Schere-Symbol (bei Twitch-Clips: Play, Im VOD, Laden, Schere)
+- Clips: Der Ordner-Knopf öffnet jetzt den Ordner mit markierter Datei statt „Dokumente“ (Pfade mit Leerzeichen wurden falsch an Windows übergeben)
+- Untertitel: Ein Wort ohne Satzzeichen vor einer Pause (z. B. „Ich“ nach „… geiler.“) wird jetzt zum nächsten Satz gesetzt statt ans Ende des alten
+- Untertitel: „Nur Sprache erkennen (VAD)“ ist wieder standardmäßig an (zusammen mit „Mit Ton abgleichen“ am besten)
+
 ## Build 122 – 10.12.2026
 - Untertitel: Neuer Ton-Abgleich. Die Wörter bleiben in der richtigen Reihenfolge, liegen möglichst dort, wo wirklich Ton ist (nicht in Stille), und werden nicht mehr hinter eine Pause geschoben oder stark zusammengequetscht
 - Untertitel: Neuer Schalter „Mit Ton abgleichen“ unter „Untertitel erzeugen“ (standardmäßig an). Aus = reine Whisper-Zeiten, nur absurd lang gedehnte Wörter werden gekürzt

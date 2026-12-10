@@ -6040,6 +6040,8 @@ ccAlign(words, env, a, hop, dbg) {
   const st = new Array(n), cc = new Array(n); st[n - 1] = bs; cc[n - 1] = bc;
   for (let i = n - 1; i > 0; i--) { const p = back[i][cc[i]][st[i]]; cc[i - 1] = Math.floor(p / F); st[i - 1] = p % F; }
   for (let i = 0; i < n; i++) { words[i].t0 = a + st[i] * hop; words[i].t1 = a + (st[i] + dur[i][cc[i]]) * hop; }
+  // Ein Wort ohne Satzzeichen vor einer Pause gehört zum nächsten Wort (z. B. „… geiler.“ – Pause – „Ich werde …“): direkt vor das nächste Wort setzen
+  for (let i = n - 2; i >= 0; i--) { const w = words[i], nx = words[i + 1]; if (/[.!?,;:]$/.test(w.w) || nx.t0 - w.t1 <= 0.4) continue; const d = Math.max(0.1, w.t1 - w.t0); const lo = i > 0 ? words[i - 1].t1 : a; w.t1 = nx.t0; w.t0 = Math.max(lo, nx.t0 - d); }
   for (let i = 0; i < n - 1; i++) if (words[i + 1].t0 - words[i].t1 < 0.3) words[i].t1 = words[i + 1].t0; // Sprechfluss ohne Flackern
   return words;
 }

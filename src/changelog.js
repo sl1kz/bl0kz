@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 123,
+  "title": "Build 123",
+  "date": "10.12.2026",
+  "items": [
+   "Clips: Reihenfolge der Knöpfe ist jetzt Play, Im VOD, Ordner, danach das Schere-Symbol (bei Twitch-Clips: Play, Im VOD, Laden, Schere)",
+   "Clips: Der Ordner-Knopf öffnet jetzt den Ordner mit markierter Datei statt „Dokumente“ (Pfade mit Leerzeichen wurden falsch an Windows übergeben)",
+   "Untertitel: Ein Wort ohne Satzzeichen vor einer Pause (z. B. „Ich“ nach „… geiler.“) wird jetzt zum nächsten Satz gesetzt statt ans Ende des alten",
+   "Untertitel: „Nur Sprache erkennen (VAD)“ ist wieder standardmäßig an (zusammen mit „Mit Ton abgleichen“ am besten)"
+  ]
+ },
+ {
   "build": 122,
   "title": "Build 122",
   "date": "10.12.2026",

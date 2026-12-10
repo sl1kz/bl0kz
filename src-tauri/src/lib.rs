@@ -241,10 +241,20 @@ fn open_folder(path: String) -> Result<(), String> {
 fn reveal_file(path: String) -> Result<(), String> {
     let path = fix_path(&path);
     let p = PathBuf::from(&path);
-    if cfg!(windows) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
         let w = path.replace('/', "\\");
-        std::process::Command::new("explorer").arg(format!("/select,{}", w)).spawn().map_err(|e| format!("Explorer ließ sich nicht öffnen: {e}"))?;
-    } else {
+        // Pfad mit Leerzeichen muss in Anführungszeichen stehen, sonst öffnet der Explorer nur „Dokumente“ (raw_arg verhindert, dass Rust die Anführungszeichen verändert)
+        if p.exists() {
+            std::process::Command::new("explorer").raw_arg(format!("/select,\"{}\"", w)).spawn().map_err(|e| format!("Explorer ließ sich nicht öffnen: {e}"))?;
+        } else {
+            let dir = p.parent().map(|x| x.to_path_buf()).unwrap_or_else(|| p.clone());
+            std::process::Command::new("explorer").raw_arg(format!("\"{}\"", dir.to_string_lossy().replace('/', "\\"))).spawn().map_err(|e| format!("Explorer ließ sich nicht öffnen: {e}"))?;
+        }
+    }
+    #[cfg(not(windows))]
+    {
         let dir = if p.is_dir() { p.clone() } else { p.parent().map(|x| x.to_path_buf()).unwrap_or_else(|| p.clone()) };
         let prog = if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
         std::process::Command::new(prog).arg(&dir).spawn().map_err(|e| format!("Ordner konnte nicht geöffnet werden: {e}"))?;
