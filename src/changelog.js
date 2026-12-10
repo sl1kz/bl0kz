@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 122,
+  "title": "Build 122",
+  "date": "10.12.2026",
+  "items": [
+   "Untertitel: Neuer Ton-Abgleich. Die Wörter bleiben in der richtigen Reihenfolge, liegen möglichst dort, wo wirklich Ton ist (nicht in Stille), und werden nicht mehr hinter eine Pause geschoben oder stark zusammengequetscht",
+   "Untertitel: Neuer Schalter „Mit Ton abgleichen“ unter „Untertitel erzeugen“ (standardmäßig an). Aus = reine Whisper-Zeiten, nur absurd lang gedehnte Wörter werden gekürzt",
+   "Untertitel: „Nur Sprache erkennen (VAD)“ ist jetzt standardmäßig aus, weil es bei leiser Sprache das Satzende abschneiden konnte",
+   "Clips: Neuer Filter oben auf der Seite: Alle / Twitch / Lokal / Exportiert (wird gemerkt)"
+  ]
+ },
+ {
   "build": 121,
   "title": "Build 121",
   "date": "10.12.2026",

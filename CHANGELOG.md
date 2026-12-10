@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 122 – 10.12.2026
+- Untertitel: Neuer Ton-Abgleich. Die Wörter bleiben in der richtigen Reihenfolge, liegen möglichst dort, wo wirklich Ton ist (nicht in Stille), und werden nicht mehr hinter eine Pause geschoben oder stark zusammengequetscht
+- Untertitel: Neuer Schalter „Mit Ton abgleichen“ unter „Untertitel erzeugen“ (standardmäßig an). Aus = reine Whisper-Zeiten, nur absurd lang gedehnte Wörter werden gekürzt
+- Untertitel: „Nur Sprache erkennen (VAD)“ ist jetzt standardmäßig aus, weil es bei leiser Sprache das Satzende abschneiden konnte
+- Clips: Neuer Filter oben auf der Seite: Alle / Twitch / Lokal / Exportiert (wird gemerkt)
+
 ## Build 121 – 10.12.2026
 - Untertitel, Erkennung: Neue Zeit-Korrektur, entwickelt an deinen drei Test-Clips. bl0kz misst jetzt die Lautstärke im Sprachbereich (alle 50 ms) und trennt „leise“ von „laut“ automatisch. Wörter, die Whisper in eine leise Stelle gelegt hat (z. B. von Störgeräuschen erzeugt, während du noch gar nicht sprichst), rücken ans Ende dieser Pause, also dorthin, wo wirklich etwas zu hören ist
 - Untertitel, Erkennung: Zu lang gedehnte Wörter („Ich habe“ über 2 Sekunden, obwohl gar nicht gesprochen wird) werden auf eine natürliche Länge gekürzt; Wörter vor einer Pause rücken an das Wort danach, Wörter mit Satzzeichen behalten ihren Anfang
