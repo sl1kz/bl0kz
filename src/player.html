@@ -92,8 +92,8 @@
     .chip.on{color:#fff;border-color:var(--c)}
     .lanes{position:relative;cursor:pointer}
     .lane{position:relative;height:18px;margin:3px 0 3px 92px;border-radius:5px;background:#120d29}
-    .lane.ruler{height:28px;background:#0e0a20;cursor:pointer;overflow:hidden}
-    .lane .tk{position:absolute;top:0;bottom:0;border-left:1px solid #4a4580;padding-left:4px;font-size:10px;line-height:12px;color:var(--sub);white-space:nowrap;pointer-events:none}
+    .lane.ruler{height:34px;background:#0e0a20;cursor:pointer;overflow:hidden}
+    .lane .tk,.edrul .tk{position:absolute;top:0;bottom:0;border-left:1px solid #8a82d8;padding-left:4px;font-size:10px;line-height:12px;color:var(--sub);white-space:nowrap;pointer-events:none}
     .lane .tk b{display:block;font-weight:600;color:#cfc9ff}.lane .tk i{display:block;font-style:normal;color:var(--dim)}
     .lane label{position:absolute;right:100%;margin-right:8px;top:1px;width:84px;text-align:right;font-size:11px;color:var(--dim);white-space:nowrap}
     .lane .bar2{position:absolute;bottom:0;background:#5b4ba0;border-radius:2px 2px 0 0}
@@ -335,8 +335,9 @@
     .btn.mic.rec .micd::after{background:#fff}
     .capg{padding:5px 6px 1px;margin:0 -6px 3px;border:1px solid transparent;border-radius:8px}
     .capg.sel{border-color:#e4ff00}
-    .edrul{position:relative;height:28px;margin:6px 0 2px;border-radius:5px;background:#0e0a20;overflow:hidden;pointer-events:none}
-    .edrul .tk{position:absolute;top:0;bottom:0;border-left:1px solid #4a4580;padding-left:4px;font-size:10px;line-height:12px;color:var(--sub);white-space:nowrap}
+    .edrul{position:relative;height:34px;margin:6px 0 2px;border-radius:5px;background:#0e0a20;overflow:hidden;pointer-events:none}
+    .edrul .tk{font-size:10px;line-height:12px;color:var(--sub);white-space:nowrap}
+    .tk.l0{top:auto!important;height:6px;border-left-color:#3d3870!important}.tk.l1{top:auto!important;height:11px;border-left-color:#5f58a8!important}
     .edrul .tk b{display:block;font-weight:600;color:#cfc9ff}.edrul .tk i{display:block;font-style:normal;color:var(--dim)}
     .capt{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--dim);margin:-2px 0 4px 52px}
     .capt input{width:64px}

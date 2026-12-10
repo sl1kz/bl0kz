@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 114 – 10.12.2026
+- Schnitt-Fenster: Der markierte Bereich lässt sich als Ganzes verschieben (Ziehen auf der lila Fläche zwischen den gelben Griffen; ein einfacher Klick wählt wie bisher das Stück aus). Die Länge bleibt gleich, Schnitte und entfernte Stücke bleiben an ihrer festen Stelle im Video
+- Alle Zeitleisten (Player, Schnitt-Fenster, Twitch-Clip-Fenster): Kleine Striche für die feinen Zeitschritte, mittlere und lange Striche für die groben (z. B. 5 s, 10 s, 30 s, 1 min, 5 min). Sie passen sich dem Zoom an, damit man Zeiten immer gut abschätzen kann
+
 ## Build 113 – 10.12.2026
 - Twitch-Clip-Fenster: Der markierte Bereich lässt sich nicht mehr links oder rechts aus dem sichtbaren Zeitfenster ziehen; „früher/später“ verschiebt das Fenster nur so weit, dass die Auswahl drin bleibt
 - Schnitt-Fenster: Eigener Scrollbalken, der sich nur auf den bearbeitbaren Bereich (bei VOD-Clips die 5 Minuten) bezieht. Bei Zoom ×1 ist er ausgeblendet, mit jedem Zoom wird der Balken kleiner. Seitlich scrollen geht auch mit Shift + Mausrad

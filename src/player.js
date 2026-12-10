@@ -484,6 +484,14 @@
     list.forEach((it) => { const a = X(it.a); const b = Math.max(a + minPct, X(it.b)); if (b < -1 || a > 101) return; let r = rows.findIndex((end) => end <= a); if (r < 0) { if (rows.length < 5) { rows.push(0); r = rows.length - 1; } else { r = rows.indexOf(Math.min(...rows)); } } rows[r] = b + minPct * 0.3; const a2 = Math.max(0, a), b2 = Math.min(100, b); if (b2 <= a2) return; out.push({ it: it, a: a2, w: b2 - a2, r: r }); });
     return { items: out, rows: Math.max(1, rows.length) };
   }
+  // Zeitstrahl-Striche: kleine Striche für feine Schritte, mittlere und lange Striche (mit Beschriftung) für die groben; passt sich dem Zoom an
+  const NICE = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600];
+  function rulerTicks(a, b, pps, lab, pos) {
+    const L = NICE.find((x) => x * pps >= 84) || NICE[NICE.length - 1]; const dv = NICE.filter((x) => x < L && L % x === 0); let M = dv.find((x) => x * pps >= 7) || L; while ((b - a) / M > 1400) M *= 2;
+    const mids = dv.filter((x) => x > M && x % M === 0); const mid = mids.length ? mids[mids.length - 1] : 0; let h = '';
+    for (let q = Math.ceil(a / M); q * M <= b + 0.001; q++) { const t = q * M; const lv = t % L === 0 ? 2 : (mid && t % mid === 0 ? 1 : 0); h += '<div class="tk l' + lv + '" style="left:' + pos(t) + '%">' + (lv === 2 ? lab(t) : '') + '</div>'; }
+    return h;
+  }
   function drawTimeline(K) {
     if (!S.cur) { $('lanes').innerHTML = ''; return; }
     const k = K || 1; const RH = 7 * k; const lanes = [];
@@ -507,7 +515,7 @@
       lanes.push('<div class="lane" style="height:' + Math.max(15 * k, 4 + P.rows * (CH + 2)) + 'px"><label>Clips</label>' + P.items.map((x) => { const it = x.it; if (it.loc != null) { const c = S.clips[it.loc]; return bar(x, 'data-clip="' + it.loc + '"', '#ff0082', c.title, '🎬 ' + c.title + (c.by ? ' · von ' + c.by : '') + ' · ' + clock(clipT0(c)) + '–' + clock(clipT1(c)) + ' · Doppelklick: bearbeiten'); } const c = S.twClips[it.tw]; return bar(x, 'data-twclip="' + it.tw + '"', '#9146ff', c.title, '🟣 ' + c.title + ' · ' + c.creator + ' · Doppelklick: laden und bearbeiten'); }).join('') + '</div>');
     }
     if ((S.markers || []).length) lanes.unshift('<div class="lane mkl"><label>Marker</label>' + S.markers.map((m, i) => { const x = X(m.t); return x < -1 || x > 101 ? '' : '<div class="mk" data-mk="' + i + '" style="left:' + x + '%" data-tip="' + esc('📍 ' + (m.desc || 'Marker') + ' · ' + clock(m.t, 1)) + '"><i></i></div>'; }).join('') + '</div>');
-    { const span = V1() - V0(); const st = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600].map((x) => x * 1000); const step = st.find((x) => span / x <= 14) || st[st.length - 1]; const s0 = S.cur.start; let tk = ''; for (let q = Math.ceil((V0() - s0) / step); s0 + q * step <= V1(); q++) { const t = s0 + q * step; const x = X(t); if (x < 0 || x > 99.5) continue; let el = (q < 0 ? '-' : '') + hms(Math.abs(q * step) / 1000); if (step >= 60000) el = el.replace(/:\d\d$/, ''); tk += '<div class="tk" style="left:' + x + '%"><b>' + el + '</b><i>' + clock(t, step < 60000) + '</i></div>'; } lanes.unshift('<div class="lane ruler"><label>Zeit</label>' + tk + '</div>'); }
+    { const s0 = S.cur.start, a = (V0() - s0) / 1000, b = (V1() - s0) / 1000, pps = laneW() / Math.max(1, b - a); const tk = rulerTicks(a, b, pps, (t) => { const ms = s0 + t * 1000; let el = (t < 0 ? '-' : '') + hms(Math.abs(t)); if (t % 60 === 0) el = el.replace(/:\d\d$/, ''); return '<b>' + el + '</b><i>' + clock(ms, t % 60 !== 0) + '</i>'; }, (t) => X(s0 + t * 1000)); lanes.unshift('<div class="lane ruler"><label>Zeit</label>' + tk + '</div>'); }
     $('lanes').innerHTML = lanes.join('') + '<div class="head" id="head"></div>'; $('lanes').style.setProperty('--mkh', Math.max(20, $('lanes').offsetHeight - 12) + 'px');
     if (!K) { const avail = $('tl').clientHeight - $('chips').offsetHeight - 52; const used = $('lanes').offsetHeight; const f = used > 0 ? Math.min(4, avail / used) : 1; if (f > 1.08) { drawTimeline(f); return; } }
     updHead(); updZoom();
@@ -817,10 +825,10 @@
   const mpx = (px) => (px / Math.max(200, ($('edZin') && $('edZin').offsetWidth) || 800)) * 100; // Mindestbreite in Pixeln, als Prozent der Zeitleiste
   // Zeitstrahl im Schnitt-Fenster: oben die Zeit ab Beginn der Auswahl (0 = hier beginnt der Clip), darunter die Zeit im VOD
   function edRuler() {
-    const el = $('edRul'); if (!el || !E.dur) return; const W = Math.max(200, $('edZin').offsetWidth || 800), pps = W / E.dur; const st = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600].find((x) => x * pps >= 84) || 3600;
-    const f = (sec, sgn) => { const a = Math.abs(Math.round(sec)), h = Math.floor(a / 3600), m = Math.floor((a % 3600) / 60), q = a % 60; return (sgn && sec < -0.5 ? '-' : '') + (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(q).padStart(2, '0'); };
-    const T0 = E.t0ms != null && S.cur ? (E.t0ms - S.cur.start) / 1000 : 0; let h = ''; for (let vt = Math.ceil((T0 + WL()) / st) * st; vt <= T0 + WH() + 0.001; vt += st) { const t = vt - T0; if (t < 0) continue; h += '<div class="tk" style="left:' + EX(t) + '%"><b>' + f(Math.max(0, vt)) + '</b></div>'; }
-    el.innerHTML = h;
+    const el = $('edRul'); if (!el || !E.dur) return; const zs = $('edZs'), W = Math.max(200, $('edZin').offsetWidth || 800), pps = W / E.dur;
+    const f = (sec) => { const a = Math.abs(Math.round(sec)), h = Math.floor(a / 3600), m = Math.floor((a % 3600) / 60), q = a % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(q).padStart(2, '0'); };
+    const T0 = E.t0ms != null && S.cur ? (E.t0ms - S.cur.start) / 1000 : 0; const vw = zs.clientWidth / zs.scrollWidth * E.dur, v0 = zs.scrollLeft / zs.scrollWidth * E.dur; const lo = Math.max(WL(), v0 - vw * 0.1), hi = Math.min(WH(), v0 + vw * 1.1);
+    el.innerHTML = rulerTicks(lo + T0, hi + T0, pps, (vt) => '<b>' + f(Math.max(0, vt)) + '</b>', (vt) => EX(vt - T0));
   }
   function edDraw() {
     edRuler(); const tr = $('edTrack'); const segs = edSegs();
@@ -1083,7 +1091,7 @@
   (() => { let g = null; const zb = $('edZb'), th = $('edZt'); const mv = (e) => { const zs = $('edZs'), r = zb.getBoundingClientRect(), sw = zs.scrollWidth, cw = zs.clientWidth, lo = (WL() / E.dur) * sw, span = ((WH() - WL()) / E.dur) * sw, tw = th.offsetWidth; const pos = r.width - tw > 0 ? Math.max(0, Math.min(1, (e.clientX - r.left - g) / (r.width - tw))) : 0; zs.scrollLeft = lo + pos * Math.max(0, span - cw); zbUpd(); };
     zb.addEventListener('pointerdown', (e) => { const tr = th.getBoundingClientRect(); g = e.target === th ? e.clientX - tr.left : tr.width / 2; zb.setPointerCapture(e.pointerId); e.preventDefault(); mv(e); });
     zb.addEventListener('pointermove', (e) => { if (g != null && e.buttons) mv(e); }); zb.addEventListener('pointerup', () => { g = null; }); })();
-  function clampScroll() { zbUpd(); if (!E.win || !E.dur) return; const zs = $('edZs'); const lo = (E.win[0] / E.dur) * zs.scrollWidth, hi = (E.win[1] / E.dur) * zs.scrollWidth - zs.clientWidth; const v = Math.max(lo, Math.min(Math.max(lo, hi), zs.scrollLeft)); if (Math.abs(v - zs.scrollLeft) > 0.5) { zs.scrollLeft = v; zbUpd(); } }
+  function clampScroll() { zbUpd(); edRuler(); if (!E.win || !E.dur) return; const zs = $('edZs'); const lo = (E.win[0] / E.dur) * zs.scrollWidth, hi = (E.win[1] / E.dur) * zs.scrollWidth - zs.clientWidth; const v = Math.max(lo, Math.min(Math.max(lo, hi), zs.scrollLeft)); if (Math.abs(v - zs.scrollLeft) > 0.5) { zs.scrollLeft = v; zbUpd(); } }
   function setZoom(z, ctr) { E.zoom = Math.max(zMin(), Math.min(200, z)); $('edZin').style.width = (E.zoom * 100) + '%'; $('edZl').textContent = E.win ? '5-Min-Fenster ' + (Math.round((E.zoom / zMin()) * 10) / 10) + '×' : (Math.round(E.zoom * 10) / 10) + '×'; const zs = $('edZs'); const t = $('ev').currentTime; if (E.dur) { const c = ctr != null ? ctr : t; zs.scrollLeft = Math.max(0, (c / E.dur) * zs.scrollWidth - zs.clientWidth / 2); clampScroll(); } edDraw(); }
   $('edZp').onclick = () => setZoom(E.zoom * 2); $('edZm').onclick = () => setZoom(E.zoom / 2);
   $('edZs').addEventListener('scroll', clampScroll);
@@ -1110,10 +1118,10 @@
   }
   // ---- Zeitleiste: ziehen, Schnitte
   const edT = (e) => { const r = $('edTl').getBoundingClientRect(); return Math.max(WL(), Math.min(WH(), ((e.clientX - r.left) / r.width) * E.dur)); };
-  (() => { let drag = null;
-    $('edTl').addEventListener('pointerdown', (e) => { if (!E.dur) return; const h = e.target.id === 'edHL' ? 'a' : e.target.id === 'edHR' ? 'b' : ''; if (h) { drag = h; $('edTl').setPointerCapture(e.pointerId); e.preventDefault(); return; } E.selKind = 'seg'; const sg = e.target.closest('.esg'); if (sg) E.sel = +sg.dataset.i; $('ev').currentTime = edT(e); drag = 'p'; $('edTl').setPointerCapture(e.pointerId); edDraw(); });
-    $('edTl').addEventListener('pointermove', (e) => { if (!drag) return; const t = edT(e); if (drag === 'a') { E.a = Math.max(WL(), Math.min(t, E.b - 0.5)); $('ev').currentTime = E.a; } else if (drag === 'b') { E.b = Math.min(WH(), Math.max(t, E.a + 0.5)); $('ev').currentTime = E.b; } else $('ev').currentTime = t; edDraw(); });
-    $('edTl').addEventListener('pointerup', () => { drag = null; });
+  (() => { let drag = null, mv0 = null;
+    $('edTl').addEventListener('pointerdown', (e) => { if (!E.dur) return; const h = e.target.id === 'edHL' ? 'a' : e.target.id === 'edHR' ? 'b' : ''; if (h) { drag = h; $('edTl').setPointerCapture(e.pointerId); e.preventDefault(); return; } E.selKind = 'seg'; const sg = e.target.closest('.esg'); if (sg) E.sel = +sg.dataset.i; $('ev').currentTime = edT(e); drag = sg ? 'mv' : 'p'; mv0 = { t: edT(e), x: e.clientX, a: E.a, b: E.b, moved: false }; $('edTl').setPointerCapture(e.pointerId); edDraw(); });
+    $('edTl').addEventListener('pointermove', (e) => { if (!drag) return; if (drag === 'mv') { if (!mv0.moved && Math.abs(e.clientX - mv0.x) < 5) return; mv0.moved = true; const len = mv0.b - mv0.a; const na = Math.max(WL(), Math.min(WH() - len, mv0.a + edT(e) - mv0.t)); const ka = E.a.toFixed(2), was = E.off[ka]; E.a = na; E.b = na + len; if (was && ka !== na.toFixed(2)) { delete E.off[ka]; E.off[na.toFixed(2)] = true; } edDraw(); return; } const t = edT(e); if (drag === 'a') { E.a = Math.max(WL(), Math.min(t, E.b - 0.5)); $('ev').currentTime = E.a; } else if (drag === 'b') { E.b = Math.min(WH(), Math.max(t, E.a + 0.5)); $('ev').currentTime = E.b; } else $('ev').currentTime = t; edDraw(); });
+    $('edTl').addEventListener('pointerup', () => { if (drag === 'mv' && mv0 && mv0.moved) $('ev').currentTime = E.a; drag = null; mv0 = null; });
   })();
   // Spuren: Balken verschieben, Enden ziehen = kürzer/länger (Ebenen, Untertitel, Sounds)
   (() => { let d = null; const box = $('edLanes'); const lt = (e) => { const r = box.getBoundingClientRect(); return Math.max(0, Math.min(E.dur, ((e.clientX - r.left) / r.width) * E.dur)); };
@@ -1194,7 +1202,7 @@
   const tcPlaying = () => { try { return T.P && !T.P.isPaused(); } catch (e) { return false; } };
   const tcSeek = (t) => { T.cur = t; try { if (T.P) T.P.seek(Math.max(0, t)); } catch (e) {} };
   function tcDraw() {
-    { const el = $('tcRul'); if (el) { const W = Math.max(200, $('tcTl').offsetWidth || 600), pps = W / Math.max(1, T.w1 - T.w0); const st = [5, 10, 15, 30, 60].find((x) => x * pps >= 70) || 60; const f = (sec, sg) => { const a = Math.abs(Math.round(sec)), h = Math.floor(a / 3600), m = Math.floor((a % 3600) / 60), q = a % 60; return (sg && sec < -0.5 ? '-' : '') + (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(q).padStart(2, '0'); }; let h = ''; for (let t = Math.ceil(T.w0 / st) * st; t <= T.w1; t += st) { h += '<div class="tk" style="left:' + TX(t) + '%"><b>' + f(t) + '</b></div>'; } el.innerHTML = h; } }
+    { const el = $('tcRul'); if (el) { const W = Math.max(200, $('tcTl').offsetWidth || 600), pps = W / Math.max(1, T.w1 - T.w0); const f = (sec) => { const a = Math.abs(Math.round(sec)), h = Math.floor(a / 3600), m = Math.floor((a % 3600) / 60), q = a % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(q).padStart(2, '0'); }; el.innerHTML = rulerTicks(T.w0, T.w1, pps, (t) => '<b>' + f(t) + '</b>', (t) => TX(t)); } }
     $('tcM1').style.cssText = 'left:0;width:' + Math.max(0, TX(T.a)) + '%'; $('tcM2').style.cssText = 'left:' + Math.min(100, TX(T.b)) + '%;right:0';
     $('tcSel').style.left = TX(T.a) + '%'; $('tcSel').style.width = (TX(T.b) - TX(T.a)) + '%'; $('tcLen').textContent = Math.round(T.b - T.a) + ' s';
     $('tcHL').style.left = TX(T.a) + '%'; $('tcHR').style.left = TX(T.b) + '%'; $('tcHL').style.display = T.a >= T.w0 && T.a <= T.w1 ? '' : 'none'; $('tcHR').style.display = T.b >= T.w0 && T.b <= T.w1 ? '' : 'none';

@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 114,
+  "title": "Build 114",
+  "date": "10.12.2026",
+  "items": [
+   "Schnitt-Fenster: Der markierte Bereich lässt sich als Ganzes verschieben (Ziehen auf der lila Fläche zwischen den gelben Griffen; ein einfacher Klick wählt wie bisher das Stück aus). Die Länge bleibt gleich, Schnitte und entfernte Stücke bleiben an ihrer festen Stelle im Video",
+   "Alle Zeitleisten (Player, Schnitt-Fenster, Twitch-Clip-Fenster): Kleine Striche für die feinen Zeitschritte, mittlere und lange Striche für die groben (z. B. 5 s, 10 s, 30 s, 1 min, 5 min). Sie passen sich dem Zoom an, damit man Zeiten immer gut abschätzen kann"
+  ]
+ },
+ {
   "build": 113,
   "title": "Build 113",
   "date": "10.12.2026",
