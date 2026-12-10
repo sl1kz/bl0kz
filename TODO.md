@@ -6,6 +6,10 @@ Offene Punkte, die wir später angehen. Erledigtes wandert in `CHANGELOG.md`.
 ## Export auf der Streamlisten-Seite (Idee von Kevin, Stand 10.12.2026)
 Streams mit Statistiken, Chat, Emotes und allem Zubehör exportieren. Auswahl, ob Clips und/oder VODs mit exportiert werden. Exporte enthalten weiterhin keine Geheimnisse.
 
+## Clips-Seite: Reihenfolge der Knöpfe und Ordner-Knopf (von Kevin, 10.12.2026)
+- Pro Clip, Export und Twitch-Clip soll die Reihenfolge der Knöpfe so sein: Play, Im VOD, Ordner (bei Twitch-Clips stattdessen „Laden“), danach das Schere-Symbol
+- Fehler: Der Ordner-Knopf bei Exporten öffnet nicht den Pfad des Exports (Ursache prüfen, z. B. Pfad-Schreibweise oder `reveal_file`)
+
 ## Von Kevin (Build 109 Test) – noch offen
 - Untertitel-Erkennung: Timing teils ungenau (Satz erscheint vor dem Sprechen). Pausen-Korrektur ist drin (Build 110); falls es weiter nicht passt: größeres Erkennungsmodell, Sprachaktivitäts-Erkennung (VAD) oder Feld „alle Untertitel verschieben“
 - Remote-Deck: Kevin konnte es noch nicht testen
