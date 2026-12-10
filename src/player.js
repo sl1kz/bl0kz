@@ -830,8 +830,8 @@
   const uid = () => 'l' + Math.random().toString(36).slice(2, 8);
   function edOpen(o) {
     if (!S.cur || S.cur.kind !== 'local') { toast('Schneiden geht mit Dateien im Stream-Ordner'); return; }
-    if (S.P) S.P.pause();
-    Object.assign(E, { win: null, open: true, file: o.file, dur: 0, a: o.a || 0, b: o.b || 0, cuts: [], off: {}, sel: -1, title: o.title || 'Clip', from: o.from || null, mode: 'h', fmt: 'h', LM: { h: [], v: [] }, init: { h: false, v: false }, tplDone: {}, lsel: null, crop: { top: { x: 0.64, y: 0.02, w: 0.34, h: 0 }, bot: { x: 0.25, y: 0, w: 0.5, h: 1 }, split: 0.4, lay: 'stack', full: { x: 0.34, y: 0, w: 0.32, h: 1 } }, cap: mkCap(), imgs: {}, snds: [], duck: 0.25, zoom: 1, capSel: -1, auds: {} });
+    const ret0 = { ms: nowMs(), tab: S.tab }; if (S.P) S.P.pause();
+    Object.assign(E, { ret: ret0, win: null, open: true, file: o.file, dur: 0, a: o.a || 0, b: o.b || 0, cuts: [], off: {}, sel: -1, title: o.title || 'Clip', from: o.from || null, mode: 'h', fmt: 'h', LM: { h: [], v: [] }, init: { h: false, v: false }, tplDone: {}, lsel: null, crop: { top: { x: 0.64, y: 0.02, w: 0.34, h: 0 }, bot: { x: 0.25, y: 0, w: 0.5, h: 1 }, split: 0.4, lay: 'stack', full: { x: 0.34, y: 0, w: 0.32, h: 1 } }, cap: mkCap(), imgs: {}, snds: [], duck: 0.25, zoom: 1, capSel: -1, auds: {} });
     try { const sc = JSON.parse(localStorage.getItem(CROPKEY) || 'null'); if (sc && sc.top && sc.bot) E.crop = sc; } catch (e) {} H.u = []; H.r = []; H.last = ''; clearTimeout(H.t); hBtn();
     E.t0ms = o.from != null ? o.from - (o.a || 0) * 1000 : null;
     $('edTitle').value = E.title; $('edSrc').textContent = String(o.file).split(/[\\/]/).pop(); $('edSrc').title = o.file; E.tmp = !!o.tmp; E.ctr = o.ctr != null ? o.ctr : null;
@@ -1223,13 +1223,50 @@
         return j.file || ''; } }
     throw new Error('dauert zu lange');
   }
+  // ---------------------------------------------------------------- Export-Fenster (Vorschau + Social-Media-Texte)
+  const XP = { items: [], tab: 'yt', d: { ig: '', tt: '', ytT: '', ytD: '' } };
+  const XPS = {
+    ig: { name: 'Instagram', max: 2200, fmt: 'v', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/></svg>' },
+    yt: { name: 'YouTube', max: 5000, fmt: 'h', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>' },
+    tt: { name: 'TikTok', max: 4000, fmt: 'v', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.2 4.4 5 4.6"/></svg>' }
+  };
+  function xpFile() { return XP.items[0]; }
+  // Vorschau: je Format ein Video (bei beiden nebeneinander). Abspielen, Pause und Springen laufen gemeinsam; nur das erste Video hat Ton
+  function xpShow() {
+    const box = $('xpVids'); box.innerHTML = XP.items.map((x, k) => '<figure><video data-xk="' + k + '" controls preload="metadata"' + (k ? ' muted' : '') + ' src="' + esc(furl(x.file)) + '"></video><figcaption>' + (x.mode === 'v' ? '9:16' : '16:9') + '</figcaption></figure>').join('');
+    $('xpName').textContent = XP.items.map((x) => String(x.file).split(/[\\/]/).pop()).join(' · ');
+    const vs = [...box.querySelectorAll('video')]; let lock = false; const others = (v) => vs.filter((o) => o !== v);
+    const sync = (fn) => { if (lock) return; lock = true; try { fn(); } finally { setTimeout(() => { lock = false; }, 60); } };
+    vs.forEach((v, k) => { v.muted = k > 0; if (vs.length < 2) return;
+      v.addEventListener('play', () => sync(() => others(v).forEach((o) => { o.currentTime = v.currentTime; o.play().catch(() => {}); })));
+      v.addEventListener('pause', () => sync(() => others(v).forEach((o) => o.pause())));
+      v.addEventListener('seeked', () => sync(() => others(v).forEach((o) => { if (Math.abs(o.currentTime - v.currentTime) > 0.25) o.currentTime = v.currentTime; })));
+      v.addEventListener('ended', () => sync(() => others(v).forEach((o) => o.pause()))); });
+  }
+  function xpTab(t) {
+    XP.tab = t; const c = XPS[t];
+    $('xpTabs').innerHTML = Object.keys(XPS).map((k) => '<button data-xt="' + k + '" class="' + (k === t ? 'on' : '') + '" title="' + XPS[k].name + '">' + XPS[k].svg + '</button>').join('');
+    $('xpTabs').querySelectorAll('[data-xt]').forEach((b) => { b.onclick = () => xpTab(b.dataset.xt); });
+    const fld = (id, key, max, lab, area) => '<label for="' + id + '">' + lab + '</label>' + (area ? '<textarea class="in" id="' + id + '" maxlength="' + max + '"></textarea>' : '<input class="in" id="' + id + '" maxlength="' + max + '">') + '<span class="cnt" id="' + id + 'N"></span>';
+    $('xpPanel').innerHTML = (t === 'yt' ? fld('xpF1', 'ytT', 100, 'Titel', false) + fld('xpF2', 'ytD', c.max, 'Beschreibung', true) : fld('xpF2', t === 'ig' ? 'ig' : 'tt', c.max, 'Beschreibung', true))
+      + '<div style="display:flex;gap:8px;align-items:center;margin-top:4px"><button class="btn pri" id="xpUp" title="Kommt später">⬆ Auf ' + c.name + ' hochladen</button></div><small style="color:var(--dim)">Noch nicht verknüpft. Später verbindest du dein Konto unter Einstellungen › Social Media.</small>';
+    const bind = (id, key, max) => { const el = $(id); if (!el) return; el.value = XP.d[key]; const n = $(id + 'N'); const upd = () => { XP.d[key] = el.value; n.textContent = el.value.length + ' / ' + max; n.classList.toggle('full', el.value.length >= max); }; el.oninput = upd; upd(); };
+    if (t === 'yt') { bind('xpF1', 'ytT', 100); bind('xpF2', 'ytD', c.max); } else bind('xpF2', t === 'ig' ? 'ig' : 'tt', c.max);
+    $('xpUp').onclick = () => toast('Hochladen geht noch nicht – kommt später. Dazu verknüpfst du dein ' + c.name + '-Konto unter Einstellungen › Social Media.');
+  }
+  function xpOpen(items, title) { XP.items = items; XP.d = { ig: '', tt: '', ytT: title || '', ytD: '' }; $('xp').classList.remove('hidden'); xpShow(); xpTab('yt'); }
+  window.__ccXp = (a, b) => xpOpen(a, b);
+  function xpClose() { $('xpVids').querySelectorAll('video').forEach((v) => { try { v.pause(); } catch (e) {} v.removeAttribute('src'); v.load(); }); $('xpVids').innerHTML = ''; $('xp').classList.add('hidden'); }
+  $('xpDone').onclick = xpClose; $('xp').addEventListener('mousedown', (e) => { if (e.target === $('xp')) xpClose(); });
+  $('xpDir').onclick = async () => { const f = xpFile(); if (!f) return; const r = await api('reveal', { p: f.file }); if (r && r.error) toast(r.error); };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('xp').classList.contains('hidden') && !e.target.closest('input,textarea')) { e.stopImmediatePropagation(); xpClose(); } }, true);
   $('edExport').onclick = async () => {
     const segs = edSegs().filter((x) => x.keep).map((x) => [x.a, x.b]); if (!segs.length) { toast('Nichts zum Exportieren'); return; }
     const title = $('edTitle').value.trim() || E.title; const btn = $('edExport'); btn.disabled = true; $('ev').pause();
     const modes = E.fmt === 'hv' ? ['h', 'v'] : [E.fmt || E.mode]; const files = [];
     try {
       for (let i = 0; i < modes.length; i++) files.push(await exportOne(modes[i], segs, title, btn, modes.length > 1 ? (modes[i] === 'v' ? '9:16 · ' : '16:9 · ') : ''));
-      toast(files.length > 1 ? 'Fertig: 16:9 und 9:16 (Ordner „Exporte“)' : 'Fertig: ' + String(files[0]).split(/[\\/]/).pop() + ' (Ordner „Exporte“)'); btn.disabled = false; btn.textContent = expLabel(); edClose(); select(S.cur).then(() => setTab('clips')); return;
+      btn.disabled = false; btn.textContent = expLabel(); const ret = E.ret || { ms: nowMs(), tab: S.tab }; edClose(); const items = files.map((f, i) => ({ file: f, mode: modes[i] })).filter((x) => x.file); await select(S.cur, ret.ms); if (ret.tab === 'clips') setTab('clips'); if (items.length) xpOpen(items, title); else toast('Fertig (Ordner „Exporte“)'); return;
     } catch (e) { toast('Export ging nicht: ' + (e && e.message || e)); }
     btn.disabled = false; btn.textContent = expLabel();
   };

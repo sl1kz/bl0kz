@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 124 – 10.12.2026
+- Export: Nach dem Export öffnet sich ein Fenster mit Vorschau (16:9 und/oder 9:16, bei beiden nebeneinander und gemeinsam abspielbar, nur ein Video mit Ton), Knopf „Ordner öffnen“ und „Fertig“ unten rechts
+- Export: Reiter für Instagram, YouTube und TikTok mit Beschreibung und Zeichenzähler (Instagram 2200, TikTok 4000; YouTube Titel 100 und Beschreibung 5000). Der Upload-Knopf ist noch ein Platzhalter und wird später mit Einstellungen › Social Media verknüpft
+- Export: Nach dem Export bleibst du im VOD (oder auf der Clips-Seite), wo du zuletzt warst, statt im Clip-Fenster zu landen. Die Timeline zeigt den neuen Export sofort
+
 ## Build 123 – 10.12.2026
 - Clips: Reihenfolge der Knöpfe ist jetzt Play, Im VOD, Ordner, danach das Schere-Symbol (bei Twitch-Clips: Play, Im VOD, Laden, Schere)
 - Clips: Der Ordner-Knopf öffnet jetzt den Ordner mit markierter Datei statt „Dokumente“ (Pfade mit Leerzeichen wurden falsch an Windows übergeben)

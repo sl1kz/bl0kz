@@ -122,6 +122,23 @@
     .card small{color:var(--sub);font-size:11.5px}
     .card .acts{display:flex;gap:6px;margin-top:8px}
     .card .acts .btn{padding:4px 8px;font-size:11.5px}
+    .xpw{position:fixed;inset:0;z-index:90;background:rgba(5,3,20,.8);display:flex;align-items:center;justify-content:center}
+    .xpw.hidden{display:none}
+    .xpb{width:min(860px,94vw);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+    .xpb h3{margin:0;font-size:16px}
+    .xpg{display:flex;flex-direction:column;gap:14px}
+    .xpvs{display:flex;gap:14px;justify-content:center;align-items:flex-start}.xpvs figure{min-width:0}.xpvs figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}.xpvs figcaption{font-size:11.5px;color:var(--sub)}.xpv video{height:30vh;max-width:100%;background:#000;border-radius:10px;display:block}
+    .xpv .r{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+    .xpt{display:flex;gap:6px;margin-bottom:10px}
+    .xpt button{width:46px;height:40px;border-radius:10px;border:1px solid var(--line2);background:#1c1640;display:flex;align-items:center;justify-content:center;color:var(--sub)}
+    .xpt button.on{border-color:var(--hl);background:#2a1650;color:#fff}
+    .xpt svg{width:22px;height:22px}
+    .xpp{display:flex;flex-direction:column;gap:6px}
+    .xpp textarea{min-height:140px;resize:vertical}
+    .xpp .cnt{align-self:flex-end;font-size:11.5px;color:var(--sub)}
+    .xpp .cnt.full{color:#ff8a8a}
+    .xpp label{font-weight:700;font-size:12.5px;color:var(--sub)}
+    .xpf{display:flex;justify-content:flex-end;gap:8px}
     .toast{position:fixed;z-index:100;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:#221d48;border:1px solid var(--hl);font-weight:700;display:none}
     body.pop .popin{display:none}
     .stagewrap{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -555,6 +572,19 @@
       <div class="edrul" id="tcRul" title="Oben: Zeit ab Beginn des Clips (0 = hier beginnt der Clip) · unten: Zeit im VOD"></div><div class="edtl" id="tcTl"><div class="edtrack"><div class="edmask" id="tcM1"></div><div class="esg sel" id="tcSel" style="cursor:grab"><span id="tcLen"></span></div><div class="edmask" id="tcM2"></div></div><div class="edhd" id="tcHd"></div><div class="edh l" id="tcHL" title="Anfang ziehen"></div><div class="edh r" id="tcHR" title="Ende ziehen"></div></div>
       <div class="edfoot"><span id="tcInfo"></span><span class="sp"></span><button class="btn" id="tcCancel">Abbrechen</button><button class="btn pri" id="tcGo" title="Erstellt den Clip auf deinem Twitch-Kanal, lädt ihn herunter und öffnet ihn zum Schneiden">🟣 Clip erstellen und bearbeiten</button></div>
       <div class="tcbusy hidden" id="tcBusy"><div class="box"><b style="font-size:15px">🟣 Twitch-Clip</b><div class="tcsteps" id="tcSteps"></div><b id="tcStep"></b><div id="tcBtns"></div></div></div>
+    </div>
+  </div>
+  <div class="xpw hidden" id="xp" role="dialog" aria-label="Export fertig">
+    <div class="xpb">
+      <h3>✅ Export fertig <span id="xpName" style="font-weight:400;color:var(--sub);font-size:12.5px"></span></h3>
+      <div class="xpg">
+        <div class="xpv"><div class="xpvs" id="xpVids"></div><div class="r"><button class="btn" id="xpDir" title="Zeigt die Datei im Ordner „Exporte“">📁 Ordner öffnen</button></div></div>
+        <div>
+          <div class="xpt" id="xpTabs"></div>
+          <div class="xpp" id="xpPanel"></div>
+        </div>
+      </div>
+      <div class="xpf"><button class="btn pri" id="xpDone">Fertig</button></div>
     </div>
   </div>
   <input type="file" id="logoFile" accept="image/*" class="hidden">
