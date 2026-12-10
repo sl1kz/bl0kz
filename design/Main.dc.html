@@ -6008,6 +6008,34 @@ ccOpen(at) {
 }
 async ccFullSet(on) { on = !!on; if (!!this.state.ccFull === on) return; const TA = typeof window !== 'undefined' && window.__TAURI__; try { if (TA && TA.window && TA.window.getCurrentWindow) await TA.window.getCurrentWindow().setFullscreen(on); } catch (e) { this.log('Content', 'Vollbild: ' + (e && e.message || e)); } this.setState({ ccFull: on }); }
 ccOpenAt(ms) { this.setState({ view: 'cc', editorOpen: false, logOpen: false }); this.ccOpen(ms); }
+// Untertitel: Wortzeiten mit dem Ton abgleichen (siehe Aufruf in „captions“)
+ccAlign(words, env, a, hop, dbg) {
+  const n = words.length; if (!n) return words;
+  const punct = (s) => /[.!?,;:]$/.test(s); const maxD = (s) => Math.min(1.3, 0.2 + 0.08 * s.replace(/[^\p{L}\p{N}]/gu, '').length);
+  // 1) Aktivität im Sprachbereich: Rauschboden = unteres Perzentil, aktiv = Boden + 6 dB
+  let sil = [];
+  if (env && env.length > 20) {
+    const srt = env.slice().sort((x, y) => x - y); const floor = srt[Math.floor(srt.length * 0.08)];
+    // Schwelle nach Otsu: trennt „leise“ (Hintergrund) und „laut“ (Sprache, Geräusche) in zwei Gruppen
+    let thr; { const H = new Array(100).fill(0); env.forEach((v) => { H[Math.max(0, Math.min(99, Math.round(v + 90)))]++; }); const N = env.length; let sum = 0; for (let i = 0; i < 100; i++) sum += i * H[i]; let wB = 0, sB = 0, best = -1, bt = 40; for (let t = 0; t < 100; t++) { wB += H[t]; if (!wB) continue; const wF = N - wB; if (!wF) break; sB += t * H[t]; const mB = sB / wB, mF = (sum - sB) / wF; const v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; bt = t; } } thr = bt - 90 + 0.5; } thr = Math.max(thr, floor + 6);
+    const act = env.map((v) => v > thr); const gap = Math.round(0.15 / hop);
+    for (let i = 0; i < act.length; i++) { if (act[i]) continue; let j = i; while (j < act.length && !act[j]) j++; if (i > 0 && j < act.length && j - i <= gap) for (let k = i; k < j; k++) act[k] = true; i = j; }
+    for (let i = 0; i < act.length; i++) { if (!act[i]) continue; let j = i; while (j < act.length && act[j]) j++; if (j - i < Math.round(0.12 / hop)) for (let k = i; k < j; k++) act[k] = false; i = j; }
+    const minS = Math.round(0.2 / hop); for (let i = 0; i < act.length; i++) { if (act[i]) continue; let j = i; while (j < act.length && !act[j]) j++; if (j - i >= minS) sil.push([a + i * hop, a + j * hop]); i = j; }
+    if (dbg) dbg.floor = floor, dbg.thr = thr, dbg.sil = sil.map((x) => [+x[0].toFixed(2), +x[1].toFixed(2)]);
+  }
+  // 2) Wörter, die komplett in einer Pause liegen (≥ 0,5 s) = vom Geräusch erzeugt oder zu früh gesetzt: ans Ende der Pause legen
+  const inSil = (w) => sil.find((x) => x[1] - x[0] >= 0.5 && w.t0 >= x[0] - 0.05 && ((w.t0 + w.t1) / 2) < x[1] - 0.05);
+  const relocate = () => { for (let i = 0; i < n;) { const q = inSil(words[i]); if (!q) { i++; continue; } let j = i; while (j < n && inSil(words[j]) === q) j++; const run = words.slice(i, j); const nx = words[j]; let want = run.reduce((s, x) => s + maxD(x.w) * 0.7, 0); const room = nx ? Math.max(0.15 * run.length, nx.t0 - q[1]) : want; const k = Math.min(1, Math.max(room, want * 0.6) / want); let t = q[1]; run.forEach((x) => { const d = maxD(x.w) * 0.7 * k; const dd = Math.max(0.14, d); x.t0 = t; x.t1 = t + dd; t += dd; }); i = j; } };
+  relocate();
+  // 3) Wörter hängen an Pausen: nicht-Satzzeichen-Wörter rücken ans nächste Wort, zu lange Wörter werden gekürzt (Whisper dehnt Wörter nach Pausen nach vorn)
+  for (let i = 0; i < n - 1; i++) if (!punct(words[i].w) && words[i + 1].t0 - words[i].t1 > 0.4 && words[i + 1].t0 - words[i].t1 < 6) words[i].t1 = words[i + 1].t0;
+  for (let i = n - 1; i >= 0; i--) { const w = words[i]; const d = w.t1 - w.t0, m = maxD(w.w); if (d <= m * 1.4 + 0.15) continue; if (punct(w.w)) w.t1 = w.t0 + m; else { w.t0 = w.t1 - m; if (i > 0 && !punct(words[i - 1].w) && words[i - 1].t1 < w.t0 + 0.01) words[i - 1].t1 = w.t0; } }
+  relocate();
+  // 4) Reihenfolge und Mindestlänge sichern
+  for (let k = 1; k < n; k++) { const p0 = words[k - 1], w = words[k]; if (w.t0 < p0.t1) { if (w.t0 > p0.t0 + 0.08) p0.t1 = w.t0; else w.t0 = p0.t1; } if (w.t1 < w.t0 + 0.08) w.t1 = w.t0 + 0.08; }
+  return words;
+}
 async ccReadJson(p) { try { const t = await this.ufs.read(p); return JSON.parse(typeof t === 'string' ? t : (t && t.text) || ''); } catch (e) { return null; } }
 async ccApi(p, q, body) {
   if (p === 'info') this._ccPlayerUp = true; // Player ist gestartet (für den Startbildschirm)
@@ -6143,19 +6171,8 @@ async ccApi(p, q, body) {
         try { await this.ccFfInv('ffmpeg_run', { tool: 'whisper', args: wArgs.concat(vArgs, ['-sns', '-nth', '0.5']) }); } catch (e0) { this.log('Content', 'Untertitel: ' + (useVad ? 'VAD ging nicht, starte ohne – ' : 'Schalter nicht möglich – ') + String(e0 && e0.message || e0).slice(0, 120)); try { await this.ccFfInv('ffmpeg_run', { tool: 'whisper', args: wArgs.concat(['-sns', '-nth', '0.5']) }); } catch (e1) { this.log('Content', 'Untertitel: Rauschfilter nicht möglich, starte ohne – ' + String(e1 && e1.message || e1).slice(0, 120)); await this.ccFfInv('ffmpeg_run', { tool: 'whisper', args: wArgs }); } }
         const J = await this.ccReadJson(outP + '.json'); const words = []; ((J && J.transcription) || []).forEach((x) => { const w = String(x.text || '').trim(); if (!w || /^[\[(*♪].*[\])*♪]?$/.test(w) || /^[♪♫\s.,!?-]+$/.test(w)) return; const o = x.offsets || {}; words.push({ t0: a + (+o.from || 0) / 1000, t1: a + (+o.to || 0) / 1000, w: w }); });
         job.raw = words.map((w) => ({ w: w.w, t0: +w.t0.toFixed(3), t1: +w.t1.toFixed(3) })); job.info = { model: model, vad: useVad };
-        // Wortgrenzen am echten Ton ausrichten: Pausen (Stille) im Ton suchen; Sprech-Beginn = Ende einer Pause, Sprech-Ende = Beginn einer Pause.
-        // Der Schwellwert richtet sich nach der Lautstärke (Spielton im Hintergrund). Jede Grenze wird von höchstens einem Wort beansprucht.
-        try { let mean = -30; try { const vd = String(await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-hide_banner', '-nostats', '-i', wav, '-af', 'highpass=f=180,lowpass=f=3800,volumedetect', '-f', 'null', '-'] })); const mm = /mean_volume:\s*(-?[\d.]+)/.exec(vd); if (mm) mean = +mm[1]; } catch (e) {}
-          const noise = Math.max(-48, Math.min(-28, mean - 14)); job.info.mean = mean; job.info.noise = noise;
-          const sd = String(await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-hide_banner', '-nostats', '-i', wav, '-af', 'highpass=f=180,lowpass=f=3800,silencedetect=noise=' + noise.toFixed(0) + 'dB:d=0.08', '-f', 'null', '-'] })); const ons = [], offs = []; let st = null; sd.split(/\r?\n/).forEach((ln) => { let m = /silence_start:\s*(-?[\d.]+)/.exec(ln); if (m) { st = Math.max(0, +m[1]); offs.push(a + st); } m = /silence_end:\s*([\d.]+)/.exec(ln); if (m && st != null) { ons.push(a + +m[1]); st = null; } });
-          // Beginnt ein Wort laut Erkennung mitten in einer Pause (egal wie lang), rückt es ans Ende der Pause; endet es in einer Pause, ans Pausen-Anfang
-          job.info.onsets = ons.map((x) => +x.toFixed(2)); job.info.offsets = offs.map((x) => +x.toFixed(2)); const sil = []; offs.forEach((o) => { const e = ons.find((x) => x > o); if (e != null) sil.push([o, e]); }); if (sil.length && sil[sil.length - 1][1] == null) sil.pop();
-          words.forEach((w) => { const q = sil.find((x) => w.t0 > x[0] + 0.03 && w.t0 < x[1] - 0.02); if (q && q[1] < w.t1 + 1.2) { const sh = q[1] - w.t0; w.t0 = q[1]; if (w.t1 < w.t0 + 0.12) w.t1 = w.t0 + 0.12; } const q2 = sil.find((x) => w.t1 > x[0] + 0.05 && w.t1 < x[1] + 0.02 && x[0] > w.t0 + 0.1); if (q2) w.t1 = q2[0]; });
-          const W = 0.4, claim = (pts, key) => { const best = new Map(); words.forEach((w, wi) => { pts.forEach((p, pi) => { const d = Math.abs(p - w[key]); if (d <= W && (!best.has(pi) || d < best.get(pi).d)) best.set(pi, { wi: wi, d: d }); }); }); const per = new Map(); best.forEach((v, pi) => { if (!per.has(v.wi) || v.d < per.get(v.wi).d) per.set(v.wi, { pi: pi, d: v.d }); }); return per; };
-          const c0 = claim(ons, 't0'), c1 = claim(offs, 't1'); const dl = []; c0.forEach((v, wi) => dl.push(ons[v.pi] - words[wi].t0)); dl.sort((x, y) => x - y); const med = dl.length >= 3 ? dl[dl.length >> 1] : 0; const shift = Math.abs(med) > 0.05 ? Math.max(-0.3, Math.min(0.3, med)) : 0;
-          words.forEach((w, wi) => { const n0 = c0.get(wi), n1 = c1.get(wi); if (n0) w.t0 = ons[n0.pi]; else w.t0 += shift; if (n1) w.t1 = offs[n1.pi]; else w.t1 += shift; if (w.t1 < w.t0 + 0.08) w.t1 = w.t0 + 0.08; });
-          for (let k = 1; k < words.length; k++) { const p0 = words[k - 1], w = words[k]; if (w.t0 < p0.t1) { if (w.t0 > p0.t0 + 0.08) p0.t1 = w.t0; else w.t0 = p0.t1; } if (w.t1 < w.t0 + 0.08) w.t1 = w.t0 + 0.08; }
-        } catch (e) {}
+        // Wortzeiten am echten Ton prüfen: Lautstärke-Verlauf (Sprachbereich, alle 50 ms) → Pausen finden → Wörter, die in einer Pause liegen, ans Ende der Pause; zu lang gedehnte Wörter kürzen
+        try { const ev = String(await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-hide_banner', '-nostats', '-i', wav, '-af', 'highpass=f=180,lowpass=f=3800,asetnsamples=n=800:p=0,astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level:file=-', '-f', 'null', '-'] })); const env = []; ev.split(/\r?\n/).forEach((ln) => { const mm = /RMS_level=(-?[\d.]+|-inf)/.exec(ln); if (mm) env.push(mm[1] === '-inf' ? -90 : +mm[1]); }); const dbg = {}; this.ccAlign(words, env, a, 0.05, dbg); job.info.thr = dbg.thr; job.info.floor = dbg.floor; job.info.pauses = dbg.sil; job.info.envFrames = env.length; } catch (e) { job.info.alignError = String(e && e.message || e).slice(0, 120); }
         this.ufs.del(wav).catch(() => {}); this.ufs.del(outP + '.json').catch(() => {});
         job.words = words; job.done = true; job.prog = 1; this.log('Content', 'Untertitel erkannt: ' + words.length + ' Wörter'); }
       catch (e) { job.done = true; job.error = e && e.message || String(e); this.log('Content', 'Untertitel: ' + job.error); } finally { if (un) un(); } })();

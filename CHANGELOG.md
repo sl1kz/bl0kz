@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 121 – 10.12.2026
+- Untertitel, Erkennung: Neue Zeit-Korrektur, entwickelt an deinen drei Test-Clips. bl0kz misst jetzt die Lautstärke im Sprachbereich (alle 50 ms) und trennt „leise“ von „laut“ automatisch. Wörter, die Whisper in eine leise Stelle gelegt hat (z. B. von Störgeräuschen erzeugt, während du noch gar nicht sprichst), rücken ans Ende dieser Pause, also dorthin, wo wirklich etwas zu hören ist
+- Untertitel, Erkennung: Zu lang gedehnte Wörter („Ich habe“ über 2 Sekunden, obwohl gar nicht gesprochen wird) werden auf eine natürliche Länge gekürzt; Wörter vor einer Pause rücken an das Wort danach, Wörter mit Satzzeichen behalten ihren Anfang
+- Untertitel, Export-Datei: Die Datei „.untertitel.json“ enthält jetzt auch die gemessene Schwelle und die gefundenen Pausen
+
 ## Build 120 – 10.12.2026
 - Export: Sind Untertitel dabei, legt bl0kz im Ordner „Exporte“ neben das Video eine Datei „<Name>.untertitel.json“ – mit Clip-Titel, Export-Titel, Quelldatei, Bereich, Schnitten, den Whisper-Rohzeiten, den Zeiten nach der Korrektur, den gefundenen Pausen im Ton und den Einstellungen (VAD, Modell). Damit lässt sich das Untertitel-Timing genau auswerten, ohne Screenshots
 

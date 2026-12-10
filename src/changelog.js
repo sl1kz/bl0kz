@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 121,
+  "title": "Build 121",
+  "date": "10.12.2026",
+  "items": [
+   "Untertitel, Erkennung: Neue Zeit-Korrektur, entwickelt an deinen drei Test-Clips. bl0kz misst jetzt die Lautstärke im Sprachbereich (alle 50 ms) und trennt „leise“ von „laut“ automatisch. Wörter, die Whisper in eine leise Stelle gelegt hat (z. B. von Störgeräuschen erzeugt, während du noch gar nicht sprichst), rücken ans Ende dieser Pause, also dorthin, wo wirklich etwas zu hören ist",
+   "Untertitel, Erkennung: Zu lang gedehnte Wörter („Ich habe“ über 2 Sekunden, obwohl gar nicht gesprochen wird) werden auf eine natürliche Länge gekürzt; Wörter vor einer Pause rücken an das Wort danach, Wörter mit Satzzeichen behalten ihren Anfang",
+   "Untertitel, Export-Datei: Die Datei „.untertitel.json“ enthält jetzt auch die gemessene Schwelle und die gefundenen Pausen"
+  ]
+ },
+ {
   "build": 120,
   "title": "Build 120",
   "date": "10.12.2026",
