@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 115 – 10.12.2026
+- Schnitt-Fenster, Clip aus dem VOD: Man kann jetzt bis 8× in das 5-Minuten-Fenster hineinzoomen (vorher je nach VOD-Länge nur etwa 3,6×), damit sich Untertitel und Ebenen genau anpassen lassen
+- Player, Timeline: Die Chat-Balken liegen jetzt auf einem festen Zeitraster und springen beim Zoomen oder Scrollen nicht mehr hin und her; ihre Höhe bleibt beim Scrollen gleich
+- Player, Timeline: Die Zeilen der Clips (und aller anderen Spuren) werden einmal für den ganzen Stream festgelegt und ändern sich beim Hineinzoomen und Scrollen nicht mehr
+- Player, Timeline: „Rückgängig“ und „Wiederholen“ sind nur noch Symbole und stehen mit „Schnitt hier“ zentriert in der Mitte (Rückgängig links, Schnitt hier Mitte, Wiederholen rechts); Sperre, Andocken und Löschen bleiben rechts
+
 ## Build 114 – 10.12.2026
 - Schnitt-Fenster: Der markierte Bereich lässt sich als Ganzes verschieben (Ziehen auf der lila Fläche zwischen den gelben Griffen; ein einfacher Klick wählt wie bisher das Stück aus). Die Länge bleibt gleich, Schnitte und entfernte Stücke bleiben an ihrer festen Stelle im Video
 - Alle Zeitleisten (Player, Schnitt-Fenster, Twitch-Clip-Fenster): Kleine Striche für die feinen Zeitschritte, mittlere und lange Striche für die groben (z. B. 5 s, 10 s, 30 s, 1 min, 5 min). Sie passen sich dem Zoom an, damit man Zeiten immer gut abschätzen kann

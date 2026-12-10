@@ -479,9 +479,11 @@
   const X = (ms) => ((ms - V0()) / (V1() - V0())) * 100;
   const laneW = () => { const l = $('lanes').querySelector('.lane'); return (l && l.offsetWidth) || 800; };
   // Kleine Balken auf höchstens 5 Zeilen verteilen, wenn sie sich überschneiden
+  // Zeilen werden einmal für den ganzen Stream festgelegt (wie bei vollem Rauszoomen) und ändern sich beim Zoomen/Scrollen nicht mehr
   function pack(list, minPx) {
-    const W = laneW(); const minPct = (minPx / W) * 100; const rows = []; const out = [];
-    list.forEach((it) => { const a = X(it.a); const b = Math.max(a + minPct, X(it.b)); if (b < -1 || a > 101) return; let r = rows.findIndex((end) => end <= a); if (r < 0) { if (rows.length < 5) { rows.push(0); r = rows.length - 1; } else { r = rows.indexOf(Math.min(...rows)); } } rows[r] = b + minPct * 0.3; const a2 = Math.max(0, a), b2 = Math.min(100, b); if (b2 <= a2) return; out.push({ it: it, a: a2, w: b2 - a2, r: r }); });
+    const W = laneW(); const minPct = (minPx / W) * 100; const R = (S.R1 - S.R0) || 1; const XF = (ms) => ((ms - S.R0) / R) * 100; const rows = []; const rowOf = new Map();
+    list.slice().sort((x, y) => x.a - y.a).forEach((it) => { const a = XF(it.a), b = Math.max(a + minPct, XF(it.b)); let r = rows.findIndex((end) => end <= a); if (r < 0) { if (rows.length < 5) { rows.push(0); r = rows.length - 1; } else { r = rows.indexOf(Math.min(...rows)); } } rows[r] = b + minPct * 0.3; rowOf.set(it, r); });
+    const out = []; list.forEach((it) => { const a = X(it.a), b = Math.max(a + minPct, X(it.b)); if (b < -1 || a > 101) return; const a2 = Math.max(0, a), b2 = Math.min(100, b); if (b2 <= a2) return; out.push({ it: it, a: a2, w: b2 - a2, r: rowOf.get(it) }); });
     return { items: out, rows: Math.max(1, rows.length) };
   }
   // Zeitstrahl-Striche: kleine Striche für feine Schritte, mittlere und lange Striche (mit Beschriftung) für die groben; passt sich dem Zoom an
@@ -498,8 +500,10 @@
     const seg = (a, b, extra, title, vn) => { const x0 = Math.max(0, X(a)), x1 = Math.min(100, Math.max(X(a) + 0.3, X(b))); return x1 > x0 ? '<div class="src' + (vn ? ' vodseg' + (vn === S.selVod ? ' sel' : '') : '') + '"' + (vn ? ' data-vn="' + esc(vn) + '"' : '') + ' title="' + esc(title) + '" style="' + extra + 'left:' + x0 + '%;width:' + (x1 - x0) + '%">' + (vn && vn === S.selVod && !((S.vods.find((x) => x.id === vn) || {}).lock) ? '<i class="gl" title="Anfang ziehen"></i><i class="gr" title="Ende ziehen"></i>' : '') + '</div>' : ''; };
     { const rowsN = S.vods.reduce((m, v) => Math.max(m, (v.row || 0) + 1), 1); let vl = ''; for (let r = rowsN - 1; r >= 0; r--) { const cov = S.vods.filter((v) => v.t0 && (v.row || 0) === r).map((v) => seg(eA(v), eB(v) || eA(v), '', (v.part ? 'Ausschnitt: ' : 'Lokal: ') + v.name + ' – anklicken zum Markieren', v.id)).join('') ; vl += '<div class="lane vrow" data-row="' + r + '" style="height:' + 18 * k + 'px"><label>' + (r === 0 ? 'Video' : 'Video ' + (r + 1)) + '</label>' + cov + '</div>'; } if (S.tw && S.tw.t0) lanes.push('<div class="lane twl" style="height:' + 18 * k + 'px"><label>Twitch</label>' + seg(S.tw.t0, S.tw.t0 + (S.tw.dur || 0) * 1000, 'background:#4b2a8a;', 'Twitch-VOD') + '</div>'); lanes.push(vl); }
     if (filtOn('chat') && S.items.length) {
-      const N = 160; const a = V0(), span = V1() - a; const cnt = new Array(N).fill(0); S.items.forEach((o) => { if (o.k !== 'msg') return; const i = Math.floor(((o.t - a) / span) * N); if (i >= 0 && i < N) cnt[i]++; }); const m2 = Math.max(1, ...cnt); const w = 100 / N;
-      lanes.push('<div class="lane" style="height:' + 26 * k + 'px"><label>Chat</label>' + cnt.map((v, i) => (v ? '<div class="bar2" style="left:' + i * w + '%;width:' + w + '%;height:' + Math.max(8, (v / m2) * 100) + '%" data-tip="' + clock(a + (i * span) / N) + ' · ' + v + ' Nachrichten"></div>' : '')).join('') + '</div>');
+      const a = V0(), span = V1() - a; const bw = ((NICE.find((x) => x * 1000 >= span / 160) || 21600) * 1000); const key = bw + ':' + S.items.length + ':' + (S.cur && S.cur.name) + ':' + S.chatSrc;
+      if (!S.chatBin || S.chatBin.key !== key) { const mp = new Map(); let mx = 1; S.items.forEach((o) => { if (o.k !== 'msg') return; const q = Math.floor(o.t / bw); const n = (mp.get(q) || 0) + 1; mp.set(q, n); if (n > mx) mx = n; }); S.chatBin = { key: key, mp: mp, mx: mx }; }
+      let bars = ''; for (let q = Math.floor(a / bw); q * bw <= a + span; q++) { const v = S.chatBin.mp.get(q); if (!v) continue; const x0 = ((q * bw - a) / span) * 100, w = (bw / span) * 100; bars += '<div class="bar2" style="left:' + x0 + '%;width:' + w + '%;height:' + Math.max(8, (v / S.chatBin.mx) * 100) + '%" data-tip="' + clock(q * bw) + ' · ' + v + ' Nachrichten"></div>'; }
+      lanes.push('<div class="lane" style="height:' + 26 * k + 'px"><label>Chat</label>' + bars + '</div>');
     }
     CATS.forEach((c) => {
       if (c.id === 'chat' || c.id === 'clip' || !filtOn(c.id)) return; const its = S.items.filter((o) => catOf(o) === c.id); if (!its.length) return;
@@ -787,7 +791,7 @@
 
   // ---------------------------------------------------------------- Schnitt-Fenster (16:9 / 9:16, Ebenen, Untertitel, Vorlagen)
   // Zeiten (Schnitte, Ebenen, Untertitel) sind Sekunden in der Quelldatei; beim Export werden sie auf das Ergebnis umgerechnet.
-  const E = { open: false }; window.__ccE = E; window.__ccOpen = (o) => edOpen(o); window.__ccS = S;
+  const E = { open: false }; window.__ccE = E; window.__ccOpen = (o) => edOpen(o); window.__ccS = S; window.__ccDraw = () => drawTimeline();
   // Jedes Format (16:9 / 9:16) hat eigene Ebenen und einen eigenen Untertitel-Stil
   Object.defineProperty(E, 'layers', { get() { return E.LM ? E.LM[E.mode] : []; }, set(v) { E.LM[E.mode] = v; } });
   const mkCap = () => ({ lines: [], S: { h: capDef(), v: capDef() }, get st() { return this.S[E.mode]; }, set st(v) { this.S[E.mode] = v; } });
@@ -1085,17 +1089,18 @@
   // ---- Zeitleiste vergrößern / verkleinern
   // Bei Clips aus einem langen VOD ist nur das Fenster (4 Min vor, 1 Min nach dem Cursor) sichtbar und bearbeitbar
   const WL = () => (E.win ? E.win[0] : 0), WH = () => (E.win ? E.win[1] : E.dur);
-  const zMin = () => (E.win ? Math.min(200, E.dur / Math.max(1, E.win[1] - E.win[0])) : 1);
+  const zMin = () => (E.win ? E.dur / Math.max(1, E.win[1] - E.win[0]) : 1);
+  const zMax = () => (E.win ? zMin() * 8 : 200); // im 5-Min-Fenster bis 8x hineinzoomen
   // Eigener Scrollbalken: bezieht sich nur auf den bearbeitbaren Bereich (5-Min-Fenster bzw. ganzes Video) und erscheint nur beim Hineinzoomen
   function zbUpd() { const zs = $('edZs'), zb = $('edZb'), th = $('edZt'); if (!zb || !E.dur) return; const sw = zs.scrollWidth, cw = zs.clientWidth, lo = (WL() / E.dur) * sw, span = Math.max(1, ((WH() - WL()) / E.dur) * sw), vis = Math.min(1, cw / span); zb.classList.toggle('hidden', vis > 0.995); th.style.width = vis * 100 + '%'; const mx = Math.max(0, span - cw); th.style.left = (mx ? Math.max(0, Math.min(1, (zs.scrollLeft - lo) / mx)) * (100 - vis * 100) : 0) + '%'; }
   (() => { let g = null; const zb = $('edZb'), th = $('edZt'); const mv = (e) => { const zs = $('edZs'), r = zb.getBoundingClientRect(), sw = zs.scrollWidth, cw = zs.clientWidth, lo = (WL() / E.dur) * sw, span = ((WH() - WL()) / E.dur) * sw, tw = th.offsetWidth; const pos = r.width - tw > 0 ? Math.max(0, Math.min(1, (e.clientX - r.left - g) / (r.width - tw))) : 0; zs.scrollLeft = lo + pos * Math.max(0, span - cw); zbUpd(); };
     zb.addEventListener('pointerdown', (e) => { const tr = th.getBoundingClientRect(); g = e.target === th ? e.clientX - tr.left : tr.width / 2; zb.setPointerCapture(e.pointerId); e.preventDefault(); mv(e); });
     zb.addEventListener('pointermove', (e) => { if (g != null && e.buttons) mv(e); }); zb.addEventListener('pointerup', () => { g = null; }); })();
   function clampScroll() { zbUpd(); edRuler(); if (!E.win || !E.dur) return; const zs = $('edZs'); const lo = (E.win[0] / E.dur) * zs.scrollWidth, hi = (E.win[1] / E.dur) * zs.scrollWidth - zs.clientWidth; const v = Math.max(lo, Math.min(Math.max(lo, hi), zs.scrollLeft)); if (Math.abs(v - zs.scrollLeft) > 0.5) { zs.scrollLeft = v; zbUpd(); } }
-  function setZoom(z, ctr) { E.zoom = Math.max(zMin(), Math.min(200, z)); $('edZin').style.width = (E.zoom * 100) + '%'; $('edZl').textContent = E.win ? '5-Min-Fenster ' + (Math.round((E.zoom / zMin()) * 10) / 10) + '×' : (Math.round(E.zoom * 10) / 10) + '×'; const zs = $('edZs'); const t = $('ev').currentTime; if (E.dur) { const c = ctr != null ? ctr : t; zs.scrollLeft = Math.max(0, (c / E.dur) * zs.scrollWidth - zs.clientWidth / 2); clampScroll(); } edDraw(); }
+  function setZoom(z, ctr) { E.zoom = Math.max(zMin(), Math.min(zMax(), z)); $('edZin').style.width = (E.zoom * 100) + '%'; $('edZl').textContent = E.win ? '5-Min-Fenster ' + (Math.round((E.zoom / zMin()) * 10) / 10) + '×' : (Math.round(E.zoom * 10) / 10) + '×'; const zs = $('edZs'); const t = $('ev').currentTime; if (E.dur) { const c = ctr != null ? ctr : t; zs.scrollLeft = Math.max(0, (c / E.dur) * zs.scrollWidth - zs.clientWidth / 2); clampScroll(); } edDraw(); }
   $('edZp').onclick = () => setZoom(E.zoom * 2); $('edZm').onclick = () => setZoom(E.zoom / 2);
   $('edZs').addEventListener('scroll', clampScroll);
-  $('edZs').addEventListener('wheel', (e) => { if (!e.ctrlKey) { if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); $('edZs').scrollLeft += e.deltaX || e.deltaY; clampScroll(); } return; } e.preventDefault(); const zs = $('edZs'); const r = zs.getBoundingClientRect(); const fr = (zs.scrollLeft + e.clientX - r.left) / zs.scrollWidth; E.zoom = Math.max(zMin(), Math.min(200, E.zoom * (e.deltaY < 0 ? 1.25 : 0.8))); $('edZin').style.width = (E.zoom * 100) + '%'; $('edZl').textContent = E.win ? '5-Min-Fenster ' + (Math.round((E.zoom / zMin()) * 10) / 10) + '×' : (Math.round(E.zoom * 10) / 10) + '×'; zs.scrollLeft = fr * zs.scrollWidth - (e.clientX - r.left); clampScroll(); edDraw(); }, { passive: false });
+  $('edZs').addEventListener('wheel', (e) => { if (!e.ctrlKey) { if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); $('edZs').scrollLeft += e.deltaX || e.deltaY; clampScroll(); } return; } e.preventDefault(); const zs = $('edZs'); const r = zs.getBoundingClientRect(); const fr = (zs.scrollLeft + e.clientX - r.left) / zs.scrollWidth; E.zoom = Math.max(zMin(), Math.min(zMax(), E.zoom * (e.deltaY < 0 ? 1.25 : 0.8))); $('edZin').style.width = (E.zoom * 100) + '%'; $('edZl').textContent = E.win ? '5-Min-Fenster ' + (Math.round((E.zoom / zMin()) * 10) / 10) + '×' : (Math.round(E.zoom * 10) / 10) + '×'; zs.scrollLeft = fr * zs.scrollWidth - (e.clientX - r.left); clampScroll(); edDraw(); }, { passive: false });
   // ---- Vorlagen
   let TPL = []; let TPLok = false;
   async function loadTpls() { const r = await api('tpl'); TPL = (r && r.list) || []; TPLok = true; if (E.side === 'tpl') renderTpl(); if (E.open) tplDefault(E.mode); }

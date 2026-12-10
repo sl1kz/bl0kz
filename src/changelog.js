@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 115,
+  "title": "Build 115",
+  "date": "10.12.2026",
+  "items": [
+   "Schnitt-Fenster, Clip aus dem VOD: Man kann jetzt bis 8× in das 5-Minuten-Fenster hineinzoomen (vorher je nach VOD-Länge nur etwa 3,6×), damit sich Untertitel und Ebenen genau anpassen lassen",
+   "Player, Timeline: Die Chat-Balken liegen jetzt auf einem festen Zeitraster und springen beim Zoomen oder Scrollen nicht mehr hin und her; ihre Höhe bleibt beim Scrollen gleich",
+   "Player, Timeline: Die Zeilen der Clips (und aller anderen Spuren) werden einmal für den ganzen Stream festgelegt und ändern sich beim Hineinzoomen und Scrollen nicht mehr",
+   "Player, Timeline: „Rückgängig“ und „Wiederholen“ sind nur noch Symbole und stehen mit „Schnitt hier“ zentriert in der Mitte (Rückgängig links, Schnitt hier Mitte, Wiederholen rechts); Sperre, Andocken und Löschen bleiben rechts"
+  ]
+ },
+ {
   "build": 114,
   "title": "Build 114",
   "date": "10.12.2026",
