@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 127 – 15.12.2026
+- Hauptmenü: Die Kacheln zeigen nur noch das Icon. Die aktive Kachel ist groß mit hellem Rand, ihr Name steht darunter (wie bei der PS5). Fährt man mit der Maus über eine Kachel, wird sie ebenfalls groß und zeigt ihren Namen; das gilt auch in der kleinen Leiste oben
+- Hauptmenü: Abstände neu – die Kachel-Leiste sitzt mittiger zwischen oberer Leiste und Überschrift
+- Kopfzeile: „Home“, „Profil“ und „OBS“ in Montserrat Bold (bleibt beim Hovern und Anklicken gleich breit, nichts zuckt)
+- Kopfzeile: Profilbild kleiner, mehr Abstand zwischen Profilbild, Einstellungen und Extensions; Extensions hat jetzt ein Puzzle-Icon
+- Decks und Commands (Karten): Symbol oben, darunter die Angabe (z. B. „0 Buttons · 4×3“), der Name ganz unten; oben und unten gleich viel Abstand
+
 ## Build 126 – 15.12.2026
 - Neues Hauptmenü: Die linke Seitenleiste ist weg. Oben gibt es Home, Profil und OBS, rechts Extensions, Einstellungen und das Profil-Menü (Profil wechseln, exportieren, importieren, Bild ändern)
 - Neues Hauptmenü: Unter der Kopfzeile liegen Kacheln für Dashboard, Decks, Commands, Soundboard, Statistik, Content Creator, Sound Link und OBS Studio. Auf der Startseite „Home“ sind sie groß, in jedem anderen Bereich werden sie klein und bleiben oben sichtbar

@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 127,
+  "title": "Build 127",
+  "date": "15.12.2026",
+  "items": [
+   "Hauptmenü: Die Kacheln zeigen nur noch das Icon. Die aktive Kachel ist groß mit hellem Rand, ihr Name steht darunter (wie bei der PS5). Fährt man mit der Maus über eine Kachel, wird sie ebenfalls groß und zeigt ihren Namen; das gilt auch in der kleinen Leiste oben",
+   "Hauptmenü: Abstände neu – die Kachel-Leiste sitzt mittiger zwischen oberer Leiste und Überschrift",
+   "Kopfzeile: „Home“, „Profil“ und „OBS“ in Montserrat Bold (bleibt beim Hovern und Anklicken gleich breit, nichts zuckt)",
+   "Kopfzeile: Profilbild kleiner, mehr Abstand zwischen Profilbild, Einstellungen und Extensions; Extensions hat jetzt ein Puzzle-Icon",
+   "Decks und Commands (Karten): Symbol oben, darunter die Angabe (z. B. „0 Buttons · 4×3“), der Name ganz unten; oben und unten gleich viel Abstand"
+  ]
+ },
+ {
   "build": 126,
   "title": "Build 126",
   "date": "15.12.2026",
