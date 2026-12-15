@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 129 – 16.12.2026
+- Oberfläche: Zurück zum Aussehen von Build 125 (linke Seitenleiste mit Decks und Commands). Das neue Menü oben (Builds 126–128) ist auf dem Zweig „menue-oben“ gesichert und kann später wieder aufgegriffen werden
+- Oberfläche: Wer in den Builds 126–128 auf einer der neuen Seiten (Home, Deck-Liste, Command-Liste, Soundboard) war, landet beim Start wieder auf dem Dashboard
+
 ## Build 128 – 16.12.2026
 - Hauptmenü: Kein Zucken mehr beim Hovern über die Kacheln (die Kacheln wachsen jetzt weich, ohne dass die Maus zwischen zwei Kacheln hin und her springt)
 - Hauptmenü: Der Name der Kachel steht jetzt wie bei der PS5 rechts neben der großen Kachel, unter den anderen Kacheln – auch in der kleinen Leiste oben

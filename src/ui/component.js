@@ -626,8 +626,8 @@ this.EXTS = [
 ];
 this.EXTS.filter((e) => !e.builtin).forEach((e) => Object.keys(this.B).forEach((t) => { const d = this.B[t]; if (d.cat !== e.cat) return; const pf = e.name + ': '; if (d.name.indexOf(pf) !== 0) d.name = pf + d.name; if (d.de && d.de.indexOf(pf) !== 0) d.de = pf + d.de; }));
 this.TABS = [
-{ id: 'profile', name: 'Profil', desc: 'Profil öffnen, um Namen, Bild und verbundene Konten zu ändern' },
-{ id: 'obs', name: 'OBS', desc: 'Ein oder mehrere OBS-Programme über WebSocket verbinden, z. B. Streaming- und Aufnahme-PC' },
+{ id: 'profile', name: 'Profile und Accounts', desc: 'Profil öffnen, um Namen, Bild und verbundene Konten zu ändern' },
+{ id: 'obs', name: 'OBS verbinden', desc: 'Ein oder mehrere OBS-Programme über WebSocket verbinden, z. B. Streaming- und Aufnahme-PC' },
 { id: 'audio', name: 'Audio', desc: 'Ein- und Ausgabegerät sowie Standards für Sounds und Text to Speech' },
 { id: 'general', name: 'Allgemeines', desc: 'OBS-Ordner, lokale Dateien, Sprache und Start' },
 { id: 'decks', name: 'Decks & Docks', desc: 'Decks, Aktive Trigger und Event Log auf Handy, Tablet oder als Dock in OBS – über einen Link im Heimnetz' },
@@ -663,7 +663,7 @@ const decks = [{ id: 'd1', deckId: 'DECK1', name: 'Deck 1', iconType: 'preview',
 { let n = 0; decks.forEach((d) => d.slots.forEach((b) => { if (b) { b.opts.btnId = 'ID' + (++n); b.blocks.forEach((x) => { if (x.type === 'core.wait') { x.type = 'core.waitFor'; x.values = { mode: 'Zeit', ms: x.values.ms, obs: 'Streaming-PC', source: '', save: '', name: 'antwort', op: '==', val: 'fertig', ci: 'Nein', timeout: '0' }; } else if (x.type === 'core.waitMotion') { x.type = 'core.waitFor'; x.values = { mode: 'Animationen', ms: '2000', obs: 'Streaming-PC', source: '', save: '', name: 'antwort', op: '==', val: 'fertig', ci: 'Nein', timeout: '0' }; } }); } })); }
 this.drag = null;
 this.state = {
-decks: decks, deckId: 'd1', btnId: null, over: null, runId: null, litIds: {}, fadeIds: {}, view: 'home', perfSessions: [], perfSum: null, editorOpen: false, shrinkBlocked: false,
+decks: decks, deckId: 'd1', btnId: null, over: null, runId: null, litIds: {}, fadeIds: {}, view: 'dash', perfSessions: [], perfSum: null, editorOpen: false, shrinkBlocked: false,
 obsLive: {}, obsConns: [{ id: 'o1', name: 'Streaming-PC', host: 'localhost', port: '4455', pass: '', connected: false, auto: true }], obsOpen: null,
 secOpen: { decks: true, cmds: true }, handleColor: '#ffffff', hoverColor: '#e4ff00', hlColor: '#ff0082', qiColor: '#ffffff', activeRuns: [], queues: {}, trigOpen: false, trigTab: 'buttons',
 clip: null, blockSet: null, search: null, sel: [], libOpen: {}, libMini: false, catColors: {}, editSnap: '', btnMenu: null, bm: null, trigPick: false, trigCat: 1, hexText: '', rewardsLoading: false,
@@ -4337,7 +4337,7 @@ if (kind === 'block') { const v = this._ov; if (!v || v.index !== index || v.pos
 const o = this.state.over;
 if (!o || o.kind !== kind || o.index !== index || o.pos !== pos) { this.setState({ over: { kind: kind, index: index, pos: pos } }); if (kind === 'block' && this.drag) this.dbg('Editor', 'Ziel: ' + this.overName(index, pos)); }
 }
-half(e) { const el = e.currentTarget; const r = el.getBoundingClientRect(); if (el.getAttribute && el.getAttribute('data-grid')) return e.clientX > r.left + r.width / 2; return e.clientY > r.top + r.height / 2; }
+half(e) { const r = e.currentTarget.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; }
 move(arr, from, to) { const a = arr.slice(); const it = a.splice(from, 1)[0]; a.splice(from < to ? to - 1 : to, 0, it); return a; }
 end() { const dg = this.drag; const ov0 = this._ov; this._ov = null; this.ovPaint(null); if (dg && (dg.kind === 'lib' || dg.kind === 'block') && !this.dragDropped) { const o = ov0 ? Object.assign({ kind: 'block' }, ov0) : this.state.over; this.dbg('Editor', 'Ziehen beendet ohne Ablegen' + (o && o.kind === 'block' ? ' · letztes Ziel war ' + this.overName(o.index, o.pos) + ' – der Browser hat dort kein Ablegen gemeldet' : ' · kein Ziel')); } this.dragDropped = false; this.drag = null; this.dragCls(false); const Q = this._dbgQ || []; this._dbgQ = null; Q.forEach((x) => this.log('Debug', x[0] + ' · ' + x[1], x[2])); if (this.state.over) this.setState({ over: null }); }
 dropDeck(index) {
@@ -5415,7 +5415,7 @@ countLabel: on ? d.slots.filter(Boolean).length + ' Buttons · ' + d.cols + '×'
 subColor: on ? '#a49fcf' : '#ff8fa6',
 cells: this.cellsOf(d), rows: d.rows,
 bg: active ? '#221d48' : 'transparent',
-onCls: active ? 'on' : '', xsw: on ? 'on' : '', border: active ? 'var(--hl,#ff0082)' : 'transparent',
+onCls: active ? 'on' : '', border: active ? 'var(--hl,#ff0082)' : 'transparent',
 z: s.menuId === d.id ? '25' : 'auto',
 dim: on ? '1' : '0.5', filter: on ? 'none' : 'grayscale(.8)',
 dot: on ? '#e4ff00' : '#ff3b5c', glow: on ? 'rgba(228,255,0,.7)' : 'rgba(255,59,92,.85)', indCls: on ? '' : 'off',
@@ -5731,26 +5731,9 @@ const emojiPickTarget = !!s.bm;
 return {
 accent: accent,
 rootClass: (s.tg.glass ? 'glass' : '') + (s.tg.anim ? '' : ' noanim') + (this.drag ? ' dragging' : ''),
-showHeader: !s.ccFull, showHdrItems: s.view !== 'cc',
-...(() => { const v = s.view, tb = s.setTab; const isProf = v === 'settings' && tb === 'profile', isObs = v === 'settings' && tb === 'obs';
-const T = (on) => (on ? 'on' : ''); const go = (st) => this.guard(() => this.setState(Object.assign({ editorOpen: false, profileMenu: false, plusMenu: false, cplusMenu: false, menuId: null, cgMenu: null }, st)));
-const dOn = v === 'decklist' || v === 'decks' || v === 'remote', cOn = v === 'cmdlist' || v === 'cmds';
-return {
-showTiles: !editorOpen && !s.ccFull, xSmallCls: v === 'home' ? '' : 'xs',
-homeView: v === 'home', deckListView: v === 'decklist', cmdListView: v === 'cmdlist', sbView: v === 'sblist',
-tDash: T(v === 'dash'), tDashSel: v === 'dash' ? 'true' : 'false', tDecks: T(dOn), tDecksSel: dOn ? 'true' : 'false', tCmds: T(cOn), tCmdsSel: cOn ? 'true' : 'false',
-tSb: T(v === 'sblist'), tSbSel: v === 'sblist' ? 'true' : 'false', tStats: T(v === 'stats'), tStatsSel: v === 'stats' ? 'true' : 'false', tCc: T(v === 'cc'), tCcSel: v === 'cc' ? 'true' : 'false',
-tLk: T(v === 'lk'), tLkSel: v === 'lk' ? 'true' : 'false', tPerf: T(v === 'perf'), tPerfSel: v === 'perf' ? 'true' : 'false',
-xHomeCls: T(v === 'home'), xProfCls: T(isProf), xObsCls: T(isObs), xExtCls: T(v === 'extensions'), xSetCls: T(v === 'settings' && !isProf && !isObs),
-setNavOn: v === 'extensions' || !(isProf || isObs),
-goHome: () => go({ view: 'home' }), openDeckList: () => go({ view: 'decklist' }), openCmdList: () => go({ view: 'cmdlist' }), openSbList: () => go({ view: 'sblist' }),
-openProfileWin: () => go({ view: 'settings', setTab: 'profile', openPid: s.activePid }), openObsWin: () => go({ view: 'settings', setTab: 'obs' }),
-backToDecks: () => go({ view: 'decklist' }), backToCmds: () => go({ view: 'cmdlist' }),
-xDeckCount: s.decks.length + (s.decks.length === 1 ? ' Deck' : ' Decks'), xCmdCount: s.cmdGroups.length + (s.cmdGroups.length === 1 ? ' Gruppe' : ' Gruppen')
-}; })(),
-
+showSidebar: !editorOpen && !s.ccFull, showHeader: !s.ccFull && s.view !== 'cc', showHdrItems: s.view !== 'cc',
 deckView: !editorOpen && s.view === 'decks',
-settingsView: s.view === 'settings' || s.view === 'extensions', isExtView: s.view === 'extensions', setPageTitle: s.view === 'extensions' ? 'Extensions' : (s.view === 'settings' && s.setTab === 'profile') ? 'Profil' : (s.view === 'settings' && s.setTab === 'obs') ? 'OBS' : 'Einstellungen',
+settingsView: s.view === 'settings' || s.view === 'extensions', isExtView: s.view === 'extensions', setPageTitle: s.view === 'extensions' ? 'Extensions' : 'Einstellungen',
 openExtensions: () => this.guard(() => this.setState({ view: 'extensions', editorOpen: false, extId: (this.EXTS.find((x) => x.id === s.extId && !(s.extRemoved || {})[x.id]) || this.EXTS.find((x) => !(s.extRemoved || {})[x.id]) || {}).id })),
 extNavBg: s.view === 'extensions' ? '#221d48' : '#211941', extNavOnCls: s.view === 'extensions' ? 'on' : '', extNavBorder: s.view === 'extensions' ? 'var(--hl,#ff0082)' : '#35295f',
 importExt: (e) => { const f = e && e.target && e.target.files && e.target.files[0]; if (f) this.readExtFile(f); if (e && e.target) e.target.value = ''; },
@@ -5921,9 +5904,9 @@ deckEndLine: over && over.kind === 'deck' && over.index === s.decks.length ? acc
 deckEndOver: (e) => { if (!this.drag || this.drag.kind !== 'deck') return; e.preventDefault(); this.setOver('deck', s.decks.length); },
 deckEndDrop: (e) => { e.preventDefault(); this.dropDeck(s.decks.length); },
 dragEnd: () => this.end(),
-openSettings: () => this.guard(() => this.setState({ view: 'settings', editorOpen: false, setTab: (s.setTab === 'profile' || s.setTab === 'obs') ? 'audio' : s.setTab })),
+openSettings: () => this.guard(() => this.setState({ view: 'settings', editorOpen: false })),
 settingsBg: s.view === 'settings' ? '#221d48' : '#211941', settingsOnCls: s.view === 'settings' ? 'on' : '', settingsBorder: s.view === 'settings' ? 'var(--hl,#ff0082)' : '#35295f',
-setTabs: extV ? this.extNavRows(s, extList, curExt) : this.TABS.filter((t) => t.id !== 'profile' && t.id !== 'obs').map((t) => ({ name: t.name, isItem: true, isHead: false, hasVer: false, ver: '', op: '1', hasDot: false, hasTag: false, bg: t.id === s.setTab ? '#221d48' : 'transparent', onCls: t.id === s.setTab ? 'on' : '', border: t.id === s.setTab ? 'var(--hl,#ff0082)' : 'transparent', pick: () => this.setState({ setTab: t.id }) })),
+setTabs: extV ? this.extNavRows(s, extList, curExt) : this.TABS.map((t) => ({ name: t.name, isItem: true, isHead: false, hasVer: false, ver: '', op: '1', hasDot: false, hasTag: false, bg: t.id === s.setTab ? '#221d48' : 'transparent', onCls: t.id === s.setTab ? 'on' : '', border: t.id === s.setTab ? 'var(--hl,#ff0082)' : 'transparent', pick: () => this.setState({ setTab: t.id }) })),
 setTitle: tab.name, setDesc: tab.desc,
 setRows: this.settingsRows(tab.id), ...this.rwmVals(s, tab.id),
 extHasToggle: !!curExt, extAria: extOn ? 'true' : 'false', extTrack: extOn ? 'var(--hl,#ff0082)' : '#43356f', extKnob: extOn ? '23px' : '3px',
@@ -6429,8 +6412,8 @@ const on = g.active !== false;
 const act = s.view === 'cmds' && s.cgId === g.id;
 return {
 name: g.name, emoji: g.emoji, image: g.image, isEmoji: g.iconType !== 'image', isImage: g.iconType === 'image',
-countLabel: on ? (g.cmds.filter((c) => c.kind !== 'cat').length === 1 ? '1 Command' : g.cmds.filter((c) => c.kind !== 'cat').length + ' Commands') : 'Deaktiviert', subColor: on ? '#a49fcf' : '#ff8fa6',
-bg: act ? '#221d48' : 'transparent', onCls: act ? 'on' : '', xsw: on ? 'on' : '', border: act ? 'var(--hl,#ff0082)' : 'transparent',
+countLabel: on ? g.cmds.filter((c) => c.kind !== 'cat').length + ' Commands' : 'Deaktiviert', subColor: on ? '#a49fcf' : '#ff8fa6',
+bg: act ? '#221d48' : 'transparent', onCls: act ? 'on' : '', border: act ? 'var(--hl,#ff0082)' : 'transparent',
 z: s.cgMenu === g.id ? '25' : 'auto', dim: on ? '1' : '0.5', filter: on ? 'none' : 'grayscale(.8)',
 dot: on ? '#e4ff00' : '#ff3b5c', glow: on ? 'rgba(228,255,0,.7)' : 'rgba(255,59,92,.85)', ariaActive: on ? 'true' : 'false', indCls: on ? '' : 'off',
 activeTitle: on ? 'Aktiv – klicken zum Deaktivieren' : 'Deaktiviert – klicken zum Aktivieren',

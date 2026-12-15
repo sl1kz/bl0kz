@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 129,
+  "title": "Build 129",
+  "date": "16.12.2026",
+  "items": [
+   "Oberfläche: Zurück zum Aussehen von Build 125 (linke Seitenleiste mit Decks und Commands). Das neue Menü oben (Builds 126–128) ist auf dem Zweig „menue-oben“ gesichert und kann später wieder aufgegriffen werden",
+   "Oberfläche: Wer in den Builds 126–128 auf einer der neuen Seiten (Home, Deck-Liste, Command-Liste, Soundboard) war, landet beim Start wieder auf dem Dashboard"
+  ]
+ },
+ {
   "build": 128,
   "title": "Build 128",
   "date": "16.12.2026",
