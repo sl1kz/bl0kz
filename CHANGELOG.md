@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 131 – 16.12.2026
+- Oberfläche: Decks, Commands und Soundboard sind jetzt getrennt – jedes hat ein eigenes Symbol in der linken Leiste und zeigt nur noch seine eigene Liste
+- Oberfläche: Oben links steht das echte bl0kz-Logo (ohne Hintergrund)
+- Oberfläche: Das Profil (Wechseln, Exportieren, Importieren, Profilbild, Aktiv-Punkt) findest du jetzt oben auf der Seite „Extensions“
+- Oberfläche: Der grüne Punkt ganz unten zeigt weiter die Version an (beim Darüberfahren steht die Versionsnummer da)
+
 ## Build 130 – 16.12.2026
 - Oberfläche: Neues Design, Etappe 1 – links gibt es jetzt eine schmale Icon-Leiste (Dashboard, Decks, Commands, Statistiken, Content Creator, Sound Link, OBS Studio; unten Extensions, Einstellungen, Profil). Beim Darüberfahren erscheint der Name
 - Oberfläche: Die Liste mit Decks, Commands und Soundboards ist nur noch auf den Seiten „Decks“ und „Commands“ zu sehen – auf allen anderen Seiten hast du mehr Platz

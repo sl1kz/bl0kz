@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 131,
+  "title": "Build 131",
+  "date": "16.12.2026",
+  "items": [
+   "Oberfläche: Decks, Commands und Soundboard sind jetzt getrennt – jedes hat ein eigenes Symbol in der linken Leiste und zeigt nur noch seine eigene Liste",
+   "Oberfläche: Oben links steht das echte bl0kz-Logo (ohne Hintergrund)",
+   "Oberfläche: Das Profil (Wechseln, Exportieren, Importieren, Profilbild, Aktiv-Punkt) findest du jetzt oben auf der Seite „Extensions“",
+   "Oberfläche: Der grüne Punkt ganz unten zeigt weiter die Version an (beim Darüberfahren steht die Versionsnummer da)"
+  ]
+ },
+ {
   "build": 130,
   "title": "Build 130",
   "date": "16.12.2026",
