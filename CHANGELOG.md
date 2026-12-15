@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 130 – 16.12.2026
+- Oberfläche: Neues Design, Etappe 1 – links gibt es jetzt eine schmale Icon-Leiste (Dashboard, Decks, Commands, Statistiken, Content Creator, Sound Link, OBS Studio; unten Extensions, Einstellungen, Profil). Beim Darüberfahren erscheint der Name
+- Oberfläche: Die Liste mit Decks, Commands und Soundboards ist nur noch auf den Seiten „Decks“ und „Commands“ zu sehen – auf allen anderen Seiten hast du mehr Platz
+- Oberfläche: Das Profil-Menü öffnet sich jetzt vom Profilbild unten links
+- Oberfläche: Hintergrund mit sanftem Farbverlauf in deiner Akzentfarbe
+
 ## Build 129 – 16.12.2026
 - Oberfläche: Zurück zum Aussehen von Build 125 (linke Seitenleiste mit Decks und Commands). Das neue Menü oben (Builds 126–128) ist auf dem Zweig „menue-oben“ gesichert und kann später wieder aufgegriffen werden
 - Oberfläche: Wer in den Builds 126–128 auf einer der neuen Seiten (Home, Deck-Liste, Command-Liste, Soundboard) war, landet beim Start wieder auf dem Dashboard

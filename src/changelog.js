@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 130,
+  "title": "Build 130",
+  "date": "16.12.2026",
+  "items": [
+   "Oberfläche: Neues Design, Etappe 1 – links gibt es jetzt eine schmale Icon-Leiste (Dashboard, Decks, Commands, Statistiken, Content Creator, Sound Link, OBS Studio; unten Extensions, Einstellungen, Profil). Beim Darüberfahren erscheint der Name",
+   "Oberfläche: Die Liste mit Decks, Commands und Soundboards ist nur noch auf den Seiten „Decks“ und „Commands“ zu sehen – auf allen anderen Seiten hast du mehr Platz",
+   "Oberfläche: Das Profil-Menü öffnet sich jetzt vom Profilbild unten links",
+   "Oberfläche: Hintergrund mit sanftem Farbverlauf in deiner Akzentfarbe"
+  ]
+ },
+ {
   "build": 129,
   "title": "Build 129",
   "date": "16.12.2026",

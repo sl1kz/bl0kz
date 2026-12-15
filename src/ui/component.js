@@ -5731,7 +5731,7 @@ const emojiPickTarget = !!s.bm;
 return {
 accent: accent,
 rootClass: (s.tg.glass ? 'glass' : '') + (s.tg.anim ? '' : ' noanim') + (this.drag ? ' dragging' : ''),
-showSidebar: !editorOpen && !s.ccFull, showHeader: !s.ccFull && s.view !== 'cc', showHdrItems: s.view !== 'cc',
+showSidebar: !editorOpen && !s.ccFull, ctxOn: !editorOpen && !s.ccFull && (s.view === 'decks' || s.view === 'cmds' || s.view === 'remote'), openDecksNav: () => this.guard(() => this.setState({ view: 'decks', editorOpen: false })), openCmdsNav: () => this.guard(() => this.setState({ view: 'cmds', editorOpen: false })), decksNavOnCls: s.view === 'decks' || s.view === 'remote' ? 'on' : '', cmdsNavOnCls: s.view === 'cmds' ? 'on' : '', showHeader: !s.ccFull && s.view !== 'cc', showHdrItems: s.view !== 'cc',
 deckView: !editorOpen && s.view === 'decks',
 settingsView: s.view === 'settings' || s.view === 'extensions', isExtView: s.view === 'extensions', setPageTitle: s.view === 'extensions' ? 'Extensions' : 'Einstellungen',
 openExtensions: () => this.guard(() => this.setState({ view: 'extensions', editorOpen: false, extId: (this.EXTS.find((x) => x.id === s.extId && !(s.extRemoved || {})[x.id]) || this.EXTS.find((x) => !(s.extRemoved || {})[x.id]) || {}).id })),
