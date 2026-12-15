@@ -1,6 +1,21 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 126,
+  "title": "Build 126",
+  "date": "15.12.2026",
+  "items": [
+   "Neues Hauptmenü: Die linke Seitenleiste ist weg. Oben gibt es Home, Profil und OBS, rechts Extensions, Einstellungen und das Profil-Menü (Profil wechseln, exportieren, importieren, Bild ändern)",
+   "Neues Hauptmenü: Unter der Kopfzeile liegen Kacheln für Dashboard, Decks, Commands, Soundboard, Statistik, Content Creator, Sound Link und OBS Studio. Auf der Startseite „Home“ sind sie groß, in jedem anderen Bereich werden sie klein und bleiben oben sichtbar",
+   "Decks: Eigene Seite mit Karten (Schalter aktiv/aus, ⋮-Menü mit Einstellungen, Duplizieren, Exportieren, Löschen, Ziehen zum Sortieren, „Deck hinzufügen“ mit Neu/Import/Remote Deck, Suche, Remote-Decks). Ein Klick auf die Karte öffnet den Editor, oben links bringt „Decks“ zurück",
+   "Commands: Eigene Seite mit Karten für die Command-Gruppen (gleiche Funktionen wie bei den Decks), im Editor bringt „Commands“ zurück",
+   "Soundboard: Platzhalter-Seite („kommt bald“)",
+   "Profil und OBS: Sind jetzt eigene Fenster (oben „Profil“ und „OBS“) und stehen nicht mehr in den Einstellungen",
+   "Start: Die App startet immer auf „Home“",
+   "Aussehen: Dunkel-violetter Hintergrund mit Leuchten"
+  ]
+ },
+ {
   "build": 125,
   "title": "Build 125",
   "date": "10.12.2026",

@@ -3,6 +3,16 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 126 – 15.12.2026
+- Neues Hauptmenü: Die linke Seitenleiste ist weg. Oben gibt es Home, Profil und OBS, rechts Extensions, Einstellungen und das Profil-Menü (Profil wechseln, exportieren, importieren, Bild ändern)
+- Neues Hauptmenü: Unter der Kopfzeile liegen Kacheln für Dashboard, Decks, Commands, Soundboard, Statistik, Content Creator, Sound Link und OBS Studio. Auf der Startseite „Home“ sind sie groß, in jedem anderen Bereich werden sie klein und bleiben oben sichtbar
+- Decks: Eigene Seite mit Karten (Schalter aktiv/aus, ⋮-Menü mit Einstellungen, Duplizieren, Exportieren, Löschen, Ziehen zum Sortieren, „Deck hinzufügen“ mit Neu/Import/Remote Deck, Suche, Remote-Decks). Ein Klick auf die Karte öffnet den Editor, oben links bringt „Decks“ zurück
+- Commands: Eigene Seite mit Karten für die Command-Gruppen (gleiche Funktionen wie bei den Decks), im Editor bringt „Commands“ zurück
+- Soundboard: Platzhalter-Seite („kommt bald“)
+- Profil und OBS: Sind jetzt eigene Fenster (oben „Profil“ und „OBS“) und stehen nicht mehr in den Einstellungen
+- Start: Die App startet immer auf „Home“
+- Aussehen: Dunkel-violetter Hintergrund mit Leuchten
+
 ## Build 125 – 10.12.2026
 - Export-Fenster: Überschrift jetzt „Clipname.mp4“ wurde exportiert!; die Angaben 16:9 und 9:16 stehen über den Videos
 - Export-Fenster: Statt Reitern gibt es drei Plattform-Knöpfe (Instagram, YouTube, TikTok) mit Haken rechts – hochgeladen wird auf alle angehakten (die Auswahl wird gemerkt). Darunter ein Titel-Feld (nur YouTube) und eine Beschreibung für alle angehakten Plattformen; der Zeichenzähler zeigt das strengste Limit

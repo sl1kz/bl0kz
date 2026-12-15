@@ -802,6 +802,7 @@
     const tgDef = Object.assign({}, comp.state.tg || {});
     if (saved && saved.state) {
       KEEP.forEach((k) => { if (k in saved.state) comp.state[k] = saved.state[k]; });
+      comp.state.view = 'home'; comp.state.editorOpen = false; if (comp.state.setTab === 'profile' || comp.state.setTab === 'obs') { /* bleibt: Profil/OBS sind eigene Fenster */ }
       // neue Schalter aus späteren Builds bekommen ihren Standardwert, wenn sie in der gespeicherten Datei noch fehlen
       if (saved.state.tg && typeof saved.state.tg === 'object') { const add = {}; Object.keys(tgDef).forEach((k) => { if (!(k in saved.state.tg)) add[k] = tgDef[k]; }); if (Object.keys(add).length) comp.state.tg = Object.assign({}, comp.state.tg, add); }
       if (typeof saved.uid === 'number' && saved.uid > comp.uid) comp.uid = saved.uid;

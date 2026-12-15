@@ -48,6 +48,34 @@ input.gnum[type=number]::-webkit-inner-spin-button,input.gnum[type=number]::-web
 .tools.menu,.qbar.menu,.glass .tools.menu,.glass .qbar.menu{background:#06081f;backdrop-filter:none;-webkit-backdrop-filter:none}
 .ovl{background:rgba(7,5,18,.76)}.glass .ovl{background:rgba(7,5,18,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .dlg{background:#17142f}.glass .dlg{background:rgba(30,26,62,.8);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.xt{padding:8px 4px;margin-right:14px;border:0;background:transparent;color:#a49fcf;font-size:19px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;transition:color .2s}
+.xt:hover{color:#fff}.xt.on{color:#fff;font-weight:700;border-bottom-color:var(--hl,#ff0082)}
+.xi{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:50%;border:0;background:transparent;color:#d6d0ff;cursor:pointer;transition:background .15s,color .15s}
+.xi svg{width:22px;height:22px}.xi:hover{background:rgba(255,255,255,.12);color:#fff}.xi.on{background:rgba(255,255,255,.16);color:#fff;box-shadow:0 0 0 2px var(--hl,#ff0082)}
+.xrow{flex:none;display:flex;align-items:flex-end;justify-content:flex-start;gap:16px;padding:56px 36px 4px;overflow-x:auto;overflow-y:hidden;transition:padding .4s ease}
+.xtile{flex:none;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:140px;height:140px;border-radius:26px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.07);color:#d6d0ff;cursor:pointer;font-size:14px;font-weight:600;transition:width .4s ease,height .4s ease,border-radius .4s ease,gap .3s ease,background .2s,box-shadow .2s,transform .2s}
+.xtile svg{width:54px;height:54px;transition:width .4s ease,height .4s ease}
+.xtile:hover{background:rgba(255,255,255,.14);color:#fff;transform:translateY(-2px)}
+.xtile.on{color:#fff;background:rgba(255,255,255,.16);box-shadow:0 0 0 2px #fff,0 0 28px rgba(255,0,130,.35)}
+.xrow.xs{padding:2px 28px 10px}
+.xrow.xs .xtile{width:auto;height:42px;flex-direction:row;gap:9px;padding:0 15px 0 13px;border-radius:13px;font-size:13px}
+.xrow.xs .xtile svg{width:20px;height:20px}
+.xrow.xs .xtile:hover{transform:none}
+.xrow.xs .xtile.on{box-shadow:0 0 0 2px var(--hl,#ff0082)}
+.xcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 12px 14px;border-radius:18px;border:1px solid #35295f;background:rgba(28,22,64,.78);transition:background .15s,box-shadow .15s}
+.xcard:hover{background:rgba(44,34,92,.9)}.xcard.on{box-shadow:inset 0 0 0 2px var(--hl,#ff0082)}
+.xcard .xic{width:84px;height:84px;border-radius:18px;border:1px solid #43356f;background:#261d4a;display:grid;place-items:center;overflow:hidden;padding:0;cursor:pointer;color:inherit}
+.xcard .xnm{font-family:Montserrat,sans-serif;font-weight:900;font-size:17px;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xcard .xsub{font-size:12px}
+.xcard .xmain{width:100%;min-width:0;background:none;border:0;color:inherit;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.xcard .xsw{position:absolute;left:10px;top:10px;width:34px;height:20px;border-radius:999px;border:0;padding:0;background:#3a3166;cursor:pointer;transition:background .15s}
+.xcard .xsw i{position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .18s}
+.xcard .xsw.on{background:#2fbf71}.xcard .xsw.on i{transform:translateX(14px)}
+.xcard .xdots{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:9px;border:0;background:transparent;color:#c9c4ef;cursor:pointer;display:grid;place-items:center}
+.xcard .xdots:hover{background:rgba(255,255,255,.12)}
+.xplus{min-height:178px;justify-content:center;border:2px dashed #4a3d80;background:transparent;color:#a49fcf;cursor:pointer;font-size:14px;font-weight:600;width:100%}
+.xplus:hover{color:#fff;border-color:var(--hl,#ff0082)}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 .panel{animation:fadein .2s ease-out}
 .noanim .panel{animation:none}
 .tools .tb,.qbar .tb{width:24px;height:24px;border-radius:6px}.tools .tb svg,.qbar .tb svg{width:11px;height:11px}.qbar .tb span{font-size:9px !important}.tools .tb:not(:disabled):hover,.qbar .tb:not(:disabled):hover{background:var(--hl,#ff0082) !important;color:var(--qi,#ffffff) !important}
@@ -85,7 +113,7 @@ textarea.fld{resize:none;overflow:hidden;line-height:1.45;font-family:inherit;fi
 @keyframes kidflash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px var(--hl,#ff0082),0 0 22px color-mix(in srgb,var(--hl,#ff0082) 60%,transparent)}}.kidflash{animation:kidflash 1.6s ease-out 1;border-radius:10px}
 </style>
 </helmet>
-<div class="{{rootClass}}" data-approot="1" style="--handle:{{handleColor}};--hover:{{hoverColor}};--hl:{{hlColor}};--qi:{{qiColor}};height:100vh;overflow:hidden;background:#06081f;color:#ecebff;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column">
+<div class="{{rootClass}}" data-approot="1" style="--handle:{{handleColor}};--hover:{{hoverColor}};--hl:{{hlColor}};--qi:{{qiColor}};height:100vh;overflow:hidden;background:radial-gradient(1100px 620px at 78% -8%,rgba(122,70,220,.42),transparent 62%),radial-gradient(900px 560px at 6% 108%,rgba(255,0,130,.16),transparent 60%),radial-gradient(700px 500px at 45% 55%,rgba(60,40,150,.22),transparent 70%),#07051a;color:#ecebff;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column">
 <sc-if value="{{pkBarOn}}" hint-placeholder-val="{{false}}"><div role="status" aria-label="Import fertig" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:470;max-width:calc(100vw - 40px);display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 10px 9px 14px;border-radius:14px;background:#1a1335;border:1px solid #43356f;box-shadow:0 18px 50px rgba(0,0,0,.55)"><span style="font-size:13px;font-weight:700;color:#ecebff;margin-right:4px">{{pkBarTxt}}</span><button type="button" onClick="{{pkBarCheck}}" style="padding:5px 10px;border-radius:8px;border:1px solid #43356f;background:#261d4a;color:#ecebff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">Prüfen</button><sc-if value="{{pkBarHasRetry}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{pkBarRetry}}" title="Nach einem OBS-Neustart die Filter und Quellen der neuen Plugins anlegen" style="padding:5px 10px;border-radius:8px;border:1px solid #43356f;background:#261d4a;color:#ecebff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">{{pkBarRetryLbl}}</button></sc-if><button type="button" onClick="{{pkBarFolder}}" style="padding:5px 10px;border-radius:8px;border:1px solid #43356f;background:#261d4a;color:#ecebff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">Ordner</button><button type="button" onClick="{{pkBarUndo}}" style="padding:5px 10px;border-radius:8px;border:1px solid #43356f;background:#261d4a;color:#ecebff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;background:{{pkBarUndoBg}}">{{pkBarUndoLbl}}</button><button type="button" class="tb" onClick="{{pkBarClose}}" aria-label="Schließen" style="width:26px;height:26px"><svg width="11" height="11" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg></button></div></sc-if><sc-if value="{{xMinOn}}" hint-placeholder-val="{{false}}"><div role="status" aria-label="OBS-Import läuft" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:470;width:min(560px,calc(100vw - 40px));display:flex;flex-direction:column;gap:7px;padding:10px 12px 12px 14px;border-radius:14px;background:#1a1335;border:1px solid #43356f;box-shadow:0 18px 50px rgba(0,0,0,.55)"><div style="display:flex;align-items:center;gap:10px"><span style="flex:1;min-width:0;font-size:12px;font-weight:700;color:#ecebff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{xMinTxt}}</span><span style="font-size:12px;font-weight:700;font-family:ui-monospace,Consolas,monospace">{{xMinPct}}</span><button type="button" onClick="{{xMinOpen}}" style="padding:5px 10px;border-radius:8px;border:1px solid #43356f;background:#261d4a;color:#ecebff;font-size:12px;font-weight:700;cursor:pointer">Aufklappen</button><sc-if value="{{xMinDone}}" hint-placeholder-val="{{false}}"><button type="button" class="tb" onClick="{{xMinClose}}" aria-label="Schließen" style="width:26px;height:26px"><svg width="11" height="11" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg></button></sc-if></div><div role="progressbar" aria-label="Import-Fortschritt" style="height:7px;border-radius:999px;background:#0e0a22;box-shadow:inset 0 0 0 1px #35295f;overflow:hidden"><div style="height:100%;width:{{xMinBar}};border-radius:999px;background:{{xMinCol}};transition:width .2s"></div></div></div></sc-if>
 <sc-if value="{{obOpen}}" hint-placeholder-val="{{false}}">
 <div style="position:fixed;inset:0;z-index:466;background:rgba(6,8,31,.72);display:grid;place-items:center;padding:20px">
@@ -420,190 +448,14 @@ textarea.fld{resize:none;overflow:hidden;line-height:1.45;font-family:inherit;fi
 
 <div style="display:flex;flex:1;min-height:0;align-items:stretch;overflow:hidden">
 
-<sc-if value="{{showSidebar}}" hint-placeholder-val="{{true}}">
-<aside style="flex:0 0 {{sideW}};width:{{sideW}};max-width:100%;min-height:0;position:relative;background:#1a1335;border-right:1px solid #2c2252;padding:16px 14px;box-sizing:border-box;display:flex;flex-direction:column">
-<button class="rz" onMouseDown="{{startResize}}" onDoubleClick="{{resetSide}}" aria-label="Breite der Seitenleiste ändern" title="Ziehen zum Anpassen · Doppelklick setzt zurück" style="position:absolute;top:0;bottom:0;right:-3px;width:6px;z-index:6;border:0;padding:0;background:{{accent}};cursor:col-resize"></button>
-<div style="position:relative;flex:none;margin-bottom:18px;z-index:{{profileZ}}">
-<button onClick="{{toggleSideProfile}}" role="switch" aria-checked="{{sideAria}}" aria-label="Profil aktiv" title="{{sideDotTitle}}" style="position:absolute;left:-7px;top:50%;transform:translateY(-50%);z-index:2;width:14px;height:14px;border-radius:50%;padding:0;border:3px solid #1a1335;background:{{sideDot}};box-shadow:0 0 8px {{sideGlow}};cursor:pointer"></button>
-<button onClick="{{toggleProfileMenu}}" aria-label="Profil-Menü" style="width:100%;display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:#211941;border:1px solid #35295f;color:inherit;cursor:pointer;text-align:left">
-<div style="position:relative;width:52px;height:52px;flex:none">
-<div style="width:52px;height:52px;border-radius:50%;background:#5a3fb0;overflow:hidden;display:grid;place-items:center;outline:2px solid {{liveRing}};outline-offset:2px">
-<sc-if value="{{hasAvatar}}" hint-placeholder-val="{{false}}"><img src="{{profile.avatar}}" alt="" style="width:100%;height:100%;object-fit:cover"></sc-if>
-<sc-if value="{{noAvatar}}" hint-placeholder-val="{{true}}"><span style="font-family:Montserrat,sans-serif;font-weight:900;font-size:22px">{{profile.initial}}</span></sc-if>
-</div>
-<sc-if value="{{isLiveNow}}" hint-placeholder-val="{{false}}"><span title="Dein Twitch-Kanal ist live" style="position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);padding:1px 6px;border-radius:5px;background:#eb0400;color:#fff;font-family:Inter,Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:.04em;line-height:14px;box-shadow:0 0 0 2px #211941">LIVE</span></sc-if>
-</div>
-<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
-<span style="font-family:Montserrat,sans-serif;font-weight:900;font-size:22px;line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{profile.name}}</span>
-<div style="display:flex;align-items:center;gap:5px">
-<sc-if value="{{profile.tw}}" hint-placeholder-val="{{true}}"><svg width="14" height="14" viewBox="0 0 16 16" role="img" aria-label="Twitch"><path d="M2.5 1h12v8.5L11 13H8.5l-2 2H5v-2H1.5V3.5z" fill="#9146ff"></path><path d="M7 4.5v3.5M10.5 4.5v3.5" stroke="#fff" stroke-width="1.5"></path></svg></sc-if>
-<span style="font-size:13px;color:#c9c4ef;font-weight:600;margin-left:2px">{{profile.sub}}</span>
-</div>
-</div>
-<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#a49fcf" stroke-width="1.8" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"></path></svg>
-</button>
-<sc-if value="{{profileMenu}}" hint-placeholder-val="{{false}}">
-<div class="menu" style="position:absolute;top:calc(100% + 6px);left:0;right:0;padding:6px;border-radius:14px;display:flex;flex-direction:column">
-<span style="padding:6px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a49fcf">Profil wechseln</span>
-<sc-for list="{{profileSwitch}}" as="ps" hint-placeholder-count="1">
-<button class="mi" onClick="{{ps.pick}}" style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:600;text-align:left;cursor:pointer"><span style="width:8px;height:8px;border-radius:50%;background:{{ps.dot}}"></span><span style="flex:1">{{ps.name}}</span><span style="font-size:11px;color:#7fe3a3">{{ps.mark}}</span></button>
-</sc-for>
-<div style="height:1px;background:#43356f;margin:4px 6px"></div>
-<button class="mi" onClick="{{exportProfile}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Profil exportieren</button>
-<button class="mi" onClick="{{importProfile}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Profil importieren</button>
-<label class="mi" style="position:relative;padding:10px 12px;border-radius:9px;font-size:13px;font-weight:500;cursor:pointer">Profilbild ändern<input class="sr" type="file" accept="image/*" onChange="{{pickAvatar}}"></label>
-<div style="height:1px;background:#43356f;margin:4px 6px"></div>
-<button class="mi" onClick="{{openProfileSettings}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Profil-Einstellungen</button>
-</div>
-</sc-if>
-</div>
 
-<div style="padding:0 0 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px">
-<button class="nav {{dashOnCls}}" onClick="{{openDash}}" style="width:100%;display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:14px;border:0;box-shadow:inset 0 0 0 2px {{dashBorder}};background:{{dashBg}};color:#ecebff;font-size:13px;font-weight:600;cursor:pointer;text-align:left;min-width:0">
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="6" height="8" rx="1.5"></rect><rect x="11.5" y="2.5" width="6" height="5" rx="1.5"></rect><rect x="11.5" y="10.5" width="6" height="7" rx="1.5"></rect><rect x="2.5" y="13.5" width="6" height="4" rx="1.5"></rect></svg>
-Dashboard
-</button>
-<button class="nav {{statsOnCls}}" onClick="{{openStats}}" style="width:100%;display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:14px;border:0;box-shadow:inset 0 0 0 2px {{statsBorder}};background:{{statsBg}};color:#ecebff;font-size:13px;font-weight:600;cursor:pointer;text-align:left;min-width:0">
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 17h14"></path><path d="M5.5 14V9M10 14V4.5M14.5 14v-6.5"></path></svg>
-Statistiken
-</button>
-<button class="nav {{ccOnCls}}" onClick="{{openCC}}" style="width:100%;display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:14px;border:0;box-shadow:inset 0 0 0 2px {{ccBorder}};background:{{ccBg}};color:#ecebff;font-size:13px;font-weight:600;cursor:pointer;text-align:left;min-width:0">
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2.5"></rect><path d="M8.5 7.6v4.8l4-2.4z" fill="currentColor" stroke="none"></path></svg>
-<span style="flex:1">Content Creator</span><sc-if value="{{ccRecOn}}" hint-placeholder-val="{{false}}"><span title="Stream wird aufgezeichnet" style="width:8px;height:8px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 8px #ff3b5c"></span></sc-if>
-</button>
-<button class="nav {{lkOnCls}}" onClick="{{openLk}}" style="width:100%;display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:14px;border:0;box-shadow:inset 0 0 0 2px {{lkBorder}};background:{{lkBg}};color:#ecebff;font-size:13px;font-weight:600;cursor:pointer;text-align:left;min-width:0">
-<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11V10a7 7 0 0 1 14 0v1"></path><rect x="2.5" y="11" width="3.5" height="5.5" rx="1.4"></rect><rect x="14" y="11" width="3.5" height="5.5" rx="1.4"></rect></svg>
-<span style="flex:1">Sound Link</span><sc-if value="{{lkLive}}" hint-placeholder-val="{{false}}"><span title="Sound Link läuft" style="width:8px;height:8px;border-radius:50%;background:#7dffb0;box-shadow:0 0 8px #7dffb0"></span></sc-if>
-</button>
-<button class="nav {{perfOnCls}}" onClick="{{openPerf}}" style="width:100%;display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:14px;border:0;box-shadow:inset 0 0 0 2px {{perfBorder}};background:{{perfBg}};color:#ecebff;font-size:13px;font-weight:600;cursor:pointer;text-align:left;min-width:0">
-<svg width="20" height="20" viewBox="760 360 400 400" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M780 616.669 C780 518.207 859.819 438.389 958.28 438.389 C999.449 438.389 1037.358 452.343 1067.536 475.779 M1123.493 549.547 C1131.918 570.265 1136.56 592.925 1136.56 616.669" stroke-width="30"></path><path d="M950.68 606.508 L1139.097 481.327" stroke-width="30"></path><path d="M966.453 626.437 L1139.097 481.327" stroke-width="30"></path><path d="M932.624 616.657 C932.624 602.444 944.146 590.922 958.359 590.922 C972.572 590.922 984.094 602.444 984.094 616.657 C984.094 630.87 972.572 642.392 958.359 642.392 C944.146 642.392 932.624 630.87 932.624 616.657 Z" fill="currentColor" stroke="none"></path></svg>
-<span style="flex:1">OBS Studio</span><sc-if value="{{perfSessOn}}" hint-placeholder-val="{{false}}"><span title="Session läuft" style="width:8px;height:8px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 8px #ff3b5c"></span></sc-if>
-</button>
-</div>
-<div class="sidescroll" style="flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;margin:0 -14px;padding:0 14px 48px;-webkit-mask-image:{{sideMask}};mask-image:{{sideMask}}">
-<div style="position:relative;display:flex;align-items:center;margin:0 4px 12px 2px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#8d87c0" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:11px;pointer-events:none"><circle cx="6" cy="6" r="4.2"></circle><path d="M9.2 9.2l3 3"></path></svg><input class="fld" type="search" aria-label="Decks, Commands und Soundboards durchsuchen" value="{{sideQ}}" onChange="{{setSideQ}}" onInput="{{setSideQ}}" placeholder="Suchen – Name, Button-ID, Gruppen-ID, Command-Text …" style="width:100%;box-sizing:border-box;padding:8px 30px 8px 32px;font-size:13px"><sc-if value="{{sideQOn}}" hint-placeholder-val="{{false}}"><button class="tb" onClick="{{clearSideQ}}" aria-label="Suche leeren" style="position:absolute;right:4px;width:24px;height:24px"><svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg></button></sc-if></div>
-<sc-if value="{{sideNoHit}}" hint-placeholder-val="{{false}}"><div style="padding:6px 8px 14px;font-size:12px;color:#8d87c0;line-height:1.45">Nichts gefunden. Gesucht wird in Namen von Decks, Command-Gruppen und Soundboards, in Button-Namen, Button-IDs und Gruppen-IDs sowie im Text und in den Variablen von Commands.</div></sc-if>
-<div style="position:relative;z-index:{{plusZ}};display:flex;justify-content:space-between;align-items:center;padding:0 6px 10px 0">
-<button onClick="{{toggleDecksSec}}" aria-expanded="{{decksSecAria}}" style="display:flex;align-items:center;gap:7px;padding:4px 6px;border:0;background:transparent;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a49fcf"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" style="transform:{{decksChev}};transition:transform .15s" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"></path></svg>Decks<span style="font-size:10px;font-weight:600;color:#8d87c0;text-transform:none;letter-spacing:0">{{decksViewTag}}</span><span style="font-size:11px;letter-spacing:0;color:#8d87c0;font-weight:600">{{deckCount}}</span></button>
-<button onClick="{{togglePlus}}" aria-label="Deck hinzufügen" style="width:32px;height:32px;border-radius:9px;border:1px solid #43356f;background:#261d4a;color:#ecebff;cursor:pointer;display:grid;place-items:center">
-<svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 2v10M2 7h10"></path></svg>
-</button>
-<sc-if value="{{plusMenu}}" hint-placeholder-val="{{false}}">
-<div class="menu" style="position:absolute;top:40px;right:0;width:220px;padding:6px;border-radius:14px;display:flex;flex-direction:column">
-<button class="mi" onClick="{{createDeck}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Neues Deck erstellen</button>
-<button class="mi" onClick="{{importDeck}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Deck oder Paket importieren …</button>
-<button class="mi" onClick="{{openRdPick}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">🔗 Remote Deck …</button>
-</div>
-</sc-if>
-</div>
-
-<sc-if value="{{decksSecOpen}}" hint-placeholder-val="{{true}}"><div class="sbsec {{decksCmp}}">
-<sc-for list="{{decks}}" as="d" hint-placeholder-count="4">
-<div style="height:3px;border-radius:2px;margin:1px 8px;background:{{d.lineColor}}"></div>
-<div class="deckrow drag {{d.onCls}}" data-sel="{{d.selKey}}" draggable="true" onDragStart="{{d.dragStart}}" onDragOver="{{d.dragOver}}" onDrop="{{d.drop}}" onDragEnd="{{dragEnd}}" style="position:relative;z-index:{{d.z}};display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;border-radius:14px;background:{{d.bg}};border:0;box-shadow:inset 0 0 0 2px {{d.border}}">
-<button class="ind {{d.indCls}}" onClick="{{d.toggleActive}}" role="switch" aria-checked="{{d.ariaActive}}" aria-label="{{d.name}} aktiv" title="{{d.activeTitle}}" style="position:absolute;left:-7px;top:50%;width:14px;height:14px;border-radius:50%;padding:0;border:3px solid #1a1335;background:{{d.dot}};box-shadow:0 0 8px {{d.glow}};cursor:pointer"></button>
-<button class="dicon" onClick="{{d.openSettings}}" aria-label="Einstellungen von {{d.name}}" style="width:52px;height:52px;flex:none;border-radius:12px;border:1px solid #43356f;background:#261d4a;padding:0;overflow:hidden;cursor:pointer;display:grid;place-items:center;opacity:{{d.dim}};filter:{{d.filter}}">
-<sc-if value="{{d.isEmoji}}" hint-placeholder-val="{{true}}"><span style="font-size:28px;line-height:1">{{d.emoji}}</span></sc-if>
-<sc-if value="{{d.isPreview}}" hint-placeholder-val="{{false}}">
-<div style="width:42px;height:32px;display:grid;grid-template-columns:repeat({{d.cols}},minmax(0,1fr));grid-template-rows:repeat({{d.rows}},minmax(0,1fr));gap:2px">
-<sc-for list="{{d.cells}}" as="c" hint-placeholder-count="12"><div style="border-radius:2px;background:{{c.color}};grid-column:{{c.gc}};grid-row:{{c.gr}}"></div></sc-for>
-</div>
-</sc-if>
-<sc-if value="{{d.isImage}}" hint-placeholder-val="{{false}}"><img src="{{d.image}}" alt="" style="width:100%;height:100%;object-fit:cover"></sc-if>
-</button>
-<button onClick="{{d.select}}" style="flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;cursor:pointer;padding:0;display:flex;flex-direction:column;gap:3px;opacity:{{d.dim}}">
-<span style="font-family:Montserrat,sans-serif;font-weight:900;font-size:16px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{d.name}}</span>
-<span class="dsub" style="font-size:12px;color:{{d.subColor}}">{{d.countLabel}}</span>
-</button>
-<button class="dots" onClick="{{d.toggleMenu}}" aria-label="Optionen für {{d.name}}" style="width:28px;height:36px;flex:none;border-radius:8px;border:0;background:transparent;color:#c9c4ef;cursor:pointer;display:grid;place-items:center;opacity:{{d.dotsOpacity}}">
-<svg width="4" height="16" viewBox="0 0 4 16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.8"></circle><circle cx="2" cy="8" r="1.8"></circle><circle cx="2" cy="14" r="1.8"></circle></svg>
-</button>
-<sc-if value="{{d.menuOpen}}" hint-placeholder-val="{{false}}">
-<div class="menu" style="position:absolute;{{d.menuPos}};right:6px;width:190px;padding:6px;border-radius:14px;display:flex;flex-direction:column;z-index:30">
-<button class="mi" onClick="{{d.openSettings}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Einstellungen</button>
-<button class="mi" onClick="{{d.duplicate}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Duplizieren</button>
-<button class="mi" onClick="{{d.exportDeck}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Als Paket exportieren …</button>
-<div style="height:1px;background:#43356f;margin:4px 6px"></div>
-<button class="mi" onClick="{{d.askDelete}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ff8fa6;font-size:13px;font-weight:600;text-align:left;cursor:pointer">Löschen</button>
-</div>
-</sc-if>
-</div>
-</sc-for>
-<div onDragOver="{{deckEndOver}}" onDrop="{{deckEndDrop}}" style="min-height:28px;padding-top:1px">
-<div style="height:3px;border-radius:2px;margin:0 8px;background:{{deckEndLine}}"></div>
-</div>
-<sc-if value="{{hasRemote}}" hint-placeholder-val="{{false}}"><div style="padding:8px 10px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8d87c0">Remote</div>
-<sc-for list="{{remoteRows}}" as="r" hint-placeholder-count="2"><div class="deckrow {{r.onCls}}" data-sel="{{r.selKey}}" style="position:relative;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;margin-bottom:4px;border-radius:14px;background:{{r.bg}};border:0;box-shadow:inset 0 0 0 2px {{r.border}}">
-<button onClick="{{r.select}}" style="flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;cursor:pointer;padding:0;display:flex;align-items:center;gap:10px;opacity:{{r.dim}};filter:{{r.filter}}"><span style="font-size:20px;line-height:1" title="Verlinkt">🔗</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:Montserrat,sans-serif;font-weight:900;font-size:15px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{r.name}}</span><span style="font-size:12px;color:{{r.subColor}}">{{r.sub}}</span></span></button>
-<button onClick="{{r.remove}}" aria-label="Remote-Deck entfernen" title="Aus der Liste entfernen" style="width:28px;height:28px;flex:none;border-radius:8px;border:0;background:transparent;color:#a49fcf;cursor:pointer;font-size:14px">✕</button>
-</div></sc-for></sc-if>
-
-</div></sc-if>
-<div style="position:relative;z-index:{{cplusZ}};display:flex;justify-content:space-between;align-items:center;padding:14px 6px 10px 0">
-<button onClick="{{toggleCmdsSec}}" aria-expanded="{{cmdsSecAria}}" style="display:flex;align-items:center;gap:7px;padding:4px 6px;border:0;background:transparent;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a49fcf"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" style="transform:{{cmdsChev}};transition:transform .15s" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"></path></svg>Commands<span style="font-size:10px;font-weight:600;color:#8d87c0;text-transform:none;letter-spacing:0">{{cmdsViewTag}}</span><span style="font-size:11px;letter-spacing:0;color:#8d87c0;font-weight:600">{{cgCount}}</span></button>
-<button onClick="{{toggleCplus}}" aria-label="Command-Gruppe hinzufügen" style="width:32px;height:32px;border-radius:9px;border:1px solid #43356f;background:#261d4a;color:#ecebff;cursor:pointer;display:grid;place-items:center">
-<svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 2v10M2 7h10"></path></svg>
-</button>
-<sc-if value="{{cplusMenu}}" hint-placeholder-val="{{false}}">
-<div class="menu" style="position:absolute;top:44px;right:0;width:240px;padding:6px;border-radius:14px;display:flex;flex-direction:column">
-<button class="mi" onClick="{{createCmdGroup}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Neue Command-Gruppe erstellen</button>
-<label class="mi" style="position:relative;padding:10px 12px;border-radius:9px;font-size:13px;font-weight:500;cursor:pointer">Command-Gruppe importieren<input class="sr" type="file" data-dir="root" accept=".json" onChange="{{importCmdGroup}}"></label>
-</div>
-</sc-if>
-</div>
-<sc-if value="{{cmdsSecOpen}}" hint-placeholder-val="{{true}}"><div class="sbsec {{cmdsCmp}}">
-<sc-for list="{{cmdGroupRows}}" as="g" hint-placeholder-count="2">
-<div class="deckrow {{g.onCls}}" data-sel="{{g.selKey}}" style="position:relative;z-index:{{g.z}};display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;margin-bottom:4px;border-radius:14px;background:{{g.bg}};border:0;box-shadow:inset 0 0 0 2px {{g.border}}">
-<button class="ind {{g.indCls}}" onClick="{{g.toggleActive}}" role="switch" aria-checked="{{g.ariaActive}}" aria-label="{{g.name}} aktiv" title="{{g.activeTitle}}" style="position:absolute;left:-7px;top:50%;width:14px;height:14px;border-radius:50%;padding:0;border:3px solid #1a1335;background:{{g.dot}};box-shadow:0 0 8px {{g.glow}};cursor:pointer"></button>
-<button class="dicon" onClick="{{g.openSettings}}" aria-label="Einstellungen von {{g.name}}" style="width:52px;height:52px;flex:none;border-radius:12px;border:1px solid #43356f;background:#261d4a;padding:0;overflow:hidden;cursor:pointer;display:grid;place-items:center;opacity:{{g.dim}};filter:{{g.filter}}">
-<sc-if value="{{g.isEmoji}}" hint-placeholder-val="{{true}}"><span style="font-size:28px;line-height:1">{{g.emoji}}</span></sc-if>
-<sc-if value="{{g.isImage}}" hint-placeholder-val="{{false}}"><img src="{{g.image}}" alt="" style="width:100%;height:100%;object-fit:cover"></sc-if>
-</button>
-<button onClick="{{g.select}}" onMouseDown="{{g.pressStart}}" onMouseUp="{{g.pressEnd}}" onMouseLeave="{{g.pressEnd}}" title="Klicken zum Öffnen · Gedrückt halten für Einstellungen" style="flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;cursor:pointer;padding:0;display:flex;flex-direction:column;gap:3px;opacity:{{g.dim}}">
-<span style="font-family:Montserrat,sans-serif;font-weight:900;font-size:16px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{g.name}}</span>
-<span class="dsub" style="font-size:12px;color:{{g.subColor}}">{{g.countLabel}}</span>
-</button>
-<button class="dots" onClick="{{g.toggleMenu}}" aria-label="Optionen für {{g.name}}" style="width:28px;height:36px;flex:none;border-radius:8px;border:0;background:transparent;color:#c9c4ef;cursor:pointer;display:grid;place-items:center;opacity:{{g.dotsOpacity}}">
-<svg width="4" height="16" viewBox="0 0 4 16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.8"></circle><circle cx="2" cy="8" r="1.8"></circle><circle cx="2" cy="14" r="1.8"></circle></svg>
-</button>
-<sc-if value="{{g.menuOpen}}" hint-placeholder-val="{{false}}">
-<div class="menu" style="position:absolute;top:calc(100% - 4px);right:6px;width:190px;padding:6px;border-radius:14px;display:flex;flex-direction:column">
-<button class="mi" onClick="{{g.openSettings}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Einstellungen</button>
-<button class="mi" onClick="{{g.duplicate}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Duplizieren</button>
-<button class="mi" onClick="{{g.exportG}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Exportieren</button>
-<div style="height:1px;background:#43356f;margin:4px 6px"></div>
-<button class="mi" onClick="{{g.askDelete}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ff8fa6;font-size:13px;font-weight:600;text-align:left;cursor:pointer">Löschen</button>
-</div>
-</sc-if>
-</div>
-</sc-for>
-</div></sc-if>
-<div style="position:relative;display:flex;justify-content:space-between;align-items:center;padding:14px 6px 10px 0">
-<button onClick="{{toggleSbSec}}" aria-expanded="{{sbSecAria}}" style="display:flex;align-items:center;gap:7px;padding:4px 6px;border:0;background:transparent;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a49fcf"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" style="transform:{{sbChev}};transition:transform .15s" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"></path></svg>Soundboards<span style="font-size:10px;font-weight:600;color:#8d87c0;text-transform:none;letter-spacing:0">{{sbViewTag}}</span><span style="font-size:11px;letter-spacing:0;color:#8d87c0;font-weight:600">0</span></button>
-<button onClick="{{sbAdd}}" aria-label="Soundboard hinzufügen (kommt bald)" title="Kommt bald" style="width:32px;height:32px;border-radius:9px;border:1px solid #43356f;background:#261d4a;color:#ecebff;cursor:pointer;display:grid;place-items:center;opacity:.55">
-<svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 2v10M2 7h10"></path></svg>
-</button>
-</div>
-<sc-if value="{{sbSecOpen}}" hint-placeholder-val="{{true}}"><div style="margin:0 6px 4px 6px;padding:12px;border-radius:12px;border:1px dashed #3a2f66;font-size:12px;color:#8d87c0;line-height:1.45">Soundboards kommen bald – hier erscheinen sie dann wie Decks und Command-Gruppen.</div></sc-if>
-</div>
-<div id="sbBottom" style="flex:none;padding-top:6px;border-top:1px solid #2c2252;margin:0 -14px;padding-left:14px;padding-right:14px">
-<button class="nav {{extNavOnCls}}" onClick="{{openExtensions}}" style="width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:0;box-shadow:inset 0 0 0 2px {{extNavBorder}};background:{{extNavBg}};color:#ecebff;font-size:14px;font-weight:600;cursor:pointer;text-align:left;margin-top:6px">
-<svg width="20" height="20" viewBox="770 350 380 380" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M864.145 370.936 L864.145 370.936 C888.282 370.937 902.675 372.668 906.524 373.047 C907.015 373.096 907.506 373.131 907.996 373.181 C911.475 373.538 926.318 375.957 931.793 391.441 C938.012 409.033 938.003 443.721 938.003 443.721 C938.003 468.261 936.444 482.879 936.07 486.789 C936.022 487.287 935.988 487.787 935.939 488.284 C935.587 491.82 933.206 506.904 917.97 512.467 C900.71 518.768 864.359 518.781 864.146 518.781 L864.145 518.781 L864.144 518.781 C863.93 518.781 827.579 518.768 810.319 512.467 C795.083 506.904 792.703 491.82 792.351 488.284 C792.301 487.787 792.267 487.287 792.22 486.789 C791.846 482.879 790.286 468.261 790.286 443.721 C790.286 443.721 790.278 409.033 796.497 391.441 C801.971 375.957 816.814 373.538 820.293 373.181 C820.783 373.131 821.275 373.096 821.765 373.047 C825.613 372.668 839.998 370.936 864.145 370.936 Z"></path><path d="M864.145 561.581 L864.145 561.581 C888.282 561.582 902.675 563.313 906.524 563.693 C907.015 563.741 907.506 563.776 907.996 563.826 C911.475 564.184 926.318 566.603 931.793 582.087 C938.012 599.678 938.003 634.367 938.003 634.367 C938.003 658.906 936.444 673.524 936.07 677.434 C936.022 677.933 935.988 678.432 935.939 678.93 C935.587 682.465 933.206 697.549 917.97 703.112 C900.71 709.414 864.359 709.427 864.146 709.427 L864.145 709.427 L864.144 709.427 C863.93 709.427 827.579 709.414 810.319 703.112 C795.083 697.549 792.703 682.465 792.351 678.93 C792.301 678.432 792.267 677.933 792.22 677.434 C791.846 673.524 790.286 658.906 790.286 634.367 C790.286 634.367 790.278 599.678 796.497 582.087 C801.971 566.603 816.814 564.184 820.293 563.826 C820.783 563.776 821.275 563.741 821.765 563.693 C825.613 563.313 839.998 561.581 864.145 561.581 Z"></path><path d="M1057.106 370.936 L1057.106 370.936 C1081.243 370.937 1095.635 372.668 1099.485 373.047 C1099.975 373.096 1100.467 373.131 1100.957 373.181 C1104.436 373.538 1119.279 375.957 1124.753 391.441 C1130.972 409.033 1130.964 443.721 1130.964 443.721 C1130.964 468.261 1129.404 482.879 1129.03 486.789 C1128.983 487.287 1128.949 487.787 1128.899 488.284 C1128.547 491.82 1126.167 506.904 1110.931 512.467 C1093.671 518.768 1057.32 518.781 1057.106 518.781 L1057.106 518.781 L1057.104 518.781 C1056.891 518.781 1020.54 518.768 1003.28 512.467 C988.044 506.904 985.663 491.82 985.311 488.284 C985.262 487.787 985.228 487.287 985.18 486.789 C984.806 482.879 983.247 468.261 983.247 443.721 C983.247 443.721 983.238 409.033 989.458 391.441 C994.932 375.957 1009.775 373.538 1013.254 373.181 C1013.744 373.131 1014.235 373.096 1014.726 373.047 C1018.573 372.668 1032.958 370.936 1057.106 370.936 Z"></path><path d="M1057.105 577.846L1057.105 693.162"></path><path d="M1114.763 635.504L999.448 635.504"></path></svg>
-Extensions
-</button>
-<button class="nav {{settingsOnCls}}" onClick="{{openSettings}}" style="width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:0;box-shadow:inset 0 0 0 2px {{settingsBorder}};background:{{settingsBg}};color:#ecebff;font-size:14px;font-weight:600;cursor:pointer;text-align:left;margin-top:6px">
-<svg width="20" height="20" viewBox="765 355 390 390" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M783 436H857M915 436H1137M783 543H1033M783 653H958M1091 543H1137M1016 653H1137" stroke-width="44"></path><path d="M860 406V466M1036 513V573M961 623V684" stroke-width="36"></path></svg>
-Einstellungen
-</button>
-<button onClick="{{openUpdates}}" style="width:100%;display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 12px;border:0;background:transparent;color:#8d87c0;font-size:12px;cursor:pointer;text-align:left">
-<span style="flex:1">Version [VERSION]</span>
-<span style="display:flex;align-items:center;gap:5px;font-weight:600;color:{{updColor}}"><span style="width:7px;height:7px;border-radius:50%;background:{{updColor}}"></span>{{updLabel}}</span>
-</button>
-</div>
-</aside>
-</sc-if>
 <div style="flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden">
-<sc-if value="{{showHeader}}" hint-placeholder-val="{{true}}"><header style="flex:none;min-height:64px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid #2c2252;background:#1a1335">
+<sc-if value="{{showHeader}}" hint-placeholder-val="{{true}}"><header style="flex:none;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 28px 4px;position:relative;z-index:40">
+<nav aria-label="Bereiche" style="display:flex;align-items:center">
+<button class="xt {{xHomeCls}}" onClick="{{goHome}}">Home</button>
+<button class="xt {{xProfCls}}" onClick="{{openProfileWin}}">Profil</button>
+<button class="xt {{xObsCls}}" onClick="{{openObsWin}}">OBS</button>
+</nav>
 <div style="flex:1"></div>
 <sc-if value="{{showHdrItems}}" hint-placeholder-val="{{true}}"><div style="display:flex;gap:8px">
 <button onClick="{{ttToggle}}" aria-pressed="{{ttAria}}" style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:10px;border:1px solid {{ttBtnBorder}};background:{{ttBtnBg}};color:#ecebff;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1.5h4M7 1.5v4.2L2.8 12.6A1.3 1.3 0 0 0 3.9 14.5h8.2a1.3 1.3 0 0 0 1.1-1.9L9 5.7V1.5M4.6 10h6.8"></path></svg>Test-Trigger</button>
@@ -634,12 +486,116 @@ Einstellungen
 <sc-if value="{{twNotConn}}" hint-placeholder-val="{{true}}"><button class="bbtn" onClick="{{openTwConnect}}" style="margin:6px 4px 2px;padding:8px 12px;border-radius:9px;border:1px solid #9146ff;background:#9146ff;color:#fff;font-size:12px;font-weight:700;cursor:pointer">{{twConnLabel}}</button></sc-if>
 </span></span>
 </div></sc-if>
+<div style="display:flex;align-items:center;gap:6px">
+<button class="xi {{xExtCls}}" onClick="{{openExtensions}}" aria-label="Extensions" title="Extensions"><svg viewBox="770 350 380 380" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M864.145 370.936 L864.145 370.936 C888.282 370.937 902.675 372.668 906.524 373.047 C907.015 373.096 907.506 373.131 907.996 373.181 C911.475 373.538 926.318 375.957 931.793 391.441 C938.012 409.033 938.003 443.721 938.003 443.721 C938.003 468.261 936.444 482.879 936.07 486.789 C936.022 487.287 935.988 487.787 935.939 488.284 C935.587 491.82 933.206 506.904 917.97 512.467 C900.71 518.768 864.359 518.781 864.146 518.781 L864.145 518.781 L864.144 518.781 C863.93 518.781 827.579 518.768 810.319 512.467 C795.083 506.904 792.703 491.82 792.351 488.284 C792.301 487.787 792.267 487.287 792.22 486.789 C791.846 482.879 790.286 468.261 790.286 443.721 C790.286 443.721 790.278 409.033 796.497 391.441 C801.971 375.957 816.814 373.538 820.293 373.181 C820.783 373.131 821.275 373.096 821.765 373.047 C825.613 372.668 839.998 370.936 864.145 370.936 Z"></path><path d="M864.145 561.581 L864.145 561.581 C888.282 561.582 902.675 563.313 906.524 563.693 C907.015 563.741 907.506 563.776 907.996 563.826 C911.475 564.184 926.318 566.603 931.793 582.087 C938.012 599.678 938.003 634.367 938.003 634.367 C938.003 658.906 936.444 673.524 936.07 677.434 C936.022 677.933 935.988 678.432 935.939 678.93 C935.587 682.465 933.206 697.549 917.97 703.112 C900.71 709.414 864.359 709.427 864.146 709.427 L864.145 709.427 L864.144 709.427 C863.93 709.427 827.579 709.414 810.319 703.112 C795.083 697.549 792.703 682.465 792.351 678.93 C792.301 678.432 792.267 677.933 792.22 677.434 C791.846 673.524 790.286 658.906 790.286 634.367 C790.286 634.367 790.278 599.678 796.497 582.087 C801.971 566.603 816.814 564.184 820.293 563.826 C820.783 563.776 821.275 563.741 821.765 563.693 C825.613 563.313 839.998 561.581 864.145 561.581 Z"></path><path d="M1057.106 370.936 L1057.106 370.936 C1081.243 370.937 1095.635 372.668 1099.485 373.047 C1099.975 373.096 1100.467 373.131 1100.957 373.181 C1104.436 373.538 1119.279 375.957 1124.753 391.441 C1130.972 409.033 1130.964 443.721 1130.964 443.721 C1130.964 468.261 1129.404 482.879 1129.03 486.789 C1128.983 487.287 1128.949 487.787 1128.899 488.284 C1128.547 491.82 1126.167 506.904 1110.931 512.467 C1093.671 518.768 1057.32 518.781 1057.106 518.781 L1057.106 518.781 L1057.104 518.781 C1056.891 518.781 1020.54 518.768 1003.28 512.467 C988.044 506.904 985.663 491.82 985.311 488.284 C985.262 487.787 985.228 487.287 985.18 486.789 C984.806 482.879 983.247 468.261 983.247 443.721 C983.247 443.721 983.238 409.033 989.458 391.441 C994.932 375.957 1009.775 373.538 1013.254 373.181 C1013.744 373.131 1014.235 373.096 1014.726 373.047 C1018.573 372.668 1032.958 370.936 1057.106 370.936 Z"></path><path d="M1057.105 577.846L1057.105 693.162"></path><path d="M1114.763 635.504L999.448 635.504"></path></svg></button>
+<button class="xi {{xSetCls}}" onClick="{{openSettings}}" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="765 355 390 390" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M783 436H857M915 436H1137M783 543H1033M783 653H958M1091 543H1137M1016 653H1137" stroke-width="44"></path><path d="M860 406V466M1036 513V573M961 623V684" stroke-width="36"></path></svg></button>
+<div style="position:relative;z-index:{{profileZ}}">
+<button onClick="{{toggleProfileMenu}}" aria-label="Profil-Menü" title="{{profile.name}}" style="position:relative;width:40px;height:40px;border-radius:50%;border:0;padding:0;background:#5a3fb0;overflow:visible;cursor:pointer;display:grid;place-items:center;outline:2px solid {{liveRing}};outline-offset:2px;color:#fff">
+<sc-if value="{{hasAvatar}}" hint-placeholder-val="{{false}}"><img src="{{profile.avatar}}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></sc-if>
+<sc-if value="{{noAvatar}}" hint-placeholder-val="{{true}}"><span style="font-family:Montserrat,sans-serif;font-weight:900;font-size:17px">{{profile.initial}}</span></sc-if>
+<span title="{{sideDotTitle}}" style="position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:{{sideDot}};box-shadow:0 0 6px {{sideGlow}};border:2px solid #120c2b"></span>
+</button>
+<sc-if value="{{profileMenu}}" hint-placeholder-val="{{false}}">
+<div class="menu" style="position:absolute;top:calc(100% + 8px);right:0;width:250px;padding:6px;border-radius:14px;display:flex;flex-direction:column">
+<span style="padding:6px 12px 2px;font-size:14px;font-weight:800">{{profile.name}}</span>
+<span style="padding:0 12px 6px;font-size:12px;color:#a49fcf">{{profile.sub}}</span>
+<button class="mi" onClick="{{toggleSideProfile}}" role="switch" aria-checked="{{sideAria}}" title="{{sideDotTitle}}" style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:600;text-align:left;cursor:pointer"><span style="width:9px;height:9px;border-radius:50%;background:{{sideDot}};box-shadow:0 0 6px {{sideGlow}}"></span><span style="flex:1">Profil aktiv</span></button>
+<div style="height:1px;background:#43356f;margin:4px 6px"></div>
+<span style="padding:6px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a49fcf">Profil wechseln</span>
+<sc-for list="{{profileSwitch}}" as="ps" hint-placeholder-count="1">
+<button class="mi" onClick="{{ps.pick}}" style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:600;text-align:left;cursor:pointer"><span style="width:8px;height:8px;border-radius:50%;background:{{ps.dot}}"></span><span style="flex:1">{{ps.name}}</span><span style="font-size:11px;color:#7fe3a3">{{ps.mark}}</span></button>
+</sc-for>
+<div style="height:1px;background:#43356f;margin:4px 6px"></div>
+<button class="mi" onClick="{{exportProfile}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Profil exportieren</button>
+<button class="mi" onClick="{{importProfile}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Profil importieren</button>
+<label class="mi" style="position:relative;padding:10px 12px;border-radius:9px;font-size:13px;font-weight:500;cursor:pointer">Profilbild ändern<input class="sr" type="file" accept="image/*" onChange="{{pickAvatar}}"></label>
+<div style="height:1px;background:#43356f;margin:4px 6px"></div>
+<button class="mi" onClick="{{openProfileSettings}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Profil-Einstellungen</button>
+</div>
+</sc-if>
+</div>
+</div>
 </header></sc-if>
+<sc-if value="{{showTiles}}" hint-placeholder-val="{{true}}"><div class="xrow {{xSmallCls}}" role="tablist" aria-label="Bereiche">
+<button class="xtile {{tDash}}" onClick="{{openDash}}" role="tab" aria-selected="{{tDashSel}}"><span style="display:flex;position:relative"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="6" height="8" rx="1.5"></rect><rect x="11.5" y="2.5" width="6" height="5" rx="1.5"></rect><rect x="11.5" y="10.5" width="6" height="7" rx="1.5"></rect><rect x="2.5" y="13.5" width="6" height="4" rx="1.5"></rect></svg></span><span>Dashboard</span></button>
+<button class="xtile {{tDecks}}" onClick="{{openDeckList}}" role="tab" aria-selected="{{tDecksSel}}"><span style="display:flex;position:relative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><rect x="6.5" y="7.5" width="3" height="3" rx=".8"></rect><rect x="10.5" y="7.5" width="3" height="3" rx=".8"></rect><rect x="14.5" y="7.5" width="3" height="3" rx=".8"></rect><rect x="6.5" y="12" width="3" height="3" rx=".8"></rect><rect x="10.5" y="12" width="3" height="3" rx=".8"></rect><rect x="14.5" y="12" width="3" height="3" rx=".8"></rect></svg></span><span>Decks</span></button>
+<button class="xtile {{tCmds}}" onClick="{{openCmdList}}" role="tab" aria-selected="{{tCmdsSel}}"><span style="display:flex;position:relative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"></path><path d="M11 8.5v4M11 14.2v.1"></path></svg></span><span>Commands</span></button>
+<button class="xtile {{tSb}}" onClick="{{openSbList}}" role="tab" aria-selected="{{tSbSel}}"><span style="display:flex;position:relative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5M8 6.5v11M12 3.5v17M16 7.5v9M20 10.5v3"></path></svg></span><span>Soundboard</span></button>
+<button class="xtile {{tStats}}" onClick="{{openStats}}" role="tab" aria-selected="{{tStatsSel}}"><span style="display:flex;position:relative"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 17h14"></path><path d="M5.5 14V9M10 14V4.5M14.5 14v-6.5"></path></svg></span><span>Statistik</span></button>
+<button class="xtile {{tCc}}" onClick="{{openCC}}" role="tab" aria-selected="{{tCcSel}}"><span style="display:flex;position:relative"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2.5"></rect><path d="M8.5 7.6v4.8l4-2.4z" fill="currentColor" stroke="none"></path></svg></span><span>Content Creator</span></button>
+<button class="xtile {{tLk}}" onClick="{{openLk}}" role="tab" aria-selected="{{tLkSel}}"><span style="display:flex;position:relative"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11V10a7 7 0 0 1 14 0v1"></path><rect x="2.5" y="11" width="3.5" height="5.5" rx="1.4"></rect><rect x="14" y="11" width="3.5" height="5.5" rx="1.4"></rect></svg></span><span>Sound Link</span></button>
+<button class="xtile {{tPerf}}" onClick="{{openPerf}}" role="tab" aria-selected="{{tPerfSel}}"><span style="display:flex;position:relative"><svg viewBox="760 360 400 400" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M780 616.669 C780 518.207 859.819 438.389 958.28 438.389 C999.449 438.389 1037.358 452.343 1067.536 475.779 M1123.493 549.547 C1131.918 570.265 1136.56 592.925 1136.56 616.669" stroke-width="30"></path><path d="M950.68 606.508 L1139.097 481.327" stroke-width="30"></path><path d="M966.453 626.437 L1139.097 481.327" stroke-width="30"></path><path d="M932.624 616.657 C932.624 602.444 944.146 590.922 958.359 590.922 C972.572 590.922 984.094 602.444 984.094 616.657 C984.094 630.87 972.572 642.392 958.359 642.392 C944.146 642.392 932.624 630.87 932.624 616.657 Z" fill="currentColor" stroke="none"></path></svg></span><span>OBS Studio</span></button>
+</div></sc-if>
 <div style="display:flex;flex:1;min-height:0;align-items:stretch;overflow:hidden">
 
+<sc-if value="{{homeView}}" hint-placeholder-val="{{false}}">
+<main class="panel" style="flex:1 1 560px;min-width:0;min-height:0;overflow-y:auto;padding:30px 36px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px">
+<span style="font-family:Montserrat,sans-serif;font-weight:900;font-size:34px">{{homeHello}}</span>
+<span style="font-size:14px;color:#c9c4ef">{{homeSub}}</span>
+<button onClick="{{openUpdates}}" style="align-self:flex-start;display:flex;align-items:center;gap:8px;margin-top:14px;padding:6px 0;border:0;background:transparent;color:#8d87c0;font-size:12px;cursor:pointer"><span>Version [VERSION]</span><span style="display:flex;align-items:center;gap:5px;font-weight:600;color:{{updColor}}"><span style="width:7px;height:7px;border-radius:50%;background:{{updColor}}"></span>{{updLabel}}</span></button>
+</main></sc-if>
+<sc-if value="{{deckListView}}" hint-placeholder-val="{{false}}">
+<main class="panel" style="flex:1 1 560px;min-width:0;min-height:0;overflow-y:auto;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px"><span style="font-family:Montserrat,sans-serif;font-weight:900;font-size:32px">Decks</span><span style="font-size:15px;color:#a49fcf">{{xDeckCount}}</span><div style="flex:1"></div><div style="position:relative;display:flex;align-items:center;width:min(380px,100%)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#8d87c0" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:11px;pointer-events:none"><circle cx="6" cy="6" r="4.2"></circle><path d="M9.2 9.2l3 3"></path></svg><input class="fld" type="search" aria-label="Decks, Commands und Soundboards durchsuchen" value="{{sideQ}}" onChange="{{setSideQ}}" onInput="{{setSideQ}}" placeholder="Suchen – Name, Button-ID, Gruppen-ID, Command-Text …" style="width:100%;box-sizing:border-box;padding:8px 14px 8px 32px;font-size:13px"></div></div>
+<sc-if value="{{sideNoHit}}" hint-placeholder-val="{{false}}"><div style="font-size:13px;color:#8d87c0">Nichts gefunden. Gesucht wird in Namen von Decks, Command-Gruppen, Button-IDs und Command-Texten.</div></sc-if>
+<div class="xgrid">
+<sc-for list="{{decks}}" as="d" hint-placeholder-count="4">
+<div class="xcard drag {{d.onCls}}" data-grid="1" data-sel="{{d.selKey}}" draggable="true" onDragStart="{{d.dragStart}}" onDragOver="{{d.dragOver}}" onDrop="{{d.drop}}" onDragEnd="{{dragEnd}}" style="z-index:{{d.z}};box-shadow:inset 4px 0 0 {{d.lineColor}}">
+<button class="xsw {{d.xsw}}" onClick="{{d.toggleActive}}" role="switch" aria-checked="{{d.ariaActive}}" aria-label="{{d.name}} aktiv" title="{{d.activeTitle}}"><i></i></button>
+<button class="xdots" onClick="{{d.toggleMenu}}" aria-label="Optionen für {{d.name}}"><svg width="4" height="16" viewBox="0 0 4 16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.8"></circle><circle cx="2" cy="8" r="1.8"></circle><circle cx="2" cy="14" r="1.8"></circle></svg></button>
+<button class="xic" onClick="{{d.openSettings}}" aria-label="Einstellungen von {{d.name}}" title="Deck-Einstellungen (Name, Symbol, Größe)" style="opacity:{{d.dim}};filter:{{d.filter}}">
+<sc-if value="{{d.isEmoji}}" hint-placeholder-val="{{true}}"><span style="font-size:44px;line-height:1">{{d.emoji}}</span></sc-if>
+<sc-if value="{{d.isPreview}}" hint-placeholder-val="{{false}}"><div style="width:62px;height:46px;display:grid;grid-template-columns:repeat({{d.cols}},minmax(0,1fr));grid-template-rows:repeat({{d.rows}},minmax(0,1fr));gap:2px"><sc-for list="{{d.cells}}" as="c" hint-placeholder-count="12"><div style="border-radius:2px;background:{{c.color}};grid-column:{{c.gc}};grid-row:{{c.gr}}"></div></sc-for></div></sc-if>
+<sc-if value="{{d.isImage}}" hint-placeholder-val="{{false}}"><img src="{{d.image}}" alt="" style="width:100%;height:100%;object-fit:cover"></sc-if>
+</button>
+<button class="xmain" onClick="{{d.select}}" style="opacity:{{d.dim}};filter:{{d.filter}}"><span class="xnm">{{d.name}}</span><span class="xsub" style="color:{{d.subColor}}">{{d.countLabel}}</span></button>
+<sc-if value="{{d.menuOpen}}" hint-placeholder-val="{{false}}"><div class="menu" style="position:absolute;top:40px;right:8px;width:190px;padding:6px;border-radius:14px;display:flex;flex-direction:column;z-index:30"><button class="mi" onClick="{{d.openSettings}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Einstellungen</button><button class="mi" onClick="{{d.duplicate}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Duplizieren</button><button class="mi" onClick="{{d.exportDeck}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Als Paket exportieren …</button><div style="height:1px;background:#43356f;margin:4px 6px"></div><button class="mi" onClick="{{d.askDelete}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer;color:#ff8fa6;font-weight:600">Löschen</button></div></sc-if>
+</div>
+</sc-for>
+<div style="position:relative;z-index:{{plusZ}}">
+<button class="xcard xplus" onClick="{{togglePlus}}" aria-label="Deck hinzufügen"><svg width="30" height="30" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 2v10M2 7h10"></path></svg><span>Deck hinzufügen</span></button>
+<sc-if value="{{plusMenu}}" hint-placeholder-val="{{false}}"><div class="menu" style="position:absolute;top:calc(100% - 30px);left:50%;transform:translateX(-50%);width:230px;padding:6px;border-radius:14px;display:flex;flex-direction:column"><button class="mi" onClick="{{createDeck}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Neues Deck</button><button class="mi" onClick="{{importDeck}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Deck oder Paket importieren …</button><button class="mi" onClick="{{openRdPick}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">🔗 Remote Deck …</button></div></sc-if>
+</div>
+</div>
+<sc-if value="{{hasRemote}}" hint-placeholder-val="{{false}}"><span style="margin-top:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8d87c0">Remote</span>
+<div class="xgrid"><sc-for list="{{remoteRows}}" as="r" hint-placeholder-count="2">
+<div class="xcard {{r.onCls}}" data-sel="{{r.selKey}}" style="flex-direction:row;padding:14px 12px;gap:10px">
+<button onClick="{{r.select}}" style="flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;cursor:pointer;padding:0;display:flex;align-items:center;gap:10px;opacity:{{r.dim}};filter:{{r.filter}}"><span style="font-size:26px;line-height:1" title="Verlinkt">🔗</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="xnm">{{r.name}}</span><span class="xsub" style="color:{{r.subColor}}">{{r.sub}}</span></span></button>
+<button onClick="{{r.remove}}" aria-label="Remote-Deck entfernen" title="Aus der Liste entfernen" style="width:28px;height:28px;flex:none;border-radius:8px;border:0;background:transparent;color:#a49fcf;cursor:pointer;font-size:14px">✕</button>
+</div></sc-for></div></sc-if>
+</main></sc-if>
+<sc-if value="{{cmdListView}}" hint-placeholder-val="{{false}}">
+<main class="panel" style="flex:1 1 560px;min-width:0;min-height:0;overflow-y:auto;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px"><span style="font-family:Montserrat,sans-serif;font-weight:900;font-size:32px">Commands</span><span style="font-size:15px;color:#a49fcf">{{xCmdCount}}</span><div style="flex:1"></div><div style="position:relative;display:flex;align-items:center;width:min(380px,100%)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#8d87c0" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:11px;pointer-events:none"><circle cx="6" cy="6" r="4.2"></circle><path d="M9.2 9.2l3 3"></path></svg><input class="fld" type="search" aria-label="Decks, Commands und Soundboards durchsuchen" value="{{sideQ}}" onChange="{{setSideQ}}" onInput="{{setSideQ}}" placeholder="Suchen – Name, Button-ID, Gruppen-ID, Command-Text …" style="width:100%;box-sizing:border-box;padding:8px 14px 8px 32px;font-size:13px"></div></div>
+<sc-if value="{{sideNoHit}}" hint-placeholder-val="{{false}}"><div style="font-size:13px;color:#8d87c0">Nichts gefunden. Gesucht wird in Namen von Decks, Command-Gruppen, Button-IDs und Command-Texten.</div></sc-if>
+<div class="xgrid">
+<sc-for list="{{cmdGroupRows}}" as="g" hint-placeholder-count="2">
+<div class="xcard {{g.onCls}}" data-sel="{{g.selKey}}" style="z-index:{{g.z}}">
+<button class="xsw {{g.xsw}}" onClick="{{g.toggleActive}}" role="switch" aria-checked="{{g.ariaActive}}" aria-label="{{g.name}} aktiv" title="{{g.activeTitle}}"><i></i></button>
+<button class="xdots" onClick="{{g.toggleMenu}}" aria-label="Optionen für {{g.name}}"><svg width="4" height="16" viewBox="0 0 4 16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.8"></circle><circle cx="2" cy="8" r="1.8"></circle><circle cx="2" cy="14" r="1.8"></circle></svg></button>
+<button class="xic" onClick="{{g.openSettings}}" aria-label="Einstellungen von {{g.name}}" title="Gruppen-Einstellungen (Name, Symbol)" style="opacity:{{g.dim}};filter:{{g.filter}}">
+<sc-if value="{{g.isEmoji}}" hint-placeholder-val="{{true}}"><span style="font-size:44px;line-height:1">{{g.emoji}}</span></sc-if>
+<sc-if value="{{g.isImage}}" hint-placeholder-val="{{false}}"><img src="{{g.image}}" alt="" style="width:100%;height:100%;object-fit:cover"></sc-if>
+</button>
+<button class="xmain" onClick="{{g.select}}" style="opacity:{{g.dim}};filter:{{g.filter}}"><span class="xnm">{{g.name}}</span><span class="xsub" style="color:{{g.subColor}}">{{g.countLabel}}</span></button>
+<sc-if value="{{g.menuOpen}}" hint-placeholder-val="{{false}}"><div class="menu" style="position:absolute;top:40px;right:8px;width:190px;padding:6px;border-radius:14px;display:flex;flex-direction:column;z-index:30"><button class="mi" onClick="{{g.openSettings}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Einstellungen</button><button class="mi" onClick="{{g.duplicate}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Duplizieren</button><button class="mi" onClick="{{g.exportG}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Exportieren</button><div style="height:1px;background:#43356f;margin:4px 6px"></div><button class="mi" onClick="{{g.askDelete}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer;color:#ff8fa6;font-weight:600">Löschen</button></div></sc-if>
+</div>
+</sc-for>
+<div style="position:relative;z-index:{{cplusZ}}">
+<button class="xcard xplus" onClick="{{toggleCplus}}" aria-label="Command-Gruppe hinzufügen"><svg width="30" height="30" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 2v10M2 7h10"></path></svg><span>Command-Gruppe hinzufügen</span></button>
+<sc-if value="{{cplusMenu}}" hint-placeholder-val="{{false}}"><div class="menu" style="position:absolute;top:calc(100% - 30px);left:50%;transform:translateX(-50%);width:250px;padding:6px;border-radius:14px;display:flex;flex-direction:column"><button class="mi" onClick="{{createCmdGroup}}" style="padding:10px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:500;text-align:left;cursor:pointer">Neue Command-Gruppe</button><label class="mi" style="position:relative;padding:10px 12px;border-radius:9px;font-size:13px;font-weight:500;cursor:pointer">Command-Gruppe importieren<input class="sr" type="file" data-dir="root" accept=".json" onChange="{{importCmdGroup}}"></label></div></sc-if>
+</div>
+</div>
+</main></sc-if>
+<sc-if value="{{sbView}}" hint-placeholder-val="{{false}}">
+<main class="panel" style="flex:1 1 560px;min-width:0;min-height:0;overflow-y:auto;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px"><span style="font-family:Montserrat,sans-serif;font-weight:900;font-size:32px">Soundboard</span></div>
+<div style="max-width:560px;padding:18px;border-radius:14px;border:1px dashed #3a2f66;font-size:14px;color:#a49fcf;line-height:1.55">Soundboards kommen bald – hier erscheinen sie dann wie Decks und Command-Gruppen als Karten.</div>
+</main></sc-if>
 <sc-if value="{{deckView}}" hint-placeholder-val="{{true}}">
 <main style="flex:1 1 560px;min-width:0;min-height:0;overflow:hidden;padding:28px 32px 0;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<button class="bbtn" onClick="{{backToDecks}}" aria-label="Zurück zu den Decks" title="Zurück zu allen Decks" style="padding:9px 14px;border-radius:10px;border:1px solid #43356f;background:#261d4a;color:#ecebff;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;flex:none"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 2L3.5 6l4 4"></path></svg>Decks</button>
 <input aria-label="Deck-Name" value="{{deckName}}" onChange="{{renameDeck}}" style="font-family:Montserrat,sans-serif;font-weight:900;font-size:32px;background:transparent;border:0;color:#fff;outline:none;min-width:min(220px,100%);flex:1 1 220px;padding:2px 0">
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin-left:auto;justify-content:flex-end">
 <div style="display:flex;align-items:center;gap:8px"><sc-if value="{{deckDirty}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;font-weight:600;color:#ffb86b;white-space:nowrap">Ungespeicherte Änderungen</span></sc-if><button class="bbtn" onClick="{{discardDeck}}" disabled="{{deckDirtyNo}}" style="padding:9px 14px;border-radius:10px;border:1px solid #43356f;background:#261d4a;color:{{deckDirtyDisC}};font-size:13px;font-weight:700;cursor:pointer">Verwerfen</button><button class="bbtn {{deckSaveCls}} {{deckHlb}}" onClick="{{saveDeck}}" disabled="{{deckDirtyNo}}" style="display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:10px;border:1px solid {{deckDirtyBg}};background:{{deckDirtyBg}};color:{{deckDirtyCol}};font-size:13px;font-weight:700;cursor:pointer"><sc-if value="{{deckDirty}}" hint-placeholder-val="{{false}}"><span style="width:7px;height:7px;border-radius:50%;background:currentColor"></span></sc-if>Speichern</button></div>
@@ -1050,6 +1006,7 @@ Einstellungen
 <sc-if value="{{cmdView}}" hint-placeholder-val="{{false}}">
 <main class="panel" style="flex:1 1 560px;min-width:0;min-height:0;overflow-y:auto;padding:28px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<button class="bbtn" onClick="{{backToCmds}}" aria-label="Zurück zu den Command-Gruppen" title="Zurück zu allen Command-Gruppen" style="padding:9px 14px;border-radius:10px;border:1px solid #43356f;background:#261d4a;color:#ecebff;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;flex:none"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 2L3.5 6l4 4"></path></svg>Commands</button>
 <input aria-label="Name der Command-Gruppe" value="{{cgName}}" onChange="{{renameCg}}" style="font-family:Montserrat,sans-serif;font-weight:900;font-size:32px;background:transparent;border:0;color:#fff;outline:none;min-width:min(220px,100%);flex:1 1 220px;padding:2px 0">
 <div style="display:flex;align-items:center;gap:8px"><sc-if value="{{cgDirty}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;font-weight:600;color:#ffb86b;white-space:nowrap">Ungespeicherte Änderungen</span></sc-if><button class="bbtn" onClick="{{discardCg}}" disabled="{{cgDirtyNo}}" style="padding:9px 14px;border-radius:10px;border:1px solid #43356f;background:#261d4a;color:{{cgDirtyDisC}};font-size:13px;font-weight:700;cursor:pointer">Verwerfen</button><button class="bbtn {{cgHlb}}" onClick="{{saveCg}}" disabled="{{cgDirtyNo}}" style="display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:10px;border:1px solid {{cgDirtyBg}};background:{{cgDirtyBg}};color:{{cgDirtyCol}};font-size:13px;font-weight:700;cursor:pointer"><sc-if value="{{cgDirty}}" hint-placeholder-val="{{false}}"><span style="width:7px;height:7px;border-radius:50%;background:currentColor"></span></sc-if>Speichern</button></div>
 <div style="position:relative;z-index:{{presetZ}}">
@@ -1297,14 +1254,14 @@ Einstellungen
 <main class="panel setsec" style="flex:1 1 560px;min-width:0;min-height:0;overflow-y:auto;padding:28px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
 <span style="font-family:Montserrat,sans-serif;font-weight:900;font-size:32px">{{setPageTitle}}</span>
 <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
-<nav aria-label="{{setPageTitle}}" style="flex:1 1 200px;max-width:230px;display:flex;flex-direction:column;gap:4px">
+<sc-if value="{{setNavOn}}" hint-placeholder-val="{{true}}"><nav aria-label="{{setPageTitle}}" style="flex:1 1 200px;max-width:230px;display:flex;flex-direction:column;gap:4px">
 <sc-if value="{{isExtView}}" hint-placeholder-val="{{false}}"><label class="hlb" style="position:relative;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;padding:11px 14px;border-radius:11px;border:0;background:var(--hl,#ff0082);color:var(--qi,#ffffff);font-size:14px;font-weight:700;cursor:pointer"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M2.5 13.5h11"></path></svg>Importieren<input class="sr" type="file" data-dir="root" accept=".bl0k,application/json" onChange="{{importExt}}"></label></sc-if>
 <sc-if value="{{extPhOn}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px;padding:8px;border-radius:12px;border:1px dashed rgba(160,140,255,.5);background:rgba(122,111,176,.1)"><span style="padding:2px 6px 4px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#c9b8ff">Fehlt noch</span><sc-for list="{{extPhRows}}" as="e" hint-placeholder-count="1"><div style="display:flex;align-items:center;gap:8px;padding:6px"><span style="font-size:18px" aria-hidden="true">{{e.emoji}}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{e.name}}</span><span style="font-size:11px;color:#a49fcf">{{e.info}}</span></span><button type="button" onClick="{{e.go}}" style="padding:5px 9px;border-radius:8px;border:0;background:var(--hl,#ff0082);color:var(--qi,#fff);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap">Zur Seite</button><button type="button" class="tb" onClick="{{e.remove}}" aria-label="Platzhalter entfernen" title="Platzhalter entfernen" style="width:22px;height:22px"><svg width="9" height="9" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg></button></div></sc-for></div></sc-if>
 <sc-for list="{{setTabs}}" as="t" hint-placeholder-count="8">
 <sc-if value="{{t.isHead}}" hint-placeholder-val="{{false}}"><span style="padding:{{t.headPad}} 14px 4px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8d87c0">{{t.name}}</span></sc-if>
 <sc-if value="{{t.isItem}}" hint-placeholder-val="{{true}}"><div class="extrow" style="position:relative"><button class="nav {{t.onCls}}" onClick="{{t.pick}}" style="width:100%;display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:11px;border:0;box-shadow:inset 0 0 0 2px {{t.border}};background:{{t.bg}};color:#ecebff;font-size:14px;font-weight:600;text-align:left;cursor:pointer;opacity:{{t.op}}"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{t.name}}</span><sc-if value="{{t.hasVer}}" hint-placeholder-val="{{false}}"><span style="flex:none;font-size:10px;font-weight:700;color:#8d87c0;font-family:ui-monospace,Consolas,monospace">{{t.ver}}</span></sc-if></button><sc-if value="{{t.hasDot}}" hint-placeholder-val="{{false}}"><button class="ind {{t.indCls}}" onClick="{{t.toggle}}" role="switch" aria-checked="{{t.aria}}" aria-label="{{t.name}} aktiv" title="{{t.dotTitle}}" style="position:absolute;left:-7px;top:50%;z-index:2;width:14px;height:14px;border-radius:50%;padding:0;border:3px solid #1a1335;background:{{t.dot}};box-shadow:0 0 8px {{t.glow}};cursor:pointer"></button></sc-if></div></sc-if>
 </sc-for>
-</nav>
+</nav></sc-if>
 <div style="flex:999 1 420px;min-width:0;display:flex;flex-direction:column;gap:12px">
 <section style="min-width:0;border-radius:18px;background:#1d1639;border:2px solid #2c2252;overflow:hidden">
 <div style="padding:20px 18px 16px;display:flex;align-items:center;gap:16px">
@@ -3224,8 +3181,8 @@ this.EXTS = [
 ];
 this.EXTS.filter((e) => !e.builtin).forEach((e) => Object.keys(this.B).forEach((t) => { const d = this.B[t]; if (d.cat !== e.cat) return; const pf = e.name + ': '; if (d.name.indexOf(pf) !== 0) d.name = pf + d.name; if (d.de && d.de.indexOf(pf) !== 0) d.de = pf + d.de; }));
 this.TABS = [
-{ id: 'profile', name: 'Profile und Accounts', desc: 'Profil öffnen, um Namen, Bild und verbundene Konten zu ändern' },
-{ id: 'obs', name: 'OBS verbinden', desc: 'Ein oder mehrere OBS-Programme über WebSocket verbinden, z. B. Streaming- und Aufnahme-PC' },
+{ id: 'profile', name: 'Profil', desc: 'Profil öffnen, um Namen, Bild und verbundene Konten zu ändern' },
+{ id: 'obs', name: 'OBS', desc: 'Ein oder mehrere OBS-Programme über WebSocket verbinden, z. B. Streaming- und Aufnahme-PC' },
 { id: 'audio', name: 'Audio', desc: 'Ein- und Ausgabegerät sowie Standards für Sounds und Text to Speech' },
 { id: 'general', name: 'Allgemeines', desc: 'OBS-Ordner, lokale Dateien, Sprache und Start' },
 { id: 'decks', name: 'Decks & Docks', desc: 'Decks, Aktive Trigger und Event Log auf Handy, Tablet oder als Dock in OBS – über einen Link im Heimnetz' },
@@ -3261,7 +3218,7 @@ const decks = [{ id: 'd1', deckId: 'DECK1', name: 'Deck 1', iconType: 'preview',
 { let n = 0; decks.forEach((d) => d.slots.forEach((b) => { if (b) { b.opts.btnId = 'ID' + (++n); b.blocks.forEach((x) => { if (x.type === 'core.wait') { x.type = 'core.waitFor'; x.values = { mode: 'Zeit', ms: x.values.ms, obs: 'Streaming-PC', source: '', save: '', name: 'antwort', op: '==', val: 'fertig', ci: 'Nein', timeout: '0' }; } else if (x.type === 'core.waitMotion') { x.type = 'core.waitFor'; x.values = { mode: 'Animationen', ms: '2000', obs: 'Streaming-PC', source: '', save: '', name: 'antwort', op: '==', val: 'fertig', ci: 'Nein', timeout: '0' }; } }); } })); }
 this.drag = null;
 this.state = {
-decks: decks, deckId: 'd1', btnId: null, over: null, runId: null, litIds: {}, fadeIds: {}, view: 'dash', perfSessions: [], perfSum: null, editorOpen: false, shrinkBlocked: false,
+decks: decks, deckId: 'd1', btnId: null, over: null, runId: null, litIds: {}, fadeIds: {}, view: 'home', perfSessions: [], perfSum: null, editorOpen: false, shrinkBlocked: false,
 obsLive: {}, obsConns: [{ id: 'o1', name: 'Streaming-PC', host: 'localhost', port: '4455', pass: '', connected: false, auto: true }], obsOpen: null,
 secOpen: { decks: true, cmds: true }, handleColor: '#ffffff', hoverColor: '#e4ff00', hlColor: '#ff0082', qiColor: '#ffffff', activeRuns: [], queues: {}, trigOpen: false, trigTab: 'buttons',
 clip: null, blockSet: null, search: null, sel: [], libOpen: {}, libMini: false, catColors: {}, editSnap: '', btnMenu: null, bm: null, trigPick: false, trigCat: 1, hexText: '', rewardsLoading: false,
@@ -6935,7 +6892,7 @@ if (kind === 'block') { const v = this._ov; if (!v || v.index !== index || v.pos
 const o = this.state.over;
 if (!o || o.kind !== kind || o.index !== index || o.pos !== pos) { this.setState({ over: { kind: kind, index: index, pos: pos } }); if (kind === 'block' && this.drag) this.dbg('Editor', 'Ziel: ' + this.overName(index, pos)); }
 }
-half(e) { const r = e.currentTarget.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; }
+half(e) { const el = e.currentTarget; const r = el.getBoundingClientRect(); if (el.getAttribute && el.getAttribute('data-grid')) return e.clientX > r.left + r.width / 2; return e.clientY > r.top + r.height / 2; }
 move(arr, from, to) { const a = arr.slice(); const it = a.splice(from, 1)[0]; a.splice(from < to ? to - 1 : to, 0, it); return a; }
 end() { const dg = this.drag; const ov0 = this._ov; this._ov = null; this.ovPaint(null); if (dg && (dg.kind === 'lib' || dg.kind === 'block') && !this.dragDropped) { const o = ov0 ? Object.assign({ kind: 'block' }, ov0) : this.state.over; this.dbg('Editor', 'Ziehen beendet ohne Ablegen' + (o && o.kind === 'block' ? ' · letztes Ziel war ' + this.overName(o.index, o.pos) + ' – der Browser hat dort kein Ablegen gemeldet' : ' · kein Ziel')); } this.dragDropped = false; this.drag = null; this.dragCls(false); const Q = this._dbgQ || []; this._dbgQ = null; Q.forEach((x) => this.log('Debug', x[0] + ' · ' + x[1], x[2])); if (this.state.over) this.setState({ over: null }); }
 dropDeck(index) {
@@ -8013,7 +7970,7 @@ countLabel: on ? d.slots.filter(Boolean).length + ' Buttons · ' + d.cols + '×'
 subColor: on ? '#a49fcf' : '#ff8fa6',
 cells: this.cellsOf(d), rows: d.rows,
 bg: active ? '#221d48' : 'transparent',
-onCls: active ? 'on' : '', border: active ? 'var(--hl,#ff0082)' : 'transparent',
+onCls: active ? 'on' : '', xsw: on ? 'on' : '', border: active ? 'var(--hl,#ff0082)' : 'transparent',
 z: s.menuId === d.id ? '25' : 'auto',
 dim: on ? '1' : '0.5', filter: on ? 'none' : 'grayscale(.8)',
 dot: on ? '#e4ff00' : '#ff3b5c', glow: on ? 'rgba(228,255,0,.7)' : 'rgba(255,59,92,.85)', indCls: on ? '' : 'off',
@@ -8329,9 +8286,26 @@ const emojiPickTarget = !!s.bm;
 return {
 accent: accent,
 rootClass: (s.tg.glass ? 'glass' : '') + (s.tg.anim ? '' : ' noanim') + (this.drag ? ' dragging' : ''),
-showSidebar: !editorOpen && !s.ccFull, showHeader: !s.ccFull && s.view !== 'cc', showHdrItems: s.view !== 'cc',
+showHeader: !s.ccFull, showHdrItems: s.view !== 'cc',
+...(() => { const v = s.view, tb = s.setTab; const isProf = v === 'settings' && tb === 'profile', isObs = v === 'settings' && tb === 'obs';
+const T = (on) => (on ? 'on' : ''); const go = (st) => this.guard(() => this.setState(Object.assign({ editorOpen: false, profileMenu: false, plusMenu: false, cplusMenu: false, menuId: null, cgMenu: null }, st)));
+const dOn = v === 'decklist' || v === 'decks' || v === 'remote', cOn = v === 'cmdlist' || v === 'cmds';
+return {
+showTiles: !editorOpen && !s.ccFull, xSmallCls: v === 'home' ? '' : 'xs',
+homeView: v === 'home', deckListView: v === 'decklist', cmdListView: v === 'cmdlist', sbView: v === 'sblist',
+tDash: T(v === 'dash'), tDashSel: v === 'dash' ? 'true' : 'false', tDecks: T(dOn), tDecksSel: dOn ? 'true' : 'false', tCmds: T(cOn), tCmdsSel: cOn ? 'true' : 'false',
+tSb: T(v === 'sblist'), tSbSel: v === 'sblist' ? 'true' : 'false', tStats: T(v === 'stats'), tStatsSel: v === 'stats' ? 'true' : 'false', tCc: T(v === 'cc'), tCcSel: v === 'cc' ? 'true' : 'false',
+tLk: T(v === 'lk'), tLkSel: v === 'lk' ? 'true' : 'false', tPerf: T(v === 'perf'), tPerfSel: v === 'perf' ? 'true' : 'false',
+xHomeCls: T(v === 'home'), xProfCls: T(isProf), xObsCls: T(isObs), xExtCls: T(v === 'extensions'), xSetCls: T(v === 'settings' && !isProf && !isObs),
+setNavOn: v === 'extensions' || !(isProf || isObs),
+goHome: () => go({ view: 'home' }), openDeckList: () => go({ view: 'decklist' }), openCmdList: () => go({ view: 'cmdlist' }), openSbList: () => go({ view: 'sblist' }),
+openProfileWin: () => go({ view: 'settings', setTab: 'profile', openPid: s.activePid }), openObsWin: () => go({ view: 'settings', setTab: 'obs' }),
+backToDecks: () => go({ view: 'decklist' }), backToCmds: () => go({ view: 'cmdlist' }),
+xDeckCount: s.decks.length + (s.decks.length === 1 ? ' Deck' : ' Decks'), xCmdCount: s.cmdGroups.length + (s.cmdGroups.length === 1 ? ' Gruppe' : ' Gruppen')
+}; })(),
+
 deckView: !editorOpen && s.view === 'decks',
-settingsView: s.view === 'settings' || s.view === 'extensions', isExtView: s.view === 'extensions', setPageTitle: s.view === 'extensions' ? 'Extensions' : 'Einstellungen',
+settingsView: s.view === 'settings' || s.view === 'extensions', isExtView: s.view === 'extensions', setPageTitle: s.view === 'extensions' ? 'Extensions' : (s.view === 'settings' && s.setTab === 'profile') ? 'Profil' : (s.view === 'settings' && s.setTab === 'obs') ? 'OBS' : 'Einstellungen',
 openExtensions: () => this.guard(() => this.setState({ view: 'extensions', editorOpen: false, extId: (this.EXTS.find((x) => x.id === s.extId && !(s.extRemoved || {})[x.id]) || this.EXTS.find((x) => !(s.extRemoved || {})[x.id]) || {}).id })),
 extNavBg: s.view === 'extensions' ? '#221d48' : '#211941', extNavOnCls: s.view === 'extensions' ? 'on' : '', extNavBorder: s.view === 'extensions' ? 'var(--hl,#ff0082)' : '#35295f',
 importExt: (e) => { const f = e && e.target && e.target.files && e.target.files[0]; if (f) this.readExtFile(f); if (e && e.target) e.target.value = ''; },
@@ -8502,9 +8476,9 @@ deckEndLine: over && over.kind === 'deck' && over.index === s.decks.length ? acc
 deckEndOver: (e) => { if (!this.drag || this.drag.kind !== 'deck') return; e.preventDefault(); this.setOver('deck', s.decks.length); },
 deckEndDrop: (e) => { e.preventDefault(); this.dropDeck(s.decks.length); },
 dragEnd: () => this.end(),
-openSettings: () => this.guard(() => this.setState({ view: 'settings', editorOpen: false })),
+openSettings: () => this.guard(() => this.setState({ view: 'settings', editorOpen: false, setTab: (s.setTab === 'profile' || s.setTab === 'obs') ? 'audio' : s.setTab })),
 settingsBg: s.view === 'settings' ? '#221d48' : '#211941', settingsOnCls: s.view === 'settings' ? 'on' : '', settingsBorder: s.view === 'settings' ? 'var(--hl,#ff0082)' : '#35295f',
-setTabs: extV ? this.extNavRows(s, extList, curExt) : this.TABS.map((t) => ({ name: t.name, isItem: true, isHead: false, hasVer: false, ver: '', op: '1', hasDot: false, hasTag: false, bg: t.id === s.setTab ? '#221d48' : 'transparent', onCls: t.id === s.setTab ? 'on' : '', border: t.id === s.setTab ? 'var(--hl,#ff0082)' : 'transparent', pick: () => this.setState({ setTab: t.id }) })),
+setTabs: extV ? this.extNavRows(s, extList, curExt) : this.TABS.filter((t) => t.id !== 'profile' && t.id !== 'obs').map((t) => ({ name: t.name, isItem: true, isHead: false, hasVer: false, ver: '', op: '1', hasDot: false, hasTag: false, bg: t.id === s.setTab ? '#221d48' : 'transparent', onCls: t.id === s.setTab ? 'on' : '', border: t.id === s.setTab ? 'var(--hl,#ff0082)' : 'transparent', pick: () => this.setState({ setTab: t.id }) })),
 setTitle: tab.name, setDesc: tab.desc,
 setRows: this.settingsRows(tab.id), ...this.rwmVals(s, tab.id),
 extHasToggle: !!curExt, extAria: extOn ? 'true' : 'false', extTrack: extOn ? 'var(--hl,#ff0082)' : '#43356f', extKnob: extOn ? '23px' : '3px',
@@ -9010,8 +8984,8 @@ const on = g.active !== false;
 const act = s.view === 'cmds' && s.cgId === g.id;
 return {
 name: g.name, emoji: g.emoji, image: g.image, isEmoji: g.iconType !== 'image', isImage: g.iconType === 'image',
-countLabel: on ? g.cmds.filter((c) => c.kind !== 'cat').length + ' Commands' : 'Deaktiviert', subColor: on ? '#a49fcf' : '#ff8fa6',
-bg: act ? '#221d48' : 'transparent', onCls: act ? 'on' : '', border: act ? 'var(--hl,#ff0082)' : 'transparent',
+countLabel: on ? (g.cmds.filter((c) => c.kind !== 'cat').length === 1 ? '1 Command' : g.cmds.filter((c) => c.kind !== 'cat').length + ' Commands') : 'Deaktiviert', subColor: on ? '#a49fcf' : '#ff8fa6',
+bg: act ? '#221d48' : 'transparent', onCls: act ? 'on' : '', xsw: on ? 'on' : '', border: act ? 'var(--hl,#ff0082)' : 'transparent',
 z: s.cgMenu === g.id ? '25' : 'auto', dim: on ? '1' : '0.5', filter: on ? 'none' : 'grayscale(.8)',
 dot: on ? '#e4ff00' : '#ff3b5c', glow: on ? 'rgba(228,255,0,.7)' : 'rgba(255,59,92,.85)', ariaActive: on ? 'true' : 'false', indCls: on ? '' : 'off',
 activeTitle: on ? 'Aktiv – klicken zum Deaktivieren' : 'Deaktiviert – klicken zum Aktivieren',
