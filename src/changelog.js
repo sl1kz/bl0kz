@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 128,
+  "title": "Build 128",
+  "date": "16.12.2026",
+  "items": [
+   "Hauptmenü: Kein Zucken mehr beim Hovern über die Kacheln (die Kacheln wachsen jetzt weich, ohne dass die Maus zwischen zwei Kacheln hin und her springt)",
+   "Hauptmenü: Der Name der Kachel steht jetzt wie bei der PS5 rechts neben der großen Kachel, unter den anderen Kacheln – auch in der kleinen Leiste oben",
+   "Hauptmenü: Wachsen und Einblenden des Namens dauern jetzt 0,3 Sekunden; der Inhalt darunter rutscht nicht mehr so weit nach unten"
+  ]
+ },
+ {
   "build": 127,
   "title": "Build 127",
   "date": "15.12.2026",

@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 128 – 16.12.2026
+- Hauptmenü: Kein Zucken mehr beim Hovern über die Kacheln (die Kacheln wachsen jetzt weich, ohne dass die Maus zwischen zwei Kacheln hin und her springt)
+- Hauptmenü: Der Name der Kachel steht jetzt wie bei der PS5 rechts neben der großen Kachel, unter den anderen Kacheln – auch in der kleinen Leiste oben
+- Hauptmenü: Wachsen und Einblenden des Namens dauern jetzt 0,3 Sekunden; der Inhalt darunter rutscht nicht mehr so weit nach unten
+
 ## Build 127 – 15.12.2026
 - Hauptmenü: Die Kacheln zeigen nur noch das Icon. Die aktive Kachel ist groß mit hellem Rand, ihr Name steht darunter (wie bei der PS5). Fährt man mit der Maus über eine Kachel, wird sie ebenfalls groß und zeigt ihren Namen; das gilt auch in der kleinen Leiste oben
 - Hauptmenü: Abstände neu – die Kachel-Leiste sitzt mittiger zwischen oberer Leiste und Überschrift
