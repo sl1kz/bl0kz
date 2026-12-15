@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 132 – 16.12.2026
+- Oberfläche: Das Profilbild sitzt wieder in der linken Leiste – jetzt direkt über „Extensions“ und „Einstellungen“ (nicht mehr auf der Extensions-Seite). Der grüne Versions-Punkt bleibt ganz unten
+- Oberfläche: Neues Design, Etappe 2 (erster Teil) – Karten und Felder auf Dashboard, Statistiken, Decks, Commands, Extensions und Einstellungen sind jetzt runder und halbtransparent („Glas-Look“) statt dunkellila
+
 ## Build 131 – 16.12.2026
 - Oberfläche: Decks, Commands und Soundboard sind jetzt getrennt – jedes hat ein eigenes Symbol in der linken Leiste und zeigt nur noch seine eigene Liste
 - Oberfläche: Oben links steht das echte bl0kz-Logo (ohne Hintergrund)

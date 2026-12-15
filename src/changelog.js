@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 132,
+  "title": "Build 132",
+  "date": "16.12.2026",
+  "items": [
+   "Oberfläche: Das Profilbild sitzt wieder in der linken Leiste – jetzt direkt über „Extensions“ und „Einstellungen“ (nicht mehr auf der Extensions-Seite). Der grüne Versions-Punkt bleibt ganz unten",
+   "Oberfläche: Neues Design, Etappe 2 (erster Teil) – Karten und Felder auf Dashboard, Statistiken, Decks, Commands, Extensions und Einstellungen sind jetzt runder und halbtransparent („Glas-Look“) statt dunkellila"
+  ]
+ },
+ {
   "build": 131,
   "title": "Build 131",
   "date": "16.12.2026",
