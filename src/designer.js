@@ -9,8 +9,8 @@
   const fontLoads = {};
   function loadFont(name) { if (!name || SYSF.indexOf(name) >= 0) return Promise.resolve(); if (fontLoads[name]) return fontLoads[name]; const fam = encodeURIComponent(name).replace(/%20/g, '+'); [fam, fam + ':wght@800'].forEach((f) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + f + '&display=swap'; document.head.appendChild(l); }); fontLoads[name] = new Promise((ok) => setTimeout(ok, 300)).then(() => Promise.all([document.fonts.load('400 40px "' + name + '"'), document.fonts.load('800 40px "' + name + '"')])).catch(() => {}); return fontLoads[name]; }
   const FMT = { '9:16': { w: 360, h: 640, ex: 1080, ey: 1920, safe: 127 / 1456 }, '4:5': { w: 360, h: 450, ex: 1080, ey: 1350, safe: 0 }, '1:1': { w: 360, h: 360, ex: 1080, ey: 1080, safe: 0 } };
-  const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true };
-  const SW = { tc: ['#ffffff', '#ffd28a', '#ff0082', '#3ad17a', '#00e5ff', '#171230'], cc: ['#ffffff', '#ffd28a', '#e9e3ff', '#3ad17a', '#00e5ff', '#171230'], hc: ['#ffffff', '#ffd28a', '#ff0082', '#3ad17a', '#00e5ff', '#171230'], bc: ['#ffffff', '#ffd28a', '#e9e3ff', '#3ad17a', '#00e5ff', '#171230'], ac: ['#ff0082', '#6a4cff', '#3ad17a', '#ff8c1a', '#00b7ff', '#ffffff'], kc: ['#0c0720', '#1b2a6b', '#3a0b2e', '#0f3d2e', '#2a2a2a', '#ffffff'] };
+  const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18 };
+  const SW = { tc: ['#ffffff', '#ffd28a', '#ff0082', '#3ad17a', '#00e5ff', '#171230'], cc: ['#ffffff', '#ffd28a', '#e9e3ff', '#3ad17a', '#00e5ff', '#171230'], hc: ['#ffffff', '#ffd28a', '#ff0082', '#3ad17a', '#00e5ff', '#171230'], bc: ['#ffffff', '#ffd28a', '#e9e3ff', '#3ad17a', '#00e5ff', '#171230'], ac: ['#ff0082', '#6a4cff', '#3ad17a', '#ff8c1a', '#00b7ff', '#ffffff'], bdc: ['#ffffff', '#ffd28a', '#ff0082', '#3ad17a', '#00e5ff', '#6a4cff'], kc: ['#0c0720', '#1b2a6b', '#3a0b2e', '#0f3d2e', '#2a2a2a', '#ffffff'] };
   const DK = ['d0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6'];
   const ik = (S) => (S.imgs.logo ? ['T', 'L'] : ['T']).concat(DK);
   const SIDE = 20, GAP = 8, ROW = 34, PAD = 8;
@@ -92,12 +92,12 @@
   const COVA = [-6, 5, -3, 7, -5, 4];
   function drawDay(S, c, k) {
     const cfg = S.cfg, W = Wk(S, k), H = Hk(S, k), di = dn(k), d = S.o.days[di]; const redraw = S.redraw;
-    c.save(); rrect(c, 0, 0, W, H, 12); c.globalAlpha = 0.68; c.fillStyle = cfg.kc; c.fill(); c.globalAlpha = 1; c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.18)'; c.stroke(); c.restore();
+    c.save(); rrect(c, 0, 0, W, H, 12); c.globalAlpha = cfg.ko / 100; c.fillStyle = cfg.kc; c.fill(); if (cfg.bdw > 0) { c.globalAlpha = cfg.bdo / 100; c.lineWidth = cfg.bdw; c.strokeStyle = cfg.bdc; c.stroke(); } c.globalAlpha = 1; c.restore();
     rrect(c, 10, PAD + 7, 68, 20, 10); c.fillStyle = cfg.ac; c.fill();
     c.fillStyle = '#fff'; c.font = '900 10.5px ' + ff(cfg.bf); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(dayLabel(d), 44, PAD + 17.5); c.textAlign = 'left';
     const x0 = 88; const segs = d.segs || [];
     if (!segs.length) { c.globalAlpha = 0.85; c.fillStyle = cfg.cc; c.font = '500 12px ' + ff(cfg.cf); c.fillText('Frei', x0, PAD + ROW / 2); c.globalAlpha = 1; return; }
-    const covW = 22, covH = 30, over = 9; const cov = cfg.cv ? covW - over + 8 : 0;
+    const covW = 22, covH = 30, over = 3; const cov = cfg.cv ? covW - over + 6 : 0;
     c.font = '800 13px ' + ff(cfg.tf); const tw = Math.max.apply(null, segs.map((s) => c.measureText(s.open ? 'ab ' + s.time : s.time).width)) + 10;
     segs.forEach((s, i) => {
       const cy = PAD + ROW * i + ROW / 2;
@@ -183,7 +183,7 @@
 
   function open(o) {
     close();
-    const S = mk(o); cur = S; ensure(S); if (S.imgs.logo) logoAR(S, () => { ensure(S); paint(S); });
+    const S = mk(o); S.tpls = JSON.parse(JSON.stringify(o.tpls || [])); cur = S; ensure(S); if (S.imgs.logo) logoAR(S, () => { ensure(S); paint(S); });
     const root = document.createElement('div'); S.root = root; root.id = 'blDesigner';
     root.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(8,5,22,.82);display:flex;padding:16px;overflow:auto;font-family:Inter,sans-serif;color:#ecebff';
     root.innerHTML = html(S); document.body.appendChild(root);
@@ -231,10 +231,12 @@
     const up = () => { if (!S.drag) return; S.drag = null; S.guides = []; S.note = ''; paint(S); save(S); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     r.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-tab],[data-sw],[data-al],[data-fmt],[data-cv],[data-act]'); if (!t) return; const d = t.dataset;
+      const t = e.target.closest('[data-tab],[data-sw],[data-al],[data-fmt],[data-cv],[data-gr],[data-tpl],[data-act]'); if (!t) return; const d = t.dataset;
       if (d.tab) { S.tab = d.tab; controls(S); return; }
       if (d.sw) { S.cfg[d.sw] = d.v; chg(S); return; }
       if (d.al) { S.cfg.hal = d.al; chg(S); return; }
+      if (d.gr) { S.cfg.grad = +d.gr; chg(S); return; }
+      if (d.tpl) { tplAct(S, d.tpl, d.id); return; }
       if (d.cv) { S.cfg.cv = d.cv === '1'; chg(S); return; }
       if (d.fmt) { S.cfg.fmt = d.fmt; if (!bset(S).T) S.cfg.auto = true; ensure(S); fit2(S); chg(S); return; }
       const a = d.act;
@@ -251,17 +253,41 @@
     });
     r.addEventListener('input', (e) => {
       const t = e.target, id = t.id; if (!id) return;
+      const RV = { dsKo: ['ko', ' %'], dsBw: ['bdw', ' px'], dsBo: ['bdo', ' %'] };
       const FK = { dsHf: 'hf', dsBf: 'bf', dsTf: 'tf', dsCf: 'cf' };
-      if (FK[id]) { S.cfg[FK[id]] = t.value; loadFont(t.value).then(() => paint(S)); } else if (id === 'dsGr') S.cfg.grad = +t.value; else if (id === 'dsBgz') S.cfg.bgz = +t.value; else if (id === 'dsBgx') S.cfg.bgx = +t.value; else if (id === 'dsBgy') S.cfg.bgy = +t.value;
+      if (FK[id]) { S.cfg[FK[id]] = t.value; loadFont(t.value).then(() => paint(S)); } else if (RV[id]) S.cfg[RV[id][0]] = +t.value; else if (id === 'dsBgz') S.cfg.bgz = +t.value; else if (id === 'dsBgx') S.cfg.bgx = +t.value; else if (id === 'dsBgy') S.cfg.bgy = +t.value;
       else if (id === 'dsHt') S.cfg.ht = t.value; else if (id === 'dsDs') { S.cfg.ds = t.value; S.cfg.auto = S.cfg.auto || false; }
       else if (id === 'dsKw') { S.cfg.kw = +t.value; S.cfg.auto = true; ensure(S); } else if (id === 'dsDim') S.cfg.dim = +t.value;
       else if (id === 'dsSz') { if (!S.sel) return; bset(S)[S.sel].s = +t.value / 100; S.cfg.auto = false; } else if (id === 'dsRt') { if (!S.sel) return; bset(S)[S.sel].r = +t.value; S.cfg.auto = false; }
       else if (/^dsCol_/.test(id)) { S.cfg[id.slice(6)] = t.value; } else return;
       if (id === 'dsDs' || id === 'dsKw') { if (S.cfg.auto) auto(S); } paint(S); save(S);
       if (id === 'dsSz' || id === 'dsRt') { if (S.sel === 'L') { fitLogo(S); paint(S); } }
+      if (RV[id]) q(S.root, '#' + id + 'V').textContent = S.cfg[RV[id][0]] + RV[id][1];
       if (id === 'dsBgz') q(S.root, '#dsBgzV').textContent = S.cfg.bgz + ' %'; if (id === 'dsBgx') q(S.root, '#dsBgxV').textContent = S.cfg.bgx; if (id === 'dsBgy') q(S.root, '#dsBgyV').textContent = S.cfg.bgy;
       if (id === 'dsKw') q(S.root, '#dsKwV').textContent = S.cfg.kw; if (id === 'dsDim') q(S.root, '#dsDimV').textContent = S.cfg.dim + ' %';
     });
+  }
+  function tplAct(S, a, id) {
+    const L = S.tpls = S.tpls || []; const push = () => { S.o.onTpl && S.o.onTpl(L.slice()); };
+    const snap = (v) => { v.cfg = JSON.parse(JSON.stringify(S.cfg)); v.B = JSON.parse(JSON.stringify(S.B)); v.bg = S.imgs.bg || null; v.bgName = S.imgs.bgName || null; v.logo = S.imgs.logo || null; v.logoName = S.imgs.logoName || null; return v; };
+    if (a === 'save') {
+      const inp = q(S.root, '#dsTn'); const nm = (inp && inp.value || '').trim(); if (!nm) { toast(S, 'Gib der Vorlage zuerst einen Namen'); return; }
+      const ex = L.find((v) => v.name.toLowerCase() === nm.toLowerCase());
+      if (ex) { snap(ex); toast(S, 'Vorlage „' + ex.name + '“ aktualisiert'); } else { L.push(snap({ id: 't' + Date.now().toString(36), name: nm })); toast(S, 'Vorlage „' + nm + '“ gespeichert'); }
+      push(); controls(S); return;
+    }
+    const v = L.find((x) => x.id === id); if (!v) return;
+    if (a === 'del') { L.splice(L.indexOf(v), 1); push(); controls(S); toast(S, 'Vorlage gelöscht'); return; }
+    if (a === 'upd') { snap(v); push(); controls(S); toast(S, 'Vorlage „' + v.name + '“ überschrieben'); return; }
+    if (a === 'load') {
+      S.cfg = Object.assign({}, DEF, JSON.parse(JSON.stringify(v.cfg))); S.B = JSON.parse(JSON.stringify(v.B)); S.sel = null;
+      const im = { bg: v.bg || null, bgName: v.bgName || null, logo: v.logo || null, logoName: v.logoName || null };
+      ['bg', 'logo'].forEach((k) => { if (im[k]) { S.imgs[k] = im[k]; S.imgs[k + 'Name'] = im[k + 'Name']; } else { delete S.imgs[k]; delete S.imgs[k + 'Name']; } });
+      S.o.onImg && S.o.onImg(im);
+      [S.cfg.hf, S.cfg.bf, S.cfg.tf, S.cfg.cf].forEach((f) => loadFont(f).then(() => paint(S)));
+      const fin = () => { ensure(S); fit2(S); chg(S); toast(S, 'Vorlage „' + v.name + '“ geladen'); };
+      if (im.logo) logoAR(S, fin); else fin();
+    }
   }
   function chg(S) { paint(S); controls(S); save(S); }
 
@@ -305,20 +331,27 @@
     const c = S.cfg;
     if (S.tab === 'img') return row('Hintergrund', '<div style="width:34px;height:46px;border-radius:7px;flex:none;background:' + (S.imgs.bg ? 'url(' + S.imgs.bg + ') center/cover' : 'linear-gradient(' + GRADS[c.grad][1].join(',') + ')') + '"></div><span style="font-size:12px;color:#a49fcf;flex:1;min-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (S.imgs.bg ? (S.imgs.bgName || 'Eigenes Bild') : 'Kein eigenes Bild') + '</span><button type="button" data-act="bgup" style="' + btnCss + '">Bild hochladen …</button>' + (S.imgs.bg ? '<button type="button" data-act="bgdel" style="' + btnCss + '">Entfernen</button>' : ''))
       + (S.imgs.bg ? row('Bildgröße', rng('dsBgz', 50, 300, c.bgz, 'dsBgzV', c.bgz + ' %')) + row('Horizontal', rng('dsBgx', -100, 100, c.bgx, 'dsBgxV', c.bgx)) + row('Vertikal', rng('dsBgy', -100, 100, c.bgy, 'dsBgyV', c.bgy)) : '')
-      + row('Farbverlauf', sel('dsGr', GRADS.map((g, i) => [String(i), (i + 1) + ' · ' + g[0]]), String(c.grad)) + (S.imgs.bg ? '<span style="font-size:11.5px;color:#8d87c0">liegt hinter dem Bild</span>' : ''))
+      + row('Farbverlauf', '<div style="display:flex;flex-wrap:wrap;gap:7px;flex:1">' + GRADS.map((g, i) => '<span data-gr="' + i + '" title="' + (i + 1) + ' · ' + g[0] + '" style="width:30px;height:30px;border-radius:9px;cursor:pointer;box-sizing:border-box;background:linear-gradient(' + (i % 2 ? '135deg' : '180deg') + ',' + g[1].join(',') + ');border:2px solid ' + (c.grad === i ? '#fff' : 'rgba(255,255,255,.18)') + ';box-shadow:' + (c.grad === i ? '0 0 0 2px var(--hl,#ff0082)' : 'none') + '"></span>').join('') + '</div>')
+      + (S.imgs.bg ? '<span style="font-size:11.5px;color:#8d87c0;padding-left:102px">Der Verlauf liegt hinter dem Bild.</span>' : '')
       + row('Abdunkeln', rng('dsDim', 0, 70, c.dim, 'dsDimV', c.dim + ' %'))
       + row('Logo', '<div style="width:46px;height:46px;border-radius:10px;flex:none;background:' + (S.imgs.logo ? 'url(' + S.imgs.logo + ') center/contain no-repeat' : 'rgba(0,0,0,.28)') + ';border:1px dashed rgba(255,255,255,.2);display:grid;place-items:center;font-size:10px;color:#8d87c0">' + (S.imgs.logo ? '' : 'kein') + '</div><span style="font-size:12px;color:#a49fcf;flex:1;min-width:80px">' + (S.imgs.logo ? 'Gespeichert – bleibt, bis du ein neues hochlädst.' : 'Ohne Logo wird nichts angezeigt.') + '</span><button type="button" data-act="lgup" style="' + btnCss + '">' + (S.imgs.logo ? 'Neues Logo hochladen …' : 'Logo hochladen …') + '</button>' + (S.imgs.logo ? '<button type="button" data-act="lgdel" style="' + btnCss + '">Entfernen</button>' : ''));
+    if (S.tab === 'tpl') {
+      const L = S.tpls || [];
+      return '<span style="font-size:12px;color:#a49fcf;line-height:1.45">Eine Vorlage merkt sich alle Einstellungen dieses Designers (Farben, Schriften, Positionen, Größen, Verlauf, Hintergrundbild und Logo). So sieht jede Woche gleich aus.</span>'
+        + row('Name', '<input id="dsTn" maxlength="40" placeholder="z. B. Standard" style="' + inpCss + ';width:190px"><button type="button" data-tpl="save" style="' + btnCss + '">Als Vorlage speichern</button>')
+        + (L.length ? L.map((v) => '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)"><span style="width:26px;height:26px;border-radius:8px;flex:none;background:linear-gradient(180deg,' + (GRADS[v.cfg.grad] || GRADS[0])[1].join(',') + ')"></span><span style="flex:1;min-width:0;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + String(v.name).replace(/</g, '&lt;') + '</span><button type="button" data-tpl="load" data-id="' + v.id + '" style="' + btnCss + '">Laden</button><button type="button" data-tpl="upd" data-id="' + v.id + '" title="Mit den aktuellen Einstellungen überschreiben" style="' + btnCss + '">Überschreiben</button><button type="button" data-tpl="del" data-id="' + v.id + '" style="' + btnCss + '">Löschen</button></div>').join('') : '<span style="font-size:12px;color:#8d87c0">Noch keine Vorlage gespeichert.</span>');
+    }
     if (S.tab === 'head') return row('Text', '<input id="dsHt" value="' + String(c.ht).replace(/"/g, '&quot;') + '" maxlength="40" style="' + inpCss + ';width:210px">')
       + row('Schriftart', selF('dsHf', c.hf)) + row('Farbe', swatches(S, 'hc')) + row('Ausrichtung', seg([['left', 'Links'], ['center', 'Zentriert'], ['right', 'Rechts']], c.hal, 'al'))
       + row('Datum', sel('dsDs', [['long', '14. – 20. Dezember'], ['short', '14.12. – 20.12.'], ['kw', 'KW 51'], ['kwlong', 'KW 51 · 14. – 20. Dezember'], ['none', 'Kein Datum']], c.ds));
     return '<span style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a49fcf;margin-top:2px">Tag (z. B. MO 14.12.)</span>' + row('Schriftart', selF('dsBf', c.bf)) + row('Farbe', swatches(S, 'ac'))
       + '<span style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a49fcf;margin-top:6px">Uhrzeit</span>' + row('Schriftart', selF('dsTf', c.tf)) + row('Farbe', swatches(S, 'tc'))
       + '<span style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a49fcf;margin-top:6px">Kategorie</span>' + row('Schriftart', selF('dsCf', c.cf)) + row('Farbe', swatches(S, 'cc'))
-      + '<span style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a49fcf;margin-top:6px">Karte</span>' + row('Farbe', swatches(S, 'kc')) + row('Cover am Rand', seg([['1', 'An'], ['0', 'Aus']], c.cv ? '1' : '0', 'cv')) + row('Breite der Tage', rng('dsKw', 240, 340, c.kw, 'dsKwV', c.kw))
+      + '<span style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a49fcf;margin-top:6px">Karte</span>' + row('Farbe', swatches(S, 'kc')) + row('Deckkraft', rng('dsKo', 0, 100, c.ko, 'dsKoV', c.ko + ' %')) + row('Rahmen', rng('dsBw', 0, 6, c.bdw, 'dsBwV', c.bdw + ' px')) + row('Rahmenfarbe', swatches(S, 'bdc')) + row('Rahmen sichtbar', rng('dsBo', 0, 100, c.bdo, 'dsBoV', c.bdo + ' %')) + row('Cover am Rand', seg([['1', 'An'], ['0', 'Aus']], c.cv ? '1' : '0', 'cv')) + row('Breite der Tage', rng('dsKw', 240, 340, c.kw, 'dsKwV', c.kw))
       + '<span style="font-size:11.5px;color:#8d87c0;line-height:1.45">Tage und Tags stehen immer linksbündig. Einzelne Tage ziehst du an den seitlichen Griffen breiter.</span>';
   }
   function html(S) {
-    const tabs = [['img', 'Bilder'], ['head', 'Überschrift'], ['str', 'Streams']];
+    const tabs = [['img', 'Bilder'], ['head', 'Überschrift'], ['str', 'Streams'], ['tpl', 'Vorlagen']];
     return '<div style="margin:auto;width:min(1040px,100%);flex:none;border-radius:22px;background:#17113a;border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px rgba(0,0,0,.6);display:grid;grid-template-columns:420px 1fr;overflow:hidden">'
       + '<div style="padding:24px 0;background:rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center;gap:10px"><canvas id="dsCv" style="border-radius:16px;box-shadow:0 20px 44px rgba(0,0,0,.55);touch-action:none;cursor:default"></canvas><span style="font-size:12px;color:#8d87c0;text-align:center;padding:0 16px">Alles anfassen: ziehen · Ecken vergrößern · ↻ drehen</span></div>'
       + '<div style="padding:22px 26px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center"><span style="font-size:20px;font-weight:800;flex:1">Designer</span><button type="button" data-act="close" aria-label="Schließen" style="border:0;background:none;color:#a49fcf;font-size:20px;cursor:pointer">✕</button></div>'
