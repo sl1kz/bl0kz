@@ -802,6 +802,7 @@
     const tgDef = Object.assign({}, comp.state.tg || {});
     if (saved && saved.state) {
       KEEP.forEach((k) => { if (k in saved.state) comp.state[k] = saved.state[k]; });
+      if (comp.state.tg && typeof comp.state.tg === 'object') { ['railLk', 'railPerf', 'railStats', 'railCC'].forEach((k) => { if (!(k in comp.state.tg)) comp.state.tg[k] = true; }); }
       // Ansichten aus den Testbuilds 126–128 (neues Menü) gibt es hier nicht: zurück zum Dashboard
       if (['dash', 'stats', 'cc', 'lk', 'perf', 'decks', 'cmds', 'settings', 'extensions', 'remote', 'sb'].indexOf(comp.state.view) < 0) comp.state.view = 'dash';
       // neue Schalter aus späteren Builds bekommen ihren Standardwert, wenn sie in der gespeicherten Datei noch fehlen

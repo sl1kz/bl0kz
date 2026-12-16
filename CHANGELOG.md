@@ -3,6 +3,15 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 134 – 16.12.2026
+- Decks: Neues Button-Panel rechts neben dem Raster. Klickst du einen Button an, siehst du dort Name, Farbe, Blöcke, den Aktiv-Schalter und Schnellzugriffe: Ablauf bearbeiten, Aussehen, Trigger, Optionen, Duplizieren, Als JSON kopieren, Löschen
+- Dashboard: Neue Kennzahlen-Kacheln oben (Decks, Buttons, Commands, Extensions)
+- Statistiken: Es sind zuerst nur die vier wichtigsten Zahlen zu sehen; die übrigen (Raids, Subs & Bits, Streams) lassen sich mit „Weitere Zahlen“ einblenden
+- Einstellungen: Die 14 Bereiche sind in vier Gruppen sortiert (Konto & Verbindungen, Medien & Inhalte, App, Info) und haben oben ein Suchfeld
+- Einstellungen › Interface: Neuer Abschnitt „Linke Leiste“ – Statistiken, Content Creator, Sound Link und OBS Studio lassen sich einzeln in der Leiste ein- und ausblenden
+- Content Creator: Stream-Liste, Player und Schnitt-Fenster im neuen Stil (halbtransparente Flächen, rundere Karten, Farbverlauf im Hintergrund)
+- Oberfläche: Dialoge (z. B. Button-Einstellungen) und die Extensions-Seite im neuen Stil
+
 ## Build 133 – 16.12.2026
 - Block-Editor: Die Farbauswahl für den Button ist jetzt ein einzelnes Farbfeld oben links; ein Klick öffnet die Farben (und bei Drehreglern die Wahl Hintergrund/Ring). Das spart Platz in der Kopfzeile
 - Oberfläche: Neues Design, Etappe 2 (weiterer Teil) – Felder, Knöpfe, Rahmen und Eingabefelder im ganzen Programm (Editor, Button-Einstellungen, Commands, Extensions) sind jetzt im selben halbtransparenten Stil wie die Karten

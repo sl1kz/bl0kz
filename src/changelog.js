@@ -1,6 +1,20 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 134,
+  "title": "Build 134",
+  "date": "16.12.2026",
+  "items": [
+   "Decks: Neues Button-Panel rechts neben dem Raster. Klickst du einen Button an, siehst du dort Name, Farbe, Blöcke, den Aktiv-Schalter und Schnellzugriffe: Ablauf bearbeiten, Aussehen, Trigger, Optionen, Duplizieren, Als JSON kopieren, Löschen",
+   "Dashboard: Neue Kennzahlen-Kacheln oben (Decks, Buttons, Commands, Extensions)",
+   "Statistiken: Es sind zuerst nur die vier wichtigsten Zahlen zu sehen; die übrigen (Raids, Subs & Bits, Streams) lassen sich mit „Weitere Zahlen“ einblenden",
+   "Einstellungen: Die 14 Bereiche sind in vier Gruppen sortiert (Konto & Verbindungen, Medien & Inhalte, App, Info) und haben oben ein Suchfeld",
+   "Einstellungen › Interface: Neuer Abschnitt „Linke Leiste“ – Statistiken, Content Creator, Sound Link und OBS Studio lassen sich einzeln in der Leiste ein- und ausblenden",
+   "Content Creator: Stream-Liste, Player und Schnitt-Fenster im neuen Stil (halbtransparente Flächen, rundere Karten, Farbverlauf im Hintergrund)",
+   "Oberfläche: Dialoge (z. B. Button-Einstellungen) und die Extensions-Seite im neuen Stil"
+  ]
+ },
+ {
   "build": 133,
   "title": "Build 133",
   "date": "16.12.2026",
