@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 156 – 17.12.2026
+- Designer: Die Schriftdicke-Auswahl (100–900) hat bisher nichts bewirkt – das ist behoben. Außerdem zeigt die Auswahl nur noch die Stufen, die die gewählte Schrift wirklich hat.
+- Designer: Der Zeitraum unter der Überschrift hat jetzt eine eigene Textfarbe (Reiter „Überschrift“).
+- Designer: „Hintergrund“ und „Über Banner“ liegen jetzt im Reiter „Bilder“. Die Kacheln beginnen bündig mit den anderen Einstellungen, füllen immer die ganze Breite und passen sich an, wenn Tage ein- oder ausgeblendet werden.
+- Designer: „Ersetzen“ ist jetzt ein kleines Recycling-Symbol, die Beschreibungen sind kürzer, Breite/Verblassen/Deckkraft stehen in einer Zeile.
+- Designer: GIFs funktionieren bei beiden Bildarten. Sie laufen in der Vorschau, beim Speichern entsteht ein Video als Schleife (Länge = längstes GIF, höchstens 60 s).
+- Designer: Unten zeigt „Ausgewählt“ den Namen jetzt farbig an, und Größe, Drehung und die Knöpfe stehen in einer Zeile.
+
 ## Build 155 – 17.12.2026
 - Streamplan › Designer: Schriftdicke einstellbar (100 bis 900) bei Überschrift, Zeitraum, Datum, Uhrzeit und Kategorie. Der Fett-Knopf („B“) ist dafür weggefallen. Nicht jede Schrift hat alle Stufen, dann nimmt der Designer die nächstpassende
 - Streamplan › Designer: Überschrift, Zeitraum und Datum können eine Kontur (Stärke und Farbe) haben. Der Schalter „Versatz“ schiebt eine Kopie der Kontur nach rechts unten, genauso weit wie die Kontur dick ist (harter Schatten wie bei „HALLO Meine Freunde!“)

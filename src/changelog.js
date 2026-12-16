@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 156,
+  "title": "Build 156",
+  "date": "17.12.2026",
+  "items": [
+   "Designer: Die Schriftdicke-Auswahl (100–900) hat bisher nichts bewirkt – das ist behoben. Außerdem zeigt die Auswahl nur noch die Stufen, die die gewählte Schrift wirklich hat.",
+   "Designer: Der Zeitraum unter der Überschrift hat jetzt eine eigene Textfarbe (Reiter „Überschrift“).",
+   "Designer: „Hintergrund“ und „Über Banner“ liegen jetzt im Reiter „Bilder“. Die Kacheln beginnen bündig mit den anderen Einstellungen, füllen immer die ganze Breite und passen sich an, wenn Tage ein- oder ausgeblendet werden.",
+   "Designer: „Ersetzen“ ist jetzt ein kleines Recycling-Symbol, die Beschreibungen sind kürzer, Breite/Verblassen/Deckkraft stehen in einer Zeile.",
+   "Designer: GIFs funktionieren bei beiden Bildarten. Sie laufen in der Vorschau, beim Speichern entsteht ein Video als Schleife (Länge = längstes GIF, höchstens 60 s).",
+   "Designer: Unten zeigt „Ausgewählt“ den Namen jetzt farbig an, und Größe, Drehung und die Knöpfe stehen in einer Zeile."
+  ]
+ },
+ {
   "build": 155,
   "title": "Build 155",
   "date": "17.12.2026",
