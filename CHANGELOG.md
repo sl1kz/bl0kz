@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 138 – 16.12.2026
+- Oberfläche: Konturen sind wieder 1 px dick (nur die bewusst dicken Stellen bleiben bei 2 px)
+- Commands: Ein bearbeiteter Command bekommt nur noch Rand und Glow in der Highlight-Farbe – der Hintergrund bleibt unverändert
+- Decks › Ausgewählter Button: Neue Einstellung „Textfarbe“ (Farbfelder und Farbrad). Gilt im Deck, im Popout und in der Vorschau
+- Decks und Commands: Über das Plus in der Leiste gibt es jetzt „Neue Gruppe (zum Ordnen)“. Gruppen lassen sich auf- und zuklappen, per Doppelklick umbenennen und mit „Gruppe auflösen“ wieder entfernen
+- Decks und Commands: Einträge und ganze Gruppen lassen sich per Ziehen verschieben – Einträge auch in eine Gruppe hinein
+- Startbildschirm: Logo steht in der Mitte mit einem bunten, wandernden Glow (ähnlich den KI-Animationen von Google). Version, Ladebalken und Text sind in der unteren Hälfte
+
 ## Build 137 – 16.12.2026
 - Decks › Ausgewählter Button: Bei „Emoji“ erscheint jetzt das komplette Emoji-Menü mit allen Kategorien und „Zuletzt verwendet“. Einfügen per Tastatur geht weiter
 - Decks und Commands: Der Abstand der Listen-Überschrift ist jetzt auf beiden Seiten gleich

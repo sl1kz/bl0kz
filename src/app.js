@@ -12,7 +12,7 @@
   // (Alles andere – offene Menüs, Popups, Suchfelder – startet jedes Mal frisch.)
   const KEEP = [
     'decks', 'deckId', 'profiles', 'activePid', 'lastPid', 'setup',
-    'cmdGroups', 'cgId', 'catColors', 'handleColor', 'hoverColor', 'hlColor', 'qiColor',
+    'cmdGroups', 'cgId', 'sideGrp', 'catColors', 'handleColor', 'hoverColor', 'hlColor', 'qiColor',
     'handleColorHex', 'hoverColorHex', 'hlColorHex', 'qiColorHex',
     'sideW', 'vars', 'tg', 'val', 'seTok', 'pkeys', 'pvars', 'cmdCounts', 'cmdUCounts', 'cdStore',
     'stats', 'obsConns', 'favs0', 'knobVals', 'knobMuted', 'knobTgt', 'logFilter',
