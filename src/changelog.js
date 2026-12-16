@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 139,
+  "title": "Build 139",
+  "date": "16.12.2026",
+  "items": [
+   "Startbildschirm: Der Glow ist jetzt klein und dezent und liegt direkt an den Formen des Logos. Farben wandern langsam durch die Buchstaben. Der Farbring und die großen Farbflächen sind weg"
+  ]
+ },
+ {
   "build": 138,
   "title": "Build 138",
   "date": "16.12.2026",

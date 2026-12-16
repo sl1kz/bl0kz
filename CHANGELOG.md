@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 139 – 16.12.2026
+- Startbildschirm: Der Glow ist jetzt klein und dezent und liegt direkt an den Formen des Logos. Farben wandern langsam durch die Buchstaben. Der Farbring und die großen Farbflächen sind weg
+
 ## Build 138 – 16.12.2026
 - Oberfläche: Konturen sind wieder 1 px dick (nur die bewusst dicken Stellen bleiben bei 2 px)
 - Commands: Ein bearbeiteter Command bekommt nur noch Rand und Glow in der Highlight-Farbe – der Hintergrund bleibt unverändert
