@@ -1,6 +1,20 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 148,
+  "title": "Build 148",
+  "date": "16.12.2026",
+  "items": [
+   "Home: Die Seite „Dashboard“ heißt jetzt „Home“ (Häuschen-Symbol) und ist neu aufgebaut: großer Bereich „Letzter Stream“ mit Vorschaubild, Titel, Kategorie, Zahlen und Knopf „VOD ansehen“, daneben „Nächste Streams“ und „Errungenschaften“",
+   "Home: „Nächste Streams“ zeigt die nächsten vier Termine aus dem Streamplan mit Cover, Tag und Uhrzeit. Ein Klick öffnet den Streamplan. Die Termine stammen aus dem zuletzt geladenen Stand des Streamplans",
+   "Home: „Deine Kategorien“ und „Das könnte dir gefallen“. bl0kz merkt sich ab jetzt jede Kategorie, die du streamst. Darunter Karten für Decks, Commands und Soundboard",
+   "Streamplan › Designer: Die Farbverläufe sind jetzt kleine abgerundete Kacheln zum Anklicken statt eines Dropdowns",
+   "Streamplan › Designer: Die Cover stehen etwas weiter links, nur ein kleiner Teil des rechten Bildes ragt über den Rand",
+   "Streamplan › Designer: Reiter „Streams“: Hintergrund der Tage einstellbar (Farbe, Deckkraft), dazu Rahmen mit Stärke, Farbe und Sichtbarkeit",
+   "Streamplan › Designer: Neuer Reiter „Vorlagen“. Alle Einstellungen (Farben, Schriften, Positionen, Größen, Verlauf, Hintergrundbild, Logo) lassen sich unter einem Namen speichern, laden, überschreiben und löschen"
+  ]
+ },
+ {
   "build": 147,
   "title": "Build 147",
   "date": "16.12.2026",

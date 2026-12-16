@@ -3,6 +3,15 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 148 – 16.12.2026
+- Home: Die Seite „Dashboard“ heißt jetzt „Home“ (Häuschen-Symbol) und ist neu aufgebaut: großer Bereich „Letzter Stream“ mit Vorschaubild, Titel, Kategorie, Zahlen und Knopf „VOD ansehen“, daneben „Nächste Streams“ und „Errungenschaften“
+- Home: „Nächste Streams“ zeigt die nächsten vier Termine aus dem Streamplan mit Cover, Tag und Uhrzeit. Ein Klick öffnet den Streamplan. Die Termine stammen aus dem zuletzt geladenen Stand des Streamplans
+- Home: „Deine Kategorien“ und „Das könnte dir gefallen“. bl0kz merkt sich ab jetzt jede Kategorie, die du streamst. Darunter Karten für Decks, Commands und Soundboard
+- Streamplan › Designer: Die Farbverläufe sind jetzt kleine abgerundete Kacheln zum Anklicken statt eines Dropdowns
+- Streamplan › Designer: Die Cover stehen etwas weiter links, nur ein kleiner Teil des rechten Bildes ragt über den Rand
+- Streamplan › Designer: Reiter „Streams“: Hintergrund der Tage einstellbar (Farbe, Deckkraft), dazu Rahmen mit Stärke, Farbe und Sichtbarkeit
+- Streamplan › Designer: Neuer Reiter „Vorlagen“. Alle Einstellungen (Farben, Schriften, Positionen, Größen, Verlauf, Hintergrundbild, Logo) lassen sich unter einem Namen speichern, laden, überschreiben und löschen
+
 ## Build 147 – 16.12.2026
 - Streamplan › Designer: Schriftarten wie im Schnitt-Fenster des Content Creators (Schriften vom PC und die Google-Schriften). Die Google-Schriften brauchen Internet zum Laden
 - Streamplan › Designer: Das Logo erscheint nur, wenn eines hochgeladen ist. Es hat jedes Seitenverhältnis (Greifer und Rahmen passen sich der Form an), bleibt beim Ziehen und Vergrößern immer innerhalb des Bildes und ist unabhängig von der Überschrift: Die Ausrichtung der Überschrift verschiebt das Logo nicht mehr
