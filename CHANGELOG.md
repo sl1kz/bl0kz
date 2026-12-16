@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 133 – 16.12.2026
+- Block-Editor: Die Farbauswahl für den Button ist jetzt ein einzelnes Farbfeld oben links; ein Klick öffnet die Farben (und bei Drehreglern die Wahl Hintergrund/Ring). Das spart Platz in der Kopfzeile
+- Oberfläche: Neues Design, Etappe 2 (weiterer Teil) – Felder, Knöpfe, Rahmen und Eingabefelder im ganzen Programm (Editor, Button-Einstellungen, Commands, Extensions) sind jetzt im selben halbtransparenten Stil wie die Karten
+
 ## Build 132 – 16.12.2026
 - Oberfläche: Das Profilbild sitzt wieder in der linken Leiste – jetzt direkt über „Extensions“ und „Einstellungen“ (nicht mehr auf der Extensions-Seite). Der grüne Versions-Punkt bleibt ganz unten
 - Oberfläche: Neues Design, Etappe 2 (erster Teil) – Karten und Felder auf Dashboard, Statistiken, Decks, Commands, Extensions und Einstellungen sind jetzt runder und halbtransparent („Glas-Look“) statt dunkellila

@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 133,
+  "title": "Build 133",
+  "date": "16.12.2026",
+  "items": [
+   "Block-Editor: Die Farbauswahl für den Button ist jetzt ein einzelnes Farbfeld oben links; ein Klick öffnet die Farben (und bei Drehreglern die Wahl Hintergrund/Ring). Das spart Platz in der Kopfzeile",
+   "Oberfläche: Neues Design, Etappe 2 (weiterer Teil) – Felder, Knöpfe, Rahmen und Eingabefelder im ganzen Programm (Editor, Button-Einstellungen, Commands, Extensions) sind jetzt im selben halbtransparenten Stil wie die Karten"
+  ]
+ },
+ {
   "build": 132,
   "title": "Build 132",
   "date": "16.12.2026",
