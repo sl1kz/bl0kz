@@ -3,6 +3,15 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 153 – 16.12.2026
+- Streamplan › Designer: „Karte“ heißt jetzt überall „Banner“ (Reiter und Hinweise)
+- Streamplan › Designer: Die Meldung „außerhalb des Bereichs“ erscheint nur noch, wenn ein Banner wirklich über den Bildrand hinausragt. Banner dürfen jetzt bis zum Bildrand breit sein (bis 360 px)
+- Streamplan › Designer › Tage: Neuer Bereich „Bilder“. Für jeden angezeigten Tag gibt es einen Platzhalter zum Bild einfügen. Das Bild liegt über dem Banner, aber unter Text und Covern, wird unten am Banner abgeschnitten und darf oben herausragen. Der untere Tag liegt immer über dem Tag davor
+- Streamplan › Designer › Tage: Das Tagesbild sitzt standardmäßig links neben den Covern, etwas tiefer. In der Vorschau anklicken, ziehen und an den Ecken (oder unten bei „Ausgewählt“) vergrößern. Es wandert, dreht und wächst mit dem Banner mit. „Bildposition zurücksetzen“ bringt es zurück. Leere Stellen im Bild lassen sich durchklicken, dort wählst du den Banner an
+- Streamplan › Designer › Tage: Uhrzeit und Kategorie haben jetzt Stil-Knöpfe (Fett, Kursiv, Unterstrichen, ALLES GROSS) und einen Schatten (An/Aus, Farbe, Abstand, Weichheit)
+- Streamplan › Designer › Überschrift: Neu aufgeteilt in „Überschrift“ und „Zeitraum“ (vorher „Datum“). Die Überschrift hat Stil-Knöpfe inklusive ALLES GROSS und eine Schriftgröße, der Zeitraum eine eigene Größe und eigene Stil-Knöpfe
+- Streamplan › Designer: Schatten der Cover sieht in der Vorschau und im gespeicherten Bild jetzt gleich aus
+
 ## Build 152 – 16.12.2026
 - Streamplan › Designer: Das „ab“ vor der Uhrzeit ist weg
 - Streamplan › Designer: Der Bereich „Tag-Kasten“ heißt jetzt „Datum“. Das Datum hat Hintergrundfarbe, Deckkraft und viele Formen (Rund, Kapsel, Schräg, Unruhig, Ecken ab, Ticket, Pfeil) und lässt sich zusätzlich schräg stellen
