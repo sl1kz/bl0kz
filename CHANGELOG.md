@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 155 – 17.12.2026
+- Streamplan › Designer: Schriftdicke einstellbar (100 bis 900) bei Überschrift, Zeitraum, Datum, Uhrzeit und Kategorie. Der Fett-Knopf („B“) ist dafür weggefallen. Nicht jede Schrift hat alle Stufen, dann nimmt der Designer die nächstpassende
+- Streamplan › Designer: Überschrift, Zeitraum und Datum können eine Kontur (Stärke und Farbe) haben. Der Schalter „Versatz“ schiebt eine Kopie der Kontur nach rechts unten, genauso weit wie die Kontur dick ist (harter Schatten wie bei „HALLO Meine Freunde!“)
+- Streamplan › Designer › Tage › Bilder: Neu „Hintergrundbild im Banner“ pro Tag. Es füllt die rechte Seite des Banners und verblasst nach links. Breite, Verblassen und Deckkraft sind einstellbar, Lage und Zoom pro Tag in der Vorschau (anklicken, ziehen, Ecken = Zoom). Es liegt unter dem Bild über dem Banner
+- Streamplan › Designer › Tage › Bilder: Die beiden Bildreihen heißen jetzt „Hintergrundbild im Banner“ und „Bild über dem Banner“
+
 ## Build 154 – 16.12.2026
 - Streamplan › Designer › Tage › Bilder: Das Tagesbild folgt jetzt unten der Form des Banners (schräg, unruhig usw.) und ist nicht mehr gerade abgeschnitten. Oben darf es weiter herausragen
 - Streamplan › Designer › Banner: Neuer „Innerer Glow“ (An/Aus). Ein weicher, ovaler Verlauf, der von einem Punkt im Banner nach außen durchsichtig wird. Einstellbar sind Farbe, Deckkraft, Lage (waagerecht/senkrecht) und Größe (Breite/Höhe). Er liegt über dem Tagesbild, unter Text und Covern und bleibt in der Banner-Form

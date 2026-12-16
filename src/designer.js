@@ -7,9 +7,9 @@
   const GF = ['Anton', 'Archivo Black', 'Audiowide', 'Bangers', 'Barlow Condensed', 'Bebas Neue', 'Black Han Sans', 'Black Ops One', 'Bowlby One', 'Bungee', 'Bungee Shade', 'Caveat', 'Chakra Petch', 'Chewy', 'Comfortaa', 'Creepster', 'Dancing Script', 'DM Sans', 'Exo 2', 'Faster One', 'Fira Sans', 'Fredoka', 'Indie Flower', 'JetBrains Mono', 'Josefin Sans', 'Kanit', 'Knewave', 'Lato', 'Lexend', 'Lilita One', 'Lobster', 'Luckiest Guy', 'Manrope', 'Merriweather', 'Monoton', 'Nosifer', 'Noto Sans', 'Nunito', 'Open Sans', 'Orbitron', 'Oswald', 'Outfit', 'Pacifico', 'Passion One', 'Paytone One', 'Permanent Marker', 'Playfair Display', 'Plus Jakarta Sans', 'Poppins', 'Press Start 2P', 'PT Sans', 'Quicksand', 'Rajdhani', 'Raleway', 'Righteous', 'Roboto', 'Roboto Condensed', 'Rubik', 'Rubik Glitch', 'Rubik Mono One', 'Russo One', 'Satisfy', 'Shadows Into Light', 'Sigmar One', 'Silkscreen', 'Source Sans 3', 'Space Grotesk', 'Teko', 'Titan One', 'Ubuntu', 'VT323', 'Work Sans'];
   const GRADS = [['Sonnenuntergang', ['#1b0f4a', '#8a2b8f', '#ff7a45']], ['Nachtblau', ['#050a1f', '#0f2a5c', '#1e5aa8']], ['Neon-Stadt', ['#12002b', '#6a00f4', '#ff00c8']], ['Ozean', ['#001a33', '#006d9c', '#00d4c8']], ['Wald', ['#04140a', '#0f4d2a', '#7bd34a']], ['Lava', ['#1a0000', '#8f0b0b', '#ff8a1f']], ['Bonbon', ['#ff6fb5', '#b06bff', '#5ad2ff']], ['Mitternacht', ['#000000', '#14102e', '#2b1f5e']], ['Aurora', ['#031b34', '#0a7e6e', '#7bf2a6', '#6a4cff']], ['Rosé', ['#2a0a1e', '#c2417d', '#ffc2a1']], ['Gold', ['#1a1205', '#8a5a10', '#ffd24a']], ['Eis', ['#08202e', '#4aa3d8', '#e8faff']], ['Dämmerung', ['#0b1030', '#5b3f8f', '#f0937b']], ['Toxic', ['#0a1a05', '#3fae1c', '#e9ff3a']], ['Blutmond', ['#0a0008', '#4a0c2e', '#d13a3a']], ['Pazifik', ['#0a1f4a', '#2b6fe0', '#6fe0d2']], ['Kirschblüte', ['#3a0f2e', '#e56aa6', '#ffe0ec']], ['Stahl', ['#0c0d10', '#2c3038', '#6b7280']], ['Retro-Sonne', ['#2b0a3d', '#d9318c', '#ffb400']], ['Dschungelnacht', ['#02110f', '#0b4f45', '#c1f23d']]];
   const fontLoads = {};
-  function loadFont(name) { if (!name || SYSF.indexOf(name) >= 0) return Promise.resolve(); if (fontLoads[name]) return fontLoads[name]; const fam = encodeURIComponent(name).replace(/%20/g, '+'); [fam, fam + ':wght@800'].forEach((f) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + f + '&display=swap'; document.head.appendChild(l); }); fontLoads[name] = new Promise((ok) => setTimeout(ok, 300)).then(() => Promise.all([document.fonts.load('400 40px "' + name + '"'), document.fonts.load('800 40px "' + name + '"')])).catch(() => {}); return fontLoads[name]; }
+  function loadFont(name) { if (!name || SYSF.indexOf(name) >= 0) return Promise.resolve(); if (fontLoads[name]) return fontLoads[name]; const fam = encodeURIComponent(name).replace(/%20/g, '+'); [fam, fam + ':wght@800', fam + ':wght@100..900'].forEach((f) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + f + '&display=swap'; document.head.appendChild(l); }); fontLoads[name] = new Promise((ok) => setTimeout(ok, 300)).then(() => Promise.all([100, 200, 300, 400, 500, 600, 700, 800, 900].map((w) => document.fonts.load(w + ' 40px "' + name + '"')))).catch(() => {}); return fontLoads[name]; }
   const FMT = { '9:16': { w: 360, h: 640, ex: 1080, ey: 1920, safe: 127 / 1456 }, '4:5': { w: 360, h: 450, ex: 1080, ey: 1350, safe: 0 }, '1:1': { w: 360, h: 360, ex: 1080, ey: 1080, safe: 0 } };
-  const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100, hz: 25, zz: 12, zb: true, zi: false, zx: false, hx: false, tu: false, tx: false, cu: false, cx: false, tsh: false, tsc: '#000000', tsd: 2, tsb: 3, csh: false, csc: '#000000', csd: 2, csb: 3, gl: false, glc: '#2f7bff', glo: 60, glx: 88, gly: 100, glw: 45, glh: 140 };
+  const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100, hz: 25, zz: 12, zb: true, zi: false, zx: false, hx: false, tu: false, tx: false, cu: false, cx: false, tsh: false, tsc: '#000000', tsd: 2, tsb: 3, csh: false, csc: '#000000', csd: 2, csb: 3, gl: false, glc: '#2f7bff', glo: 60, glx: 88, gly: 100, glw: 45, glh: 140, hk: 0, hkc: '#0c0720', hv: false, zk: 0, zkc: '#0c0720', zv: false, bk: 0, bkc: '#0c0720', bv: false, bgw: 60, bgf: 75, bgo: 100 };
   const PAL = ['#ffffff', '#e9e3ff', '#ffd28a', '#ffb703', '#ff8c1a', '#ff3b30', '#ff0082', '#ff6fb5', '#b06bff', '#6a4cff', '#00b7ff', '#00e5ff', '#3ad17a', '#d7ff00', '#2a2447', '#3a0b2e', '#1b2a6b', '#0f3d2e', '#0c0720', '#000000'];
   const DK = ['d0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6'];
   const hidden = (S, k) => !!(S.cfg.hid && S.cfg.hid[k]) || (!!S.cfg.hfree && !(((S.o.days[+k.slice(1)] || {}).segs) || []).length);
@@ -44,7 +44,17 @@
   const ff = (f) => "'" + f + "', Montserrat, Inter, sans-serif";
   /* Schrift: kd = h (Überschrift), b (Datum), t (Uhrzeit), c (Kategorie); Fett/Kursiv kommen aus den Stil-Knöpfen */
   const FK2 = { h: ['hf', 900], z: ['hf', 700], b: ['bf', 900], t: ['tf', 800], c: ['cf', 700] };
-  const fnt = (S, kd, px) => { const c = S.cfg, f = FK2[kd]; return (c[kd + 'i'] ? 'italic ' : '') + (c[kd + 'b'] !== false ? f[1] : 500) + ' ' + px + 'px ' + ff(c[f[0]]); };
+  const wOf = (S, kd) => { const c = S.cfg; return c['w' + kd] != null ? c['w' + kd] : (c[kd + 'b'] !== false ? FK2[kd][1] : 500); };
+  const fnt = (S, kd, px) => { const c = S.cfg, f = FK2[kd]; return (c[kd + 'i'] ? 'italic ' : '') + wOf(S, kd) + ' ' + px + 'px ' + ff(c[f[0]]); };
+  /* Text mit Kontur und (optional) Versatz: eine Kopie der Kontur nach rechts unten, so weit wie die Kontur dick ist */
+  function txFx(c, t, x, y, fill, ow, oc, vs) {
+    if (ow > 0) {
+      c.save(); c.lineJoin = 'round'; c.miterLimit = 2; c.strokeStyle = oc; c.fillStyle = oc; c.lineWidth = ow * 2;
+      if (vs) { const n = Math.max(1, Math.ceil(ow / 0.7)); for (let i = n; i >= 1; i--) { const d = ow * i / n; c.save(); c.translate(d, d); c.strokeText(t, x, y); c.fillText(t, x, y); c.restore(); } }
+      c.strokeText(t, x, y); c.restore();
+    }
+    c.fillStyle = fill; c.fillText(t, x, y);
+  }
 
   const txU = (S, kd, t) => (S.cfg[kd + 'x'] ? String(t).toUpperCase() : String(t));
   /* Schatten: Leinwand-Schatten ignoriert Skalierung/Drehung – deshalb hier umgerechnet (gleiches Aussehen in Vorschau und Export) */
@@ -53,17 +63,19 @@
     const m = c.getTransform(), sc = Math.hypot(m.a, m.b);
     c.shadowColor = col; c.shadowBlur = bl * sc; c.shadowOffsetX = m.a * dx + m.c * dy; c.shadowOffsetY = m.b * dx + m.d * dy;
   }
-  const isI = (k) => !!k && k[0] === 'i';
+  const isI = (k) => !!k && (k[0] === 'i' || k[0] === 'g');
   const dkOf = (k) => 'd' + k.slice(1);
-  const dpOf = (S, dk) => { const o = (S.dp && S.dp[dk]) || {}; return { x: o.x || 0, y: o.y || 0, s: o.s || 1 }; };
-  const dsg = (S) => ({ cfg: S.cfg, B: S.B, dp: S.dp });
+  const pmap = (S, key) => (key[0] === 'g' ? (S.gp = S.gp || {}) : (S.dp = S.dp || {}));
+  const dpOf = (S, key) => { const o = pmap(S, key)['d' + key.slice(1)] || {}; return { x: o.x || 0, y: o.y || 0, s: o.s || 1 }; };
+  const dpRef = (S, key) => { const m = pmap(S, key), dk = 'd' + key.slice(1); return (m[dk] = m[dk] || { x: 0, y: 0, s: 1 }); };
+  const dsg = (S) => ({ cfg: S.cfg, B: S.B, dp: S.dp, gp: S.gp });
   const headBase = (S) => Math.round(S.cfg.hz * 0.92);
   const headH = (S) => headBase(S) + 5 + (S.cfg.ds === 'none' ? 0 : S.cfg.zz + 4);
 
   /* ---------- Zustand ---------- */
   function mk(o) {
     const D = o.design || {};
-    const S = { o: o, cfg: Object.assign({}, DEF, D.cfg || {}), B: JSON.parse(JSON.stringify(D.B || {})), sel: null, tab: 'img', imgs: Object.assign({}, o.imgs || {}), pics: {}, dp: JSON.parse(JSON.stringify(D.dp || {})), drag: null, guides: [], note: '', showSafe: false };
+    const S = { o: o, cfg: Object.assign({}, DEF, D.cfg || {}), B: JSON.parse(JSON.stringify(D.B || {})), sel: null, tab: 'img', imgs: Object.assign({}, o.imgs || {}), pics: {}, dp: JSON.parse(JSON.stringify(D.dp || {})), gp: JSON.parse(JSON.stringify(D.gp || {})), drag: null, guides: [], note: '', showSafe: false };
     return S;
   }
   const fm = (S) => FMT[S.cfg.fmt] || FMT['9:16'];
@@ -169,7 +181,7 @@
   }
   function layDay(S, k) {
     const cfg = S.cfg, W = Wk(S, k), di = dn(k), d = S.o.days[di], segs = d.segs || [];
-    const sig = [W, cfg.cs, cfg.cv, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di].join('|');
+    const sig = [W, cfg.cs, cfg.cv, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di].join('|');
     S._lay = S._lay || {}; const hv = S._lay[k]; if (hv && hv.sig === sig) return hv;
     const c = mctx(S), RHh = RH(S); const lab = dayLabel(d); let bw, bh;
     if (cfg.dl === 'stack') { c.font = fnt(S, 'b', cfg.dz1); const w1 = c.measureText(String(d.name).toUpperCase()).width; c.font = fnt(S, 'b', cfg.dz2); const w2 = c.measureText(d.d + '.' + d.m + '.').width; bw = Math.max(40, Math.max(w1, w2) + 20); bh = cfg.dz1 + cfg.dz2 + 12; }
@@ -194,13 +206,13 @@
     c.save(); c.beginPath(); shapePath(c, W, H, sh, di);
     if (cfg.kf === 'grad') { const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, cfg.kc); g.addColorStop(1, cfg.k2); c.fillStyle = g; } else c.fillStyle = cfg.kc;
     c.globalAlpha = cfg.ko / 100; c.fill(); if (cfg.bdw > 0) { c.globalAlpha = cfg.bdo / 100; c.lineWidth = cfg.bdw; c.lineJoin = 'round'; c.strokeStyle = cfg.bdc; c.stroke(); } c.restore();
-    drawDayImg(S, c, k, L); drawGlow(S, c, k, L);
+    drawBannerBg(S, c, k, L); drawDayImg(S, c, k, L); drawGlow(S, c, k, L);
     /* Datum-Kasten: immer mittig im Banner, links ein Stück überstehend */
     const tilt = cfg.ts === 'tilt'; c.save(); c.translate(L.bx, H / 2); if (tilt) c.rotate(-0.05);
     c.save(); c.translate(-L.bw / 2, -L.bh / 2); c.beginPath(); shapePath(c, L.bw, L.bh, cfg.bs || 'pill', di + 3); c.globalAlpha = cfg.bo / 100; c.fillStyle = cfg.ac; c.fill(); c.restore();
     c.fillStyle = cfg.tt; c.textAlign = 'center'; c.textBaseline = 'middle';
-    if (cfg.dl === 'stack') { const tt = cfg.dz1 + cfg.dz2 + 2; c.font = fnt(S, 'b', cfg.dz1); c.fillText(String(d.name).toUpperCase(), 0, -tt / 2 + cfg.dz1 / 2); c.font = fnt(S, 'b', cfg.dz2); c.fillText(d.d + '.' + d.m + '.', 0, tt / 2 - cfg.dz2 / 2); }
-    else { c.font = fnt(S, 'b', 10.5); c.fillText(L.lab, 0, 0.5); }
+    if (cfg.dl === 'stack') { const tt = cfg.dz1 + cfg.dz2 + 2; c.font = fnt(S, 'b', cfg.dz1); txFx(c, String(d.name).toUpperCase(), 0, -tt / 2 + cfg.dz1 / 2, cfg.tt, cfg.bk, cfg.bkc, cfg.bv); c.font = fnt(S, 'b', cfg.dz2); txFx(c, d.d + '.' + d.m + '.', 0, tt / 2 - cfg.dz2 / 2, cfg.tt, cfg.bk, cfg.bkc, cfg.bv); }
+    else { c.font = fnt(S, 'b', 10.5); txFx(c, L.lab, 0, 0.5, cfg.tt, cfg.bk, cfg.bkc, cfg.bv); }
     c.textAlign = 'left'; c.restore();
     c.textBaseline = 'middle'; const x0 = L.x0; const segs = d.segs || [];
     const ul = (t, x, y, px) => { c.fillRect(x, y + px * 0.42, c.measureText(t).width, Math.max(1, px / 13)); };
@@ -227,7 +239,7 @@
   /* Tagesbild: liegt im Banner (wandert, dreht und wächst mit), über der Fläche, unter Text und Covern; unten am Banner abgeschnitten, oben darf es herausragen */
   function dimgBox(S, L, im, dk) {
     const H = L.H, W = L.W, ar = im.width / im.height; let h0 = Math.max(H, 60) * 1.35, w0 = h0 * ar; if (w0 > W * 0.4) { w0 = W * 0.4; h0 = w0 / ar; }
-    const p = dpOf(S, dk), w = w0 * p.s, h = h0 * p.s, cx = W - 6 - L.cov - w0 / 2 + p.x, cy = H + 0.1 * h0 - h0 / 2 + p.y;
+    const p = dpOf(S, 'i' + dn(dk)), w = w0 * p.s, h = h0 * p.s, cx = W - 6 - L.cov - w0 / 2 + p.x, cy = H + 0.1 * h0 - h0 / 2 + p.y;
     return { cx: cx, cy: cy, w: w, h: h, x: cx - w / 2, y: cy - h / 2 };
   }
   const rgba = (h, a) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h)); const n = m ? parseInt(m[1], 16) : 0xffffff; return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
@@ -238,6 +250,19 @@
     c.translate(W * cfg.glx / 100, H * cfg.gly / 100); c.scale(1, ry / rx); const g = c.createRadialGradient(0, 0, 0, 0, 0, rx);
     g.addColorStop(0, rgba(cfg.glc, 1)); g.addColorStop(0.4, rgba(cfg.glc, 0.62)); g.addColorStop(0.75, rgba(cfg.glc, 0.18)); g.addColorStop(1, rgba(cfg.glc, 0));
     c.globalAlpha = cfg.glo / 100; c.fillStyle = g; c.fillRect(-rx * 3, -rx * 3, rx * 6, rx * 6); c.restore();
+  }
+  /* Hintergrundbild im Banner: rechts, verblasst nach links, bleibt in der Banner-Form */
+  function bgBox(S, L, im, dk) {
+    const rw = L.W * S.cfg.bgw / 100, p = dpOf(S, 'g' + dn(dk)), r = Math.max(rw / im.width, L.H / im.height) * p.s, w = im.width * r, h = im.height * r, cx = L.W - rw / 2 + p.x, cy = L.H / 2 + p.y;
+    return { x: cx - w / 2, y: cy - h / 2, w: w, h: h, x0: L.W - rw, rw: rw };
+  }
+  function drawBannerBg(S, c, dk, L) {
+    const src = S.imgs.dbg && S.imgs.dbg[dk]; if (!src) return; const im = pic(S, src, S.redraw); if (!im) return;
+    const cfg = S.cfg, b = bgBox(S, L, im, dk), m = c.getTransform(), sc = Math.max(0.5, Math.hypot(m.a, m.b));
+    const tmp = mkc(Math.ceil(L.W * sc), Math.ceil(L.H * sc)), t = tmp.getContext('2d'); t.scale(sc, sc); t.imageSmoothingQuality = 'high'; t.drawImage(im, b.x, b.y, b.w, b.h);
+    t.globalCompositeOperation = 'destination-in'; const g = t.createLinearGradient(b.x0, 0, b.x0 + Math.max(1, b.rw * cfg.bgf / 100), 0);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.35, 'rgba(0,0,0,.22)'); g.addColorStop(0.7, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,1)'); t.fillStyle = g; t.fillRect(0, 0, L.W, L.H);
+    c.save(); c.beginPath(); shapePath(c, L.W, L.H, cfg.sh || 'round', dn(dk)); c.clip(); c.globalAlpha = cfg.bgo / 100; c.drawImage(tmp, 0, 0, L.W, L.H); c.restore();
   }
   function drawDayImg(S, c, dk, L) {
     const src = S.imgs.dimg && S.imgs.dimg[dk]; if (!src) return; const im = pic(S, src, S.redraw); if (!im) return;
@@ -256,15 +281,17 @@
     return alphaAt(S, src, im, (l[0] - b.x) / b.w, (l[1] - b.y) / b.h) > 40;
   }
   function imgHandles(S, k) {
+    if (k[0] === 'g') { const dk = dkOf(k); if (!(S.imgs.dbg && S.imgs.dbg[dk]) || !bset(S)[dk]) return null; const L = layDay(S, dk), rw = L.W * S.cfg.bgw / 100, x0 = L.W - rw;
+      return { corners: [loc2cv(S, dk, x0, 0), loc2cv(S, dk, L.W, 0), loc2cv(S, dk, L.W, L.H), loc2cv(S, dk, x0, L.H)], center: loc2cv(S, dk, L.W - rw / 2, L.H / 2), region: [x0, 0, L.W, L.H] }; }
     const dk = dkOf(k), src = S.imgs.dimg && S.imgs.dimg[dk]; if (!src || !bset(S)[dk]) return null; const im = S.pics[src] && S.pics[src].ok ? S.pics[src].img : null; if (!im) return null;
     const L = layDay(S, dk), b = dimgBox(S, L, im, dk), y2 = Math.min(b.y + b.h, L.H);
     return { corners: [loc2cv(S, dk, b.x, b.y), loc2cv(S, dk, b.x + b.w, b.y), loc2cv(S, dk, b.x + b.w, y2), loc2cv(S, dk, b.x, y2)], center: loc2cv(S, dk, b.cx, b.cy) };
   }
   function drawHead(S, c) {
     const cfg = S.cfg, W = Wk(S, 'T'), al = cfg.hal; const x = al === 'center' ? W / 2 : al === 'right' ? W : 0, by = headBase(S);
-    c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillStyle = cfg.hc; c.font = fnt(S, 'h', cfg.hz); const txt = fit(c, txU(S, 'h', cfg.ht || ' '), W); c.fillText(txt, x, by);
+    c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillStyle = cfg.hc; c.font = fnt(S, 'h', cfg.hz); const txt = fit(c, txU(S, 'h', cfg.ht || ' '), W); txFx(c, txt, x, by, cfg.hc, cfg.hk, cfg.hkc, cfg.hv);
     if (cfg.hu) { const w = Math.min(c.measureText(txt).width, W); c.fillRect(al === 'center' ? x - w / 2 : al === 'right' ? x - w : x, by + 4, w, Math.max(2, cfg.hz / 10)); }
-    const dt = weekText(S.o.week, cfg.ds); if (dt) { c.globalAlpha = 0.9; c.font = fnt(S, 'z', cfg.zz); c.fillText(txU(S, 'z', dt), x, by + 5 + cfg.zz); c.globalAlpha = 1; }
+    const dt = weekText(S.o.week, cfg.ds); if (dt) { c.globalAlpha = cfg.zk > 0 ? 1 : 0.9; c.font = fnt(S, 'z', cfg.zz); txFx(c, txU(S, 'z', dt), x, by + 5 + cfg.zz, cfg.hc, cfg.zk, cfg.zkc, cfg.zv); c.globalAlpha = 1; }
     c.textAlign = 'left';
   }
   function drawLogo(S, c) { const im = pic(S, S.imgs.logo, S.redraw); if (im) c.drawImage(im, 0, 0, lw(S), lh(S)); }
@@ -416,31 +443,32 @@
     const sz = q(r, '#dsSz'); if (sz) { sz.min = isi ? 10 : 30; sz.max = isi ? 400 : 150; }
     if (!b && !isi) { q(r, '#dsSelName').textContent = 'nichts – tippe ein Element in der Vorschau an'; setv('#dsSz', '', true); setv('#dsRt', '', true); return; }
     q(r, '#dsSelName').textContent = nameOf(S, k);
-    if (isi) { setv('#dsSz', Math.round(dpOf(S, dkOf(k)).s * 100), false); setv('#dsRt', '', true); return; }
+    if (isi) { setv('#dsSz', Math.round(dpOf(S, k).s * 100), false); setv('#dsRt', '', true); return; }
     setv('#dsSz', Math.round(b.s * 100), false); setv('#dsRt', Math.round(b.r), false);
   }
-  function nameOf(S, k) { if (isI(k)) { const d0 = S.o.days[dn(dkOf(k))]; return 'Bild · ' + d0.name + ' ' + d0.d + '.' + d0.m + '.'; } if (k === 'L') return 'Logo'; if (k === 'T') return 'Überschrift'; const d = S.o.days[dn(k)]; return d.name + ' ' + d.d + '.' + d.m + '.' + (d.segs.length > 1 ? ' (' + d.segs.length + ' Streams)' : ''); }
+  function nameOf(S, k) { if (isI(k)) { const d0 = S.o.days[dn(dkOf(k))]; return (k[0] === 'g' ? 'Hintergrund · ' : 'Bild · ') + d0.name + ' ' + d0.d + '.' + d0.m + '.'; } if (k === 'L') return 'Logo'; if (k === 'T') return 'Überschrift'; const d = S.o.days[dn(k)]; return d.name + ' ' + d.d + '.' + d.m + '.' + (d.segs.length > 1 ? ' (' + d.segs.length + ' Streams)' : ''); }
 
   function wire(S) {
     const cv = S.cv, r = S.root;
     const pt = (e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * fm(S).w / b.width, (e.clientY - b.top) * fm(S).h / b.height]; };
     cv.addEventListener('pointerdown', (e) => {
       const p = pt(e); const B = bset(S); const prevSel = S.sel;
-      if (isI(S.sel)) { const hh = imgHandles(S, S.sel); if (hh && hh.corners.some((cc) => Math.hypot(p[0] - cc[0], p[1] - cc[1]) < 11)) { S.drag = { m: 'iscl', k: S.sel, s0: dpOf(S, dkOf(S.sel)).s, d0: Math.max(4, Math.hypot(p[0] - hh.center[0], p[1] - hh.center[1])) }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; } }
+      if (isI(S.sel)) { const hh = imgHandles(S, S.sel); if (hh && hh.corners.some((cc) => Math.hypot(p[0] - cc[0], p[1] - cc[1]) < 11)) { S.drag = { m: 'iscl', k: S.sel, s0: dpOf(S, S.sel).s, d0: Math.max(4, Math.hypot(p[0] - hh.center[0], p[1] - hh.center[1])) }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; } }
+      if (S.sel && S.sel[0] === 'g') { const dk = dkOf(S.sel), hh = imgHandles(S, S.sel); if (hh) { const l = cv2loc(S, dk, p[0], p[1]), R = hh.region; if (l[0] >= R[0] && l[0] <= R[2] && l[1] >= R[1] && l[1] <= R[3]) { const o = dpOf(S, S.sel); S.drag = { m: 'imov', k: S.sel, l0: l, x0: o.x, y0: o.y }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; } } }
       if (S.sel && B[S.sel]) { const H = handles(S, S.sel), g = geom(S, S.sel);
         if (Math.hypot(p[0] - H.rot[0], p[1] - H.rot[1]) < 13) { S.drag = { m: 'rot', k: S.sel }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; }
         const sd = [['L', H.left], ['R', H.right]].find((x) => x[1] && Math.hypot(p[0] - x[1][0], p[1] - x[1][1]) < 12);
         if (sd) { S.drag = { m: 'wid', k: S.sel, side: sd[0] }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; }
         if (H.corners.some((c) => Math.hypot(p[0] - c[0], p[1] - c[1]) < 11)) { S.drag = { m: 'scl', k: S.sel, s0: B[S.sel].s, d0: Math.hypot(p[0] - g.cx, p[1] - g.cy) }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; } }
       const k = hit(S, p[0], p[1]);
-      if (k && isI(k)) { const dk = dkOf(k), o = dpOf(S, dk), l0 = cv2loc(S, dk, p[0], p[1]); S.sel = k; if (S.tab !== 'day') S.tab = 'day'; controls(S); const le = q(S.root, '#dsImgSec'); if (le) le.scrollIntoView({ block: 'nearest' }); S.drag = { m: 'imov', k: k, l0: l0, x0: o.x, y0: o.y }; cv.setPointerCapture(e.pointerId); paint(S); e.preventDefault(); return; }
+      if (k && isI(k)) { const dk = dkOf(k), o = dpOf(S, k), l0 = cv2loc(S, dk, p[0], p[1]); S.sel = k; if (S.tab !== 'day') S.tab = 'day'; controls(S); const le = q(S.root, '#dsImgSec'); if (le) le.scrollIntoView({ block: 'nearest' }); S.drag = { m: 'imov', k: k, l0: l0, x0: o.x, y0: o.y }; cv.setPointerCapture(e.pointerId); paint(S); e.preventDefault(); return; }
       if (k) { S.sel = k; const tg = k === 'T' ? 'head' : k === 'L' ? 'img' : 'day'; if (S.tab !== tg) { S.tab = tg; controls(S); if (k === 'L') { const le = q(S.root, '#dsLogoSec'); if (le) le.scrollIntoView({ block: 'start' }); } } const b = B[k]; S.drag = { m: 'mov', k: k, ox: p[0] - b.x, oy: p[1] - (b.y - shiftOf(S, k)) }; cv.setPointerCapture(e.pointerId); } else S.sel = null;
       if (isI(prevSel) && !isI(S.sel)) controls(S);
       paint(S); e.preventDefault();
     });
     cv.addEventListener('pointermove', (e) => {
       const D = S.drag; if (!D) return; const p = pt(e);
-      if (D.m === 'imov' || D.m === 'iscl') { const dk = dkOf(D.k); S.dp[dk] = S.dp[dk] || { x: 0, y: 0, s: 1 }; const o = S.dp[dk];
+      if (D.m === 'imov' || D.m === 'iscl') { const dk = dkOf(D.k); const o = dpRef(S, D.k);
         if (D.m === 'imov') { const l = cv2loc(S, dk, p[0], p[1]); o.x = D.x0 + (l[0] - D.l0[0]); o.y = D.y0 + (l[1] - D.l0[1]); S.note = ''; }
         else { const hh = imgHandles(S, D.k); if (!hh) return; o.s = clamp(D.s0 * Math.hypot(p[0] - hh.center[0], p[1] - hh.center[1]) / D.d0, 0.1, 4); S.note = Math.round(o.s * 100) + ' %'; }
         paint(S); return; }
@@ -457,7 +485,7 @@
       if (cur !== S || !S.sel || (!bset(S)[S.sel] && !isI(S.sel))) return; const tg = e.target; if (tg && /^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName)) return;
       const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || e.ctrlKey && false) return;
       const st = e.shiftKey ? 10 : 1;
-      if (isI(S.sel)) { const dk = dkOf(S.sel), g = geom(S, dk), a = cv2loc(S, dk, g.cx, g.cy), bb = cv2loc(S, dk, g.cx + d[0] * st, g.cy + d[1] * st); S.dp[dk] = S.dp[dk] || { x: 0, y: 0, s: 1 }; S.dp[dk].x += bb[0] - a[0]; S.dp[dk].y += bb[1] - a[1]; paint(S); save(S); e.preventDefault(); return; }
+      if (isI(S.sel)) { const dk = dkOf(S.sel), g = geom(S, dk), a = cv2loc(S, dk, g.cx, g.cy), bb = cv2loc(S, dk, g.cx + d[0] * st, g.cy + d[1] * st); const o2 = dpRef(S, S.sel); o2.x += bb[0] - a[0]; o2.y += bb[1] - a[1]; paint(S); save(S); e.preventDefault(); return; }
       const b = bset(S)[S.sel]; b.x += d[0] * st; b.y += d[1] * st; if (S.sel === 'L') fitLogo(S); S.cfg.auto = false; paint(S); save(S); e.preventDefault();
     };
     document.addEventListener('keydown', S.keyFn);
@@ -482,10 +510,10 @@
       if (d.fmt) { S.cfg.fmt = d.fmt; if (!bset(S).T) S.cfg.auto = true; ensure(S); fit2(S); chg(S); return; }
       const a = d.act;
       if (a === 'close') close();
-      else if (a === 'dimg') { const n = dn(d.k); if (S.imgs.dimg && S.imgs.dimg[d.k]) { S.sel = 'i' + n; chg(S); } else upDay(S, d.k); }
-      else if (a === 'dimgup') upDay(S, d.k);
-      else if (a === 'dimgdel') { const m = Object.assign({}, S.imgs.dimg); delete m[d.k]; S.imgs.dimg = m; delete S.dp[d.k]; if (S.sel === 'i' + dn(d.k)) S.sel = null; S.o.onImg && S.o.onImg({ dimg: m }); chg(S); }
-      else if (a === 'dimgreset') { if (isI(S.sel)) { delete S.dp[dkOf(S.sel)]; chg(S); } else toast(S, 'Tippe zuerst das Bild in der Vorschau an'); }
+      else if (a === 'dimg') { const kd = d.kd || 'i', mp = kd === 'g' ? 'dbg' : 'dimg'; if (S.imgs[mp] && S.imgs[mp][d.k]) { S.sel = kd + dn(d.k); chg(S); } else upDay(S, d.k, kd); }
+      else if (a === 'dimgup') upDay(S, d.k, d.kd || 'i');
+      else if (a === 'dimgdel') { const kd = d.kd || 'i', mp = kd === 'g' ? 'dbg' : 'dimg'; const m = Object.assign({}, S.imgs[mp]); delete m[d.k]; S.imgs[mp] = m; delete pmap(S, kd + '0')[d.k]; if (S.sel === kd + dn(d.k)) S.sel = null; S.o.onImg && S.o.onImg({ [mp]: m }); chg(S); }
+      else if (a === 'dimgreset') { if (isI(S.sel)) { delete pmap(S, S.sel)[dkOf(S.sel)]; chg(S); } else toast(S, 'Tippe zuerst das Bild in der Vorschau an'); }
       else if ((a === 'straight' || a === 'center') && (!S.sel || isI(S.sel))) toast(S, 'Tippe zuerst einen Banner oder die Überschrift in der Vorschau an');
       else if (a === 'straight') { bset(S)[S.sel].r = 0; S.cfg.auto = false; chg(S); }
       else if (a === 'center') { const k = S.sel; bset(S)[k].x = fm(S).w / 2 - Wk(S, k) / 2; S.cfg.auto = false; chg(S); }
@@ -499,7 +527,7 @@
       else if (a === 'png') { if (S.vid) recordVid(S); else render(S, 'save'); } else if (a === 'copy') render(S, 'copy');
       else if (a === 'reccancel') { if (S.rec) S.rec.cancel = true; }
     });
-    const NUM = { dsKo: ['ko', 0, 100], dsBw: ['bdw', 0, 6], dsBo: ['bdo', 0, 100], dsCs: ['cs', 60, 180], dsVo: ['vo', 0, 100], dsVz: ['vz', 50, 300], dsVx: ['vx', -100, 100], dsVy: ['vy', -100, 100], dsBgz: ['bgz', 50, 300], dsBgx: ['bgx', -100, 100], dsBgy: ['bgy', -100, 100], dsDim: ['dim', 0, 70], dsKw: ['kw', 240, 360], dsGa: ['ga', 0, 360], dsDz1: ['dz1', 8, 30], dsDz2: ['dz2', 7, 24], dsTz: ['tz', 8, 30], dsCz: ['cz', 8, 30], dsKp: ['kp', -12, 30], dsZh: ['zh', 14, 60], dsAo: ['bo', 0, 100], dsHz: ['hz', 10, 60], dsZz: ['zz', 7, 30], dsTsd: ['tsd', 0, 12], dsTsb: ['tsb', 0, 20], dsCsd: ['csd', 0, 12], dsCsb: ['csb', 0, 20], dsGlo: ['glo', 0, 100], dsGlx: ['glx', 0, 100], dsGly: ['gly', 0, 100], dsGlw: ['glw', 10, 200], dsGlh: ['glh', 10, 300] };
+    const NUM = { dsKo: ['ko', 0, 100], dsBw: ['bdw', 0, 6], dsBo: ['bdo', 0, 100], dsCs: ['cs', 60, 180], dsVo: ['vo', 0, 100], dsVz: ['vz', 50, 300], dsVx: ['vx', -100, 100], dsVy: ['vy', -100, 100], dsBgz: ['bgz', 50, 300], dsBgx: ['bgx', -100, 100], dsBgy: ['bgy', -100, 100], dsDim: ['dim', 0, 70], dsKw: ['kw', 240, 360], dsGa: ['ga', 0, 360], dsDz1: ['dz1', 8, 30], dsDz2: ['dz2', 7, 24], dsTz: ['tz', 8, 30], dsCz: ['cz', 8, 30], dsKp: ['kp', -12, 30], dsZh: ['zh', 14, 60], dsAo: ['bo', 0, 100], dsHz: ['hz', 10, 60], dsZz: ['zz', 7, 30], dsTsd: ['tsd', 0, 12], dsTsb: ['tsb', 0, 20], dsCsd: ['csd', 0, 12], dsCsb: ['csb', 0, 20], dsGlo: ['glo', 0, 100], dsGlx: ['glx', 0, 100], dsGly: ['gly', 0, 100], dsGlw: ['glw', 10, 200], dsGlh: ['glh', 10, 300], dsHk: ['hk', 0, 12], dsZk: ['zk', 0, 12], dsBk: ['bk', 0, 6], dsBgw: ['bgw', 20, 100], dsBgf: ['bgf', 10, 100], dsBgo: ['bgo', 0, 100] };
     const rings = () => { r.querySelectorAll('[data-gr]').forEach((el) => { el.style.boxShadow = String(S.cfg.grad) === el.dataset.gr ? '0 0 0 2px #17113a,0 0 0 4px #fff' : 'none'; }); };
     const gcTile = () => { const el = q(r, '#dsGcT'); if (el) el.style.background = 'linear-gradient(' + S.cfg.ga + 'deg,' + S.cfg.gc1 + ',' + S.cfg.gc2 + ')'; };
     const vInfo = () => { const el = q(r, '#dsVinfo'); if (el) el.textContent = vidInfo(S); };
@@ -509,11 +537,12 @@
       if (id === 'dsVs') { const V = S.vid; S.cfg.vs = clamp(+t.value, 0, V ? V.el.duration : 0); if (V) vidSeek(S, S.cfg.vs); vInfo(); save(S); return; }
       if (id === 'dsVl') { S.cfg.vl = clamp(+t.value, 10, 60); vInfo(); save(S); return; }
       if (id === 'dsVb') { S.cfg.vb = t.value; paint(S); save(S); return; }
+      if (/^dsW_/.test(id)) { S.cfg['w' + id.slice(5)] = +t.value; if (S.cfg.auto) auto(S); S.ftick = (S.ftick || 0) + 1; paint(S); save(S); return; }
       const N = NUM[id]; const FK = { dsHf: 'hf', dsBf: 'bf', dsTf: 'tf', dsCf: 'cf' };
       if (FK[id]) { S.cfg[FK[id]] = t.value; loadFont(t.value).then(() => refont(S)); }
       else if (N) { S.cfg[N[0]] = clamp(+t.value, N[1], N[2]); if (id === 'dsKw') { S.cfg.auto = true; ensure(S); } if (id === 'dsGa') { S.cfg.grad = 'c'; rings(); gcTile(); } }
       else if (id === 'dsHt') S.cfg.ht = t.value; else if (id === 'dsDs') S.cfg.ds = t.value;
-      else if (id === 'dsSz') { if (isI(S.sel)) { const dk = dkOf(S.sel); S.dp[dk] = S.dp[dk] || { x: 0, y: 0, s: 1 }; S.dp[dk].s = clamp(+t.value, 10, 400) / 100; } else { if (!S.sel || !bset(S)[S.sel]) return; bset(S)[S.sel].s = clamp(+t.value, 30, 150) / 100; S.cfg.auto = false; } }
+      else if (id === 'dsSz') { if (isI(S.sel)) { dpRef(S, S.sel).s = clamp(+t.value, 10, 400) / 100; } else { if (!S.sel || !bset(S)[S.sel]) return; bset(S)[S.sel].s = clamp(+t.value, 30, 150) / 100; S.cfg.auto = false; } }
       else if (id === 'dsRt') { if (!S.sel || !bset(S)[S.sel]) return; bset(S)[S.sel].r = clamp(+t.value, -180, 180); S.cfg.auto = false; }
       else if (/^dsCol_/.test(id)) { const key = id.slice(6); S.cfg[key] = t.value; const dot = t.parentNode && t.parentNode.firstElementChild; if (dot && dot.tagName === 'SPAN') dot.style.background = t.value; if (key === 'gc1' || key === 'gc2') { S.cfg.grad = 'c'; rings(); gcTile(); } }
       else return;
@@ -637,13 +666,14 @@
       S.o.onImg && S.o.onImg({ [what]: url, [what + 'Name']: f.name }); chg(S); controls(S); }; im.src = fr.result; }; fr.readAsDataURL(f); };
     inp.click();
   }
-  function upDay(S, dk) {
+  function upDay(S, dk, kd) {
+    kd = kd || 'i'; const mp = kd === 'g' ? 'dbg' : 'dimg', mx = kd === 'g' ? 1400 : 1000;
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
     inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => {
-      const k = Math.min(1, 1000 / Math.max(im.width, im.height)); const cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      const k = Math.min(1, mx / Math.max(im.width, im.height)); const cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
       let url = cv.toDataURL('image/webp', 0.92); if (url.indexOf('data:image/webp') !== 0) url = cv.toDataURL('image/png');
-      const m = Object.assign({}, S.imgs.dimg); m[dk] = url; S.imgs.dimg = m; S.dp[dk] = { x: 0, y: 0, s: 1 }; S.sel = 'i' + dn(dk);
-      S.o.onImg && S.o.onImg({ dimg: m }); chg(S); }; im.src = fr.result; }; fr.readAsDataURL(f); };
+      const m = Object.assign({}, S.imgs[mp]); m[dk] = url; S.imgs[mp] = m; pmap(S, kd + '0')[dk] = { x: 0, y: 0, s: 1 }; S.sel = kd + dn(dk);
+      S.o.onImg && S.o.onImg({ [mp]: m }); chg(S); }; im.src = fr.result; }; fr.readAsDataURL(f); };
     inp.click();
   }
   function render(S, mode) {
@@ -677,7 +707,10 @@
   function swatches(S, key) { const v = String(S.cfg[key]).toLowerCase(); return '<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">' + PAL.map((c) => '<span data-sw="' + key + '" data-v="' + c + '" style="width:22px;height:22px;border-radius:50%;background:' + c + ';cursor:pointer;box-shadow:' + (v === c ? RING : 'none') + '"></span>').join('') + ctile(S, key) + '</div>'; }
   const seg = (items, cur0, attr) => '<div style="display:flex;gap:6px;flex-wrap:wrap">' + items.map((a) => '<span data-' + attr + '="' + a[0] + '" style="padding:6px 12px;border-radius:9px;cursor:pointer;font-size:12.5px;font-weight:700;border:1px solid ' + (cur0 === a[0] ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.14)') + ';background:' + (cur0 === a[0] ? 'color-mix(in srgb,var(--hl,#ff0082) 16%,transparent)' : 'rgba(0,0,0,.2)') + '">' + a[1] + '</span>').join('') + '</div>';
   const stBtn = (key, label, on, extra, tip) => '<span data-st="' + key + '" title="' + tip + '" style="width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:14px;' + extra + ';border:1px solid ' + (on ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.14)') + ';background:' + (on ? 'color-mix(in srgb,var(--hl,#ff0082) 16%,transparent)' : 'rgba(0,0,0,.2)') + '">' + label + '</span>';
-  const styBtns = (S, kd, withU, withX) => '<span style="display:inline-flex;gap:4px">' + stBtn(kd + 'b', 'B', S.cfg[kd + 'b'] !== false, 'font-weight:900', 'Fett') + stBtn(kd + 'i', 'I', !!S.cfg[kd + 'i'], 'font-style:italic;font-family:Georgia,serif', 'Kursiv') + (withU ? stBtn(kd + 'u', 'U', !!S.cfg[kd + 'u'], 'text-decoration:underline', 'Unterstrichen') : '') + (withX ? stBtn(kd + 'x', 'AA', !!S.cfg[kd + 'x'], 'font-size:11px;font-weight:800;letter-spacing:-.02em', 'Alles GROSS schreiben') : '') + '</span>';
+  const styBtns = (S, kd, withU, withX) => '<span style="display:inline-flex;gap:4px">' + stBtn(kd + 'i', 'I', !!S.cfg[kd + 'i'], 'font-style:italic;font-family:Georgia,serif', 'Kursiv') + (withU ? stBtn(kd + 'u', 'U', !!S.cfg[kd + 'u'], 'text-decoration:underline', 'Unterstrichen') : '') + (withX ? stBtn(kd + 'x', 'AA', !!S.cfg[kd + 'x'], 'font-size:11px;font-weight:800;letter-spacing:-.02em', 'Alles GROSS schreiben') : '') + '</span>';
+  const WL = [[100, 'Haarfein'], [200, 'Extradünn'], [300, 'Dünn'], [400, 'Normal'], [500, 'Mittel'], [600, 'Halbfett'], [700, 'Fett'], [800, 'Extrafett'], [900, 'Schwarz']];
+  const wSel = (S, kd) => { const v = wOf(S, kd); return '<select id="dsW_' + kd + '" title="Schriftdicke (nicht jede Schrift hat alle Stufen)" style="' + inpCss + ';width:150px">' + WL.map((w) => '<option value="' + w[0] + '"' + (w[0] === v ? ' selected' : '') + '>' + w[0] + ' · ' + w[1] + '</option>').join('') + '</select>'; };
+  const kontur = (S, p, ids) => row('Kontur', inl('Stärke', num(ids, 0, p === 'b' ? 6 : 12, S.cfg[p + 'k'], 'px'))) + row('Konturfarbe', swatches(S, p + 'kc')) + row('Versatz', segF(p + 'v', S.cfg[p + 'v']));
   const segF = (key, on) => '<div style="display:flex;gap:6px">' + [['1', 'An'], ['0', 'Aus']].map((a) => { const o = (a[0] === '1') === !!on; return '<span data-fl="' + key + '" data-v="' + a[0] + '" style="padding:6px 12px;border-radius:9px;cursor:pointer;font-size:12.5px;font-weight:700;border:1px solid ' + (o ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.14)') + ';background:' + (o ? 'color-mix(in srgb,var(--hl,#ff0082) 16%,transparent)' : 'rgba(0,0,0,.2)') + '">' + a[1] + '</span>'; }).join('') + '</div>';
   const shRows = (S, p, ids) => row('Schatten', segF(p + 'sh', S.cfg[p + 'sh']) + (S.cfg[p + 'sh'] ? inl('Abstand', num(ids[0], 0, 12, S.cfg[p + 'sd'], 'px')) + inl('Weichheit', num(ids[1], 0, 20, S.cfg[p + 'sb'], 'px')) : '')) + (S.cfg[p + 'sh'] ? row('Schattenfarbe', swatches(S, p + 'sc')) : '');
   const alBtns = (cur0) => '<span style="display:inline-flex;gap:4px">' + [['left', 'M3 5h14M3 9h9M3 13h12', 'Linksbündig'], ['center', 'M3 5h14M6 9h8M4 13h12', 'Zentriert'], ['right', 'M3 5h14M8 9h9M5 13h12', 'Rechtsbündig']].map((a) => '<span data-al="' + a[0] + '" title="' + a[2] + '" style="width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;border:1px solid ' + (cur0 === a[0] ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.14)') + ';background:' + (cur0 === a[0] ? 'color-mix(in srgb,var(--hl,#ff0082) 16%,transparent)' : 'rgba(0,0,0,.2)') + '"><svg width="18" height="16" viewBox="0 0 20 18" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="' + a[1] + '"/></svg></span>').join('') + '</span>';
@@ -698,14 +731,21 @@
   /* Tagesbilder: je angezeigtem Tag ein Platzhalter zum Einfügen */
   const PH = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8d87c0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="14" rx="2.5"/><circle cx="8" cy="9" r="1.5"/><path d="M3 15l4-4 4 4 3-3 3 3"/><path d="M19 3v6M16 6h6"/></svg>';
   function dayImgsHtml(S) {
-    const tiles = vis(S).map((k) => {
-      const n = dn(k), d = S.o.days[n], u = S.imgs.dimg && S.imgs.dimg[k], on = S.sel === 'i' + n;
-      return '<div style="display:flex;flex-direction:column;align-items:center;gap:5px;width:86px"><div data-act="dimg" data-k="' + k + '" title="' + (u ? 'Bild in der Vorschau auswählen' : 'Bild einfügen') + '" style="width:68px;height:78px;border-radius:12px;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;border:' + (u ? '1px solid ' + (on ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.2)') : '1.5px dashed rgba(255,255,255,.3)') + ';background:' + (u ? 'url(' + u + ') center/contain no-repeat,rgba(0,0,0,.3)' : 'rgba(0,0,0,.2)') + ';box-shadow:' + (on ? RING : 'none') + '">' + (u ? '' : PH) + '</div>'
-        + '<span style="font-size:11px;font-weight:800;color:#cfcaf0;white-space:nowrap">' + (d.name + ' ' + d.d + '.' + d.m + '.').toUpperCase() + '</span>'
-        + (u ? '<div style="display:flex;gap:4px"><span data-act="dimgup" data-k="' + k + '" style="font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:7px;cursor:pointer;border:1px solid rgba(255,255,255,.16);background:rgba(132,112,255,.12)">Ersetzen</span><span data-act="dimgdel" data-k="' + k + '" title="Bild entfernen" style="font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:7px;cursor:pointer;border:1px solid rgba(255,255,255,.16);background:rgba(132,112,255,.12)">✕</span></div>' : '<span style="height:19px"></span>') + '</div>';
-    }).join('');
-    return sec('Bilder') + '<div id="dsImgSec" style="display:flex;flex-wrap:wrap;gap:8px 14px;padding:4px 0 2px">' + (tiles || '<span style="font-size:12px;color:#8d87c0">Alle Tage sind ausgeblendet.</span>') + '</div>'
-      + note('Das Bild liegt über dem Banner, aber unter Text und Covern. Unten wird es am Banner abgeschnitten, nach oben darf es herausragen. Der untere Tag liegt immer über dem Tag davor. Zum Verschieben das Bild in der Vorschau anklicken und ziehen; die Größe änderst du an den Ecken oder unten bei „Ausgewählt“. Mit dem Banner wandert und wächst das Bild mit.')
+    const row2 = (kd, mp, title, hint) => {
+      const tiles = vis(S).map((k) => {
+        const n = dn(k), d = S.o.days[n], u = S.imgs[mp] && S.imgs[mp][k], on = S.sel === kd + n;
+        const pill = 'font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:7px;cursor:pointer;border:1px solid rgba(255,255,255,.16);background:rgba(132,112,255,.12)';
+        return '<div style="display:flex;flex-direction:column;align-items:center;gap:5px;width:86px"><div data-act="dimg" data-k="' + k + '" data-kd="' + kd + '" title="' + (u ? 'Bild in der Vorschau auswählen' : 'Bild einfügen') + '" style="width:68px;height:78px;border-radius:12px;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;border:' + (u ? '1px solid ' + (on ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.2)') : '1.5px dashed rgba(255,255,255,.3)') + ';background:' + (u ? 'url(' + u + ') center/' + (kd === 'g' ? 'cover' : 'contain') + ' no-repeat,rgba(0,0,0,.3)' : 'rgba(0,0,0,.2)') + ';box-shadow:' + (on ? RING : 'none') + '">' + (u ? '' : PH) + '</div>'
+          + '<span style="font-size:11px;font-weight:800;color:#cfcaf0;white-space:nowrap">' + (d.name + ' ' + d.d + '.' + d.m + '.').toUpperCase() + '</span>'
+          + (u ? '<div style="display:flex;gap:4px"><span data-act="dimgup" data-k="' + k + '" data-kd="' + kd + '" style="' + pill + '">Ersetzen</span><span data-act="dimgdel" data-k="' + k + '" data-kd="' + kd + '" title="Bild entfernen" style="' + pill + '">✕</span></div>' : '<span style="height:19px"></span>') + '</div>';
+      }).join('');
+      return '<span style="font-size:12.5px;font-weight:800;color:#ecebff;margin-top:6px">' + title + '</span>' + '<div style="display:flex;flex-wrap:wrap;gap:8px 14px;padding:4px 0 2px">' + (tiles || '<span style="font-size:12px;color:#8d87c0">Alle Tage sind ausgeblendet.</span>') + '</div>' + note(hint);
+    };
+    const c = S.cfg;
+    return sec('Bilder') + '<span id="dsImgSec"></span>'
+      + row2('g', 'dbg', 'Hintergrundbild im Banner', 'Das Bild füllt die rechte Seite des Banners und verblasst nach links. Es liegt unter allem anderen. Zum Verschieben und Vergrößern die Kachel anklicken und das Bild in der Vorschau ziehen (Ecken = Zoom). Um wieder den Banner zu greifen, klickst du links im Banner.')
+      + row('Breite', num('dsBgw', 20, 100, c.bgw, '%')) + row('Verblassen', num('dsBgf', 10, 100, c.bgf, '%')) + row('Deckkraft', num('dsBgo', 0, 100, c.bgo, '%'))
+      + row2('i', 'dimg', 'Bild über dem Banner', 'Das Bild liegt über dem Hintergrundbild, aber unter Text und Covern. Unten folgt es der Form des Banners, nach oben darf es herausragen. Der untere Tag liegt immer über dem Tag davor. Zum Verschieben das Bild in der Vorschau anklicken und ziehen; die Größe änderst du an den Ecken oder unten bei „Ausgewählt“. Mit dem Banner wandert und wächst das Bild mit.')
       + '<div style="padding:2px 0 2px 104px"><button type="button" data-act="dimgreset" style="' + btnCss + '">Bildposition zurücksetzen</button></div>';
   }
 
@@ -729,11 +769,12 @@
         + row('Logo', thumb(S.imgs.logo, 'rgba(0,0,0,.28)').replace('center/cover', 'center/contain no-repeat') + nm(S.imgs.logo ? 'Gespeichert – bleibt, bis du ein neues hochlädst.' : 'Ohne Logo wird nichts angezeigt.') + '<button type="button" data-act="lgup" style="' + btnCss + '">' + (S.imgs.logo ? 'Neues Logo …' : 'Logo hochladen …') + '</button>' + (S.imgs.logo ? '<button type="button" data-act="lgdel" style="' + btnCss + '">Entfernen</button>' : ''));
     }
     if (S.tab === 'head') return sec('Überschrift', true) + row('Text', '<input id="dsHt" value="' + String(c.ht).replace(/"/g, '&quot;') + '" maxlength="40" style="' + inpCss + ';width:240px">')
-      + row('Schriftart', selF('dsHf', c.hf) + styBtns(S, 'h', true, true) + alBtns(c.hal)) + row('Größe', num('dsHz', 10, 60, c.hz, 'px')) + row('Farbe', swatches(S, 'hc'))
+      + row('Schriftart', selF('dsHf', c.hf) + wSel(S, 'h') + styBtns(S, 'h', true, true) + alBtns(c.hal)) + row('Größe', num('dsHz', 10, 60, c.hz, 'px')) + row('Farbe', swatches(S, 'hc')) + kontur(S, 'h', 'dsHk')
+      + note('Der Versatz schiebt eine Kopie der Kontur nach rechts unten, so weit wie die Kontur dick ist (harter Schatten).')
       + sec('Zeitraum')
       + row('Anzeige', sel('dsDs', [['long', '14. – 20. Dezember'], ['short', '14.12. – 20.12.'], ['kw', 'KW 51'], ['kwlong', 'KW 51 · 14. – 20. Dezember'], ['none', 'Kein Zeitraum']], c.ds))
-      + (c.ds === 'none' ? '' : row('Größe', num('dsZz', 7, 30, c.zz, 'px')) + row('Stil', styBtns(S, 'z', false, true)))
-      + note('Der Zeitraum benutzt die Schriftart und Farbe der Überschrift.');
+      + (c.ds === 'none' ? '' : row('Größe', num('dsZz', 7, 30, c.zz, 'px')) + row('Stil', wSel(S, 'z') + styBtns(S, 'z', false, true)) + kontur(S, 'z', 'dsZk'))
+      + note('Der Zeitraum benutzt Schriftart und Farbe der Überschrift.');
     if (S.tab === 'day') {
       const hd = c.hid || {};
       return sec('Angezeigte Tage', true)
@@ -742,13 +783,13 @@
         + note('Ausgeblendete Tage verschwinden aus dem Bild, die anderen rutschen mit ihren Abständen zusammen.')
         + dayImgsHtml(S)
         + sec('Datum')
-        + row('Schriftart', selF('dsBf', c.bf) + styBtns(S, 'b')) + row('Textfarbe', swatches(S, 'tt'))
+        + row('Schriftart', selF('dsBf', c.bf) + wSel(S, 'b') + styBtns(S, 'b')) + row('Textfarbe', swatches(S, 'tt')) + kontur(S, 'b', 'dsBk')
         + row('Hintergrund', swatches(S, 'ac')) + row('Deckkraft', num('dsAo', 0, 100, c.bo, '%'))
         + row('Form', shapeTiles('bsh', c.bs || 'pill')) + row('Neigung', seg([['pill', 'Gerade'], ['tilt', 'Schräg']], c.ts, 'ts'))
         + row('Anordnung', seg([['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.dl, 'dl'))
         + (c.dl === 'stack' ? row('Schriftgröße', inl('Tag', num('dsDz1', 8, 30, c.dz1, 'px')) + inl('Datum', num('dsDz2', 7, 24, c.dz2, 'px'))) : '')
-        + sec('Uhrzeit') + row('Schriftart', selF('dsTf', c.tf) + inl('Größe', num('dsTz', 8, 30, c.tz, 'px')) + styBtns(S, 't', true, true)) + row('Farbe', swatches(S, 'tc')) + shRows(S, 't', ['dsTsd', 'dsTsb'])
-        + sec('Kategorie') + row('Schriftart', selF('dsCf', c.cf) + inl('Größe', num('dsCz', 8, 30, c.cz, 'px')) + styBtns(S, 'c', true, true)) + row('Farbe', swatches(S, 'cc')) + shRows(S, 'c', ['dsCsd', 'dsCsb'])
+        + sec('Uhrzeit') + row('Schriftart', selF('dsTf', c.tf) + inl('Größe', num('dsTz', 8, 30, c.tz, 'px')) + wSel(S, 't') + styBtns(S, 't', true, true)) + row('Farbe', swatches(S, 'tc')) + shRows(S, 't', ['dsTsd', 'dsTsb'])
+        + sec('Kategorie') + row('Schriftart', selF('dsCf', c.cf) + inl('Größe', num('dsCz', 8, 30, c.cz, 'px')) + wSel(S, 'c') + styBtns(S, 'c', true, true)) + row('Farbe', swatches(S, 'cc')) + shRows(S, 'c', ['dsCsd', 'dsCsb'])
         + row('Zeilenabstand', num('dsZh', 14, 60, c.zh, 'px'))
         + note('Kleiner = Kategorien rücken näher zusammen; die Cover dürfen sich dann überlappen (das untere liegt immer oben). Lange Kategorien brechen nach höchstens 2 Zeilen um, die zweite Zeile endet dann mit „…“.')
         + sec('Cover der Kategorien') + row('Anzeigen', seg([['1', 'An'], ['0', 'Aus']], c.cv ? '1' : '0', 'cv')) + row('Größe', num('dsCs', 60, 180, c.cs, '%'));

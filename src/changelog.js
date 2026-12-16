@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 155,
+  "title": "Build 155",
+  "date": "17.12.2026",
+  "items": [
+   "Streamplan › Designer: Schriftdicke einstellbar (100 bis 900) bei Überschrift, Zeitraum, Datum, Uhrzeit und Kategorie. Der Fett-Knopf („B“) ist dafür weggefallen. Nicht jede Schrift hat alle Stufen, dann nimmt der Designer die nächstpassende",
+   "Streamplan › Designer: Überschrift, Zeitraum und Datum können eine Kontur (Stärke und Farbe) haben. Der Schalter „Versatz“ schiebt eine Kopie der Kontur nach rechts unten, genauso weit wie die Kontur dick ist (harter Schatten wie bei „HALLO Meine Freunde!“)",
+   "Streamplan › Designer › Tage › Bilder: Neu „Hintergrundbild im Banner“ pro Tag. Es füllt die rechte Seite des Banners und verblasst nach links. Breite, Verblassen und Deckkraft sind einstellbar, Lage und Zoom pro Tag in der Vorschau (anklicken, ziehen, Ecken = Zoom). Es liegt unter dem Bild über dem Banner",
+   "Streamplan › Designer › Tage › Bilder: Die beiden Bildreihen heißen jetzt „Hintergrundbild im Banner“ und „Bild über dem Banner“"
+  ]
+ },
+ {
   "build": 154,
   "title": "Build 154",
   "date": "16.12.2026",
