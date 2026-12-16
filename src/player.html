@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="stylesheet" href="/fonts/fonts.css" />
   <style>
-    :root{--bg:#07051a;--panel:#0e0a24;--panel2:#171233;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--txt:#ecebff;--sub:#a49fcf;--dim:#6f6a9c;--hl:#ff0082;--ok:#e4ff00}
+    :root{--bg:#07051a;--panel:#0e0a24;--panel2:#171233;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--txt:#ecebff;--sub:#a49fcf;--dim:#6f6a9c;--hl:#ff0082;--ok:#e4ff00;--ctl:#1a153a;--ctl-h:#262050}
     *{box-sizing:border-box}
     html,body{margin:0;height:100%;background:radial-gradient(ellipse 62% 58% at 90% -8%,rgba(132,76,255,.50),transparent 68%),radial-gradient(ellipse 58% 56% at -6% 108%,color-mix(in srgb,var(--hl) 26%,transparent),transparent 68%),radial-gradient(ellipse 46% 42% at 104% 104%,rgba(40,120,255,.16),transparent 70%),var(--bg);color:var(--txt);font-family:Inter,system-ui,"Segoe UI",sans-serif;font-size:13px;overflow:hidden}
     button{font:inherit;color:inherit;cursor:pointer}
@@ -79,7 +79,7 @@
     .bar .btn.rnd{border-radius:50%;width:36px;height:36px}
     .bar .btn.play{border-radius:50%;width:48px;height:48px;background:var(--hl);border-color:var(--hl);color:#fff}
     .bar .btn.play:hover{filter:brightness(1.12)}
-    .bar .volw{display:flex;align-items:center;gap:6px;color:var(--sub)}
+    .bar .volw{display:flex;align-items:center;gap:6px;color:#ecebff}
     .bar .volw input{width:96px}
     .bar .ac{display:grid;grid-template-columns:1fr auto 1fr;gap:12px}
     .bar .gl,.bar .gr,.bar .gc{display:flex;align-items:center;gap:8px}
@@ -130,7 +130,7 @@
     .xpvs{display:flex;gap:14px;justify-content:center;align-items:flex-start}.xpvs figure{min-width:0}.xpvs figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}.xpvs figcaption{font-size:12.5px;font-weight:700;color:var(--sub)}.xpv video{height:30vh;max-width:100%;background:#000;border-radius:10px;display:block}
     .xpv .r{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center;justify-content:center}
     .xpt{display:flex;gap:6px;margin-bottom:10px}
-    .xpt button{flex:1;height:42px;border-radius:10px;border:1px solid var(--line2);background:rgba(132,112,255,.12);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--sub);font-weight:700;text-align:left}.xpt button .nm{flex:1}.xpt button input{width:17px;height:17px;accent-color:var(--hl);cursor:pointer}
+    .xpt button{flex:1;height:42px;border-radius:10px;border:1px solid var(--line2);background:var(--ctl);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--sub);font-weight:700;text-align:left}.xpt button .nm{flex:1}.xpt button input{width:17px;height:17px;accent-color:var(--hl);cursor:pointer}
     .xpt button.on{border-color:var(--hl);background:#2a1650;color:#fff}
     .xpt svg{width:22px;height:22px}
     .xpp{display:flex;flex-direction:column;gap:6px}
@@ -279,7 +279,7 @@
     .lane .pk.cl{border-radius:4px;overflow:hidden;cursor:pointer;display:flex;align-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
     .lane .pk.cl span{font-size:10px;font-weight:700;color:#fff;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;line-height:1}
     :root{color-scheme:dark}
-    select.btn{color:#fff;background-color:#1a1338}
+    select.btn{color:#ecebff;background-color:var(--ctl)}
     select option,select optgroup{background:#160f30;color:#ecebff}
     .zoom{position:relative;height:14px;margin:8px 0 0 92px;border-radius:7px;background:rgba(0,0,0,.28)}
     .zoom .win{position:absolute;top:0;bottom:0;border-radius:7px;background:#2c2252;border:1px solid #6a5aa8;cursor:grab}
@@ -416,8 +416,9 @@
     #edPlay:hover:not(:disabled),#tcPlay:hover:not(:disabled){background:var(--hl);border-color:var(--hl);transform:scale(1.06);box-shadow:0 8px 26px color-mix(in srgb,var(--hl) 60%,transparent)}
 
     /* Build 136: Look wie im Entwurf (Glas, runde Pillen, leuchtende Haupt-Knoepfe) */
-    .btn{border-radius:11px;border:1px solid rgba(255,255,255,.1);background:rgba(132,112,255,.09);color:#ecebff;font-weight:600;transition:background .15s,border-color .15s,box-shadow .15s}
-    .btn:hover:not(:disabled){border-color:rgba(255,255,255,.28);background:rgba(132,112,255,.19)}
+    .btn{border-radius:11px;border:1px solid rgba(255,255,255,.1);background:var(--ctl);color:#ecebff;font-weight:600;transition:background .15s,border-color .15s,box-shadow .15s}
+    .btn:hover:not(:disabled){border-color:rgba(255,255,255,.28);background:var(--ctl-h)}
+    select.btn:hover:not(:disabled){background-color:var(--ctl-h)}
     .btn.pri{background:var(--hl);border-color:var(--hl);color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--hl) 35%,transparent)}
     .btn.pri:hover:not(:disabled){background:var(--hl);border-color:var(--hl);box-shadow:0 8px 26px color-mix(in srgb,var(--hl) 55%,transparent);filter:brightness(1.1)}
     .ib{width:36px;height:36px}

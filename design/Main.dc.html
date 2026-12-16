@@ -101,7 +101,7 @@ button[style*="background:var(--hl"]:not([role=switch]):not([role=tab]):not([rol
 button[style*="background:var(--hl"]:not([role=switch]):not([role=tab]):not([role=radio]):not(.tb):not(.rl):not(.tind):not(:disabled):hover{box-shadow:0 8px 26px color-mix(in srgb,var(--hl,#ff0082) 55%,transparent) !important}
 .hlb.hlb:not(:disabled):hover{box-shadow:0 8px 24px color-mix(in srgb,var(--hl,#ff0082) 50%,transparent) !important}
 .deckrow{background:rgba(132,112,255,.07) !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06) !important;transition:background .15s,box-shadow .15s}
-.deckrow:hover:not(.on){background:rgba(132,112,255,.15) !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18) !important}
+.deckrow:hover:not(.on){background:color-mix(in srgb,var(--hover,#ff0082) 10%,rgba(132,112,255,.07)) !important;box-shadow:inset 0 0 0 1px var(--hover,#ff0082) !important}
 .deckrow.on,.deckrow.on:hover{background:color-mix(in srgb,var(--hl,#ff0082) 14%,rgba(10,6,30,.55)) !important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hl,#ff0082) 60%,transparent),0 0 20px color-mix(in srgb,var(--hl,#ff0082) 26%,transparent) !important}
 .cmdrow{border-radius:14px !important}.cmdrow:not(.boff){background:rgba(132,112,255,.07) !important}.cmdrow:not(.boff):not(:focus-within):not(.cmdon){border-color:rgba(255,255,255,.09) !important}
 .cmdrow{transition:border-color .15s,box-shadow .15s,background .15s}
@@ -480,7 +480,7 @@ input.rng::-moz-range-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--hl,#ff0
 <button onClick="{{toggleSideProfile}}" role="switch" aria-checked="{{sideAria}}" aria-label="Profil aktiv" title="{{sideDotTitle}}" style="position:absolute;right:-6px;bottom:-6px;width:15px;height:15px;border-radius:50%;padding:0;border:3px solid #0d0a24;background:{{sideDot}};box-shadow:0 0 8px {{sideGlow}};cursor:pointer"></button>
 <sc-if value="{{isLiveNow}}" hint-placeholder-val="{{false}}"><span title="Dein Twitch-Kanal ist live" style="position:absolute;left:50%;top:-9px;transform:translateX(-50%);padding:0 5px;border-radius:5px;background:#eb0400;color:#fff;font-family:Inter,Arial,sans-serif;font-size:9px;font-weight:800;letter-spacing:.04em;line-height:13px;box-shadow:0 0 0 2px #0d0a24">LIVE</span></sc-if>
 <sc-if value="{{profileMenu}}" hint-placeholder-val="{{false}}">
-<div class="menu" style="position:absolute;left:64px;bottom:-6px;width:264px;padding:6px;border-radius:16px;display:flex;flex-direction:column;z-index:60">
+<div class="menu" role="menu" style="position:absolute;left:64px;bottom:-6px;width:264px;padding:6px;border-radius:16px;display:flex;flex-direction:column;z-index:60">
 <div style="padding:8px 12px 6px"><div style="font-family:Montserrat,sans-serif;font-weight:900;font-size:18px;line-height:1.1">{{profile.name}}</div><div style="font-size:12px;color:#a49fcf;margin-top:2px">{{profile.sub}}</div></div><span style="padding:6px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a49fcf">Profil wechseln</span>
 <sc-for list="{{profileSwitch}}" as="ps" hint-placeholder-count="1">
 <button class="mi" onClick="{{ps.pick}}" style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:600;text-align:left;cursor:pointer"><span style="width:8px;height:8px;border-radius:50%;background:{{ps.dot}}"></span><span style="flex:1">{{ps.name}}</span><span style="font-size:11px;color:#7fe3a3">{{ps.mark}}</span></button>
@@ -524,7 +524,7 @@ input.rng::-moz-range-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--hl,#ff0
 <sc-for list="{{deckRows}}" as="d" hint-placeholder-count="4">
 <sc-if value="{{d.isGroup}}" hint-placeholder-val="{{false}}">
 <div style="height:3px;border-radius:2px;margin:1px 8px;background:{{d.lineColor}}"></div>
-<div class="grphead" draggable="true" onDragStart="{{d.dragStart}}" onDragOver="{{d.dragOver}}" onDrop="{{d.drop}}" onDragEnd="{{dragEnd}}" style="position:relative;z-index:{{d.z}};display:flex;align-items:center;gap:4px;padding:4px 4px 4px 4px;margin:6px 0 4px;border-radius:12px;background:{{d.gBg}};box-shadow:inset 0 0 0 1px {{d.gBorder}}">
+<div class="grphead" draggable="true" onDragStart="{{d.dragStart}}" onDragOver="{{d.dragOver}}" onDrop="{{d.drop}}" onDragEnd="{{dragEnd}}" style="position:relative;z-index:{{d.z}};display:flex;align-items:center;gap:4px;padding:4px 4px 4px 4px;margin:{{d.hMar}};border-radius:{{d.hRad}};background:{{d.gBg}};border:1px solid {{d.gBorder}};box-sizing:border-box">
 <button onClick="{{d.toggle}}" aria-expanded="{{d.ariaOpen}}" aria-label="Gruppe {{d.gName}} ein- oder ausklappen" style="width:26px;height:28px;flex:none;border:0;background:transparent;color:#c9c4ef;cursor:pointer;display:grid;place-items:center;padding:0"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{d.chev}});transition:transform .15s"><path d="M4 2l4 4-4 4"></path></svg></button>
 <sc-if value="{{d.gEdit}}" hint-placeholder-val="{{false}}"><input class="fld" data-grpin="1" aria-label="Gruppenname" value="{{d.gName}}" onChange="{{d.rename}}" onBlur="{{d.endEdit}}" onKeyDown="{{d.keyDown}}" style="flex:1;min-width:0;height:28px;font-size:13px;font-weight:700;padding:0 8px"></sc-if>
 <sc-if value="{{d.gNoEdit}}" hint-placeholder-val="{{true}}"><button onClick="{{d.toggle}}" onDoubleClick="{{d.startEdit}}" title="Doppelklick zum Umbenennen" style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;border:0;background:transparent;color:#ecebff;cursor:pointer;padding:0;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{d.gName}}</span><span style="font-size:11px;letter-spacing:0;color:#8d87c0;font-weight:600">{{d.gCount}}</span></button></sc-if>
@@ -536,7 +536,7 @@ input.rng::-moz-range-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--hl,#ff0
 </div></sc-if>
 </div>
 </sc-if>
-<sc-if value="{{d.isItem}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{d.isItem}}" hint-placeholder-val="{{true}}"><div style="{{d.wrapStyle}}">
 <div style="height:3px;border-radius:2px;margin:1px 8px;background:{{d.lineColor}}"></div>
 <div class="deckrow drag {{d.onCls}}" data-sel="{{d.selKey}}" draggable="true" onDragStart="{{d.dragStart}}" onDragOver="{{d.dragOver}}" onDrop="{{d.drop}}" onDragEnd="{{dragEnd}}" style="position:relative;z-index:{{d.z}};display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;border-radius:14px;background:{{d.bg}};border:0;box-shadow:inset 0 0 0 2px {{d.border}}">
 <button class="ind {{d.indCls}}" onClick="{{d.toggleActive}}" role="switch" aria-checked="{{d.ariaActive}}" aria-label="{{d.name}} aktiv" title="{{d.activeTitle}}" style="position:absolute;left:-7px;top:50%;width:14px;height:14px;border-radius:50%;padding:0;border:3px solid #1a1335;background:{{d.dot}};box-shadow:0 0 8px {{d.glow}};cursor:pointer"></button>
@@ -566,7 +566,7 @@ input.rng::-moz-range-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--hl,#ff0
 </div>
 </sc-if>
 </div>
-</sc-if>
+</div></sc-if>
 </sc-for>
 <div onDragOver="{{deckEndOver}}" onDrop="{{deckEndDrop}}" style="min-height:28px;padding-top:1px">
 <div style="height:3px;border-radius:2px;margin:0 8px;background:{{deckEndLine}}"></div>
@@ -597,7 +597,7 @@ input.rng::-moz-range-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--hl,#ff0
 <sc-for list="{{cmdGroupRows}}" as="g" hint-placeholder-count="2">
 <sc-if value="{{g.isGroup}}" hint-placeholder-val="{{false}}">
 <div style="height:3px;border-radius:2px;margin:1px 8px;background:{{g.lineColor}}"></div>
-<div class="grphead" draggable="true" onDragStart="{{g.dragStart}}" onDragOver="{{g.dragOver}}" onDrop="{{g.drop}}" onDragEnd="{{dragEnd}}" style="position:relative;z-index:{{g.z}};display:flex;align-items:center;gap:4px;padding:4px 4px 4px 4px;margin:6px 0 4px;border-radius:12px;background:{{g.gBg}};box-shadow:inset 0 0 0 1px {{g.gBorder}}">
+<div class="grphead" draggable="true" onDragStart="{{g.dragStart}}" onDragOver="{{g.dragOver}}" onDrop="{{g.drop}}" onDragEnd="{{dragEnd}}" style="position:relative;z-index:{{g.z}};display:flex;align-items:center;gap:4px;padding:4px 4px 4px 4px;margin:{{g.hMar}};border-radius:{{g.hRad}};background:{{g.gBg}};border:1px solid {{g.gBorder}};box-sizing:border-box">
 <button onClick="{{g.toggle}}" aria-expanded="{{g.ariaOpen}}" aria-label="Gruppe {{g.gName}} ein- oder ausklappen" style="width:26px;height:28px;flex:none;border:0;background:transparent;color:#c9c4ef;cursor:pointer;display:grid;place-items:center;padding:0"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{g.chev}});transition:transform .15s"><path d="M4 2l4 4-4 4"></path></svg></button>
 <sc-if value="{{g.gEdit}}" hint-placeholder-val="{{false}}"><input class="fld" data-grpin="1" aria-label="Gruppenname" value="{{g.gName}}" onChange="{{g.rename}}" onBlur="{{g.endEdit}}" onKeyDown="{{g.keyDown}}" style="flex:1;min-width:0;height:28px;font-size:13px;font-weight:700;padding:0 8px"></sc-if>
 <sc-if value="{{g.gNoEdit}}" hint-placeholder-val="{{true}}"><button onClick="{{g.toggle}}" onDoubleClick="{{g.startEdit}}" title="Doppelklick zum Umbenennen" style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;border:0;background:transparent;color:#ecebff;cursor:pointer;padding:0;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{g.gName}}</span><span style="font-size:11px;letter-spacing:0;color:#8d87c0;font-weight:600">{{g.gCount}}</span></button></sc-if>
@@ -609,7 +609,7 @@ input.rng::-moz-range-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--hl,#ff0
 </div></sc-if>
 </div>
 </sc-if>
-<sc-if value="{{g.isItem}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{g.isItem}}" hint-placeholder-val="{{true}}"><div style="{{g.wrapStyle}}">
 <div style="height:3px;border-radius:2px;margin:1px 8px;background:{{g.lineColor}}"></div>
 <div class="deckrow drag {{g.onCls}}" draggable="true" onDragStart="{{g.dragStart}}" onDragOver="{{g.dragOver}}" onDrop="{{g.drop}}" onDragEnd="{{dragEnd}}" data-sel="{{g.selKey}}" style="position:relative;z-index:{{g.z}};display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;margin-bottom:4px;border-radius:14px;background:{{g.bg}};border:0;box-shadow:inset 0 0 0 2px {{g.border}}">
 <button class="ind {{g.indCls}}" onClick="{{g.toggleActive}}" role="switch" aria-checked="{{g.ariaActive}}" aria-label="{{g.name}} aktiv" title="{{g.activeTitle}}" style="position:absolute;left:-7px;top:50%;width:14px;height:14px;border-radius:50%;padding:0;border:3px solid #1a1335;background:{{g.dot}};box-shadow:0 0 8px {{g.glow}};cursor:pointer"></button>
@@ -634,7 +634,7 @@ input.rng::-moz-range-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--hl,#ff0
 </div>
 </sc-if>
 </div>
-</sc-if>
+</div></sc-if>
 </sc-for>
 <div onDragOver="{{cgEndOver}}" onDrop="{{cgEndDrop}}" style="min-height:28px;padding-top:1px"><div style="height:3px;border-radius:2px;margin:0 8px;background:{{cgEndLine}}"></div></div>
 </div></sc-if>
@@ -7068,10 +7068,10 @@ grpDel(k, id) { const key = this.grpKey(k); this.setState((st) => { const groups
 dropItem(k, index, grp) { const dg = this.drag; const ik = k === 'cmds' ? 'cgrow' : 'deck'; if (!dg || dg.kind !== ik) return; const key = this.grpKey(k); const from = dg.index; this.setState((st) => { const arr = this.move(st[key], from, index); const to = from < index ? index - 1 : index; const out = arr.map((x, i) => (i === to ? Object.assign({}, x, { grp: grp || undefined }) : x)); return { [key]: this.grpNorm(out, (st.sideGrp || {})[k] || []) }; }); this.end(); }
 dropIntoGrp(k, gid) { const dg = this.drag; const ik = k === 'cmds' ? 'cgrow' : 'deck'; if (!dg || dg.kind !== ik) return; const key = this.grpKey(k); const from = dg.index; this.setState((st) => { const arr = st[key].slice(); const it = arr.splice(from, 1)[0]; arr.push(Object.assign({}, it, { grp: gid })); const groups = ((st.sideGrp || {})[k] || []).map((g) => (g.id === gid ? Object.assign({}, g, { open: true }) : g)); return { [key]: this.grpNorm(arr, groups), sideGrp: Object.assign({}, st.sideGrp, { [k]: groups }) }; }); this.end(); }
 dropGrp(k, toIdx) { const dg = this.drag; const gk = k === 'cmds' ? 'cgrp' : 'dgrp'; if (!dg || dg.kind !== gk) return; const key = this.grpKey(k); const L = this.grpL(k); const from = L.findIndex((g) => g.id === dg.gid); if (from < 0) { this.end(); return; } const moved = this.move(L, from, toIdx); this.setState((st) => ({ sideGrp: Object.assign({}, st.sideGrp, { [k]: moved }), [key]: this.grpNorm(st[key], moved) })); this.end(); }
-grpHead(k, g, gi, total, open) { const s = this.state; const ik = k === 'cmds' ? 'cgrow' : 'deck'; const gk = k === 'cmds' ? 'cgrp' : 'dgrp'; const accent = this.props.accent ?? '#7c6cff'; const ov = s.over; const searching = !!(s.sideQ || '').trim();
-return { isGroup: true, isItem: false, gid: g.id, gName: g.name, gCount: String(total), ariaOpen: open ? 'true' : 'false', chev: open ? '90deg' : '0deg', z: s.grpMenu === g.id ? '25' : 'auto',
+grpHead(k, g, gi, total, open, shown) { const s = this.state; const ik = k === 'cmds' ? 'cgrow' : 'deck'; const gk = k === 'cmds' ? 'cgrp' : 'dgrp'; const accent = this.props.accent ?? '#7c6cff'; const ov = s.over; const searching = !!(s.sideQ || '').trim();
+const boxed = open && shown > 0; return { isGroup: true, isItem: false, wrapStyle: '', hMar: boxed ? '8px 0 0' : '8px 0 2px', hRad: boxed ? '12px 12px 0 0' : '12px', gid: g.id, gName: g.name, gCount: String(total), ariaOpen: open ? 'true' : 'false', chev: open ? '90deg' : '0deg', z: s.grpMenu === g.id ? '25' : 'auto',
 gEdit: s.grpEdit === g.id, gNoEdit: s.grpEdit !== g.id, menuOpen: s.grpMenu === g.id,
-lineColor: ov && ov.kind === gk && ov.index === gi ? accent : 'transparent', gBg: ov && ov.kind === ik + 'in' && ov.index === gi ? 'rgba(124,108,255,.28)' : 'rgba(132,112,255,.07)', gBorder: ov && ov.kind === ik + 'in' && ov.index === gi ? accent : 'rgba(255,255,255,.08)',
+lineColor: ov && ov.kind === gk && ov.index === gi ? accent : 'transparent', gBg: ov && ov.kind === ik + 'in' && ov.index === gi ? 'rgba(124,108,255,.28)' : 'rgba(132,112,255,.07)', gBorder: ov && ov.kind === ik + 'in' && ov.index === gi ? accent : 'rgba(255,255,255,.12)',
 toggle: () => { if (searching) return; this.grpPatch(k, g.id, { open: !open }); },
 startEdit: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ grpEdit: g.id, grpMenu: null }); this.grpFocus(); },
 rename: (e) => { const v = String(e.target.value || '').trim(); if (v) this.grpPatch(k, g.id, { name: v }); },
@@ -7082,8 +7082,8 @@ del: () => this.grpDel(k, g.id),
 dragStart: this.start(gk, { gid: g.id }),
 dragOver: (e) => { const dg = this.drag; if (!dg) return; if (dg.kind === ik) { e.preventDefault(); e.stopPropagation(); this.setOver(ik + 'in', gi); } else if (dg.kind === gk) { e.preventDefault(); e.stopPropagation(); this.setOver(gk, gi); } },
 drop: (e) => { e.preventDefault(); e.stopPropagation(); const dg = this.drag; if (!dg) return; if (dg.kind === ik) this.dropIntoGrp(k, g.id); else if (dg.kind === gk) this.dropGrp(k, gi); } }; }
-grpRows(k, mapped) { const s = this.state; const groups = this.grpL(k); const key = this.grpKey(k); const q = (s.sideQ || '').trim().toLowerCase(); const ix = {}; groups.forEach((g) => { ix[g.id] = 1; }); const rows = []; mapped.filter((x) => !x.grp || !ix[x.grp]).forEach((x) => rows.push(x));
-groups.forEach((g, gi) => { const mem = mapped.filter((x) => x.grp === g.id); const total = (s[key] || []).filter((x) => x.grp === g.id).length; const nameHit = !!q && String(g.name).toLowerCase().indexOf(q) >= 0; if (q && !mem.length && !nameHit) return; const open = g.open !== false || !!q; rows.push(this.grpHead(k, g, gi, total, open)); if (open) mem.forEach((x) => rows.push(x)); });
+grpRows(k, mapped) { const s = this.state; const groups = this.grpL(k); const key = this.grpKey(k); const q = (s.sideQ || '').trim().toLowerCase(); const ix = {}; groups.forEach((g) => { ix[g.id] = 1; }); const rows = []; mapped.filter((x) => !x.grp || !ix[x.grp]).forEach((x) => rows.push(Object.assign(x, { wrapStyle: '' })));
+groups.forEach((g, gi) => { const mem = mapped.filter((x) => x.grp === g.id); const total = (s[key] || []).filter((x) => x.grp === g.id).length; const nameHit = !!q && String(g.name).toLowerCase().indexOf(q) >= 0; if (q && !mem.length && !nameHit) return; const open = g.open !== false || !!q; rows.push(this.grpHead(k, g, gi, total, open, mem.length)); if (open) mem.forEach((x, mi) => { const last = mi === mem.length - 1; const bd = '1px solid rgba(255,255,255,.12)'; rows.push(Object.assign(x, { wrapStyle: 'display:flow-root;padding:3px 7px ' + (last ? '7px' : '0') + ';background:rgba(132,112,255,.045);border-left:' + bd + ';border-right:' + bd + ';box-sizing:border-box;' + (last ? 'border-bottom:' + bd + ';border-radius:0 0 12px 12px;margin-bottom:2px' : '') })); }); });
 return rows; }
 dropDeck(index, grp) { this.dropItem('decks', index, grp); }
 overName(key, pos) { const d = this.deck(); const b = d && (d.slots || []).find((x) => x && x.id === this.state.btnId); const all = (b && b.blocks) || []; const k = all.find((x) => x.id === key); const p = pos === 'before' ? 'vor' : pos === 'after' ? 'nach' : pos === 'in' ? 'in' : pos; if (k) return p + ' „' + ((this.B[k.type] || {}).name || k.type) + '“ (Pos. ' + (all.indexOf(k) + 1) + ')'; return p + ' ' + String(key).replace(/^end:.*/, 'Ende der Kategorie').replace(/^(then|else):.*/, 'Zweig $1').replace(/^__end$/, 'Ende der Liste'); }

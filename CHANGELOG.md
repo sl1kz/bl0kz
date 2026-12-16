@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 140 – 16.12.2026
+- Linke Leiste (Decks und Commands): Beim Drüberfahren leuchten die Einträge wieder in der Hover-Farbe (standardmäßig pink) statt in Violett/Weiß
+- Content Creator: Alle Knöpfe und Auswahlfelder (Zurück, Vor, Geschwindigkeit, Springen …) haben jetzt dieselbe deckende Farbe. Vorher waren sie durchsichtig bzw. leicht unterschiedlich. Das Lautstärke-Symbol hat die gleiche Farbe wie die anderen Symbole
+- Content Creator: Die Namen der linken Leiste und das Profil-Menü erscheinen jetzt auch über dem Player – der Player weicht kurz aus, solange sie sichtbar sind
+- Decks und Commands: Gruppen sind jetzt ein Kasten. Die Einträge stehen sichtbar innerhalb der Gruppe, nicht mehr darunter
+- Startbildschirm: Logo größer, Glow etwas größer und die Farbbewegung schneller
+
 ## Build 139 – 16.12.2026
 - Startbildschirm: Der Glow ist jetzt klein und dezent und liegt direkt an den Formen des Logos. Farben wandern langsam durch die Buchstaben. Der Farbring und die großen Farbflächen sind weg
 
