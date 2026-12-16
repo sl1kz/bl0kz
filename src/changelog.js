@@ -1,6 +1,26 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 137,
+  "title": "Build 137",
+  "date": "16.12.2026",
+  "items": [
+   "Decks › Ausgewählter Button: Bei „Emoji“ erscheint jetzt das komplette Emoji-Menü mit allen Kategorien und „Zuletzt verwendet“. Einfügen per Tastatur geht weiter",
+   "Decks und Commands: Der Abstand der Listen-Überschrift ist jetzt auf beiden Seiten gleich",
+   "Oberfläche: Graue Flächen und Knöpfe sind jetzt violett getönt wie die Auswahlfelder – in der ganzen App und im Content Creator",
+   "Oberfläche: Alle Konturen sind 2 px dick",
+   "Linke Leiste: Beim Drüberfahren kommt keine graue Fläche mehr, sondern Rand und Hintergrund in der Hover-Farbe",
+   "Einstellungen › Interface › Hover-Farbe: Standard ist jetzt die Highlight-Farbe (vorher Gelb). Wer noch das alte Gelb hatte, bekommt automatisch die Highlight-Farbe",
+   "Oberleiste: Test-Trigger, Aktive Trigger, Event Log, Globale Variablen, OBS und Twitch sehen jetzt gleich aus (Höhe, Rundung, Rand, Zähler)",
+   "Einstellungen › Interface › Animationen: „Aus“ gilt jetzt wirklich überall – auch für Menüs und Hinweise außerhalb der Hauptfläche, das Popout-Deck-Fenster und den Content Creator (der Content Creator übernimmt die Einstellung beim nächsten Öffnen)",
+   "Content Creator: Der Play-Knopf verändert sich beim Drüberfahren nicht mehr, sondern wird nur etwas größer",
+   "Content Creator: Zeit und Uhrzeit stehen jetzt zweizeilig rechts neben der Lautstärke, wie im Entwurf",
+   "Content Creator: Werkzeugleiste unter dem Player in einer Reihe gruppiert – Rückgängig/Wiederholen, Schnitt hier mit Andocken und Sperre, dann Element löschen (rot)",
+   "Content Creator › Schnitt-Fenster: Der Play-Knopf ist rund, pink und leuchtet wie der große Play-Knopf",
+   "Content Creator: Übernimmt jetzt die Highlight- und Hover-Farbe aus den Einstellungen"
+  ]
+ },
+ {
   "build": 136,
   "title": "Build 136",
   "date": "16.12.2026",

@@ -8,6 +8,15 @@
   const POP = Q.get('pop') === '1';
   if (POP) document.body.classList.add('pop');
   if (Q.get('embed') === '1') document.body.classList.add('embed');
+  // Darstellung aus dem Hauptfenster: Animationen aus, Highlight-/Hover-Farbe
+  try {
+    const col = (v) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : '');
+    const rs = document.documentElement.style;
+    if (col(Q.get('hl'))) rs.setProperty('--hl', Q.get('hl'));
+    if (col(Q.get('hv'))) rs.setProperty('--hover', Q.get('hv'));
+    if (col(Q.get('qi'))) rs.setProperty('--qi', Q.get('qi'));
+    if (Q.get('anim') === '0') document.documentElement.classList.add('noanim');
+  } catch (e) { /* egal */ }
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const qs = (o) => Object.keys(o || {}).map((k) => '&' + k + '=' + encodeURIComponent(o[k] == null ? '' : o[k])).join('');
@@ -1348,7 +1357,7 @@
     if (S.selVod && !S.vods.some((x) => x.id === S.selVod)) { S.selVod = null; updSel(); }
     if (S.src && S.src.kind === 'local' && S.P && !S.aligning && S.P.dur && S.P.dur() > 0) { const hi = eHi(S.src); if (hi && S.P.cur() >= hi - 0.03) { const ms = S.src.t0 + hi * 1000; const cand = S.vods.filter((x) => x !== S.src && x.t0 && ms + 50 >= eA(x) && (!eHi(x) || ms + 50 < eB(x))).sort(byRow)[0]; const was = !S.P.paused() || !!(S.P.el && S.P.el.ended); if (cand && cand.file === S.src.file) { S.src = cand; S.shown = -1; S.P.seek((ms + 1 - cand.t0) / 1000); if (was) S.P.play(); updSrcSeg(); renderChat(true); } else if (cand) play(cand, Math.max(0, (ms + 1 - cand.t0) / 1000), was); else if (!S.P.paused()) S.P.pause(); } }
     const n = nowMs(); const t = S.P ? S.P.cur() : 0; const d = S.P ? S.P.dur() : 0;
-    const sl = ((S.cur.end || S.R1) - S.cur.start) / 1000; $('time').textContent = (S.P ? hms((n - S.cur.start) / 1000) + ' / ' + hms(sl) : '–') + ' · ' + clock(n, 1) + ' Uhr'; void t; void d;
+    const sl = ((S.cur.end || S.R1) - S.cur.start) / 1000; $('time').innerHTML = S.P ? '<span><b>' + hms((n - S.cur.start) / 1000) + '</b> / ' + hms(sl) + '</span><small>' + clock(n, 1) + ' Uhr</small>' : '–'; void t; void d;
     if (S.P && !S.P.el && !S.P.tw) setPlay((S.P.paused() ? '▶' : '❚❚') === '▶');
     $('bVodDl').classList.toggle('hidden', !(S.tw && S.tw.id && S.src && S.src.kind === 'twitch'));
     $('bSync').classList.toggle('hidden', !(S.src && S.src.kind === 'local' && S.cur && S.cur.kind === 'local'));

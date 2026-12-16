@@ -112,6 +112,8 @@
     if (!invoke) return;
     const a = '23456789abcdefghjkmnpqrstuvwxyz'; let key = ''; const r = new Uint32Array(20); crypto.getRandomValues(r); r.forEach((x) => { key += a[x % a.length]; });
     let port = 0; let win = null;
+    // Animationen aus: gilt für die ganze Seite (auch Menüs und Hinweise außerhalb der Hauptfläche)
+    setInterval(() => { const off = !((comp.state.tg || {}).anim); if (document.documentElement.classList.contains('noanim') !== off) document.documentElement.classList.toggle('noanim', off); }, 400);
     comp.ccServe = () => invoke('cc_serve', { base: String((comp.state.val || {}).ccDir || ''), key: key }).then((p) => { port = p; return 'http://localhost:' + p + '/player?k=' + key; });
     // Player als eigene Webansicht über dem Platzhalter #ccHost (Twitch erlaubt das Einbetten nur, wenn oben „localhost“ steht)
     let last = ''; let busy = 0; let cropKey = ''; let cropT = 0;
