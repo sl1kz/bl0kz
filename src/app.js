@@ -123,14 +123,12 @@
       const R0 = { x: r.x, y: r.y, w: r.width, h: r.height }; let cut = { x: r.x, y: r.y, w: r.width, h: r.height }; let hide = !(host && url && host.getClientRects().length);
       if (!hide) {
         // Popups (Menüs, Fenster) liegen unter der Player-Ansicht: der Player weicht ihnen aus, statt zu verschwinden
-        const pops = Array.from(document.querySelectorAll('[role="dialog"],[role="menu"],[role="listbox"],[role="alertdialog"],.twpop,.obspop,#app .menu')).filter((e) => e.getClientRects().length && !(host && host.contains(e)) && (!/twpop|obspop/.test(e.className) || parseFloat(getComputedStyle(e).opacity) > 0.3));
-        // Namens-Schilder der linken Leiste (reines CSS) liegen auch unter der Player-Ansicht: ihr Platz wird nachgebildet
-        try { const te = document.querySelector('.rl[data-tip]:hover'); if (te) { const tr = te.getBoundingClientRect(); const tw = String(te.getAttribute('data-tip') || '').length * 8 + 28; const tq = { left: tr.left + 58, right: tr.left + 58 + tw, top: tr.top + tr.height / 2 - 18, bottom: tr.top + tr.height / 2 + 18 }; pops.push({ tip: true, getBoundingClientRect: () => tq }); } } catch (e) {}
+        const pops = Array.from(document.querySelectorAll('[role="dialog"],[role="menu"],[role="listbox"],[role="alertdialog"],.twpop,.obspop')).filter((e) => e.getClientRects().length && !(host && host.contains(e)) && (!/twpop|obspop/.test(e.className) || parseFloat(getComputedStyle(e).opacity) > 0.3));
         for (const e of pops) {
           const q = e.getBoundingClientRect(); const L = cut.x, T0 = cut.y, R = cut.x + cut.w, B = cut.y + cut.h;
           if (q.right <= L || q.left >= R || q.bottom <= T0 || q.top >= B) continue;
           const area = cut.w * cut.h; const ov = (Math.min(R, q.right) - Math.max(L, q.left)) * (Math.min(B, q.bottom) - Math.max(T0, q.top));
-          if (ov > area * 0.6 || (!comp.state.ccPlayer && !e.tip)) { hide = true; break; } // in der Liste: Popups liegen immer ganz oben, die Liste verschwindet kurz
+          if (ov > area * 0.6 || !comp.state.ccPlayer) { hide = true; break; } // in der Liste: Popups liegen immer ganz oben, die Liste verschwindet kurz
           const opts = [{ x: L, y: Math.max(T0, q.bottom), w: cut.w, h: B - Math.max(T0, q.bottom) }, { x: L, y: T0, w: cut.w, h: Math.min(B, q.top) - T0 }, { x: Math.max(L, q.right), y: T0, w: R - Math.max(L, q.right), h: cut.h }, { x: L, y: T0, w: Math.min(R, q.left) - L, h: cut.h }];
           const best = opts.filter((o) => o.w > 0 && o.h > 0).sort((m, n) => n.w * n.h - m.w * m.h)[0]; if (!best) { hide = true; break; } cut = best;
         }

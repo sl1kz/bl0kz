@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 141,
+  "title": "Build 141",
+  "date": "16.12.2026",
+  "items": [
+   "Content Creator: Der Player bewegt sich nicht mehr, wenn ein Menü aufgeht – Profil-Menü und Namensschilder der linken Leiste liegen wieder hinter dem Player (Stand vor Build 140)",
+   "Decks › Ausgewählter Button: Jede Änderung am Button (Name, ID, Farbe, Textfarbe, Größe, Icon, Trigger, Optionen …) zählt jetzt als Änderung am Deck. Oben im Deck leuchtet „Speichern“ auf, „Verwerfen“ setzt alles zurück",
+   "Decks › Ausgewählter Button: Neuer „Speichern“-Knopf ganz unten, der aufleuchtet, sobald es Änderungen gibt",
+   "Decks › Ausgewählter Button: „Trigger“ und „Optionen“ stehen jetzt oben über Name und Button-ID, „Ablauf bearbeiten“ ist ein normaler Knopf, „Löschen“ ist ein Mülleimer-Symbol oben rechts neben dem Namen",
+   "IDs: Button-, Command- und Sound-IDs müssen jetzt überall eindeutig sein. Wer eine schon vergebene ID einträgt, bekommt einen Hinweis und die alte ID bleibt. Neue IDs werden automatisch so vergeben, dass es keine Überschneidung gibt",
+   "Gruppen (Decks und Commands): Die drei Punkte sind jetzt immer sichtbar, das Menü schließt sich bei einem Klick daneben, und unter dem Gruppennamen ist keine Trennlinie mehr – Kopfzeile und Einträge wirken wie ein Element"
+  ]
+ },
+ {
   "build": 140,
   "title": "Build 140",
   "date": "16.12.2026",
