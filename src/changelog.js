@@ -1,6 +1,22 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 152,
+  "title": "Build 152",
+  "date": "16.12.2026",
+  "items": [
+   "Streamplan › Designer: Das „ab“ vor der Uhrzeit ist weg",
+   "Streamplan › Designer: Der Bereich „Tag-Kasten“ heißt jetzt „Datum“. Das Datum hat Hintergrundfarbe, Deckkraft und viele Formen (Rund, Kapsel, Schräg, Unruhig, Ecken ab, Ticket, Pfeil) und lässt sich zusätzlich schräg stellen",
+   "Streamplan › Designer: Alle 20 Farbverläufe stehen in einer Zeile. Überall, wo es Farben gibt, stehen jetzt 20 in einer Reihe (danach Umbruch). Der Farbwähler mit dem Punkt ist nur noch so groß wie die anderen Farbkacheln",
+   "Streamplan › Designer: Uhrzeit und Kategorie haben eine Schriftgröße. Dazu gibt es Stil-Knöpfe (Fett, Kursiv) bei Datum, Uhrzeit und Kategorie, bei der Überschrift zusätzlich Unterstrichen",
+   "Streamplan › Designer: „Gerade ausrichten“ heißt jetzt „Rotation zurücksetzen“",
+   "Streamplan › Designer: Ein Klick auf die Überschrift, das Logo oder einen Tag springt zum passenden Reiter (Überschrift, Bilder, Tage)",
+   "Streamplan › Designer: Überschrift: Ausrichtung als drei Symbole in der Zeile der Schriftart, daneben die Stil-Knöpfe",
+   "Streamplan › Designer: Karte: Die Höhe ist einstellbar (Innenabstand oben und unten), damit der Abstand zum Text kleiner werden kann",
+   "Streamplan › Designer: Neuer „Zeilenabstand“ bei der Kategorie: Zwei Kategorien lassen sich näher zusammenschieben. Die Cover dürfen sich dabei überlappen, das untere liegt immer oben"
+  ]
+ },
+ {
   "build": 151,
   "title": "Build 151",
   "date": "16.12.2026",

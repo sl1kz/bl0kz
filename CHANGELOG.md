@@ -3,6 +3,17 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 152 – 16.12.2026
+- Streamplan › Designer: Das „ab“ vor der Uhrzeit ist weg
+- Streamplan › Designer: Der Bereich „Tag-Kasten“ heißt jetzt „Datum“. Das Datum hat Hintergrundfarbe, Deckkraft und viele Formen (Rund, Kapsel, Schräg, Unruhig, Ecken ab, Ticket, Pfeil) und lässt sich zusätzlich schräg stellen
+- Streamplan › Designer: Alle 20 Farbverläufe stehen in einer Zeile. Überall, wo es Farben gibt, stehen jetzt 20 in einer Reihe (danach Umbruch). Der Farbwähler mit dem Punkt ist nur noch so groß wie die anderen Farbkacheln
+- Streamplan › Designer: Uhrzeit und Kategorie haben eine Schriftgröße. Dazu gibt es Stil-Knöpfe (Fett, Kursiv) bei Datum, Uhrzeit und Kategorie, bei der Überschrift zusätzlich Unterstrichen
+- Streamplan › Designer: „Gerade ausrichten“ heißt jetzt „Rotation zurücksetzen“
+- Streamplan › Designer: Ein Klick auf die Überschrift, das Logo oder einen Tag springt zum passenden Reiter (Überschrift, Bilder, Tage)
+- Streamplan › Designer: Überschrift: Ausrichtung als drei Symbole in der Zeile der Schriftart, daneben die Stil-Knöpfe
+- Streamplan › Designer: Karte: Die Höhe ist einstellbar (Innenabstand oben und unten), damit der Abstand zum Text kleiner werden kann
+- Streamplan › Designer: Neuer „Zeilenabstand“ bei der Kategorie: Zwei Kategorien lassen sich näher zusammenschieben. Die Cover dürfen sich dabei überlappen, das untere liegt immer oben
+
 ## Build 151 – 16.12.2026
 - Streamplan › Designer: Der Tag-Kasten sitzt jetzt immer senkrecht mittig in der Karte und steht links ein Stück über. Bei mehreren Streams an einem Tag bleibt er in der Mitte der ganzen Karte
 - Streamplan › Designer: Luftiger: Alle Regler sind durch Zahlenfelder mit Pfeilen (hoch/runter) ersetzt, die Grenzen bleiben wie bei den Reglern. Der Rahmen steht in einer Zeile (Stärke, Deckkraft, Farbe)

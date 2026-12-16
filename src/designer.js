@@ -9,7 +9,7 @@
   const fontLoads = {};
   function loadFont(name) { if (!name || SYSF.indexOf(name) >= 0) return Promise.resolve(); if (fontLoads[name]) return fontLoads[name]; const fam = encodeURIComponent(name).replace(/%20/g, '+'); [fam, fam + ':wght@800'].forEach((f) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + f + '&display=swap'; document.head.appendChild(l); }); fontLoads[name] = new Promise((ok) => setTimeout(ok, 300)).then(() => Promise.all([document.fonts.load('400 40px "' + name + '"'), document.fonts.load('800 40px "' + name + '"')])).catch(() => {}); return fontLoads[name]; }
   const FMT = { '9:16': { w: 360, h: 640, ex: 1080, ey: 1920, safe: 127 / 1456 }, '4:5': { w: 360, h: 450, ex: 1080, ey: 1350, safe: 0 }, '1:1': { w: 360, h: 360, ex: 1080, ey: 1080, safe: 0 } };
-  const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180 };
+  const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100 };
   const PAL = ['#ffffff', '#e9e3ff', '#ffd28a', '#ffb703', '#ff8c1a', '#ff3b30', '#ff0082', '#ff6fb5', '#b06bff', '#6a4cff', '#00b7ff', '#00e5ff', '#3ad17a', '#d7ff00', '#2a2447', '#3a0b2e', '#1b2a6b', '#0f3d2e', '#0c0720', '#000000'];
   const DK = ['d0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6'];
   const hidden = (S, k) => !!(S.cfg.hid && S.cfg.hid[k]) || (!!S.cfg.hfree && !(((S.o.days[+k.slice(1)] || {}).segs) || []).length);
@@ -42,6 +42,9 @@
   function rrectP(c, x, y, w, h, r) { c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function fit(c, t, maxW) { if (c.measureText(t).width <= maxW) return t; let s = t; while (s.length > 1 && c.measureText(s + '…').width > maxW) s = s.slice(0, -1); return s + '…'; }
   const ff = (f) => "'" + f + "', Montserrat, Inter, sans-serif";
+  /* Schrift: kd = h (Überschrift), b (Datum), t (Uhrzeit), c (Kategorie); Fett/Kursiv kommen aus den Stil-Knöpfen */
+  const FK2 = { h: ['hf', 900], b: ['bf', 900], t: ['tf', 800], c: ['cf', 700] };
+  const fnt = (S, kd, px) => { const c = S.cfg, f = FK2[kd]; return (c[kd + 'i'] ? 'italic ' : '') + (c[kd + 'b'] !== false ? f[1] : 500) + ' ' + px + 'px ' + ff(c[f[0]]); };
 
   /* ---------- Zustand ---------- */
   function mk(o) {
@@ -52,7 +55,7 @@
   const fm = (S) => FMT[S.cfg.fmt] || FMT['9:16'];
   const TOP = (S) => fm(S).h * fm(S).safe;
   const BOT = (S) => fm(S).h - fm(S).h * fm(S).safe;
-  const RH = (S) => Math.max(ROW, Math.round(30 * S.cfg.cs / 100) + 6);
+  const RH = (S) => Math.max(14, S.cfg.zh);
   const LB = 56;
   const lAR = (S) => S.logoAR || 1;
   const lw = (S) => (lAR(S) >= 1 ? LB : LB * lAR(S));
@@ -132,7 +135,7 @@
     if (sh === 'ticket') { c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, H / 2 - 7); c.arc(W, H / 2, 7, -Math.PI / 2, Math.PI / 2, true); c.lineTo(W, H); c.lineTo(0, H); c.lineTo(0, H / 2 + 7); c.arc(0, H / 2, 7, Math.PI / 2, -Math.PI / 2, true); c.closePath(); return; }
     if (sh === 'rough') { const j = (i) => { const v = Math.sin((sd + 1) * 12.9898 + i * 78.233) * 43758.5453; return (v - Math.floor(v) - 0.5) * 5; };
       poly([[0, 6 + j(0)], [6, j(1)], [W * 0.3, 1 + j(2)], [W * 0.62, j(3)], [W - 5, 2 + j(4)], [W, H * 0.3 + j(5)], [W - 3, H * 0.62 + j(6)], [W, H - 3 + j(7)], [W * 0.7, H - 1 + j(8)], [W * 0.33, H + j(9)], [6, H - 2 + j(10)], [0, H * 0.55 + j(11)]]); return; }
-    rrectP(c, 0, 0, W, H, 12);
+    rrectP(c, 0, 0, W, H, Math.min(12, H / 2));
   }
   const THUMB = {};
   function shapeThumb(sh) { if (THUMB[sh]) return THUMB[sh]; const cv = document.createElement('canvas'); cv.width = 108; cv.height = 52; const c = cv.getContext('2d'); c.scale(2, 2); c.translate(3, 3); c.beginPath(); shapePath(c, 48, 20, sh, 2); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill(); return (THUMB[sh] = cv.toDataURL()); }
@@ -152,22 +155,23 @@
   }
   function layDay(S, k) {
     const cfg = S.cfg, W = Wk(S, k), di = dn(k), d = S.o.days[di], segs = d.segs || [];
-    const sig = [W, cfg.cs, cfg.cv, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, S.ftick || 0, di].join('|');
+    const sig = [W, cfg.cs, cfg.cv, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, S.ftick || 0, di].join('|');
     S._lay = S._lay || {}; const hv = S._lay[k]; if (hv && hv.sig === sig) return hv;
     const c = mctx(S), RHh = RH(S); const lab = dayLabel(d); let bw, bh;
-    if (cfg.dl === 'stack') { c.font = '900 ' + cfg.dz1 + 'px ' + ff(cfg.bf); const w1 = c.measureText(String(d.name).toUpperCase()).width; c.font = '800 ' + cfg.dz2 + 'px ' + ff(cfg.bf); const w2 = c.measureText(d.d + '.' + d.m + '.').width; bw = Math.max(40, Math.max(w1, w2) + 20); bh = cfg.dz1 + cfg.dz2 + 12; }
-    else { c.font = '900 10.5px ' + ff(cfg.bf); bw = Math.max(62, c.measureText(lab).width + 22); bh = 20; }
+    if (cfg.dl === 'stack') { c.font = fnt(S, 'b', cfg.dz1); const w1 = c.measureText(String(d.name).toUpperCase()).width; c.font = fnt(S, 'b', cfg.dz2); const w2 = c.measureText(d.d + '.' + d.m + '.').width; bw = Math.max(40, Math.max(w1, w2) + 20); bh = cfg.dz1 + cfg.dz2 + 12; }
+    else { c.font = fnt(S, 'b', 10.5); bw = Math.max(62, c.measureText(lab).width + 22); bh = 20; }
+    bw += ({ slant: 14, arrow: 16, chamfer: 8, ticket: 10, rough: 4 })[cfg.bs] || 0; const LHh = Math.round(cfg.cz * 1.17 * 10) / 10;
     const bx = -TAGOV + bw / 2, x0 = -TAGOV + bw + 10;
     const cs = cfg.cs / 100, covW = 22 * cs; const nImg = (s) => (s.imgs && s.imgs.length ? s.imgs.length : 1);
     const cov = cfg.cv && segs.length ? covW - 3 + 6 + (Math.max.apply(null, segs.map(nImg)) - 1) * 15 * cs : 0;
-    c.font = '800 13px ' + ff(cfg.tf); const tw = segs.length ? Math.max.apply(null, segs.filter((s) => !s.cont).map((s) => c.measureText(s.open ? 'ab ' + s.time : s.time).width).concat([0])) + 10 : 0;
-    const avail = Math.max(30, W - 10 - cov - (x0 + tw)); c.font = '700 12px ' + ff(cfg.cf);
+    c.font = fnt(S, 't', cfg.tz); const tw = segs.length ? Math.max.apply(null, segs.filter((s) => !s.cont).map((s) => c.measureText(s.time).width).concat([0])) + 10 : 0;
+    const avail = Math.max(30, W - 10 - cov - (x0 + tw)); c.font = fnt(S, 'c', cfg.cz);
     const rows = []; let tot = 0;
     if (!segs.length) rows.push({ lines: ['Frei'], h: RHh });
-    else segs.forEach((s) => { const lines = wrapLines(c, s.cat || s.title || 'Stream', avail, 2); rows.push({ lines: lines, h: RHh + (lines.length - 1) * LH }); });
-    rows.forEach((r) => { tot += r.h; }); const H = Math.max(PAD * 2 + tot, bh + 12); let y = (H - tot) / 2;
+    else segs.forEach((s) => { const lines = wrapLines(c, s.cat || s.title || 'Stream', avail, 2); rows.push({ lines: lines, h: RHh + (lines.length - 1) * LHh }); });
+    rows.forEach((r) => { tot += r.h; }); const H = Math.max(cfg.kp * 2 + tot, bh + 12); let y = (H - tot) / 2;
     rows.forEach((r) => { r.cy = y + r.h / 2; y += r.h; });
-    return (S._lay[k] = { sig: sig, W: W, H: H, bw: bw, bh: bh, bx: bx, x0: x0, tw: tw, avail: avail, cov: cov, rows: rows, lab: lab });
+    return (S._lay[k] = { sig: sig, W: W, H: H, bw: bw, bh: bh, bx: bx, x0: x0, tw: tw, avail: avail, cov: cov, rows: rows, lab: lab, lh: LHh });
   }
   function drawDay(S, c, k) {
     const cfg = S.cfg, L = layDay(S, k), W = L.W, H = L.H, di = dn(k), d = S.o.days[di]; const redraw = S.redraw;
@@ -176,18 +180,19 @@
     c.save(); c.beginPath(); shapePath(c, W, H, sh, di);
     if (cfg.kf === 'grad') { const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, cfg.kc); g.addColorStop(1, cfg.k2); c.fillStyle = g; } else c.fillStyle = cfg.kc;
     c.globalAlpha = cfg.ko / 100; c.fill(); if (cfg.bdw > 0) { c.globalAlpha = cfg.bdo / 100; c.lineWidth = cfg.bdw; c.lineJoin = 'round'; c.strokeStyle = cfg.bdc; c.stroke(); } c.restore();
-    /* Tag-Kasten: immer mittig in der Karte, links ein Stück überstehend */
-    const tilt = cfg.ts === 'tilt'; c.save(); c.translate(L.bx, H / 2); if (tilt) c.rotate(-0.05); c.beginPath(); rrectP(c, -L.bw / 2, -L.bh / 2, L.bw, L.bh, tilt ? 3 : Math.min(10, L.bh / 2)); c.fillStyle = cfg.ac; c.fill();
+    /* Datum-Kasten: immer mittig in der Karte, links ein Stück überstehend */
+    const tilt = cfg.ts === 'tilt'; c.save(); c.translate(L.bx, H / 2); if (tilt) c.rotate(-0.05);
+    c.save(); c.translate(-L.bw / 2, -L.bh / 2); c.beginPath(); shapePath(c, L.bw, L.bh, cfg.bs || 'pill', di + 3); c.globalAlpha = cfg.bo / 100; c.fillStyle = cfg.ac; c.fill(); c.restore();
     c.fillStyle = cfg.tt; c.textAlign = 'center'; c.textBaseline = 'middle';
-    if (cfg.dl === 'stack') { const tt = cfg.dz1 + cfg.dz2 + 2; c.font = '900 ' + cfg.dz1 + 'px ' + ff(cfg.bf); c.fillText(String(d.name).toUpperCase(), 0, -tt / 2 + cfg.dz1 / 2); c.font = '800 ' + cfg.dz2 + 'px ' + ff(cfg.bf); c.fillText(d.d + '.' + d.m + '.', 0, tt / 2 - cfg.dz2 / 2); }
-    else { c.font = '900 10.5px ' + ff(cfg.bf); c.fillText(L.lab, 0, 0.5); }
+    if (cfg.dl === 'stack') { const tt = cfg.dz1 + cfg.dz2 + 2; c.font = fnt(S, 'b', cfg.dz1); c.fillText(String(d.name).toUpperCase(), 0, -tt / 2 + cfg.dz1 / 2); c.font = fnt(S, 'b', cfg.dz2); c.fillText(d.d + '.' + d.m + '.', 0, tt / 2 - cfg.dz2 / 2); }
+    else { c.font = fnt(S, 'b', 10.5); c.fillText(L.lab, 0, 0.5); }
     c.textAlign = 'left'; c.restore();
     c.textBaseline = 'middle'; const x0 = L.x0; const segs = d.segs || [];
-    if (!segs.length) { c.globalAlpha = 0.85; c.fillStyle = cfg.cc; c.font = '500 12px ' + ff(cfg.cf); c.fillText('Frei', x0, L.rows[0].cy); c.globalAlpha = 1; return; }
+    if (!segs.length) { c.globalAlpha = 0.85; c.fillStyle = cfg.cc; c.font = (cfg.ci ? 'italic ' : '') + '500 ' + cfg.cz + 'px ' + ff(cfg.cf); c.fillText('Frei', x0, L.rows[0].cy); c.globalAlpha = 1; return; }
     segs.forEach((s, i) => {
       const R = L.rows[i];
-      if (!s.cont) { c.fillStyle = cfg.tc; c.font = '800 13px ' + ff(cfg.tf); c.fillText(s.open ? 'ab ' + s.time : s.time, x0, R.cy); }
-      c.fillStyle = cfg.cc; c.font = '700 12px ' + ff(cfg.cf); R.lines.forEach((ln, j) => c.fillText(ln, x0 + L.tw, R.cy + (j - (R.lines.length - 1) / 2) * LH));
+      if (!s.cont) { c.fillStyle = cfg.tc; c.font = fnt(S, 't', cfg.tz); c.fillText(s.time, x0, R.cy); }
+      c.fillStyle = cfg.cc; c.font = fnt(S, 'c', cfg.cz); R.lines.forEach((ln, j) => c.fillText(ln, x0 + L.tw, R.cy + (j - (R.lines.length - 1) / 2) * L.lh));
     });
     const cs = cfg.cs / 100, covW = 22 * cs, covH = 30 * cs, over = 3;
     if (cfg.cv) segs.forEach((s, i) => {
@@ -203,8 +208,9 @@
   }
   function drawHead(S, c) {
     const cfg = S.cfg, W = Wk(S, 'T'), al = cfg.hal; const x = al === 'center' ? W / 2 : al === 'right' ? W : 0;
-    c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillStyle = cfg.hc; c.font = '900 25px ' + ff(cfg.hf); c.fillText(fit(c, cfg.ht || ' ', W), x, 23);
-    const dt = weekText(S.o.week, cfg.ds); if (dt) { c.globalAlpha = 0.9; c.font = '700 12px ' + ff(cfg.hf); c.fillText(dt, x, 40); c.globalAlpha = 1; }
+    c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillStyle = cfg.hc; c.font = fnt(S, 'h', 25); const txt = fit(c, cfg.ht || ' ', W); c.fillText(txt, x, 23);
+    if (cfg.hu) { const w = Math.min(c.measureText(txt).width, W); c.fillRect(al === 'center' ? x - w / 2 : al === 'right' ? x - w : x, 27, w, 2.5); }
+    const dt = weekText(S.o.week, cfg.ds); if (dt) { c.globalAlpha = 0.9; c.font = (cfg.hi ? 'italic ' : '') + (cfg.hb !== false ? 700 : 500) + ' 12px ' + ff(cfg.hf); c.fillText(dt, x, 40); c.globalAlpha = 1; }
     c.textAlign = 'left';
   }
   function drawLogo(S, c) { const im = pic(S, S.imgs.logo, S.redraw); if (im) c.drawImage(im, 0, 0, lw(S), lh(S)); }
@@ -364,7 +370,7 @@
         const sd = [['L', H.left], ['R', H.right]].find((x) => x[1] && Math.hypot(p[0] - x[1][0], p[1] - x[1][1]) < 12);
         if (sd) { S.drag = { m: 'wid', k: S.sel, side: sd[0] }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; }
         if (H.corners.some((c) => Math.hypot(p[0] - c[0], p[1] - c[1]) < 11)) { S.drag = { m: 'scl', k: S.sel, s0: B[S.sel].s, d0: Math.hypot(p[0] - g.cx, p[1] - g.cy) }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; } }
-      const k = hit(S, p[0], p[1]); if (k) { S.sel = k; const b = B[k]; S.drag = { m: 'mov', k: k, ox: p[0] - b.x, oy: p[1] - (b.y - shiftOf(S, k)) }; cv.setPointerCapture(e.pointerId); } else S.sel = null;
+      const k = hit(S, p[0], p[1]); if (k) { S.sel = k; const tg = k === 'T' ? 'head' : k === 'L' ? 'img' : 'day'; if (S.tab !== tg) { S.tab = tg; controls(S); if (k === 'L') { const le = q(S.root, '#dsLogoSec'); if (le) le.scrollIntoView({ block: 'start' }); } } const b = B[k]; S.drag = { m: 'mov', k: k, ox: p[0] - b.x, oy: p[1] - (b.y - shiftOf(S, k)) }; cv.setPointerCapture(e.pointerId); } else S.sel = null;
       paint(S); e.preventDefault();
     });
     cv.addEventListener('pointermove', (e) => {
@@ -386,12 +392,14 @@
     const up = () => { if (!S.drag) return; S.drag = null; S.guides = []; S.note = ''; paint(S); save(S); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     r.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-tab],[data-sw],[data-al],[data-fmt],[data-cv],[data-gr],[data-sh],[data-kf],[data-so],[data-ts],[data-dl],[data-tpl],[data-act]'); if (!t) return; const d = t.dataset;
+      const t = e.target.closest('[data-tab],[data-sw],[data-al],[data-fmt],[data-cv],[data-gr],[data-sh],[data-kf],[data-so],[data-ts],[data-dl],[data-st],[data-bsh],[data-tpl],[data-act]'); if (!t) return; const d = t.dataset;
       if (d.tab) { S.tab = d.tab; controls(S); return; }
       if (d.sw) { S.cfg[d.sw] = d.v; chg(S); return; }
       if (d.al) { S.cfg.hal = d.al; chg(S); return; }
       if (d.gr) { S.cfg.grad = d.gr === 'c' ? 'c' : +d.gr; chg(S); return; }
       if (d.dl) { S.cfg.dl = d.dl; chg(S); return; }
+      if (d.st) { S.cfg[d.st] = d.st.length === 2 && d.st[1] === 'b' ? S.cfg[d.st] === false : !S.cfg[d.st]; chg(S); return; }
+      if (d.bsh) { S.cfg.bs = d.bsh; chg(S); return; }
       if (d.tpl) { tplAct(S, d.tpl, d.id); return; }
       if (d.sh) { S.cfg.sh = d.sh; chg(S); return; }
       if (d.kf) { S.cfg.kf = d.kf; chg(S); return; }
@@ -414,7 +422,7 @@
       else if (a === 'png') { if (S.vid) recordVid(S); else render(S, 'save'); } else if (a === 'copy') render(S, 'copy');
       else if (a === 'reccancel') { if (S.rec) S.rec.cancel = true; }
     });
-    const NUM = { dsKo: ['ko', 0, 100], dsBw: ['bdw', 0, 6], dsBo: ['bdo', 0, 100], dsCs: ['cs', 60, 180], dsVo: ['vo', 0, 100], dsVz: ['vz', 50, 300], dsVx: ['vx', -100, 100], dsVy: ['vy', -100, 100], dsBgz: ['bgz', 50, 300], dsBgx: ['bgx', -100, 100], dsBgy: ['bgy', -100, 100], dsDim: ['dim', 0, 70], dsKw: ['kw', 240, 340], dsGa: ['ga', 0, 360], dsDz1: ['dz1', 8, 30], dsDz2: ['dz2', 7, 24] };
+    const NUM = { dsKo: ['ko', 0, 100], dsBw: ['bdw', 0, 6], dsBo: ['bdo', 0, 100], dsCs: ['cs', 60, 180], dsVo: ['vo', 0, 100], dsVz: ['vz', 50, 300], dsVx: ['vx', -100, 100], dsVy: ['vy', -100, 100], dsBgz: ['bgz', 50, 300], dsBgx: ['bgx', -100, 100], dsBgy: ['bgy', -100, 100], dsDim: ['dim', 0, 70], dsKw: ['kw', 240, 340], dsGa: ['ga', 0, 360], dsDz1: ['dz1', 8, 30], dsDz2: ['dz2', 7, 24], dsTz: ['tz', 8, 30], dsCz: ['cz', 8, 30], dsKp: ['kp', 0, 30], dsZh: ['zh', 18, 60], dsAo: ['bo', 0, 100] };
     const rings = () => { r.querySelectorAll('[data-gr]').forEach((el) => { el.style.boxShadow = String(S.cfg.grad) === el.dataset.gr ? '0 0 0 2px #17113a,0 0 0 4px #fff' : 'none'; }); };
     const gcTile = () => { const el = q(r, '#dsGcT'); if (el) el.style.background = 'linear-gradient(' + S.cfg.ga + 'deg,' + S.cfg.gc1 + ',' + S.cfg.gc2 + ')'; };
     const vInfo = () => { const el = q(r, '#dsVinfo'); if (el) el.textContent = vidInfo(S); };
@@ -578,9 +586,13 @@
   const chk = (attr, on, label) => '<label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;white-space:nowrap"><input type="checkbox" ' + attr + (on ? ' checked' : '') + ' style="width:16px;height:16px;accent-color:var(--hl,#ff0082);cursor:pointer">' + label + '</label>';
   const RING = '0 0 0 2px #17113a,0 0 0 4px #fff';
   /* Farbkachel mit eigenem Farbwähler (Hex-Code) */
-  const ctile = (S, key) => '<label title="Eigene Farbe (mit Hex-Code)" style="position:relative;width:34px;height:34px;border-radius:10px;flex:none;cursor:pointer;display:block;background:conic-gradient(#ff3b30,#ffd24a,#3ad17a,#00e5ff,#6a4cff,#ff00c8,#ff3b30)"><span style="position:absolute;inset:9px;border-radius:50%;background:' + S.cfg[key] + ';box-shadow:0 0 0 2px #17113a"></span><input type="color" id="dsCol_' + key + '" value="' + S.cfg[key] + '" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0"></label>';
-  function swatches(S, key) { const v = String(S.cfg[key]).toLowerCase(); return '<div style="display:flex;gap:12px;align-items:center"><div style="display:grid;grid-template-columns:repeat(10,20px);gap:6px">' + PAL.map((c) => '<span data-sw="' + key + '" data-v="' + c + '" style="width:20px;height:20px;border-radius:50%;background:' + c + ';cursor:pointer;box-shadow:' + (v === c ? RING : 'none') + '"></span>').join('') + '</div>' + ctile(S, key) + '</div>'; }
+  const ctile = (S, key) => '<label title="Eigene Farbe (mit Hex-Code)" style="position:relative;width:22px;height:22px;border-radius:7px;flex:none;cursor:pointer;display:block;background:conic-gradient(#ff3b30,#ffd24a,#3ad17a,#00e5ff,#6a4cff,#ff00c8,#ff3b30)"><span style="position:absolute;inset:6px;border-radius:50%;background:' + S.cfg[key] + ';box-shadow:0 0 0 1.5px #17113a"></span><input type="color" id="dsCol_' + key + '" value="' + S.cfg[key] + '" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0"></label>';
+  function swatches(S, key) { const v = String(S.cfg[key]).toLowerCase(); return '<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">' + PAL.map((c) => '<span data-sw="' + key + '" data-v="' + c + '" style="width:22px;height:22px;border-radius:50%;background:' + c + ';cursor:pointer;box-shadow:' + (v === c ? RING : 'none') + '"></span>').join('') + ctile(S, key) + '</div>'; }
   const seg = (items, cur0, attr) => '<div style="display:flex;gap:6px;flex-wrap:wrap">' + items.map((a) => '<span data-' + attr + '="' + a[0] + '" style="padding:6px 12px;border-radius:9px;cursor:pointer;font-size:12.5px;font-weight:700;border:1px solid ' + (cur0 === a[0] ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.14)') + ';background:' + (cur0 === a[0] ? 'color-mix(in srgb,var(--hl,#ff0082) 16%,transparent)' : 'rgba(0,0,0,.2)') + '">' + a[1] + '</span>').join('') + '</div>';
+  const stBtn = (key, label, on, extra, tip) => '<span data-st="' + key + '" title="' + tip + '" style="width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:14px;' + extra + ';border:1px solid ' + (on ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.14)') + ';background:' + (on ? 'color-mix(in srgb,var(--hl,#ff0082) 16%,transparent)' : 'rgba(0,0,0,.2)') + '">' + label + '</span>';
+  const styBtns = (S, kd, withU) => '<span style="display:inline-flex;gap:4px">' + stBtn(kd + 'b', 'B', S.cfg[kd + 'b'] !== false, 'font-weight:900', 'Fett') + stBtn(kd + 'i', 'I', !!S.cfg[kd + 'i'], 'font-style:italic;font-family:Georgia,serif', 'Kursiv') + (withU ? stBtn(kd + 'u', 'U', !!S.cfg[kd + 'u'], 'text-decoration:underline', 'Unterstrichen') : '') + '</span>';
+  const alBtns = (cur0) => '<span style="display:inline-flex;gap:4px">' + [['left', 'M3 5h14M3 9h9M3 13h12', 'Linksbündig'], ['center', 'M3 5h14M6 9h8M4 13h12', 'Zentriert'], ['right', 'M3 5h14M8 9h9M5 13h12', 'Rechtsbündig']].map((a) => '<span data-al="' + a[0] + '" title="' + a[2] + '" style="width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;border:1px solid ' + (cur0 === a[0] ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.14)') + ';background:' + (cur0 === a[0] ? 'color-mix(in srgb,var(--hl,#ff0082) 16%,transparent)' : 'rgba(0,0,0,.2)') + '"><svg width="18" height="16" viewBox="0 0 20 18" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="' + a[1] + '"/></svg></span>').join('') + '</span>';
+  const shapeTiles = (attr, cur0) => '<div style="display:flex;flex-wrap:wrap;gap:6px">' + SHAPES.map((x) => '<span data-' + attr + '="' + x[0] + '" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 5px;border-radius:9px;border:1px solid ' + (cur0 === x[0] ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.14)') + ';background:' + (cur0 === x[0] ? 'color-mix(in srgb,var(--hl,#ff0082) 16%,transparent)' : 'rgba(0,0,0,.2)') + '"><img src="' + shapeThumb(x[0]) + '" width="46" height="22" alt=""><span style="font-size:10.5px;font-weight:700">' + x[1] + '</span></span>').join('') + '</div>';
   const mini = (l, c) => '<div style="display:flex;align-items:center;gap:8px;min-width:0"><span style="width:62px;flex:none;font-size:12.5px;color:#cfcaf0">' + l + '</span>' + c + '</div>';
   function selF(id, v) {
     const g = GF.slice().sort((a, b2) => a.localeCompare(b2)); const has = SYSF.indexOf(v) >= 0 || g.indexOf(v) >= 0; const o = (f) => '<option' + (f === v ? ' selected' : '') + '>' + f + '</option>';
@@ -592,7 +604,7 @@
   }
   const thumb = (url, fb) => '<div style="width:30px;height:40px;border-radius:6px;flex:none;background:' + (url ? 'url(' + url + ') center/cover' : fb) + '"></div>';
   const nm = (t0) => '<span style="font-size:12px;color:#a49fcf;flex:1;min-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + t0 + '</span>';
-  const gTile = (bg, on, attr) => '<span ' + attr + ' style="width:26px;height:26px;border-radius:8px;cursor:pointer;background:' + bg + ';box-shadow:' + (on ? RING : 'none') + '"></span>';
+  const gTile = (bg, on, attr) => '<span ' + attr + ' style="width:22px;height:22px;border-radius:7px;flex:none;cursor:pointer;background:' + bg + ';box-shadow:' + (on ? RING : 'none') + '"></span>';
 
   function tabHtml(S) {
     const c = S.cfg;
@@ -601,7 +613,7 @@
       return sec('Hintergrund', true)
         + row('Bild', thumb(S.imgs.bg, 'linear-gradient(' + (GRADS[c.grad] || GRADS[0])[1].join(',') + ')') + nm(S.imgs.bg ? (S.imgs.bgName || 'Eigenes Bild') : 'Kein eigenes Bild') + '<button type="button" data-act="bgup" style="' + btnCss + '">Bild hochladen …</button>' + (S.imgs.bg ? '<button type="button" data-act="bgdel" style="' + btnCss + '">Entfernen</button>' : ''))
         + (S.imgs.bg ? row('Lage', inl('Größe', num('dsBgz', 50, 300, c.bgz, '%')) + inl('Horizontal', num('dsBgx', -100, 100, c.bgx)) + inl('Vertikal', num('dsBgy', -100, 100, c.bgy))) : '')
-        + row('Farbverlauf', '<div style="display:grid;grid-template-columns:repeat(10,26px);gap:6px">' + GRADS.map((g, i) => gTile('linear-gradient(' + (i % 2 ? '135deg' : '180deg') + ',' + g[1].join(',') + ')', c.grad === i, 'data-gr="' + i + '" title="' + (i + 1) + ' · ' + g[0] + '"')).join('') + '</div>')
+        + row('Farbverlauf', '<div style="display:flex;flex-wrap:wrap;gap:4px">' + GRADS.map((g, i) => gTile('linear-gradient(' + (i % 2 ? '135deg' : '180deg') + ',' + g[1].join(',') + ')', c.grad === i, 'data-gr="' + i + '" title="' + (i + 1) + ' · ' + g[0] + '"')).join('') + '</div>')
         + row('Eigener Verlauf', gTile('linear-gradient(' + c.ga + 'deg,' + c.gc1 + ',' + c.gc2 + ')', c.grad === 'c', 'data-gr="c" id="dsGcT" title="Eigener Verlauf"') + inl('Farbe 1', ctile(S, 'gc1')) + inl('Farbe 2', ctile(S, 'gc2')) + inl('Drehung', num('dsGa', 0, 360, c.ga, '°')))
         + row('Abdunkeln', num('dsDim', 0, 70, c.dim, '%'))
         + sec('Video-Ebene')
@@ -610,11 +622,11 @@
           + note('<span id="dsVinfo">' + vidInfo(S) + '</span> Es werden höchstens 60 Sekunden aufgenommen. Das Vorschaubild zeigt die Stelle „Start“.')
           + row('Mischmodus', blendSel('dsVb', c.vb)) + row('Deckkraft', num('dsVo', 0, 100, c.vo, '%'))
           + row('Lage', inl('Größe', num('dsVz', 50, 300, c.vz, '%')) + inl('Horizontal', num('dsVx', -100, 100, c.vx)) + inl('Vertikal', num('dsVy', -100, 100, c.vy))) : '')
-        + sec('Logo')
+        + '<span id="dsLogoSec"></span>' + sec('Logo')
         + row('Logo', thumb(S.imgs.logo, 'rgba(0,0,0,.28)').replace('center/cover', 'center/contain no-repeat') + nm(S.imgs.logo ? 'Gespeichert – bleibt, bis du ein neues hochlädst.' : 'Ohne Logo wird nichts angezeigt.') + '<button type="button" data-act="lgup" style="' + btnCss + '">' + (S.imgs.logo ? 'Neues Logo …' : 'Logo hochladen …') + '</button>' + (S.imgs.logo ? '<button type="button" data-act="lgdel" style="' + btnCss + '">Entfernen</button>' : ''));
     }
     if (S.tab === 'head') return row('Text', '<input id="dsHt" value="' + String(c.ht).replace(/"/g, '&quot;') + '" maxlength="40" style="' + inpCss + ';width:240px">')
-      + row('Schriftart', selF('dsHf', c.hf)) + row('Farbe', swatches(S, 'hc')) + row('Ausrichtung', seg([['left', 'Links'], ['center', 'Zentriert'], ['right', 'Rechts']], c.hal, 'al'))
+      + row('Schriftart', selF('dsHf', c.hf) + styBtns(S, 'h', true) + alBtns(c.hal)) + row('Farbe', swatches(S, 'hc'))
       + row('Datum', sel('dsDs', [['long', '14. – 20. Dezember'], ['short', '14.12. – 20.12.'], ['kw', 'KW 51'], ['kwlong', 'KW 51 · 14. – 20. Dezember'], ['none', 'Kein Datum']], c.ds));
     if (S.tab === 'day') {
       const hd = c.hid || {};
@@ -622,13 +634,16 @@
         + row('Tage', S.o.days.map((d, i) => chk('data-hd="d' + i + '"', !hd['d' + i], d.name + ' ' + d.d + '.' + d.m + '.')).join(''))
         + row('Streamfrei', chk('id="dsHfree"', c.hfree, 'Tage ohne Stream ausblenden'))
         + note('Ausgeblendete Tage verschwinden aus dem Bild, die anderen rutschen mit ihren Abständen zusammen.')
-        + sec('Tag-Kasten (z. B. MO 14.12.)')
-        + row('Schriftart', selF('dsBf', c.bf)) + row('Farbe', swatches(S, 'ac')) + row('Textfarbe', swatches(S, 'tt')) + row('Form', seg([['pill', 'Pille'], ['tilt', 'Schräg']], c.ts, 'ts'))
-        + row('Datum', seg([['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.dl, 'dl'))
+        + sec('Datum')
+        + row('Schriftart', selF('dsBf', c.bf) + styBtns(S, 'b')) + row('Textfarbe', swatches(S, 'tt'))
+        + row('Hintergrund', swatches(S, 'ac')) + row('Deckkraft', num('dsAo', 0, 100, c.bo, '%'))
+        + row('Form', shapeTiles('bsh', c.bs || 'pill')) + row('Neigung', seg([['pill', 'Gerade'], ['tilt', 'Schräg']], c.ts, 'ts'))
+        + row('Anordnung', seg([['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.dl, 'dl'))
         + (c.dl === 'stack' ? row('Schriftgröße', inl('Tag', num('dsDz1', 8, 30, c.dz1, 'px')) + inl('Datum', num('dsDz2', 7, 24, c.dz2, 'px'))) : '')
-        + sec('Uhrzeit') + row('Schriftart', selF('dsTf', c.tf)) + row('Farbe', swatches(S, 'tc'))
-        + sec('Kategorie') + row('Schriftart', selF('dsCf', c.cf)) + row('Farbe', swatches(S, 'cc'))
-        + note('Lange Kategorien brechen nach höchstens 2 Zeilen um; die zweite Zeile endet dann mit „…“.')
+        + sec('Uhrzeit') + row('Schriftart', selF('dsTf', c.tf) + inl('Größe', num('dsTz', 8, 30, c.tz, 'px')) + styBtns(S, 't')) + row('Farbe', swatches(S, 'tc'))
+        + sec('Kategorie') + row('Schriftart', selF('dsCf', c.cf) + inl('Größe', num('dsCz', 8, 30, c.cz, 'px')) + styBtns(S, 'c')) + row('Farbe', swatches(S, 'cc'))
+        + row('Zeilenabstand', num('dsZh', 18, 60, c.zh, 'px'))
+        + note('Kleiner = Kategorien rücken näher zusammen; die Cover dürfen sich dann überlappen (das untere liegt immer oben). Lange Kategorien brechen nach höchstens 2 Zeilen um, die zweite Zeile endet dann mit „…“.')
         + sec('Cover der Kategorien') + row('Anzeigen', seg([['1', 'An'], ['0', 'Aus']], c.cv ? '1' : '0', 'cv')) + row('Größe', num('dsCs', 60, 180, c.cs, '%'));
     }
     if (S.tab === 'card') return sec('Form', true)
@@ -636,7 +651,7 @@
       + sec('Fläche') + row('Füllung', seg([['solid', 'Einfarbig'], ['grad', 'Verlauf']], c.kf, 'kf')) + row(c.kf === 'grad' ? 'Farbe links' : 'Farbe', swatches(S, 'kc')) + (c.kf === 'grad' ? row('Farbe rechts', swatches(S, 'k2')) : '') + row('Deckkraft', num('dsKo', 0, 100, c.ko, '%'))
       + row('Versatz-Fläche', seg([['1', 'An'], ['0', 'Aus']], c.so ? '1' : '0', 'so')) + (c.so ? row('Versatz-Farbe', swatches(S, 'sc')) : '')
       + sec('Rahmen') + row('Rahmen', inl('Stärke', num('dsBw', 0, 6, c.bdw, 'px')) + inl('Deckkraft', num('dsBo', 0, 100, c.bdo, '%')) + inl('Farbe', ctile(S, 'bdc')))
-      + sec('Größe') + row('Breite', num('dsKw', 240, 340, c.kw, 'px')) + note('Einzelne Tage ziehst du an den seitlichen Griffen breiter.');
+      + sec('Größe') + row('Breite', num('dsKw', 240, 340, c.kw, 'px')) + note('Einzelne Tage ziehst du an den seitlichen Griffen breiter.') + row('Höhe', num('dsKp', 0, 30, c.kp, 'px')) + note('Innenabstand oben und unten: kleiner = weniger Abstand zum Text.');
     const L = S.tpls || [];
     return '<span style="font-size:12px;color:#a49fcf;line-height:1.5">Eine Vorlage merkt sich alle Einstellungen dieses Designers (Farben, Schriften, Positionen, Größen, Verlauf, Hintergrundbild, Video-Bild und Logo). So sieht jede Woche gleich aus.</span>'
       + row('Name', '<input id="dsTn" maxlength="40" placeholder="z. B. Standard" style="' + inpCss + ';width:190px"><button type="button" data-tpl="save" style="' + btnCss + '">Als Vorlage speichern</button>')
@@ -651,7 +666,7 @@
       + '<div id="dsTab" style="display:flex;flex-direction:column;gap:5px;flex:1;min-height:0;overflow-y:auto;padding:6px 10px 6px 0">' + tabHtml(S) + '</div>'
       + '<div style="border-top:1px solid rgba(255,255,255,.1);padding-top:10px;display:flex;flex-direction:column;gap:8px;flex:none"><span style="font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8d87c0">Ausgewählt: <span id="dsSelName" style="color:#ecebff"></span></span>'
       + '<div style="display:flex;flex-wrap:wrap;gap:18px">' + mini('Größe', num('dsSz', 30, 150, 100, '%')) + mini('Drehung', num('dsRt', -180, 180, 0, '°')) + '</div>'
-      + '<div style="display:flex;flex-wrap:wrap;gap:7px"><button type="button" data-act="straight" style="' + btnCss + '">Gerade ausrichten</button><button type="button" data-act="center" style="' + btnCss + '">Mittig</button><button type="button" data-act="auto" style="' + btnCss + '">Automatisch anordnen</button></div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:7px"><button type="button" data-act="straight" style="' + btnCss + '">Rotation zurücksetzen</button><button type="button" data-act="center" style="' + btnCss + '">Mittig</button><button type="button" data-act="auto" style="' + btnCss + '">Automatisch anordnen</button></div>'
       + '<div id="dsSameBox" style="display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;border:1px solid var(--hl,#ff0082);background:color-mix(in srgb,var(--hl,#ff0082) 12%,transparent)"><button type="button" id="dsSameBtn" data-act="same" style="flex:none;padding:9px 14px;border-radius:10px;border:0;background:var(--hl,#ff0082);color:var(--qi,#fff);font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Auf alle Tage übernehmen</button><span id="dsSameTx" style="font-size:11.5px;color:#d9d3ff;line-height:1.35"></span></div></div></div>'
       + '<div style="position:relative;padding:16px 18px;background:rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0;overflow-y:auto"><div style="height:640px;flex:none;display:flex;align-items:center;justify-content:center"><canvas id="dsCv" style="border-radius:16px;box-shadow:0 20px 44px rgba(0,0,0,.55);touch-action:none;cursor:default"></canvas></div>'
       + '<div id="dsFmt" style="width:100%"></div>'
