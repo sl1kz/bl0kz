@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 135,
+  "title": "Build 135",
+  "date": "16.12.2026",
+  "items": [
+   "Statistiken: Die Seite hat jetzt vier Reiter – Übersicht (Kennzahlen und Verlauf), Buttons & Commands, Streams und Kanalpunkte",
+   "Einstellungen › Interface: Der Abschnitt „Linke Leiste“ ist wieder entfernt – Statistiken, Content Creator, Sound Link und OBS Studio sind immer in der Leiste",
+   "Oberfläche: Restliche lila Flächen (Listen, Menüs, Auswahlfelder, gestrichelte Felder) auf den neuen halbtransparenten Stil umgestellt"
+  ]
+ },
+ {
   "build": 134,
   "title": "Build 134",
   "date": "16.12.2026",

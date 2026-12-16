@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 135 – 16.12.2026
+- Statistiken: Die Seite hat jetzt vier Reiter – Übersicht (Kennzahlen und Verlauf), Buttons & Commands, Streams und Kanalpunkte
+- Einstellungen › Interface: Der Abschnitt „Linke Leiste“ ist wieder entfernt – Statistiken, Content Creator, Sound Link und OBS Studio sind immer in der Leiste
+- Oberfläche: Restliche lila Flächen (Listen, Menüs, Auswahlfelder, gestrichelte Felder) auf den neuen halbtransparenten Stil umgestellt
+
 ## Build 134 – 16.12.2026
 - Decks: Neues Button-Panel rechts neben dem Raster. Klickst du einen Button an, siehst du dort Name, Farbe, Blöcke, den Aktiv-Schalter und Schnellzugriffe: Ablauf bearbeiten, Aussehen, Trigger, Optionen, Duplizieren, Als JSON kopieren, Löschen
 - Dashboard: Neue Kennzahlen-Kacheln oben (Decks, Buttons, Commands, Extensions)
