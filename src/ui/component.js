@@ -3389,6 +3389,177 @@ const fn = this.TWX[k.type];
 if (!fn) { this.attrappe(locals, k, 'über die offizielle Twitch-API nicht verfügbar – kommt in der echten App über eine eigene Lösung'); return Promise.resolve(); }
 return fn(v, this.twHelper(T)).then((res) => { if (def.out && v.var) { if (res === undefined || res === null || res === '' || (typeof res === 'number' && isNaN(res))) res = 'undefined'; locals[v.var] = String(res); if (bid) { const nm = v.var; const val2 = locals[nm]; this.setState((st) => ({ lastLocals: Object.assign({}, st.lastLocals, { [bid]: Object.assign({}, (st.lastLocals || {})[bid], { [nm]: val2 }) }) })); } this.log('Twitch', def.name + ' → {' + v.var + '} = ' + String(res).slice(0, 160)); } else this.log('Twitch', def.name + ' ausgeführt'); }).catch((e) => { this.log('Twitch', def.name + ' fehlgeschlagen: ' + e.message); this.notify('Twitch: ' + e.message); });
 }
+/* ===== Streamplan: Twitch-Sendeplan als Wochenansicht + Designer für Instagram-Bilder ===== */
+planEmpty() { return { weeks: {}, vac: null, meta: {}, cats: {} }; }
+planD() { return Object.assign(this.planEmpty(), (this.state.plan || {})[this.state.activePid] || {}); }
+planPatch(fn) { this.setState((st) => { const all = Object.assign({}, st.plan || {}); const cur = Object.assign(this.planEmpty(), all[st.activePid] || {}); all[st.activePid] = fn(cur) || cur; return { plan: all }; }); }
+planSet(p) { this.setState((st) => ({ planUi: Object.assign({}, st.planUi || {}, p) })); }
+planMon(off) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 7 * off); return d; }
+planKey(d) { const z = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+planKw(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7)); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 86400000 + 1) / 7); }
+planHM(ms) { const d = new Date(ms); const z = (n) => String(n).padStart(2, '0'); return z(d.getHours()) + ':' + z(d.getMinutes()); }
+planTz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Berlin'; } catch (e) { return 'Europe/Berlin'; } }
+planBase(id) { try { const j = JSON.parse(atob(String(id).replace(/-/g, '+').replace(/_/g, '/'))); return j.segmentID || String(id); } catch (e) { return String(id); } }
+planImgFix(u) { return String(u || '').replace('{width}', '52').replace('{height}', '72'); }
+planIsNew(x) { return String(x.id).charAt(0) === 'n'; }
+planTconn() { const T = (this.tw || {})[this.state.activePid]; return T && T.user && T.user.id ? T : null; }
+planErrText(e) { const m = String((e && e.message) || e); if (/recurring|partner|affiliate/i.test(m)) return 'Twitch erlaubt einzelne Termine nur Affiliates und Partnern – schalte „Jede Woche wiederholen“ ein. (' + m + ')'; if (/overlap|conflict/i.test(m)) return 'Twitch meldet: Zwei Termine überschneiden sich. (' + m + ')'; return m; }
+planWeekSegs(key) { const W = this.planD().weeks[key]; return W ? W.segs : []; }
+planEff(list, x) { if (!x.o) return x.d; const e = new Date(x.s); e.setHours(24, 0, 0, 0); const nx = list.filter((y) => y.id !== x.id && !y.x && !y.del && y.s > x.s && y.s < e.getTime()).sort((a, b) => a.s - b.s)[0]; return nx ? Math.min(1380, Math.max(30, Math.round((nx.s - x.s) / 60000))) : 240; }
+async planLoad(off, force) {
+  const T = this.planTconn(); if (!T) { this.planSet({ err: 'Twitch ist nicht verbunden – bitte unter Einstellungen › Profile und Accounts verbinden.' }); return; }
+  const mon = this.planMon(off); const key = this.planKey(mon); const end = new Date(mon); end.setDate(end.getDate() + 7);
+  const P = this.planD(); const W = P.weeks[key];
+  if (!force && W && (off < 0 || Date.now() - W.at < 300000)) return;
+  if (this._planBusy) return; this._planBusy = true; this.planSet({ loading: true, err: '' });
+  try {
+    const H = this.twHelper(T); let segs = []; let after = ''; let vac = null;
+    for (let n = 0; n < 8; n++) {
+      let r; try { r = await H.get('/schedule', { broadcaster_id: H.me, start_time: mon.toISOString(), first: '25', after: after || undefined }); }
+      catch (e) { if (/not (set|creat)|does ?n.t exist|do ?n.t exist|no (schedule|segment)|not found|segments? .*exist/i.test(String(e && e.message))) break; throw e; }
+      const D = r.data || {}; vac = D.vacation || vac; (D.segments || []).forEach((x) => segs.push(x));
+      after = r.pagination && r.pagination.cursor; if (!after) break;
+      const last = segs[segs.length - 1]; if (last && Date.parse(last.start_time) >= end.getTime()) break;
+    }
+    const meta = P.meta;
+    const list = segs.filter((x) => { const t = Date.parse(x.start_time); return t >= mon.getTime() && t < end.getTime(); }).map((x) => { const s = Date.parse(x.start_time); const e = x.end_time ? Date.parse(x.end_time) : s + 240 * 60000; return { id: x.id, s: s, d: Math.min(1380, Math.max(30, Math.round((e - s) / 60000))), t: x.title || '', c: x.category ? { id: x.category.id, name: x.category.name } : null, r: !!x.is_recurring, x: !!x.canceled_until, o: !!(meta[this.planBase(x.id)] || {}).o }; }).sort((a, b) => a.s - b.s);
+    this.planPatch((cur) => { if (list.length || off >= 0 || !cur.weeks[key]) cur.weeks = Object.assign({}, cur.weeks, { [key]: { at: Date.now(), segs: list } }); if (off >= 0) cur.vac = vac ? { s: Date.parse(vac.start_time), e: Date.parse(vac.end_time) } : null; const old = this.planKey(this.planMon(-30)); const w2 = {}; Object.keys(cur.weeks).forEach((k) => { if (k >= old) w2[k] = cur.weeks[k]; }); cur.weeks = w2; return cur; });
+    this.planSet({ loading: false }); this._planBusy = false; this.planCovers(H, list);
+  } catch (e) { this._planBusy = false; this.planSet({ loading: false, err: 'Streamplan konnte nicht von Twitch geladen werden: ' + this.planErrText(e) }); }
+}
+async planCovers(H, segs) {
+  const P = this.planD(); const need = Array.from(new Set(segs.filter((x) => x.c).map((x) => x.c.id))).filter((id) => !(P.cats[id] && P.cats[id].img)).slice(0, 14);
+  for (const id of need) { try { const r = await H.get('/games', { id: id }); const g = (r.data || [])[0]; if (g) this.planPatch((cur) => { cur.cats = Object.assign({}, cur.cats, { [id]: { name: g.name, img: this.planImgFix(g.box_art_url) } }); return cur; }); } catch (e) { /* ohne Cover weiter */ } }
+}
+planOpen() { this.setState({ view: 'plan', editorOpen: false, logOpen: false }); this.planLoad((this.state.planUi || {}).off || 0, false); }
+planNav(d) { const U = this.state.planUi || {}; if (U.edit) return; const off = d === 0 ? 0 : (U.off || 0) + d; this.planSet({ off: off, err: '', msg: null, sel: null }); this.planLoad(off, false); }
+planEditStart() { const U = this.state.planUi || {}; const key = this.planKey(this.planMon(U.off || 0)); this.planSet({ edit: true, draft: JSON.parse(JSON.stringify(this.planWeekSegs(key))), sel: null, err: '', msg: null, catQ: '', catRes: null }); }
+planEditEnd() { this.planSet({ edit: false, draft: null, sel: null, err: '', catQ: '', catRes: null }); }
+planDraftSet(fn) { this.setState((st) => { const U = st.planUi || {}; const d = (U.draft || []).map((x) => Object.assign({}, x)); fn(d); return { planUi: Object.assign({}, U, { draft: d, err: '' }) }; }); }
+planSegSet(id, p) { this.planDraftSet((d) => { const x = d.find((y) => y.id === id); if (x) Object.assign(x, typeof p === 'function' ? p(x) : p); }); }
+planAdd(i) { const U = this.state.planUi || {}; const dd = this.planMon(U.off || 0); dd.setDate(dd.getDate() + i); dd.setHours(20, 0, 0, 0); const id = 'n' + Date.now(); this.planDraftSet((d) => { d.push({ id: id, s: dd.getTime(), d: 180, t: '', c: null, r: false, x: false, o: false }); }); this.planSet({ sel: id, catQ: '', catRes: null }); }
+planSetTime(id, hm, isEnd) { const m = /^(\d\d):(\d\d)$/.exec(hm || ''); if (!m) return; this.planSegSet(id, (x) => { const d = new Date(x.s); d.setHours(+m[1], +m[2], 0, 0); if (!isEnd) { return { s: d.getTime() }; } let e = d.getTime(); if (e <= x.s) e += 86400000; return { d: Math.min(1380, Math.max(30, Math.round((e - x.s) / 60000))) }; }); }
+planSetDay(id, i) { const U = this.state.planUi || {}; const mon = this.planMon(U.off || 0); this.planSegSet(id, (x) => { const o = new Date(x.s); const d = new Date(mon); d.setDate(d.getDate() + i); d.setHours(o.getHours(), o.getMinutes(), 0, 0); return { s: d.getTime() }; }); }
+planCatFind(v) { clearTimeout(this._planCatT); const qq = String(v || '').trim(); if (qq.length < 2) { this.planSet({ catRes: null }); return; } this._planCatT = setTimeout(async () => { const T = this.planTconn(); if (!T) return; try { const H = this.twHelper(T); const r = await H.get('/search/categories', { query: qq, first: '8' }); const L = (r.data || []).map((g) => ({ id: g.id, name: g.name, img: this.planImgFix(g.box_art_url) })); if (((this.state.planUi || {}).catQ || '').trim() === qq) this.planSet({ catRes: L }); } catch (e) { this.planSet({ err: 'Kategorie-Suche: ' + this.planErrText(e) }); } }, 350); }
+planCatPick(id, g) { this.planPatch((cur) => { cur.cats = Object.assign({}, cur.cats, { [g.id]: { name: g.name, img: g.img } }); return cur; }); this.planSegSet(id, { c: { id: g.id, name: g.name } }); this.planSet({ catQ: '', catRes: null }); }
+planDiff(orig, draft) {
+  const ops = []; const O = {}; orig.forEach((x) => { O[x.id] = x; }); const list = draft.filter((x) => !x.del);
+  draft.forEach((x) => {
+    const isNew = this.planIsNew(x);
+    if (x.del) { if (!isNew) ops.push({ k: 'del', seg: x }); return; }
+    if (isNew) { ops.push({ k: 'new', seg: x }); return; }
+    const o = O[x.id]; if (!o) return;
+    const ch = { t: x.t !== o.t, c: (x.c ? x.c.id : '') !== (o.c ? o.c.id : ''), d: this.planEff(list, x) !== this.planEff(orig, o), s: x.s !== o.s, r: x.r !== o.r };
+    if (ch.r || (ch.s && x.r)) ops.push({ k: 'recreate', seg: x, orig: o });
+    else if (ch.t || ch.c || ch.d || ch.s) ops.push({ k: 'patch', seg: x, ch: ch });
+    if (x.x && !o.x) ops.push({ k: 'cancel', seg: x });
+  });
+  return ops;
+}
+planCheck(draft, orig) {
+  const list = draft.filter((x) => !x.del && !x.x); const O = {}; orig.forEach((x) => { O[x.id] = x; }); const now = Date.now(); const fd = (ms) => new Date(ms).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'numeric' });
+  for (const x of list) {
+    if ((x.t || '').length > 140) return 'Der Titel ist zu lang (höchstens 140 Zeichen).';
+    const o = O[x.id]; const changed = this.planIsNew(x) || !o || o.s !== x.s;
+    if (changed && x.s < now) return 'Der Termin am ' + fd(x.s) + ' um ' + this.planHM(x.s) + ' liegt in der Vergangenheit – Twitch erlaubt nur Termine in der Zukunft.';
+    const eff = this.planEff(list, x); if (eff < 30) return 'Ein Termin muss mindestens 30 Minuten lang sein (' + fd(x.s) + ').';
+  }
+  const S = list.slice().sort((a, b) => a.s - b.s);
+  for (let i = 0; i < S.length - 1; i++) { const e = S[i].s + this.planEff(list, S[i]) * 60000; if (e > S[i + 1].s) return 'Zwei Termine überschneiden sich (' + fd(S[i + 1].s) + ' um ' + this.planHM(S[i + 1].s) + '). Twitch erlaubt das nicht.'; }
+  return '';
+}
+async planSend() {
+  const U = this.state.planUi || {}; const off = U.off || 0; const key = this.planKey(this.planMon(off)); const orig = this.planWeekSegs(key); const draft = U.draft || [];
+  const T = this.planTconn(); if (!T) { this.planSet({ err: 'Twitch ist nicht verbunden.' }); return; }
+  const err = this.planCheck(draft, orig); if (err) { this.planSet({ err: err }); return; }
+  const ops = this.planDiff(orig, draft); if (!ops.length) { this.planEditEnd(); return; }
+  const list = draft.filter((x) => !x.del); const tz = this.planTz(); this.planSet({ busy: true, err: '', msg: null, prog: '0 von ' + ops.length });
+  let done = 0; let fail = '';
+  try {
+    const H = this.twHelper(T); const q = { broadcaster_id: H.me };
+    const mkBody = (x) => ({ start_time: new Date(x.s).toISOString(), timezone: tz, duration: this.planEff(list, x), is_recurring: !!x.r, title: x.t ? x.t : undefined, category_id: x.c ? x.c.id : undefined });
+    const setMeta = (id, o) => this.planPatch((cur) => { cur.meta = Object.assign({}, cur.meta, { [this.planBase(id)]: { o: !!o } }); return cur; });
+    for (const op of ops) {
+      const x = op.seg;
+      if (op.k === 'new') { const r = await H.post('/schedule/segment', q, mkBody(x)); const n = r.data && r.data.segments && r.data.segments[0]; if (n) setMeta(n.id, x.o); }
+      else if (op.k === 'del') await H.del('/schedule/segment', Object.assign({ id: x.id }, q));
+      else if (op.k === 'recreate') { await H.del('/schedule/segment', Object.assign({ id: x.id }, q)); const r = await H.post('/schedule/segment', q, mkBody(x)); const n = r.data && r.data.segments && r.data.segments[0]; if (n) setMeta(n.id, x.o); }
+      else if (op.k === 'patch') { const b = {}; if (op.ch.t && x.t) b.title = x.t; if (op.ch.c) b.category_id = x.c ? x.c.id : ''; if (op.ch.d) b.duration = this.planEff(list, x); if (op.ch.s) b.start_time = new Date(x.s).toISOString(); b.timezone = tz; await H.patch('/schedule/segment', Object.assign({ id: x.id }, q), b); }
+      else if (op.k === 'cancel') await H.patch('/schedule/segment', Object.assign({ id: x.id }, q), { is_canceled: true });
+      done++; this.planSet({ prog: done + ' von ' + ops.length });
+    }
+    list.forEach((x) => { if (!this.planIsNew(x)) this.planPatch((cur) => { cur.meta = Object.assign({}, cur.meta, { [this.planBase(x.id)]: { o: !!x.o } }); return cur; }); });
+  } catch (e) { fail = this.planErrText(e); }
+  const thisWk = this.planKey(this.planMon(0)); this.planPatch((cur) => { const w2 = {}; Object.keys(cur.weeks).forEach((k) => { if (k < thisWk) w2[k] = cur.weeks[k]; }); cur.weeks = w2; return cur; });
+  this._planBusy = false; await this.planLoad(off, true);
+  if (fail) { this.planSet({ busy: false, prog: '', err: (done ? done + ' von ' + ops.length + ' Änderungen sind bei Twitch angekommen, dann kam ein Fehler: ' : 'Twitch hat die Änderung abgelehnt: ') + fail + ' Der Plan unten zeigt den aktuellen Stand von Twitch.', edit: false, draft: null, sel: null }); this.log('Twitch', 'Streamplan senden: ' + fail); return; }
+  this.planSet({ busy: false, prog: '', edit: false, draft: null, sel: null, msg: 'An Twitch gesendet: ' + ops.length + (ops.length === 1 ? ' Änderung' : ' Änderungen') + '.' }); this.notify('Streamplan an Twitch gesendet'); this.log('Twitch', 'Streamplan gesendet (' + ops.length + ' Änderungen)');
+}
+async planVacation(on) {
+  const U = this.state.planUi || {}; const T = this.planTconn(); if (!T) return; const H = this.twHelper(T); this.planSet({ busy: true, err: '' });
+  try {
+    if (on) { if (!U.vacS || !U.vacE) throw new Error('Bitte Start und Ende des Urlaubs wählen'); const s = new Date(U.vacS + 'T00:00:00'); const e = new Date(U.vacE + 'T23:59:00'); if (e <= s) throw new Error('Das Ende muss nach dem Start liegen'); await H.patch('/schedule/settings', { broadcaster_id: H.me, is_vacation_enabled: 'true', vacation_start_time: s.toISOString(), vacation_end_time: e.toISOString(), timezone: this.planTz() }); }
+    else await H.patch('/schedule/settings', { broadcaster_id: H.me, is_vacation_enabled: 'false' });
+    this._planBusy = false; await this.planLoad(U.off || 0, true); this.planSet({ busy: false, vacOpen: false, msg: on ? 'Urlaubsmodus ist bei Twitch eingetragen.' : 'Urlaubsmodus beendet.' });
+  } catch (e) { this.planSet({ busy: false, err: this.planErrText(e) }); }
+}
+planDesign() {
+  const U = this.state.planUi || {}; const off = U.off || 0; const mon = this.planMon(off); const key = this.planKey(mon); const P = this.planD(); const segs = this.planWeekSegs(key).filter((x) => !x.x); const DN = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+  if (!window.BL0KZ_Designer) { this.notify('Designer ist nicht geladen'); return; }
+  const days = DN.map((nm, i) => { const d0 = new Date(mon); d0.setDate(d0.getDate() + i); const d1 = new Date(d0); d1.setDate(d1.getDate() + 1); return { name: nm, d: d0.getDate(), m: d0.getMonth() + 1, segs: segs.filter((x) => x.s >= d0.getTime() && x.s < d1.getTime()).sort((a, b) => a.s - b.s).map((x) => ({ time: this.planHM(x.s), open: !!x.o, title: x.t, cat: x.c ? x.c.name : '', img: x.c && P.cats[x.c.id] ? P.cats[x.c.id].img : '' })) }; });
+  window.BL0KZ_Designer.open({ days: days, week: { mon: mon.getTime(), kw: this.planKw(mon), key: key }, imgs: this.state.planImg || {}, design: this.state.planDsg || null,
+    onDesign: (d) => this.setState({ planDsg: d }), onImg: (p) => this.setState((st) => ({ planImg: Object.assign({}, st.planImg || {}, p) })), onSave: (n, b64, bl, say) => this.planSaveImg(n, b64, bl, say) });
+}
+async planSaveImg(name, b64, bl, say) {
+  const Tn = window.__TAURI__; const inv = Tn && Tn.core && Tn.core.invoke;
+  if (inv) { try { const path = await inv('export_file_write', { name: name, base64: b64 }); this.log('System', 'Exportiert nach ' + path); say('Gespeichert im Ordner „Exporte“: ' + String(path).split(/[\\/]/).pop()); } catch (e) { say('Speichern hat nicht geklappt: ' + (e && e.message || e)); } return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = name; document.body.appendChild(a); a.click(); a.remove(); say('Bild heruntergeladen');
+}
+planVals(s) {
+  const U = s.planUi || {}; const off = U.off || 0; const mon = this.planMon(off); const key = this.planKey(mon); const P = Object.assign(this.planEmpty(), (s.plan || {})[s.activePid] || {}); const W = P.weeks[key];
+  const edit = !!U.edit && off >= 0; const HL = 'var(--hl,#ff0082)'; const now = Date.now(); const hm = (ms) => this.planHM(ms); const DN = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']; const conn = !!this.planTconn();
+  const base = edit && U.draft ? U.draft : (W ? W.segs : []); const list = base.filter((x) => !x.del); const streams = (((s.stats || {})[s.activePid] || {}).streams) || [];
+  const cover = (x) => (x.c && P.cats[x.c.id] ? P.cats[x.c.id].img : '');
+  const days = DN.map((nm, i) => { const d0 = new Date(mon); d0.setDate(d0.getDate() + i); const d1 = new Date(d0); d1.setDate(d1.getDate() + 1); const t0 = d0.getTime(), t1 = d1.getTime(); const today = t0 <= now && now < t1;
+    const segs = list.filter((x) => x.s >= t0 && x.s < t1).sort((a, b) => a.s - b.s).map((x) => { const sel = edit && U.sel === x.id; const eff = this.planEff(list, x); const im = cover(x); const tags = []; if (x.x) tags.push({ t: 'ABGESAGT', col: '#ff8fa6' }); if (x.r) tags.push({ t: 'WÖCHENTLICH', col: '#b3a8ff' }); if (edit && this.planIsNew(x)) tags.push({ t: 'NEU', col: '#7fe3a3' });
+      return { time: (x.o ? 'ab ' : '') + hm(x.s), end: x.o ? 'Ende offen' : 'bis ' + hm(x.s + eff * 60000), hasTitle: !!x.t, title: x.t, cat: x.c ? x.c.name : 'Keine Kategorie', img: im, hasImg: !!im, tags: tags, border: sel ? HL : 'rgba(255,255,255,.10)', bg: sel ? 'rgba(255,0,130,.10)' : 'rgba(132,112,255,.08)', op: x.x ? '.55' : '1', cur: edit ? 'pointer' : 'default', click: () => { if (edit) this.planSet({ sel: x.id, catQ: '', catRes: null }); } }; });
+    const pl = streams.filter((x) => x.s >= t0 && x.s < t1);
+    return { name: nm, date: d0.getDate() + '.' + (d0.getMonth() + 1) + '.', hd: today ? HL : '#ecebff', brd: today ? HL : 'rgba(255,255,255,.08)', segs: segs, none: !segs.length && !edit, canAdd: edit, add: () => this.planAdd(i), hasPlayed: pl.length > 0, played: 'Gestreamt ' + pl.map((x) => hm(x.s) + '–' + (x.e ? hm(x.e) : 'läuft')).join(', ') };
+  });
+  const cur = edit && U.sel ? list.find((x) => x.id === U.sel) : null; let pe = null;
+  if (cur) {
+    const id = cur.id; const eff = this.planEff(list, cur); const dayIdx = Math.round((new Date(cur.s).setHours(0, 0, 0, 0) - mon.getTime()) / 86400000);
+    const recent = []; Object.keys(P.weeks).forEach((k) => P.weeks[k].segs.forEach((x) => { if (x.c && !recent.some((y) => y.id === x.c.id)) recent.push({ id: x.c.id, name: x.c.name, img: (P.cats[x.c.id] || {}).img || '' }); }));
+    const resList = U.catQ ? (U.catRes || []) : recent.slice(0, 8); const base2 = this.planBase(cur.id);
+    const nextOf = []; Object.keys(P.weeks).forEach((k) => P.weeks[k].segs.forEach((x) => { if (this.planBase(x.id) === base2 && !x.x && x.s > now) nextOf.push(x.s); })); const isNext = nextOf.length && Math.min.apply(null, nextOf) === cur.s;
+    const sw = (on, label, desc, fl) => ({ label: label, desc: desc, aria: on ? 'true' : 'false', track: on ? HL : '#43356f', knob: on ? '21px' : '3px', flip: fl });
+    pe = { title: cur.t, titleN: (cur.t || '').length + ' / 140', setTitle: (e) => this.planSegSet(id, { t: e.target.value.slice(0, 140) }),
+      hasCat: !!cur.c, catName: cur.c ? cur.c.name : '', catImg: cover(cur), catHasImg: !!cover(cur), clearCat: () => this.planSegSet(id, { c: null }),
+      catQ: U.catQ || '', setCatQ: (e) => { const v = e.target.value; this.planSet({ catQ: v }); this.planCatFind(v); },
+      catLabel: U.catQ ? 'Suchergebnisse' : 'Zuletzt benutzt', catRes: resList.map((g) => ({ name: g.name, img: g.img, hasImg: !!g.img, pick: () => this.planCatPick(id, g) })), catNone: !resList.length, catNoneTxt: U.catQ ? 'Keine Treffer (mindestens 2 Buchstaben eingeben)' : 'Noch nichts benutzt – oben nach einer Kategorie suchen',
+      start: hm(cur.s), end: hm(cur.s + eff * 60000), setStart: (e) => this.planSetTime(id, e.target.value, false), setEnd: (e) => this.planSetTime(id, e.target.value, true), endDis: !!cur.o, endOp: cur.o ? '.4' : '1',
+      days: DN.map((n, i) => ({ n: n, bg: i === dayIdx ? 'color-mix(in srgb,var(--hl,#ff0082) 22%,transparent)' : 'rgba(0,0,0,.25)', brd: i === dayIdx ? HL : 'rgba(255,255,255,.14)', click: () => this.planSetDay(id, i) })),
+      sw: [sw(!!cur.o, 'Ende offen', 'Auf dem Plan steht nur „ab 17:00“. Twitch bekommt als Länge die Zeit bis zum nächsten Termin des Tages (sonst 4 Stunden).', () => this.planSegSet(id, (x) => ({ o: !x.o }))),
+        sw(!!cur.r, 'Jede Woche wiederholen', 'Der Termin kommt jede Woche zur gleichen Zeit.', () => this.planSegSet(id, (x) => ({ r: !x.r })))],
+      recNote: cur.r && !this.planIsNew(cur) ? 'Dieser Termin wiederholt sich jede Woche: Änderungen und Löschen gelten für alle Wochen. Ändert sich die Uhrzeit, legt bl0kz die Serie bei Twitch neu an.' : '', hasRecNote: !!(cur.r && !this.planIsNew(cur)),
+      canCancel: !this.planIsNew(cur) && !!cur.r && cur.s > now && !cur.x && !!isNext, cancel: () => this.planSegSet(id, { x: true }),
+      canUncancel: !!cur.x, uncancel: () => this.planSegSet(id, { x: false }),
+      removeLabel: cur.r && !this.planIsNew(cur) ? 'Löschen (alle Wochen)' : 'Löschen', remove: () => { this.planDraftSet((d) => { const i = d.findIndex((y) => y.id === id); if (i >= 0) { if (this.planIsNew(d[i])) d.splice(i, 1); else d[i].del = true; } }); this.planSet({ sel: null }); }, close: () => this.planSet({ sel: null }) };
+  }
+  const ops = edit && U.draft ? this.planDiff(W ? W.segs : [], U.draft) : []; const nOps = ops.length;
+  const ago = W ? Math.max(0, Math.round((now - W.at) / 60000)) : 0; const vac = P.vac && P.vac.e > now ? P.vac : null; const dfmt = (ms) => new Date(ms).toLocaleDateString('de-DE');
+  const sunD = new Date(mon); sunD.setDate(sunD.getDate() + 6); const mf = (d, o) => d.toLocaleDateString('de-DE', o);
+  const sub = 'Woche ' + this.planKw(mon) + ' · ' + (mon.getMonth() === sunD.getMonth() ? mon.getDate() + '. – ' + sunD.getDate() + '. ' + mf(sunD, { month: 'long' }) : mon.getDate() + '. ' + mf(mon, { month: 'short' }) + ' – ' + sunD.getDate() + '. ' + mf(sunD, { month: 'short' })) + (sunD.getFullYear() !== new Date().getFullYear() ? ' ' + sunD.getFullYear() : '');
+  const syncTxt = U.loading ? 'Lädt von Twitch …' : !conn ? 'Twitch nicht verbunden' : edit ? (nOps ? nOps + (nOps === 1 ? ' Änderung' : ' Änderungen') + ' noch nicht bei Twitch' : 'Keine Änderungen') : W ? (off < 0 ? 'So war der Plan (gespeichert)' : 'Mit Twitch abgeglichen · ' + (ago < 1 ? 'gerade eben' : 'vor ' + ago + ' Min.')) : off < 0 ? 'Für diese Woche ist nichts gespeichert' : 'Noch nicht geladen';
+  const syncCol = U.loading ? '#ffcf99' : edit && nOps ? '#ffb86b' : conn && W ? '#7fe3a3' : '#a49fcf';
+  return { planView: s.view === 'plan' && !s.editorOpen, planOnCls: s.view === 'plan' ? 'on' : '', openPlan: () => this.guard(() => this.planOpen()), railShowPlan: true,
+    plSub: sub, plSync: syncTxt, plSyncCol: syncCol, plPrev: () => this.planNav(-1), plNext: () => this.planNav(1), plToday: () => this.planNav(0), plNavOp: edit ? '.4' : '1', plTodayDis: edit || off === 0, plNavDis: edit,
+    plRefresh: () => { this._planBusy = false; this.planLoad(off, true); }, plRefreshDis: !!U.loading || edit || !conn, plRefreshLabel: U.loading ? 'Lädt …' : 'Von Twitch laden',
+    plEdit: edit, plNotEdit: !edit, plCanEdit: off >= 0 && conn, plEditStart: () => this.planEditStart(), plEditEnd: () => this.planEditEnd(), plSend: () => this.planSend(), plSendDis: !!U.busy || !nOps, plSendOp: (U.busy || !nOps) ? '.5' : '1', plSendLabel: U.busy ? 'Sendet … ' + (U.prog || '') : 'An Twitch senden' + (nOps ? ' (' + nOps + ')' : ''), plCancelDis: !!U.busy,
+    plDesign: () => this.planDesign(), plPast: off < 0, plNoConn: !conn,
+    plHasErr: !!U.err, plErr: U.err || '', plHasMsg: !!U.msg && !U.err, plMsg: U.msg || '', plDays: days, plPeOpen: !!pe, pe: pe || {}, plEmptyWeek: !edit && !!W && !list.length && conn, plNoData: !W && !U.loading && conn && off < 0,
+    plVacOn: !!vac, plVacTxt: vac ? 'Urlaubsmodus bei Twitch: ' + dfmt(vac.s) + ' – ' + dfmt(vac.e) : '', plVacEnd: () => this.planVacation(false), plVacOpen: !!U.vacOpen, plVacToggle: () => this.planSet({ vacOpen: !U.vacOpen }), plVacCan: off >= 0 && conn && !edit && !vac, plVacS: U.vacS || '', plVacE: U.vacE || '', plSetVacS: (e) => this.planSet({ vacS: e.target.value }), plSetVacE: (e) => this.planSet({ vacE: e.target.value }), plVacSave: () => this.planVacation(true), plBusy: !!U.busy };
+}
 /* ===== Content Creator: Stream-Aufzeichnung (Ordner, Chat, Ereignisse, Emotes, Clips) ===== */
 ccSep() { const W = typeof window !== 'undefined' ? window : {}; const b = String((this.state.val || {}).ccDir || ''); return b.indexOf('/') >= 0 && b.indexOf('\\') < 0 ? '/' : (W.BL0KZ_SEP || '\\'); }
 ccJ(...p) { const sp = this.ccSep(); return p.filter((x) => x !== '' && x != null).map((x, i) => { let s = String(x); if (i > 0) s = s.replace(/^[\\/]+/, ''); return i < p.length - 1 ? s.replace(/[\\/]+$/, '') : s; }).join(sp); }
@@ -5860,7 +6031,7 @@ if (d.code && d.replaces) { const n = this.extReplaceTypes(d.replaces, false); i
 if (d.code && this.extLegacy(String(E.id || '')) && Object.keys(this.extLegacyVals(String(E.id || ''), d)).length) rows.push({ dot: '#3ddc84', title: 'Übernimmt deine bisherigen Einstellungen', text: '– ' + this.extLegacy(String(E.id || '')).text });
 const decks = I.decks.map((m) => { const set = (ow) => this.setState((st) => ({ extImport: Object.assign({}, st.extImport, { decks: st.extImport.decks.map((y) => (y.i === m.i ? Object.assign({}, y, { overwrite: ow }) : y)) }) })); return { name: m.name, deckId: m.deckId, exists: m.exists, info: (m.exists ? (m.overwrite ? 'Gibt es schon – wird ersetzt' : 'Gibt es schon – bleibt wie es ist') : 'Neu') + ' · ' + m.buttons + ' Buttons' + (m.locked ? ' · ' + m.locked + ' gesperrt' : ''), infoCol: m.exists ? '#ffb86b' : '#a49fcf', owAria: m.overwrite ? 'true' : 'false', keepAria: m.overwrite ? 'false' : 'true', owBg: m.overwrite ? 'var(--hl,#ff0082)' : 'transparent', owFg: m.overwrite ? 'var(--qi,#ffffff)' : '#ecebff', keepBg: m.overwrite ? 'transparent' : 'var(--hl,#ff0082)', keepFg: m.overwrite ? '#ecebff' : 'var(--qi,#ffffff)', setOw: () => set(true), setKeep: () => set(false) }; });
 return { imOpen: true, imTitle: (exist ? 'Extension aktualisieren: ' : 'Extension installieren: ') + E.name, imSub: (exist ? 'Update von v' + (exist.version || exist.ver || '?') + ' auf v' + (E.version || '?') + (this.vcmp(E.version || '0', exist.version || exist.ver || '0') < 0 ? ' (ältere Version!)' : this.vcmp(E.version || '0', exist.version || exist.ver || '0') === 0 ? ' (gleiche Version)' : '') : 'Version ' + (E.version || '?')) + (E.author ? ' · von ' + E.author : ''), imDesc: E.desc || '', imRows: rows, imDecks: decks, imHasDecks: decks.length > 0, imGoLabel: exist ? 'Aktualisieren' : 'Installieren', imCancel: () => this.setState({ extImport: null }), imGo: () => this.installExt() }; })(),
-...this.lkVals(s), dashView: s.view === 'dash' && !editorOpen, statsView: s.view === 'stats' && !editorOpen, ccView: s.view === 'cc' && !editorOpen, ccHasUrl: !!s.ccUrl, ccChild: !!s.ccUrl && !s.ccViewFail, ccIframe: !!s.ccUrl && !!s.ccViewFail, ccNoUrl: !s.ccUrl, ccUrl: s.ccUrl || '', ccMsg: s.ccMsg || 'Hier siehst du deine aufgezeichneten Streams: VOD (lokal oder von Twitch) mit deinem Chat daneben, alle Ereignisse in einer Timeline und deine Clips.', ccSettings: () => this.setState({ view: 'settings', setTab: 'content' }), ccRecOn: this.ccActive(), openCC: () => this.guard(() => { this.setState({ view: 'cc', editorOpen: false }); this.ccOpen(0); }), ccBg: s.view === 'cc' ? '#221d48' : 'transparent', ccOnCls: s.view === 'cc' ? 'on' : '', ccBorder: s.view === 'cc' ? 'var(--hl,#ff0082)' : 'transparent',
+...this.planVals(s), ...this.lkVals(s), dashView: s.view === 'dash' && !editorOpen, statsView: s.view === 'stats' && !editorOpen, ccView: s.view === 'cc' && !editorOpen, ccHasUrl: !!s.ccUrl, ccChild: !!s.ccUrl && !s.ccViewFail, ccIframe: !!s.ccUrl && !!s.ccViewFail, ccNoUrl: !s.ccUrl, ccUrl: s.ccUrl || '', ccMsg: s.ccMsg || 'Hier siehst du deine aufgezeichneten Streams: VOD (lokal oder von Twitch) mit deinem Chat daneben, alle Ereignisse in einer Timeline und deine Clips.', ccSettings: () => this.setState({ view: 'settings', setTab: 'content' }), ccRecOn: this.ccActive(), openCC: () => this.guard(() => { this.setState({ view: 'cc', editorOpen: false }); this.ccOpen(0); }), ccBg: s.view === 'cc' ? '#221d48' : 'transparent', ccOnCls: s.view === 'cc' ? 'on' : '', ccBorder: s.view === 'cc' ? 'var(--hl,#ff0082)' : 'transparent',
 openStats: () => this.guard(() => this.setState({ view: 'stats', editorOpen: false })), statsBg: s.view === 'stats' ? '#221d48' : 'transparent', statsOnCls: s.view === 'stats' ? 'on' : '', statsBorder: s.view === 'stats' ? 'var(--hl,#ff0082)' : 'transparent',
 ...(() => { const pr = (s.profiles || []).find((x) => x.id === s.activePid); const nb = s.decks.reduce((n, d) => n + (d.slots || []).filter(Boolean).length, 0); const nc = s.cmdGroups.reduce((n, g) => n + g.cmds.filter((c) => c.kind !== 'cat').length, 0); const T = (this.tw || {})[s.activePid]; const TC = s.topCats;
 return { homeHello: 'Hallo' + (pr ? ', ' + pr.name : '') + '!', homeSub: s.decks.length + ' Decks mit ' + nb + ' Buttons · ' + s.cmdGroups.length + ' Command-Gruppen mit ' + nc + ' Commands · ' + this.EXTS.filter((e) => s.tg[e.key] !== false && !(s.extRemoved || {})[e.id]).length + ' Extensions aktiv',

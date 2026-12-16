@@ -238,3 +238,13 @@ Besprochen am 08./09.12.2026 am Beispiel Subs. Stand heute: Twitch-Ereignisse (S
 - Berechtigung prüfen: Sub-Meldungen kommen nur an, wenn Twitch die Sub-Berechtigung erteilt hat; fehlt sie, sollte bl0kz das sichtbar melden.
 - Alles sauber nach Streams sortieren (Statistik und Stream-Ordner zusammenführen), damit die Seite „Streams“ und der Player dieselben Zahlen zeigen.
 - Gehört zusammen mit „Seite Streams mit eigenen Statistiken“ (oben).
+
+## Streamplan – nächste Schritte (ab Build 146)
+- Streamplan beim Start von bl0kz automatisch mit Twitch abgleichen (Kevin hat noch nicht gesagt, ob er das will)
+- „Gleicher Stream wie davor“: zwei Termine als einen Stream anzeigen (z. B. Rocket League ab 17 Uhr, GTA 6 ab 22 Uhr – im Bild ein gemeinsamer Block). Heute gibt es nur „Ende offen“
+- Kategorien mit Genre: Twitch liefert kein Genre; ginge nur über IGDB (braucht ein Client Secret, das nur lokal eingetragen werden darf, nie ins Repository)
+- Designer: Schriftarten-Liste an die vom Schnitt-Fenster im Content Creator angleichen (heute: Montserrat, Inter und gängige Windows-Schriften)
+- Kategorie-Verlauf: bl0kz speichert noch nicht, welche Kategorien du gestreamt hast (nötig für „Das könnte dir gefallen“ auf der Home-Seite)
+
+## Home-Seite (Entwurf liegt auf dem Zweig `home-entwurf`, kommt als eigener Build nach dem Streamplan)
+- Dashboard in „Home“ umbenennen, Häuschen-Symbol; Letzter Stream (Vorschaubild, Titel, Kategorie, Zahlen, „VOD ansehen“), Nächste Streams (aus dem Streamplan), Errungenschaften, Kategorien, Vorschläge, Decks/Commands/Soundboard als leichte Karten

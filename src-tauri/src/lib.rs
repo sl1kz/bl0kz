@@ -212,6 +212,23 @@ fn import_file_write(app: tauri::AppHandle, name: String, base64: String, append
     Ok(p.to_string_lossy().to_string())
 }
 
+/// Fertiges Bild (z. B. Streamplan als PNG) in den Ordner „Exporte“ schreiben; bei gleichem Namen wird „(2)“, „(3)“ … angehängt. Gibt den Pfad zurück.
+#[tauri::command(async)]
+fn export_file_write(app: tauri::AppHandle, name: String, base64: String) -> Result<String, String> {
+    let clean: String = name.chars().map(|c| if c == '\\' || c == '/' || c == ':' || c.is_control() || "*?\"<>|".contains(c) { '_' } else { c }).collect();
+    let clean = clean.trim().trim_matches('.').to_string();
+    let clean = if clean.is_empty() { "Export".to_string() } else { clean };
+    let dir = app_paths_inner(&app)?.root.join("Exporte");
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let stem = std::path::Path::new(&clean).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "Export".to_string());
+    let ext = std::path::Path::new(&clean).extension().map(|s| format!(".{}", s.to_string_lossy())).unwrap_or_default();
+    let mut p = dir.join(&clean);
+    let mut n = 2;
+    while p.exists() { p = dir.join(format!("{} ({}){}", stem, n, ext)); n += 1; }
+    fs::write(&p, b64_decode(&base64)?).map_err(|e| e.to_string())?;
+    Ok(p.to_string_lossy().to_string())
+}
+
 /// Gespeicherte Performance-Session löschen (nur .json-Dateien im Ordner OBS-Performance)
 #[tauri::command(async)]
 fn perf_delete(app: tauri::AppHandle, path: String) -> Result<(), String> {
@@ -2748,6 +2765,7 @@ pub fn run() {
             sd_plugin_open,
             ext_file_write,
             import_file_write,
+            export_file_write,
             ffmpeg_path,
             app_ready,
             win_nudge,
