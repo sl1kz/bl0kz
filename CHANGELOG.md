@@ -3,6 +3,19 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 136 – 16.12.2026
+- Decks: Die rechte Leiste „Ausgewählter Button“ ist jetzt immer da (330 px breit, wie im Entwurf). Ohne Auswahl steht dort „Nichts ausgewählt“; erst nach einem Klick auf einen Button erscheint der Inhalt. Ein Klick ins Leere im Raster hebt die Auswahl wieder auf
+- Decks › Ausgewählter Button: Schnell-Einstellungen wie im Entwurf – Name und Button-ID, Farbe (Reiter und Farbfelder), Textgröße (Regler, „Auto“ zurücksetzbar), Breite und Höhe mit Plus/Minus, Icon (Nur Text, Emoji, Eigenes Icon), Textschatten und Button aktiv. Ist daneben kein Platz, kommt der Hinweis „Hier ist kein Platz“
+- Decks › Ausgewählter Button: „Ablauf bearbeiten“, Trigger, Optionen, Kopieren, JSON und Löschen sind unten fest
+- Decks › Lang drücken: Das kleine Fenster zeigt nur noch die Größe (Ränder ziehen). Farbe und Name sind in der rechten Leiste
+- Profilmenü: Das Menü unten links ließ sich nicht anklicken – ist behoben
+- Oberfläche: Alle pinken Haupt-Knöpfe (Speichern, Ablauf bearbeiten, Command hinzufügen, Übernehmen …) leuchten jetzt wie im Entwurf
+- Oberfläche: Das gewählte Deck hat Rosa-Füllung, Rand und Glow; angeklickte Commands bekommen ebenfalls aktiven Rand und Glow; die übrigen Commands sind jetzt Glas statt Lila
+- Oberfläche: Hintergrund mit deutlich kräftigeren Farbverläufen (Lila oben rechts, Pink unten links, etwas Blau unten rechts)
+- Decks, Commands, Soundboards: Das Auf- und Zuklappen der Bereiche ist weg. Stattdessen schaltet ein Schalter in der Kopfzeile die Liste zwischen groß und klein um
+- Content Creator: Neuer Look wie im Entwurf – Kopfleiste mit Zurück-Knopf und Lokal/Twitch- sowie VOD/Clips-Schaltern, großer leuchtender Play-Knopf, pinker „Clip“-Knopf mit Glow, Chat-Leiste, Timeline mit Werkzeugleiste oben und lila Spuren, Stream-Karten mit Chips (Twitch, Lokal, Exporte, Raids, Subs, Follower)
+- Sound Link: Überarbeitet – Glas-Karten, Blöcke mit Farbverlauf und Glow in der Blockfarbe, größere Pegelanzeige, pinke Haupt-Knöpfe
+
 ## Build 135 – 16.12.2026
 - Statistiken: Die Seite hat jetzt vier Reiter – Übersicht (Kennzahlen und Verlauf), Buttons & Commands, Streams und Kanalpunkte
 - Einstellungen › Interface: Der Abschnitt „Linke Leiste“ ist wieder entfernt – Statistiken, Content Creator, Sound Link und OBS Studio sind immer in der Leiste
