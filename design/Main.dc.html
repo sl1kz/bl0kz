@@ -6303,7 +6303,7 @@ planDesign() {
 }
 async planSaveImg(name, b64, bl, say) {
   const Tn = window.__TAURI__; const inv = Tn && Tn.core && Tn.core.invoke;
-  if (inv) { try { const path = await inv('export_file_write', { name: name, base64: b64 }); this.log('System', 'Exportiert nach ' + path); say('Gespeichert im Ordner „Exporte“: ' + String(path).split(/[\\/]/).pop()); } catch (e) { say('Speichern hat nicht geklappt: ' + (e && e.message || e)); } return; }
+  if (inv) { try { const path = await inv('export_file_write', { name: name, base64: b64 }); this.log('System', 'Exportiert nach ' + path); say('Gespeichert und Ordner geöffnet: ' + String(path).split(/[\\/]/).pop()); } catch (e) { say('Speichern hat nicht geklappt: ' + (e && e.message || e)); } return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = name; document.body.appendChild(a); a.click(); a.remove(); say('Bild heruntergeladen');
 }
 planVals(s) {

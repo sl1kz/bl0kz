@@ -226,6 +226,18 @@ fn export_file_write(app: tauri::AppHandle, name: String, base64: String) -> Res
     let mut n = 2;
     while p.exists() { p = dir.join(format!("{} ({}){}", stem, n, ext)); n += 1; }
     fs::write(&p, b64_decode(&base64)?).map_err(|e| e.to_string())?;
+    // Ordner öffnen und die neue Datei markieren
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let _ = std::process::Command::new("explorer").raw_arg(format!("/select,\"{}\"", p.display())).spawn();
+    }
+    #[cfg(not(windows))]
+    {
+        if let Some(d) = p.parent() {
+            let _ = std::process::Command::new(if cfg!(target_os = "macos") { "open" } else { "xdg-open" }).arg(d).spawn();
+        }
+    }
     Ok(p.to_string_lossy().to_string())
 }
 

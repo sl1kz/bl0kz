@@ -1,6 +1,20 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 147,
+  "title": "Build 147",
+  "date": "16.12.2026",
+  "items": [
+   "Streamplan › Designer: Schriftarten wie im Schnitt-Fenster des Content Creators (Schriften vom PC und die Google-Schriften). Die Google-Schriften brauchen Internet zum Laden",
+   "Streamplan › Designer: Das Logo erscheint nur, wenn eines hochgeladen ist. Es hat jedes Seitenverhältnis (Greifer und Rahmen passen sich der Form an), bleibt beim Ziehen und Vergrößern immer innerhalb des Bildes und ist unabhängig von der Überschrift: Die Ausrichtung der Überschrift verschiebt das Logo nicht mehr",
+   "Streamplan › Designer: Jeden Tag kann man an den seitlichen Griffen breiter oder schmaler ziehen. „Alle Tage gleich groß“ heißt jetzt „Größe auf andere anwenden“ und überträgt Größe und Breite des gewählten Tages auf die anderen",
+   "Streamplan › Designer: Die Cover der Kategorien stehen rechts am Rand der Tage und ragen leicht über die Kontur hinaus, jedes mit etwas anderer Drehung. Unter „Streams“ lässt sich das aus- und einschalten",
+   "Streamplan › Designer: 20 Farbverläufe zur Auswahl (Dropdown unter „Bilder“). Ein hochgeladenes Hintergrundbild lässt sich jetzt in der Größe (50–300 %) und der Lage (waagerecht/senkrecht) anpassen",
+   "Streamplan › Designer: Reiter „Streams“: Tag, Uhrzeit und Kategorie haben je eigene Schriftart und Farbe, dazu Kartenfarbe, Cover am Rand und Breite der Tage",
+   "Streamplan › Bild speichern: Nach dem Speichern öffnet sich der Ordner „Exporte“ mit der neuen Datei markiert"
+  ]
+ },
+ {
   "build": 146,
   "title": "Build 146",
   "date": "16.12.2026",

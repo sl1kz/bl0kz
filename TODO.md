@@ -243,7 +243,6 @@ Besprochen am 08./09.12.2026 am Beispiel Subs. Stand heute: Twitch-Ereignisse (S
 - Streamplan beim Start von bl0kz automatisch mit Twitch abgleichen (Kevin hat noch nicht gesagt, ob er das will)
 - „Gleicher Stream wie davor“: zwei Termine als einen Stream anzeigen (z. B. Rocket League ab 17 Uhr, GTA 6 ab 22 Uhr – im Bild ein gemeinsamer Block). Heute gibt es nur „Ende offen“
 - Kategorien mit Genre: Twitch liefert kein Genre; ginge nur über IGDB (braucht ein Client Secret, das nur lokal eingetragen werden darf, nie ins Repository)
-- Designer: Schriftarten-Liste an die vom Schnitt-Fenster im Content Creator angleichen (heute: Montserrat, Inter und gängige Windows-Schriften)
 - Kategorie-Verlauf: bl0kz speichert noch nicht, welche Kategorien du gestreamt hast (nötig für „Das könnte dir gefallen“ auf der Home-Seite)
 
 ## Home-Seite (Entwurf liegt auf dem Zweig `home-entwurf`, kommt als eigener Build nach dem Streamplan)
