@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 145,
+  "title": "Build 145",
+  "date": "16.12.2026",
+  "items": [
+   "Variablen › OBS: Neuer Reiter „OBS“ neben „Globale Variablen“ und „Eigene Variablen“. Er zeigt live alle OBS-Werte, die man in Blöcken benutzen kann: verbunden, aktuelle/vorherige/Vorschau-Szene, Studio-Modus, Stream, Aufnahme, Replay-Puffer, virtuelle Kamera, Stream-Dauer, Profil, Szenensammlung, Übergang sowie CPU, FPS, verpasste und verlorene Bilder und Bitrate. Jeder Eintrag hat eine kurze Erklärung und – wo bekannt – den Hinweis, wie man denselben Wert in SAMMI oder Streamer.bot bekommt. Ein Klick kopiert die Variable, z. B. {obs.streaming}. Ist OBS nicht verbunden, steht oben ein Hinweis",
+   "Variablen › OBS: Die Werte stehen in Blöcken und Feldern als {obs.streaming}, {obs.recording}, {obs.cpu} usw. zur Verfügung (1 = ja, 0 = nein bei Ja/Nein-Werten). Bei mehreren OBS-PCs gibt es sie zusätzlich pro PC, z. B. {obs.Streaming_PC.streaming}",
+   "Variablen: Die automatischen OBS-Variablen stehen nicht mehr unter „Globale Variablen“, sondern im neuen Reiter „OBS“"
+  ]
+ },
+ {
   "build": 144,
   "title": "Build 144",
   "date": "16.12.2026",

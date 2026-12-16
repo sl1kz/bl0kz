@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 145 – 16.12.2026
+- Variablen › OBS: Neuer Reiter „OBS“ neben „Globale Variablen“ und „Eigene Variablen“. Er zeigt live alle OBS-Werte, die man in Blöcken benutzen kann: verbunden, aktuelle/vorherige/Vorschau-Szene, Studio-Modus, Stream, Aufnahme, Replay-Puffer, virtuelle Kamera, Stream-Dauer, Profil, Szenensammlung, Übergang sowie CPU, FPS, verpasste und verlorene Bilder und Bitrate. Jeder Eintrag hat eine kurze Erklärung und – wo bekannt – den Hinweis, wie man denselben Wert in SAMMI oder Streamer.bot bekommt. Ein Klick kopiert die Variable, z. B. {obs.streaming}. Ist OBS nicht verbunden, steht oben ein Hinweis
+- Variablen › OBS: Die Werte stehen in Blöcken und Feldern als {obs.streaming}, {obs.recording}, {obs.cpu} usw. zur Verfügung (1 = ja, 0 = nein bei Ja/Nein-Werten). Bei mehreren OBS-PCs gibt es sie zusätzlich pro PC, z. B. {obs.Streaming_PC.streaming}
+- Variablen: Die automatischen OBS-Variablen stehen nicht mehr unter „Globale Variablen“, sondern im neuen Reiter „OBS“
+
 ## Build 144 – 16.12.2026
 - Ablauf-Editor › If: DANN und ANSONSTEN sind jetzt richtige abgesetzte Bereiche. Jeder hat eine eigene dunklere Fläche mit Rand und runden Ecken. Oben steht die Überschrift mit Hinweis, darin liegen die Blöcke, und unten schließt das Feld „Klicken, um einen neuen Block hinzuzufügen …“ den Bereich ab. Verschachtelte Ifs und Kategorien in einem Zweig liegen sauber in dessen Bereich
 
