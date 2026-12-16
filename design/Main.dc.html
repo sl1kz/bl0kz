@@ -19,6 +19,17 @@ input,select,button{font-family:inherit}
 ::-webkit-scrollbar-thumb{background:#3d3570;border-radius:999px;border:3px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover{background:#6a5cc8;border:3px solid transparent;background-clip:padding-box}
 .drag{cursor:grab}.drag:active{cursor:grabbing}
+/* Build 142: Blockzeile in einer Reihe (Titel | Felder | Delay | Auge | Punkt) */
+.brow.nrm>.grip{height:34px;box-sizing:border-box;align-self:flex-start;margin:0 -3px !important;padding:0 3px !important}
+.brow.nrm>.chk{order:1;margin-top:8px}
+.brow.nrm>.ttlcol{order:2;align-self:center}
+.brow.nrm>.fldrow,.brow.nrm>.summ{order:3}
+.brow.nrm>.dlyblk{order:5;margin-left:auto}
+.brow.nrm>.feye{order:6;height:34px;width:28px;align-self:flex-start}
+.brow.nrm>.indbtn{order:7;margin-top:7px}
+.drag.nrm:focus{outline:none}
+.dlyblk input[type=number]::-webkit-inner-spin-button,.dlyblk input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;appearance:none;display:none;width:0;margin:0;background:none}.dlyblk input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.drag.nrm.hot,.drag.nrm:focus-within{border-color:color-mix(in srgb,var(--hl,#ff0082) 72%,transparent) !important;box-shadow:inset 4px 0 0 var(--bar),0 0 0 1px color-mix(in srgb,var(--hl,#ff0082) 50%,transparent),0 0 22px color-mix(in srgb,var(--hl,#ff0082) 28%,transparent) !important}
 .tile{transition:transform .12s ease,box-shadow .12s ease}
 .lib:hover,.mi:hover,.emo:hover,.nav:hover,.res:hover{background:color-mix(in srgb,var(--hover,#ff0082) 16%,transparent) !important;color:#ffffff !important}
 
@@ -1804,6 +1815,8 @@ Testen
 <sc-if value="{{r.isEnd}}" hint-placeholder-val="{{false}}">
 <div style="margin-left:32px;box-sizing:border-box;padding:{{r.oPad}};background:{{r.rails}}">
 <div style="box-sizing:border-box;border:1px solid {{r.gc}};border-top:0;border-radius:0 0 12px 12px;background:{{r.gbg}};padding:{{r.endPad}}">
+<sc-if value="{{r.hasAdd}}" hint-placeholder-val="{{false}}"><div style="display:flex;justify-content:center;padding-bottom:{{r.addPb}}"><div class="menu qbar" style="flex:none;display:flex;align-items:center;gap:1px;padding:3px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.28)"><button class="tb" onClick="{{r.paste}}" disabled="{{noClipAny}}" aria-label="Kopiertes in {{r.label}} einfügen" title="Einfügen" style="opacity:{{clipOpacity}}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="10" rx="1.5"></rect><path d="M5 2.5V1.5h4v1M5 7.5h4M7 5.5v4"></path></svg></button>
+<button class="hlb tb" style="background:var(--hl,#ff0082);color:var(--qi,#ffffff)" onClick="{{r.add}}" aria-label="Block in {{r.label}} hinzufügen" title="Block hinzufügen"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 2v10M2 7h10"></path></svg></button></div></div></sc-if>
 <sc-if value="{{r.showDrop}}" hint-placeholder-val="{{false}}">
 <div data-ov="{{r.ovIn}}" data-ovk="zone" onDragOver="{{r.dragOver}}" onDrop="{{r.drop}}" style="height:{{r.endH}};border-radius:10px;border:1px dashed {{r.endBorder}};background:{{r.endBg}};display:flex;align-items:center;justify-content:center;font-size:12px;color:#c9c4ef">{{r.endText}}</div>
 </sc-if>
@@ -1817,6 +1830,16 @@ Testen
 <div data-ov="{{r.ovIn}}" data-ovk="lbl" onDragOver="{{r.dragOver}}" onDrop="{{r.drop}}" style="display:flex;align-items:center;gap:10px;padding:5px 6px 5px 12px;border-radius:9px;background:{{r.lblBg}};box-shadow:inset 0 0 0 1px {{r.lblBorder}}">
 <span style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:{{r.gc}};white-space:nowrap">{{r.label}}</span>
 <span style="font-size:12px;color:#c9c4ef;flex:1;min-width:0">{{r.hint}}</span>
+
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{r.isAdd}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;align-items:flex-start">
+<span style="width:32px;flex:none"></span>
+<div style="flex:1;min-width:0;box-sizing:border-box;padding:{{r.oPad}};background:{{r.rails}}">
+<div data-ov="{{r.ovIn}}" data-ovk="lbl" onDragOver="{{r.dragOver}}" onDrop="{{r.drop}}" style="display:flex;justify-content:center;padding:2px 0">
 <div class="menu qbar" style="flex:none;display:flex;align-items:center;gap:1px;padding:3px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.28)"><button class="tb" onClick="{{r.paste}}" disabled="{{noClipAny}}" aria-label="Kopiertes in {{r.label}} einfügen" title="Einfügen" style="opacity:{{clipOpacity}}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="10" rx="1.5"></rect><path d="M5 2.5V1.5h4v1M5 7.5h4M7 5.5v4"></path></svg></button>
 <button class="hlb tb" style="background:var(--hl,#ff0082);color:var(--qi,#ffffff)" onClick="{{r.add}}" aria-label="Block in {{r.label}} hinzufügen" title="Block hinzufügen"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 2v10M2 7h10"></path></svg></button></div>
 </div>
@@ -1831,13 +1854,13 @@ Testen
 <div class="blkwrap" style="position:relative;--gc:{{r.edgeCol}}"><div class="eg egt"></div><div class="eg egb"></div>
 <div data-ov="{{r.ovB}}" data-ovk="line" style="position:absolute;left:6px;right:6px;top:-6px;height:3px;border-radius:2px;background:{{r.lineTop}}"></div>
 <div data-ov="{{r.ovA}}" data-ovk="line" style="position:absolute;left:6px;right:6px;bottom:-6px;height:3px;border-radius:2px;background:{{r.lineBottom}}"></div>
-<div class="drag {{r.offCls}} {{r.litCls}}" draggable="true" onDragStart="{{r.dragStart}}" onDragOver="{{r.dragOver}}" onDrop="{{r.drop}}" onDragEnd="{{dragEnd}}" style="border-radius:10px;background:{{r.bg}};border:1px solid {{r.border}};box-shadow:{{r.glow}};opacity:{{r.opacity}}">
+<div class="drag {{r.nrmCls}} {{r.offCls}} {{r.litCls}}" tabindex="-1" draggable="true" onDragStart="{{r.dragStart}}" onDragOver="{{r.dragOver}}" onDrop="{{r.drop}}" onDragEnd="{{dragEnd}}" style="--bar:{{r.border}};border-radius:{{r.blkRad}};background:{{r.bg}};border:1px solid {{r.border}};box-shadow:{{r.glow}};opacity:{{r.opacity}}">
 <sc-if value="{{r.hasTitle}}" hint-placeholder-val="{{false}}">
-<div style="padding:8px 12px 0 86px;font-size:12px;font-weight:700;letter-spacing:.03em;color:{{r.titleColor}}">{{r.title}}</div>
+<div style="padding:8px 12px 0 44px;font-size:12px;font-weight:700;letter-spacing:.03em;color:{{r.titleColor}}">{{r.title}}</div>
 </sc-if>
-<div class="brow" style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:6px 8px;min-height:42px;box-sizing:border-box">
+<div class="brow {{r.nrmCls}}" style="display:flex;align-items:{{r.browAlign}};flex-wrap:wrap;gap:10px;padding:{{r.browPad}};min-height:42px;box-sizing:border-box">
 <span class="grip" onMouseDown="{{armGrip}}" title="Ziehen zum Verschieben" style="flex:none;margin:-4px -3px;padding:4px 3px;border-radius:6px;cursor:grab;display:grid;place-items:center"><svg width="10" height="16" viewBox="0 0 10 16" fill="#6c6699" aria-hidden="true"><circle cx="3" cy="3" r="1.4"></circle><circle cx="7" cy="3" r="1.4"></circle><circle cx="3" cy="8" r="1.4"></circle><circle cx="7" cy="8" r="1.4"></circle><circle cx="3" cy="13" r="1.4"></circle><circle cx="7" cy="13" r="1.4"></circle></svg></span>
-<button onClick="{{r.toggleSel}}" role="checkbox" aria-checked="{{r.selAria}}" aria-label="Block markieren" title="Markieren" style="width:18px;height:18px;flex:none;border-radius:5px;border:2px solid {{r.selBoxBorder}};background:{{r.selBoxBg}};display:grid;place-items:center;padding:0;cursor:pointer;box-sizing:border-box"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="2" style="opacity:{{r.selCheck}}" aria-hidden="true"><path d="M1.5 5.2l2.3 2.3 4.7-5"></path></svg></button>
+<button class="chk" onClick="{{r.toggleSel}}" role="checkbox" aria-checked="{{r.selAria}}" aria-label="Block markieren" title="Markieren" style="width:18px;height:18px;flex:none;border-radius:5px;border:2px solid {{r.selBoxBorder}};background:{{r.selBoxBg}};display:grid;place-items:center;padding:0;cursor:pointer;box-sizing:border-box"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="2" style="opacity:{{r.selCheck}}" aria-hidden="true"><path d="M1.5 5.2l2.3 2.3 4.7-5"></path></svg></button>
 <button class="indbtn" onClick="{{r.toggleActive}}" role="switch" aria-checked="{{r.ariaActive}}" aria-label="Block aktiv" title="{{r.activeTitle}}" style="width:20px;height:20px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0;flex:none"><span style="width:10px;height:10px;border-radius:50%;background:{{r.dot}};box-shadow:0 0 7px {{r.dotGlow}}"></span></button>
 <sc-if value="{{r.isGroup}}" hint-placeholder-val="{{false}}">
 <button onClick="{{r.toggleCollapse}}" aria-label="{{r.eyeLabel}}" title="{{r.eyeLabel}}" class="tb" style="color:#ecebff">
@@ -1856,22 +1879,14 @@ Testen
 <label title="Farbe der Kategorie ändern" style="position:relative;width:18px;height:18px;flex:none;border-radius:50%;background:{{r.gColor}};box-shadow:inset 0 0 0 2px rgba(255,255,255,.3);cursor:pointer"><input type="color" aria-label="Farbe der Kategorie" value="{{r.gColor}}" onChange="{{r.setGColor}}" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;padding:0;border:0"></label>
 </sc-if>
 <sc-if value="{{r.isNormal}}" hint-placeholder-val="{{true}}">
-<sc-if value="{{r.hasFields}}" hint-placeholder-val="{{true}}"><button onClick="{{r.toggleFields}}" aria-label="{{r.fieldEyeLabel}}" title="{{r.fieldEyeLabel}}" class="tb" style="color:#ecebff"><sc-if value="{{r.fieldsShown}}" hint-placeholder-val="{{true}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"></path><circle cx="8" cy="8" r="2"></circle></svg></sc-if><sc-if value="{{r.fieldsHidden}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8s2.5-5 7-5c1.3 0 2.4.4 3.4 1M15 8s-2.5 5-7 5c-1.3 0-2.4-.4-3.4-1M2 14L14 2"></path></svg></sc-if></button></sc-if>
-<button class="namebtn" onClick="{{r.replace}}" title="Klicken zum Ersetzen" style="font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap">{{r.name}}</button><sc-if value="{{r.extOff}}" hint-placeholder-val="{{false}}"><span title="Die Extension ist deaktiviert – der Block wird beim Ausführen übersprungen" style="flex:none;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ff6b86;background:rgba(255,59,92,.14);padding:2px 7px;border-radius:999px">deaktiviert</span></sc-if>
-<sc-if value="{{r.fieldsHidden}}" hint-placeholder-val="{{false}}"><span style="flex:1 1 0;min-width:0;font-size:12px;color:#8d87c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.summary}}</span></sc-if>
+<div class="ttlcol" style="flex:none;width:190px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px"><button class="namebtn" onClick="{{r.replace}}" title="Klicken zum Ersetzen" style="font-size:14px;font-weight:600;line-height:1.2;white-space:normal;max-width:100%">{{r.name}}</button><sc-if value="{{r.extOff}}" hint-placeholder-val="{{false}}"><span title="Die Extension ist deaktiviert – der Block wird beim Ausführen übersprungen" style="flex:none;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ff6b86;background:rgba(255,59,92,.14);padding:2px 7px;border-radius:999px">deaktiviert</span></sc-if><span style="font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:{{r.catColor}}">{{r.cat}}</span></div>
+<sc-if value="{{r.hasFields}}" hint-placeholder-val="{{true}}"><button onClick="{{r.toggleFields}}" aria-label="{{r.fieldEyeLabel}}" title="{{r.fieldEyeLabel}}" class="tb feye" style="color:#ecebff"><sc-if value="{{r.fieldsShown}}" hint-placeholder-val="{{true}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"></path><circle cx="8" cy="8" r="2"></circle></svg></sc-if><sc-if value="{{r.fieldsHidden}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8s2.5-5 7-5c1.3 0 2.4.4 3.4 1M15 8s-2.5 5-7 5c-1.3 0-2.4-.4-3.4-1M2 14L14 2"></path></svg></sc-if></button></sc-if>
+<sc-if value="{{r.fieldsHidden}}" hint-placeholder-val="{{false}}"><span class="summ" style="flex:1 1 0;min-width:0;font-size:12px;color:#8d87c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.summary}}</span></sc-if>
 </sc-if>
-<div style="display:flex;align-items:center;gap:6px;margin-left:{{r.rightMl}};flex:none">
-<label title="Verzögerung, bevor dieser Block startet" style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:{{r.delayColor}};padding:2px 6px 2px 4px;border-radius:8px;background:{{r.delayBg}}">
-<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7.5" r="5.5"></circle><path d="M7 4.5v3l2 1.5M5.5 1h3"></path></svg>
-<input class="fld" type="number" min="0" step="50" aria-label="Verzögerung in Millisekunden" value="{{r.delay}}" onChange="{{r.setDelay}}" style="width:62px;padding:4px 6px;text-align:right">ms
-</label>
-
-</div>
-</div>
 <sc-if value="{{r.fieldsShown}}" hint-placeholder-val="{{true}}">
-<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 12px;padding:0 12px 10px 94px">
+<div class="fldrow" style="flex:1 1 360px;min-width:0;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 10px">
 <sc-for list="{{r.fields}}" as="f" hint-placeholder-count="3">
-<label style="position:relative;display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;font-size:11px;color:#a49fcf;font-weight:600;line-height:1.3;min-width:0;max-width:100%;flex:{{f.fFlex}};margin-right:{{f.lupeMR}}"><span title="{{f.kTitle}}" style="display:flex;align-items:center;gap:6px;min-width:0">{{f.label}}<sc-if value="{{f.kTag}}" hint-placeholder-val="{{false}}"><span style="flex:none;font-size:9.5px;font-weight:700;letter-spacing:.02em;padding:1px 6px;border-radius:5px;background:{{f.kTagBg}};color:{{f.kTagCol}}">{{f.kTagText}}</span></sc-if></span>
+<label style="position:relative;display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;font-size:11px;color:#e9e3ff;font-weight:600;line-height:1.3;min-width:0;max-width:100%;flex:{{f.fFlex}};margin-right:{{f.lupeMR}}"><span title="{{f.kTitle}}" style="display:flex;align-items:center;gap:6px;min-width:0">{{f.label}}<sc-if value="{{f.kTag}}" hint-placeholder-val="{{false}}"><span style="flex:none;font-size:9.5px;font-weight:700;letter-spacing:.02em;padding:1px 6px;border-radius:5px;background:{{f.kTagBg}};color:{{f.kTagCol}}">{{f.kTagText}}</span></sc-if></span>
 <sc-if value="{{f.isText}}" hint-placeholder-val="{{true}}"><textarea class="fld" rows="1" value="{{f.value}}" title="{{f.kTitle}}" placeholder="{{f.kPh}}" spellcheck="false" onChange="{{f.set}}" onKeyDown="{{fldEnter}}" data-miss="{{f.miss}}" style="width:100%;box-sizing:border-box;padding-right:{{f.padR}};box-shadow:{{f.kShadow}};background-color:{{f.kBg}};color:{{f.kCol}};overflow-wrap:anywhere"></textarea></sc-if><sc-if value="{{f.isJson}}" hint-placeholder-val="{{false}}"><textarea class="fld" value="{{f.value}}" spellcheck="false" aria-label="{{f.label}}" rows="{{f.jsonRows}}" onChange="{{f.set}}" data-miss="{{f.miss}}" onKeyDown="{{f.jsonKey}}" style="width:100%;resize:vertical;box-sizing:border-box;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.5;padding:8px 10px;tab-size:2;white-space:pre;overflow:auto"></textarea></sc-if><sc-if value="{{f.isCode}}" hint-placeholder-val="{{false}}"><textarea class="fld" value="{{f.value}}" spellcheck="false" aria-label="{{f.label}}" onChange="{{f.set}}" data-miss="{{f.miss}}" onKeyDown="{{f.codeKey}}" style="width:100%;min-height:170px;resize:vertical;box-sizing:border-box;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;padding:10px 12px;tab-size:2;white-space:pre"></textarea><span style="font-size:11px;font-weight:500;color:#8d87c0;line-height:1.5">Verfügbar: getVar(name) · setVar(name, wert) · setGlobal(name, wert) · log(text) · await chat(text) · await obs("Befehl", {…}) · await wait(ms) · fetch(url) · return wert</span></sc-if>
 <sc-if value="{{f.isNumber}}" hint-placeholder-val="{{false}}"><span style="display:flex;flex-wrap:nowrap;align-items:center;gap:5px;width:100%"><input class="fld" inputmode="decimal" spellcheck="false" value="{{f.value}}" title="{{f.kTitle}}" onChange="{{f.set}}" data-miss="{{f.miss}}" style="flex:1 1 60px;min-width:0;width:auto;box-shadow:{{f.kShadow}};background-color:{{f.kBg}};color:{{f.kCol}}"><sc-if value="{{f.hasKnob}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{f.knobToggle}}" aria-pressed="{{f.knobAria}}" aria-label="{{f.knobTitle}}" title="{{f.knobTitle}}" style="width:30px;height:30px;flex:none;border-radius:8px;border:1px solid {{f.knobBorder}};background:{{f.knobBg}};color:{{f.knobCol}};display:grid;place-items:center;padding:0;cursor:pointer"><svg width="18" height="18" viewBox="765 345 390 390" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="960" cy="540" r="129.864" stroke-width="30"></circle><path d="M849.112 677.152 C808.988 644.765 783.324 595.179 783.324 539.6 C783.324 442.024 862.424 362.924 960 362.924 C1057.576 362.924 1136.676 442.024 1136.676 539.6 C1136.676 595.215 1110.979 644.828 1070.81 677.214" stroke-width="20"></path><circle cx="1005.033" cy="495.881" r="28.229" fill="currentColor" stroke="none"></circle></svg></button></sc-if><sc-if value="{{f.knobRange}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#a49fcf;font-weight:600;white-space:nowrap;padding-left:2px">Min<input class="fld" aria-label="{{f.label}} Minimum (Regler auf 0 %)" value="{{f.knobMin}}" onChange="{{f.setKnobMin}}" style="width:60px;padding:7px 6px;font-size:12px">Max<input class="fld" aria-label="{{f.label}} Maximum (Regler auf 100 %)" value="{{f.knobMax}}" onChange="{{f.setKnobMax}}" style="width:60px;padding:7px 6px;font-size:12px"></span></sc-if></span></sc-if>
 <sc-if value="{{f.isCombo}}" hint-placeholder-val="{{false}}"><span style="position:relative;display:block"><input class="fld" role="combobox" aria-expanded="{{f.comboOpen}}" aria-label="{{f.label}}" autocomplete="off" spellcheck="false" placeholder="{{f.comboPh}}" value="{{f.value}}" onFocus="{{f.comboFocus}}" onBlur="{{f.comboBlur}}" onChange="{{f.comboInput}}" onKeyDown="{{f.comboKey}}" style="width:100%;padding-right:28px;box-sizing:border-box;box-shadow:{{f.kShadow}}" title="{{f.kTitle}}"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="#a49fcf" stroke-width="2" style="position:absolute;right:10px;top:50%;margin-top:-5px;pointer-events:none" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"></path></svg><sc-if value="{{f.comboOpen}}" hint-placeholder-val="{{false}}"><div class="menu panel" role="listbox" style="position:absolute;left:0;top:calc(100% + 4px);z-index:45;min-width:100%;width:max-content;max-width:360px;max-height:260px;overflow-y:auto;border-radius:10px;padding:4px;display:flex;flex-direction:column;gap:1px"><sc-for list="{{f.comboItems}}" as="ci" hint-placeholder-count="4"><button type="button" role="option" onMouseDown="{{ci.pick}}" style="display:flex;align-items:center;gap:12px;padding:7px 10px;border-radius:7px;border:0;background:{{ci.bg}};color:{{ci.col}};font-size:13px;font-weight:600;text-align:left;cursor:pointer"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ci.name}}</span><span style="flex:none;font-size:10px;font-weight:600;color:#8d87c0">{{ci.src}}</span></button></sc-for><sc-if value="{{f.comboEmpty}}" hint-placeholder-val="{{false}}"><span style="padding:8px 10px;font-size:12px;font-weight:500;color:#8d87c0">{{f.comboEmptyText}}</span></sc-if></div></sc-if></span></sc-if><sc-if value="{{f.isSelect}}" hint-placeholder-val="{{false}}"><select class="fld" value="{{f.value}}" onChange="{{f.set}}" data-miss="{{f.miss}}" style="min-width:130px;box-shadow:{{f.kShadow}}"><sc-for list="{{f.options}}" as="o" hint-placeholder-count="3"><option value="{{o}}">{{o}}</option></sc-for></select></sc-if>
@@ -1886,8 +1901,22 @@ Testen
 </sc-for>
 </div>
 </sc-if>
+<sc-if value="{{r.isNormal}}" hint-placeholder-val="{{true}}"><div class="dlyblk" style="flex:none;width:92px;display:flex;flex-direction:column-reverse;gap:4px;font-size:11px;font-weight:600;color:#e9e3ff;line-height:14px"><span>Delay</span>
+<label title="Verzögerung, bevor dieser Block startet" style="display:flex;align-items:center;gap:6px;height:34px;box-sizing:border-box;padding:0 9px;border-radius:9px;border:1px solid {{r.delayBd}};background:{{r.delayBg}};color:{{r.delayColor}};font-size:12.5px;font-weight:400;line-height:normal">
+<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" style="flex:none"><circle cx="7" cy="7.5" r="5.5"></circle><path d="M7 4.5v3l2 1.5M5.5 1h3"></path></svg>
+<input class="fld" type="number" min="0" step="50" aria-label="Verzögerung in Millisekunden" value="{{r.delay}}" onChange="{{r.setDelay}}" style="flex:1;min-width:0;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:right;font-size:12.5px">ms
+</label></div></sc-if>
+<sc-if value="{{r.isGroup}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:center;gap:6px;margin-left:{{r.rightMl}};flex:none">
+<label title="Verzögerung, bevor dieser Block startet" style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:{{r.delayColor}};padding:2px 6px 2px 4px;border-radius:8px;background:{{r.delayBg}}">
+<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7.5" r="5.5"></circle><path d="M7 4.5v3l2 1.5M5.5 1h3"></path></svg>
+<input class="fld" type="number" min="0" step="50" aria-label="Verzögerung in Millisekunden" value="{{r.delay}}" onChange="{{r.setDelay}}" style="width:62px;padding:4px 6px;text-align:right">ms
+</label>
+
+</div>
+</sc-if>
+</div>
 <sc-if value="{{r.isWM}}" hint-placeholder-val="{{false}}">
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 12px 10px 94px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 12px 10px 54px">
 <sc-for list="{{r.wmChips}}" as="w" hint-placeholder-count="2"><span style="display:inline-flex;align-items:center;gap:8px;padding:4px 4px 4px 10px;border-radius:999px;background:rgba(169,156,255,.14);box-shadow:inset 0 0 0 1px rgba(169,156,255,.55);font-size:12px;color:#ecebff;white-space:nowrap"><b style="font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#c9c0ff">{{w.num}}</b><span style="font-weight:600">{{w.name}}</span><span style="color:#a49fcf">{{w.info}}</span><button class="tb" onClick="{{w.remove}}" aria-label="Entfernen" title="Entfernen" style="width:20px;height:20px;border-radius:50%"><svg width="9" height="9" viewBox="0 0 12 12" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg></button></span></sc-for>
 <sc-if value="{{r.wmEmpty}}" hint-placeholder-val="{{true}}"><span style="font-size:12px;color:#a49fcf">{{r.wmHint}}</span></sc-if>
 <sc-if value="{{r.wmCanFill}}" hint-placeholder-val="{{true}}"><button class="hb" onClick="{{r.wmFill}}" style="padding:5px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#c9c4ef;font-size:12px;font-weight:700;cursor:pointer">{{r.wmFillLabel}}</button></sc-if>
@@ -1926,7 +1955,6 @@ Testen
 </div>
 </sc-if>
 </div>
-<sc-if value="{{r.isNormal}}" hint-placeholder-val="{{true}}"><span class="tools tagpop" style="position:absolute;top:-11px;left:10px;z-index:6;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:{{r.catColor}};background:{{r.catPopBg}};box-shadow:inset 0 0 0 1px {{r.catColor}}, 0 2px 8px rgba(0,0,0,.28);padding:3px 9px;border-radius:999px;white-space:nowrap">{{r.cat}}</span></sc-if>
 <div class="tools menu" style="position:absolute;top:-29px;right:10px;z-index:6;display:flex;align-items:center;gap:1px;padding:3px;border-radius:10px">
 <button class="tb" onClick="{{r.moveUp}}" disabled="{{r.noUp}}" aria-label="Eine Zeile nach oben" title="Nach oben" style="opacity:{{r.upOp}}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 7.5L6 4l3.5 3.5"></path></svg></button>
 <button class="tb" onClick="{{r.moveDown}}" disabled="{{r.noDown}}" aria-label="Eine Zeile nach unten" title="Nach unten" style="opacity:{{r.downOp}}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"></path></svg></button>
@@ -7902,7 +7930,10 @@ walk(s.decks, 0); walk(s.cmdGroups, 0); const KN = s.extKnown || {}; const KT = 
 Object.keys(seen).forEach((t) => { if (this.B[t] || this.TRIG[t]) return; const k = KN[t]; this.B[t] = k ? { cat: k.cat, sub: k.sub, name: k.name + ' – Extension fehlt', origName: k.name, de: '⚠ Extension „' + k.ext + '“ fehlt – unter Extensions importieren, dann läuft der Block wieder', fields: k.fields || [], missing: true, hidden: true, extName: k.ext } : { cat: 'Unbekannt', name: t, de: '⚠ Block ohne Funktion – die passende Extension ist nicht installiert', fields: [], missing: true, hidden: true }; }); this._bmN = Object.keys(this.B).length; }
 uiKeys() { if (this._uiKeys || typeof document === 'undefined') return; this._uiKeys = true;
 const isField = (t) => !!(t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]'));
-document.addEventListener('mousedown', (e) => { const el = e.target && e.target.closest ? e.target.closest('[data-sel],[data-kid]') : null; if (el) { const k = el.getAttribute('data-sel'); this._focus = k ? k : 'block:' + el.getAttribute('data-kid'); } else if (!(e.target && e.target.closest && e.target.closest('[role="alertdialog"]'))) this._focus = null; }, true);
+document.addEventListener('mousedown', (e) => { const el = e.target && e.target.closest ? e.target.closest('[data-sel],[data-kid]') : null; if (el) { const k = el.getAttribute('data-sel'); this._focus = k ? k : 'block:' + el.getAttribute('data-kid'); } else if (!(e.target && e.target.closest && e.target.closest('[role="alertdialog"]'))) this._focus = null;
+const hk = e.target && e.target.closest ? e.target.closest('[data-kid]') : null; const was = document.querySelectorAll('.drag.hot'); const dr = hk ? hk.querySelector('.drag.nrm') : null;
+if (hk) { this._hotKid = hk.getAttribute('data-kid'); } else if (!(e.target && e.target.closest && e.target.closest('[role="alertdialog"],[role="dialog"],.panel,.menu'))) this._hotKid = null;
+was.forEach((x) => { if (x !== dr && !(this._hotKid && x.closest('[data-kid="' + this._hotKid + '"]'))) x.classList.remove('hot'); }); if (dr && this._hotKid) dr.classList.add('hot'); }, true);
 document.addEventListener('contextmenu', (e) => { if (isField(e.target)) return; e.preventDefault(); const el = e.target && e.target.closest ? e.target.closest('[data-sel]') : null; if (!el) return; const p = String(el.getAttribute('data-sel') || '').split(':'); this._focus = el.getAttribute('data-sel');
 if (p[0] === 'deck') this.setState({ menuId: p[1], cgMenu: null, btnMenu: null }); else if (p[0] === 'cgroup') this.setState({ cgMenu: p[1], menuId: null, btnMenu: null }); else if (p[0] === 'button') this.setState({ btnMenu: p[1], menuId: null, cgMenu: null }); });
 document.addEventListener('keydown', (e) => { if (e.key !== 'Delete' || isField(e.target) || e.ctrlKey || e.altKey || e.metaKey) return; const s = this.state; if (s.confirm || s.modal || s.setup) return;
@@ -8308,10 +8339,14 @@ const key = 'end:' + g.id;
 const cnt = arr.filter((x) => x.parent === g.id).length;
 const isO = over && over.kind === 'block' && over.index === key;
 const show = !this.B[g.type].branches && (libDrag || cnt === 0);
+const hasAdd = !this.B[g.type].branches;
 const G = this.gc(g);
 rows.push({
 rails: railsOf(stack.map((x) => x.g)), oPad: '0 ' + (stack.length * U) + 'px 0 ' + (stack.length * U) + 'px',
-isEnd: true, isBlock: false, showDrop: show, gc: G, gbg: this.tint(G, 0.07), endPad: show ? '8px 10px 14px' : '0 0 14px',
+isEnd: true, isBlock: false, showDrop: show, gc: G, gbg: this.tint(G, 0.07), endPad: hasAdd ? '8px 10px 14px' : show ? '8px 10px 14px' : '0 0 14px',
+hasAdd: hasAdd, addPb: show ? '8px' : '0', label: g.title || 'Kategorie',
+add: () => this.setState({ search: { t: this.target(arr, key, 'in'), q: '' } }),
+paste: () => { if (s.clip) this.setBlocks((a) => this.insertSeg(a, this.cloneSeg(s.clip), this.target(a, key, 'in'))); },
 endH: cnt === 0 ? '42px' : '26px',
 endText: cnt === 0 ? 'Leer – Blöcke hierher ziehen' : 'In „' + g.title + '“ ablegen',
 ovIn: key + '|in', endBorder: isO ? accent : this.tint(G, 0.6), endBg: isO ? 'rgba(124,108,255,.12)' : 'transparent',
@@ -8319,7 +8354,20 @@ dragOver: (e) => { if (!this.isBD()) return; e.preventDefault(); e.stopPropagati
 drop: (e) => { e.preventDefault(); e.stopPropagation(); this.dropBlock(key, 'in'); }
 });
 };
-const closeTop = () => { const t = stack[stack.length - 1]; if (this.B[t.g.type].branches && !t.elseShown) pushBranch(t.g, 'else'); stack.pop(); pushEnd(t.g); };
+const pushAdd = (g, br) => {
+const key = br + ':' + g.id;
+const isO = over && over.kind === 'block' && over.index === key;
+rows.push({
+rails: railsOf(stack.map((x) => x.g)), oPad: '6px ' + (stack.length * U) + 'px 0 ' + (stack.length * U) + 'px',
+isEnd: false, isBlock: false, isBranch: false, isAdd: true, label: br === 'then' ? 'Dann' : 'Ansonsten',
+ovIn: key + '|in',
+add: () => this.setState({ search: { t: this.target(arr, key, 'in'), q: '' } }),
+paste: () => { if (s.clip) this.setBlocks((a) => this.insertSeg(a, this.cloneSeg(s.clip), this.target(a, key, 'in'))); },
+dragOver: (e) => { if (!this.isBD()) return; e.preventDefault(); e.stopPropagation(); this.setOver('block', key, 'in'); },
+drop: (e) => { e.preventDefault(); e.stopPropagation(); this.dropBlock(key, 'in'); }
+});
+};
+const closeTop = () => { const t = stack[stack.length - 1]; if (this.B[t.g.type].branches) { if (!t.elseShown) { pushAdd(t.g, 'then'); pushBranch(t.g, 'else'); } pushAdd(t.g, 'else'); } stack.pop(); pushEnd(t.g); };
 const pushBranch = (g, br) => {
 const key = br + ':' + g.id; const G = this.gc(g);
 const cnt = arr.filter((x) => x.parent === g.id && (x.branch || 'then') === br).length;
@@ -8342,7 +8390,7 @@ const isG = !!def.group;
 if (efShow ? !efShow[k.id] : hiddenBy(k)) return;
 while (stack.length && stack[stack.length - 1].g.id !== k.parent) closeTop();
 const top = stack[stack.length - 1];
-if (top && this.B[top.g.type].branches && k.branch === 'else' && !top.elseShown) { pushBranch(top.g, 'else'); top.elseShown = true; }
+if (top && this.B[top.g.type].branches && k.branch === 'else' && !top.elseShown) { pushAdd(top.g, 'then'); pushBranch(top.g, 'else'); top.elseShown = true; }
 const anc = stack.map((x) => x.g);
 const c = this.CATS.find((x) => x.name === def.cat);
 const running = !!(s.litIds || {})[k.id];
@@ -8387,7 +8435,8 @@ childCount: childCnt + (childCnt === 1 ? ' Block' : ' Blöcke') + (k.collapsed ?
 dot: k.active !== false ? '#e4ff00' : '#ff3b5c', dotGlow: k.active !== false ? 'rgba(228,255,0,.6)' : 'rgba(255,59,92,.85)',
 ariaActive: k.active !== false ? 'true' : 'false', activeTitle: k.active !== false ? 'Aktiv – klicken zum Deaktivieren' : 'Deaktiviert – klicken zum Aktivieren',
 toggleActive: () => this.updateBlock(k.id, { active: k.active === false }),
-delay: k.delay, delayColor: dly > 0 ? '#ffd28a' : '#8d87c0', delayBg: dly > 0 ? 'rgba(255,184,107,.1)' : 'transparent',
+delay: k.delay, delayColor: dly > 0 ? '#ffd28a' : '#c9c4ef', delayBg: dly > 0 ? 'rgba(255,184,107,.1)' : 'transparent', delayBd: dly > 0 ? 'rgba(255,184,107,.45)' : 'rgba(255,255,255,.1)',
+nrmCls: isG ? '' : 'nrm', blkRad: isG ? '10px' : '14px', browPad: isG ? '6px 8px' : '10px 12px 10px 10px', browAlign: isG ? 'center' : 'flex-start',
 setDelay: (e) => this.updateBlock(k.id, { delay: e.target.value }),
 fields: this.fieldsOf(def.fields, k.values, setter, null, k.id),
 hasFields: !isG && (def.fields.length > 0 || !!def.wm), fieldsShown: !isG && def.fields.length > 0 && !k.hideFields, fieldsHidden: !isG && (def.fields.length > 0 || !!def.wm) && !!k.hideFields,

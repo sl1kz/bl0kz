@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 142,
+  "title": "Build 142",
+  "date": "16.12.2026",
+  "items": [
+   "Ablauf-Editor › Blöcke: Neue Blockzeile. Name mit Kategorie darunter, die Felder mit Beschriftung darunter und das Delay stehen jetzt in einer Reihe; Auge und „aktiv“-Punkt sitzen ganz rechts. Bei vielen Feldern brechen die Felder in die nächste Zeile um",
+   "Ablauf-Editor › Blöcke: Delay ist ein eigener Kasten mit Beschriftung „Delay“ (ohne Pfeil-Knöpfe) und wird orange, sobald er größer als 0 ist",
+   "Ablauf-Editor › Blöcke: Alle Feld-Beschriftungen sind jetzt gleich hell und gut lesbar (vorher waren sie bei normalen Blöcken gedämpft)",
+   "Ablauf-Editor › Blöcke: Ein angeklickter Block leuchtet wie ein Command, in dem man gerade arbeitet (pinker Rand mit Leuchten, Farbe aus den Einstellungen). Laufende Blöcke leuchten weiter wie bisher",
+   "Ablauf-Editor › If, Kategorie: Das Plus zum Hinzufügen sitzt jetzt mittig – bei DANN und ANSONSTEN jeweils unter den Blöcken des Zweigs, in der Kategorie unter deren Blöcken. Die kleinen Leisten rechts in den Kopfzeilen von DANN/ANSONSTEN entfallen",
+   "Ablauf-Editor › Blöcke: Das Kategorie-Schild beim Drüberfahren entfällt, die Kategorie steht jetzt immer unter dem Namen"
+  ]
+ },
+ {
   "build": 141,
   "title": "Build 141",
   "date": "16.12.2026",

@@ -5186,7 +5186,10 @@ walk(s.decks, 0); walk(s.cmdGroups, 0); const KN = s.extKnown || {}; const KT = 
 Object.keys(seen).forEach((t) => { if (this.B[t] || this.TRIG[t]) return; const k = KN[t]; this.B[t] = k ? { cat: k.cat, sub: k.sub, name: k.name + ' – Extension fehlt', origName: k.name, de: '⚠ Extension „' + k.ext + '“ fehlt – unter Extensions importieren, dann läuft der Block wieder', fields: k.fields || [], missing: true, hidden: true, extName: k.ext } : { cat: 'Unbekannt', name: t, de: '⚠ Block ohne Funktion – die passende Extension ist nicht installiert', fields: [], missing: true, hidden: true }; }); this._bmN = Object.keys(this.B).length; }
 uiKeys() { if (this._uiKeys || typeof document === 'undefined') return; this._uiKeys = true;
 const isField = (t) => !!(t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]'));
-document.addEventListener('mousedown', (e) => { const el = e.target && e.target.closest ? e.target.closest('[data-sel],[data-kid]') : null; if (el) { const k = el.getAttribute('data-sel'); this._focus = k ? k : 'block:' + el.getAttribute('data-kid'); } else if (!(e.target && e.target.closest && e.target.closest('[role="alertdialog"]'))) this._focus = null; }, true);
+document.addEventListener('mousedown', (e) => { const el = e.target && e.target.closest ? e.target.closest('[data-sel],[data-kid]') : null; if (el) { const k = el.getAttribute('data-sel'); this._focus = k ? k : 'block:' + el.getAttribute('data-kid'); } else if (!(e.target && e.target.closest && e.target.closest('[role="alertdialog"]'))) this._focus = null;
+const hk = e.target && e.target.closest ? e.target.closest('[data-kid]') : null; const was = document.querySelectorAll('.drag.hot'); const dr = hk ? hk.querySelector('.drag.nrm') : null;
+if (hk) { this._hotKid = hk.getAttribute('data-kid'); } else if (!(e.target && e.target.closest && e.target.closest('[role="alertdialog"],[role="dialog"],.panel,.menu'))) this._hotKid = null;
+was.forEach((x) => { if (x !== dr && !(this._hotKid && x.closest('[data-kid="' + this._hotKid + '"]'))) x.classList.remove('hot'); }); if (dr && this._hotKid) dr.classList.add('hot'); }, true);
 document.addEventListener('contextmenu', (e) => { if (isField(e.target)) return; e.preventDefault(); const el = e.target && e.target.closest ? e.target.closest('[data-sel]') : null; if (!el) return; const p = String(el.getAttribute('data-sel') || '').split(':'); this._focus = el.getAttribute('data-sel');
 if (p[0] === 'deck') this.setState({ menuId: p[1], cgMenu: null, btnMenu: null }); else if (p[0] === 'cgroup') this.setState({ cgMenu: p[1], menuId: null, btnMenu: null }); else if (p[0] === 'button') this.setState({ btnMenu: p[1], menuId: null, cgMenu: null }); });
 document.addEventListener('keydown', (e) => { if (e.key !== 'Delete' || isField(e.target) || e.ctrlKey || e.altKey || e.metaKey) return; const s = this.state; if (s.confirm || s.modal || s.setup) return;
@@ -5592,10 +5595,14 @@ const key = 'end:' + g.id;
 const cnt = arr.filter((x) => x.parent === g.id).length;
 const isO = over && over.kind === 'block' && over.index === key;
 const show = !this.B[g.type].branches && (libDrag || cnt === 0);
+const hasAdd = !this.B[g.type].branches;
 const G = this.gc(g);
 rows.push({
 rails: railsOf(stack.map((x) => x.g)), oPad: '0 ' + (stack.length * U) + 'px 0 ' + (stack.length * U) + 'px',
-isEnd: true, isBlock: false, showDrop: show, gc: G, gbg: this.tint(G, 0.07), endPad: show ? '8px 10px 14px' : '0 0 14px',
+isEnd: true, isBlock: false, showDrop: show, gc: G, gbg: this.tint(G, 0.07), endPad: hasAdd ? '8px 10px 14px' : show ? '8px 10px 14px' : '0 0 14px',
+hasAdd: hasAdd, addPb: show ? '8px' : '0', label: g.title || 'Kategorie',
+add: () => this.setState({ search: { t: this.target(arr, key, 'in'), q: '' } }),
+paste: () => { if (s.clip) this.setBlocks((a) => this.insertSeg(a, this.cloneSeg(s.clip), this.target(a, key, 'in'))); },
 endH: cnt === 0 ? '42px' : '26px',
 endText: cnt === 0 ? 'Leer – Blöcke hierher ziehen' : 'In „' + g.title + '“ ablegen',
 ovIn: key + '|in', endBorder: isO ? accent : this.tint(G, 0.6), endBg: isO ? 'rgba(124,108,255,.12)' : 'transparent',
@@ -5603,7 +5610,20 @@ dragOver: (e) => { if (!this.isBD()) return; e.preventDefault(); e.stopPropagati
 drop: (e) => { e.preventDefault(); e.stopPropagation(); this.dropBlock(key, 'in'); }
 });
 };
-const closeTop = () => { const t = stack[stack.length - 1]; if (this.B[t.g.type].branches && !t.elseShown) pushBranch(t.g, 'else'); stack.pop(); pushEnd(t.g); };
+const pushAdd = (g, br) => {
+const key = br + ':' + g.id;
+const isO = over && over.kind === 'block' && over.index === key;
+rows.push({
+rails: railsOf(stack.map((x) => x.g)), oPad: '6px ' + (stack.length * U) + 'px 0 ' + (stack.length * U) + 'px',
+isEnd: false, isBlock: false, isBranch: false, isAdd: true, label: br === 'then' ? 'Dann' : 'Ansonsten',
+ovIn: key + '|in',
+add: () => this.setState({ search: { t: this.target(arr, key, 'in'), q: '' } }),
+paste: () => { if (s.clip) this.setBlocks((a) => this.insertSeg(a, this.cloneSeg(s.clip), this.target(a, key, 'in'))); },
+dragOver: (e) => { if (!this.isBD()) return; e.preventDefault(); e.stopPropagation(); this.setOver('block', key, 'in'); },
+drop: (e) => { e.preventDefault(); e.stopPropagation(); this.dropBlock(key, 'in'); }
+});
+};
+const closeTop = () => { const t = stack[stack.length - 1]; if (this.B[t.g.type].branches) { if (!t.elseShown) { pushAdd(t.g, 'then'); pushBranch(t.g, 'else'); } pushAdd(t.g, 'else'); } stack.pop(); pushEnd(t.g); };
 const pushBranch = (g, br) => {
 const key = br + ':' + g.id; const G = this.gc(g);
 const cnt = arr.filter((x) => x.parent === g.id && (x.branch || 'then') === br).length;
@@ -5626,7 +5646,7 @@ const isG = !!def.group;
 if (efShow ? !efShow[k.id] : hiddenBy(k)) return;
 while (stack.length && stack[stack.length - 1].g.id !== k.parent) closeTop();
 const top = stack[stack.length - 1];
-if (top && this.B[top.g.type].branches && k.branch === 'else' && !top.elseShown) { pushBranch(top.g, 'else'); top.elseShown = true; }
+if (top && this.B[top.g.type].branches && k.branch === 'else' && !top.elseShown) { pushAdd(top.g, 'then'); pushBranch(top.g, 'else'); top.elseShown = true; }
 const anc = stack.map((x) => x.g);
 const c = this.CATS.find((x) => x.name === def.cat);
 const running = !!(s.litIds || {})[k.id];
@@ -5671,7 +5691,8 @@ childCount: childCnt + (childCnt === 1 ? ' Block' : ' Blöcke') + (k.collapsed ?
 dot: k.active !== false ? '#e4ff00' : '#ff3b5c', dotGlow: k.active !== false ? 'rgba(228,255,0,.6)' : 'rgba(255,59,92,.85)',
 ariaActive: k.active !== false ? 'true' : 'false', activeTitle: k.active !== false ? 'Aktiv – klicken zum Deaktivieren' : 'Deaktiviert – klicken zum Aktivieren',
 toggleActive: () => this.updateBlock(k.id, { active: k.active === false }),
-delay: k.delay, delayColor: dly > 0 ? '#ffd28a' : '#8d87c0', delayBg: dly > 0 ? 'rgba(255,184,107,.1)' : 'transparent',
+delay: k.delay, delayColor: dly > 0 ? '#ffd28a' : '#c9c4ef', delayBg: dly > 0 ? 'rgba(255,184,107,.1)' : 'transparent', delayBd: dly > 0 ? 'rgba(255,184,107,.45)' : 'rgba(255,255,255,.1)',
+nrmCls: isG ? '' : 'nrm', blkRad: isG ? '10px' : '14px', browPad: isG ? '6px 8px' : '10px 12px 10px 10px', browAlign: isG ? 'center' : 'flex-start',
 setDelay: (e) => this.updateBlock(k.id, { delay: e.target.value }),
 fields: this.fieldsOf(def.fields, k.values, setter, null, k.id),
 hasFields: !isG && (def.fields.length > 0 || !!def.wm), fieldsShown: !isG && def.fields.length > 0 && !k.hideFields, fieldsHidden: !isG && (def.fields.length > 0 || !!def.wm) && !!k.hideFields,

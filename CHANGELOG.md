@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 142 – 16.12.2026
+- Ablauf-Editor › Blöcke: Neue Blockzeile. Name mit Kategorie darunter, die Felder mit Beschriftung darunter und das Delay stehen jetzt in einer Reihe; Auge und „aktiv“-Punkt sitzen ganz rechts. Bei vielen Feldern brechen die Felder in die nächste Zeile um
+- Ablauf-Editor › Blöcke: Delay ist ein eigener Kasten mit Beschriftung „Delay“ (ohne Pfeil-Knöpfe) und wird orange, sobald er größer als 0 ist
+- Ablauf-Editor › Blöcke: Alle Feld-Beschriftungen sind jetzt gleich hell und gut lesbar (vorher waren sie bei normalen Blöcken gedämpft)
+- Ablauf-Editor › Blöcke: Ein angeklickter Block leuchtet wie ein Command, in dem man gerade arbeitet (pinker Rand mit Leuchten, Farbe aus den Einstellungen). Laufende Blöcke leuchten weiter wie bisher
+- Ablauf-Editor › If, Kategorie: Das Plus zum Hinzufügen sitzt jetzt mittig – bei DANN und ANSONSTEN jeweils unter den Blöcken des Zweigs, in der Kategorie unter deren Blöcken. Die kleinen Leisten rechts in den Kopfzeilen von DANN/ANSONSTEN entfallen
+- Ablauf-Editor › Blöcke: Das Kategorie-Schild beim Drüberfahren entfällt, die Kategorie steht jetzt immer unter dem Namen
+
 ## Build 141 – 16.12.2026
 - Content Creator: Der Player bewegt sich nicht mehr, wenn ein Menü aufgeht – Profil-Menü und Namensschilder der linken Leiste liegen wieder hinter dem Player (Stand vor Build 140)
 - Decks › Ausgewählter Button: Jede Änderung am Button (Name, ID, Farbe, Textfarbe, Größe, Icon, Trigger, Optionen …) zählt jetzt als Änderung am Deck. Oben im Deck leuchtet „Speichern“ auf, „Verwerfen“ setzt alles zurück
