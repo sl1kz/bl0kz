@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 144,
+  "title": "Build 144",
+  "date": "16.12.2026",
+  "items": [
+   "Ablauf-Editor › If: DANN und ANSONSTEN sind jetzt richtige abgesetzte Bereiche. Jeder hat eine eigene dunklere Fläche mit Rand und runden Ecken. Oben steht die Überschrift mit Hinweis, darin liegen die Blöcke, und unten schließt das Feld „Klicken, um einen neuen Block hinzuzufügen …“ den Bereich ab. Verschachtelte Ifs und Kategorien in einem Zweig liegen sauber in dessen Bereich"
+  ]
+ },
+ {
   "build": 143,
   "title": "Build 143",
   "date": "16.12.2026",

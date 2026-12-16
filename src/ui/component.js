@@ -5580,8 +5580,9 @@ const ancOf = (x) => { const out = []; let p = x.parent; while (p && byId[p]) { 
 const hiddenBy = (x) => ancOf(x).some((a) => a.collapsed);
 const offBy = (x) => ancOf(x).some((a) => a.active === false);
 const U = 12;
-const railsOf = (gs) => { if (!gs.length) return 'transparent'; const lines = [], fills = []; gs.forEach((g, i) => { const c = this.gc(g); const tt = this.tint(c, 0.07); const x = i * U; lines.push('linear-gradient(' + c + ',' + c + ') left ' + x + 'px top 0/1px 100% no-repeat', 'linear-gradient(' + c + ',' + c + ') right ' + x + 'px top 0/1px 100% no-repeat'); fills.push('linear-gradient(' + tt + ',' + tt + ') left ' + x + 'px top 0/calc(100% - ' + (2 * x) + 'px) 100% no-repeat'); }); return lines.concat(fills).join(', '); };
+const railsOf = (gs) => { if (!gs.length) return 'transparent'; const lines = [], fills = []; gs.forEach((g, i) => { const c = g.pseudo ? this.tint(this.gc(g.pseudo), 0.55) : this.gc(g); const tt = g.pseudo ? 'rgba(0,0,0,.26)' : this.tint(c, 0.07); const x = i * U; lines.push('linear-gradient(' + c + ',' + c + ') left ' + x + 'px top 0/1px 100% no-repeat', 'linear-gradient(' + c + ',' + c + ') right ' + x + 'px top 0/1px 100% no-repeat'); fills.push('linear-gradient(' + tt + ',' + tt + ') left ' + x + 'px top 0/calc(100% - ' + (2 * x) + 'px) 100% no-repeat'); }); return lines.concat(fills).join(', '); };
 const stack = [];
+const layersOf = (noTop) => { const out = []; stack.forEach((t, i) => { out.push(t.g); if (this.B[t.g.type].branches && !(noTop && i === stack.length - 1)) out.push({ pseudo: t.g }); }); return out; };
 const libDrag = dg && (dg.kind === 'lib' || dg.kind === 'block');
 const selSet = {}; s.sel.forEach((x) => { selSet[x] = true; });
 const gCol = {}; arr.forEach((x) => { if (this.B[x.type].group) gCol[x.id] = this.gc(x); });
@@ -5596,7 +5597,7 @@ const isO = over && over.kind === 'block' && over.index === key;
 const hasAdd = !this.B[g.type].branches;
 const G = this.gc(g);
 rows.push({
-rails: railsOf(stack.map((x) => x.g)), oPad: '0 ' + (stack.length * U) + 'px 0 ' + (stack.length * U) + 'px',
+rails: railsOf(layersOf(false)), oPad: '0 ' + (layersOf(false).length * U) + 'px 0 ' + (layersOf(false).length * U) + 'px',
 isEnd: true, isBlock: false, gc: G, gbg: this.tint(G, 0.07), endPad: hasAdd ? '8px 10px 14px' : '0 0 14px',
 hasAdd: hasAdd, label: g.title || 'Kategorie', clipDisp: s.clip && s.clip.length ? 'flex' : 'none',
 add: () => this.setState({ search: { t: this.target(arr, key, 'in'), q: '' } }),
@@ -5611,7 +5612,7 @@ const pushAdd = (g, br) => {
 const key = br + ':' + g.id; const G = this.gc(g);
 const isO = over && over.kind === 'block' && over.index === key;
 rows.push({
-rails: railsOf(stack.map((x) => x.g)), oPad: '6px ' + (stack.length * U) + 'px 0 ' + (stack.length * U) + 'px',
+rails: railsOf(layersOf(true)), oPad: '0 ' + (layersOf(true).length * U) + 'px 0 ' + (layersOf(true).length * U) + 'px', lblBorder: this.tint(G, 0.55), lblBg: 'rgba(0,0,0,.26)',
 isEnd: false, isBlock: false, isBranch: false, isAdd: true, label: br === 'then' ? 'Dann' : 'Ansonsten', clipDisp: s.clip && s.clip.length ? 'flex' : 'none',
 ovIn: key + '|in', endBorder: isO ? accent : this.tint(G, 0.45), endBg: isO ? 'rgba(124,108,255,.12)' : 'transparent',
 add: () => this.setState({ search: { t: this.target(arr, key, 'in'), q: '' } }),
@@ -5627,11 +5628,11 @@ const key = br + ':' + g.id; const G = this.gc(g);
 const cnt = arr.filter((x) => x.parent === g.id && (x.branch || 'then') === br).length;
 const isO = over && over.kind === 'block' && over.index === key;
 rows.push({
-rails: railsOf(stack.map((x) => x.g)), oPad: '8px ' + (stack.length * U) + 'px 0 ' + (stack.length * U) + 'px',
+rails: railsOf(layersOf(true)), oPad: '8px ' + (layersOf(true).length * U) + 'px 0 ' + (layersOf(true).length * U) + 'px',
 isEnd: false, isBlock: false, isBranch: true, gc: G, gbg: this.tint(G, 0.07),
 label: br === 'then' ? 'Dann' : 'Ansonsten',
 hint: (br === 'then' ? 'Wenn der Wert zutrifft, ' : 'Wenn der Wert nicht zutrifft, ') + (cnt ? (cnt === 1 ? 'wird 1 Block ausgeführt' : 'werden ' + cnt + ' Blöcke ausgeführt') : 'wird nichts ausgeführt'),
-ovIn: key + '|in', lblBg: isO ? 'rgba(124,108,255,.18)' : this.tint(G, 0.14), lblBorder: isO ? accent : this.tint(G, 0.5),
+ovIn: key + '|in', lblBg: isO ? 'rgba(124,108,255,.18)' : 'rgba(0,0,0,.26)', lblBorder: isO ? accent : this.tint(G, 0.55),
 add: () => this.setState({ search: { t: this.target(arr, key, 'in'), q: '' } }),
 paste: () => { if (s.clip) this.setBlocks((a) => this.insertSeg(a, this.cloneSeg(s.clip), this.target(a, key, 'in'))); },
 dragOver: (e) => { if (!this.isBD()) return; e.preventDefault(); e.stopPropagation(); this.setOver('block', key, 'in'); },
@@ -5645,7 +5646,7 @@ if (efShow ? !efShow[k.id] : hiddenBy(k)) return;
 while (stack.length && stack[stack.length - 1].g.id !== k.parent) closeTop();
 const top = stack[stack.length - 1];
 if (top && this.B[top.g.type].branches && k.branch === 'else' && !top.elseShown) { pushAdd(top.g, 'then'); pushBranch(top.g, 'else'); top.elseShown = true; }
-const anc = stack.map((x) => x.g);
+const anc = stack.map((x) => x.g); const lay = layersOf(false);
 const c = this.CATS.find((x) => x.name === def.cat);
 const running = !!(s.litIds || {})[k.id];
 const hasClip = !!s.clip;
@@ -5661,7 +5662,7 @@ rows.push({
 kid: k.id, isEnd: false, isBlock: true, isGroup: isG, grpClosed: isG && !!k.collapsed && !this.B[k.type].branches && !this.B[k.type].ctl, isNormal: !isG, extOff: this.extOff(def.cat), isCat: isG && !def.branches && !def.ctl, isIf: !!def.branches || !!def.ctl, ctlTag: def.ctl || 'IF', ctlName: def.name, ttlW: (isG && !def.branches && !def.ctl) ? '250px' : '190px', tagPl: (isG && !def.branches && !def.ctl) ? '10px' : '0', groupTag: (def.branches || def.ctl) ? (def.ctl || 'IF') : 'Kategorie', ctlHint: def.ctl ? def.de : '',
 indent: '0px',
 mt: '0', numPad: isG ? '34px' : '21px',
-oPad: ((isG || (rows.length && (rows[rows.length - 1].isEnd || rows[rows.length - 1].grpClosed))) ? '22px ' : '8px ') + (anc.length * U) + 'px 0 ' + (anc.length * U) + 'px', rails: railsOf(anc),
+oPad: ((isG || (rows.length && (rows[rows.length - 1].isEnd || rows[rows.length - 1].grpClosed))) ? '22px ' : '8px ') + (lay.length * U) + 'px 0 ' + (lay.length * U) + 'px', rails: railsOf(lay),
 fPad: '0',
 fBg: isG ? (k.collapsed ? this.tint(this.gc(k), 0.2) : 'linear-gradient(180deg,' + this.tint(this.gc(k), 0.2) + ' 0%,' + this.tint(this.gc(k), 0.2) + ' 45%,' + this.tint(this.gc(k), 0.07) + ' 100%)') : 'transparent',
 fBorder: isG ? this.gc(k) : 'transparent',

@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 144 – 16.12.2026
+- Ablauf-Editor › If: DANN und ANSONSTEN sind jetzt richtige abgesetzte Bereiche. Jeder hat eine eigene dunklere Fläche mit Rand und runden Ecken. Oben steht die Überschrift mit Hinweis, darin liegen die Blöcke, und unten schließt das Feld „Klicken, um einen neuen Block hinzuzufügen …“ den Bereich ab. Verschachtelte Ifs und Kategorien in einem Zweig liegen sauber in dessen Bereich
+
 ## Build 143 – 16.12.2026
 - Ablauf-Editor › Kategorie, If, Switch, Case: Die Plus-Knöpfe sind weg. Stattdessen steht unter jedem Inhalt (bei If getrennt für DANN und ANSONSTEN) ein dezentes, gestricheltes Feld „Klicken, um einen neuen Block hinzuzufügen, oder Block hierher ziehen“. Ein Klick öffnet die Block-Suche, außerdem kann man Blöcke direkt auf das Feld ziehen. Das Feld ist auch bei vorhandenen Blöcken da und rutscht darunter. Wurde etwas kopiert, erscheint rechts im Feld ein Einfügen-Symbol
 - Ablauf-Editor › Kategorie, If, Switch, Case: Kopfzeile jetzt einzeilig wie bei normalen Blöcken – Name mit Schild und Anzahl der Blöcke darunter, Felder (Beschriftung darunter) in derselben Zeile, Farbpunkt, Delay-Kasten, Auge und aktiv-Punkt rechts. Bei der Kategorie steht das Kommentarfeld in der Zeile
