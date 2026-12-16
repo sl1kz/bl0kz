@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 154,
+  "title": "Build 154",
+  "date": "16.12.2026",
+  "items": [
+   "Streamplan › Designer › Tage › Bilder: Das Tagesbild folgt jetzt unten der Form des Banners (schräg, unruhig usw.) und ist nicht mehr gerade abgeschnitten. Oben darf es weiter herausragen",
+   "Streamplan › Designer › Banner: Neuer „Innerer Glow“ (An/Aus). Ein weicher, ovaler Verlauf, der von einem Punkt im Banner nach außen durchsichtig wird. Einstellbar sind Farbe, Deckkraft, Lage (waagerecht/senkrecht) und Größe (Breite/Höhe). Er liegt über dem Tagesbild, unter Text und Covern und bleibt in der Banner-Form",
+   "Streamplan › Designer › Banner: Banner können jetzt niedriger werden. „Höhe“ geht bis -12 px, der „Zeilenabstand“ bei den Tagen bis 14 px. Das Datum darf dann oben und unten herausragen",
+   "Streamplan › Designer › Tage › Bilder: Bei sehr niedrigen Bannern wird das Tagesbild nicht mehr winzig"
+  ]
+ },
+ {
   "build": 153,
   "title": "Build 153",
   "date": "16.12.2026",

@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 154 – 16.12.2026
+- Streamplan › Designer › Tage › Bilder: Das Tagesbild folgt jetzt unten der Form des Banners (schräg, unruhig usw.) und ist nicht mehr gerade abgeschnitten. Oben darf es weiter herausragen
+- Streamplan › Designer › Banner: Neuer „Innerer Glow“ (An/Aus). Ein weicher, ovaler Verlauf, der von einem Punkt im Banner nach außen durchsichtig wird. Einstellbar sind Farbe, Deckkraft, Lage (waagerecht/senkrecht) und Größe (Breite/Höhe). Er liegt über dem Tagesbild, unter Text und Covern und bleibt in der Banner-Form
+- Streamplan › Designer › Banner: Banner können jetzt niedriger werden. „Höhe“ geht bis -12 px, der „Zeilenabstand“ bei den Tagen bis 14 px. Das Datum darf dann oben und unten herausragen
+- Streamplan › Designer › Tage › Bilder: Bei sehr niedrigen Bannern wird das Tagesbild nicht mehr winzig
+
 ## Build 153 – 16.12.2026
 - Streamplan › Designer: „Karte“ heißt jetzt überall „Banner“ (Reiter und Hinweise)
 - Streamplan › Designer: Die Meldung „außerhalb des Bereichs“ erscheint nur noch, wenn ein Banner wirklich über den Bildrand hinausragt. Banner dürfen jetzt bis zum Bildrand breit sein (bis 360 px)
