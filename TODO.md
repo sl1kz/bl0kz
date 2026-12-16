@@ -245,3 +245,4 @@ Besprochen am 08./09.12.2026 am Beispiel Subs. Stand heute: Twitch-Ereignisse (S
 
 ## Home-Seite – nächste Schritte (ab Build 148)
 - Vorlagen im Designer: ein Vorlagen-Wechsel pro Woche automatisch (z. B. „Standard“ vorauswählen)
+- Streamplan als bewegtes Bild (Video-Hintergrund läuft mit) exportieren, per ffmpeg – nur auf Kevins Wunsch (heute wird der gewählte Videoausschnitt als Standbild verwendet)

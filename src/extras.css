@@ -1,0 +1,23 @@
+/* Dunkle Regler (überall in der App) – die gefüllte Strecke setzt extras.js über --p */
+input[type=range] {
+  -webkit-appearance: none; appearance: none; height: 6px; border-radius: 3px; outline: none; cursor: pointer;
+  background: linear-gradient(90deg, var(--hl, #ff0082) var(--p, 0%), #2a2252 var(--p, 0%));
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--hl, #ff0082); border: 2px solid #ecebff; box-shadow: 0 1px 4px rgba(0, 0, 0, .5);
+}
+input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: #2a2252; }
+input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--hl, #ff0082); }
+input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--hl, #ff0082); border: 2px solid #ecebff; }
+input[type=range]:disabled { opacity: .4; cursor: default; }
+input[type=range]:focus-visible { box-shadow: 0 0 0 2px rgba(255, 255, 255, .35); }
+
+/* Farbwähler mit Hex-Feld */
+#blColorPop { position: fixed; z-index: 100000; width: 232px; padding: 12px; border-radius: 14px; background: #1d1646; border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 18px 50px rgba(0, 0, 0, .6); color: #ecebff; font-family: Inter, sans-serif; display: flex; flex-direction: column; gap: 10px; user-select: none; }
+#blColorPop canvas { display: block; border-radius: 8px; touch-action: none; cursor: crosshair; }
+#blColorPop .cpRow { display: flex; align-items: center; gap: 8px; }
+#blColorPop .cpSw { width: 30px; height: 30px; border-radius: 8px; flex: none; border: 1px solid rgba(255, 255, 255, .25); }
+#blColorPop input[type=text] { flex: 1; min-width: 0; padding: 7px 9px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(0, 0, 0, .3); color: #fff; font: 700 13px Inter, monospace; text-transform: uppercase; box-sizing: border-box; }
+#blColorPop input[type=text].bad { border-color: #ff5a7a; }
+#blColorPop button { padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(132, 112, 255, .14); color: #fff; font: 700 12px Inter, sans-serif; cursor: pointer; }

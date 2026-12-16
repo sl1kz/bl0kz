@@ -214,11 +214,16 @@ fn import_file_write(app: tauri::AppHandle, name: String, base64: String, append
 
 /// Fertiges Bild (z. B. Streamplan als PNG) in den Ordner „Exporte“ schreiben; bei gleichem Namen wird „(2)“, „(3)“ … angehängt. Gibt den Pfad zurück.
 #[tauri::command(async)]
-fn export_file_write(app: tauri::AppHandle, name: String, base64: String) -> Result<String, String> {
+fn export_file_write(app: tauri::AppHandle, name: String, base64: String, sub: Option<String>) -> Result<String, String> {
     let clean: String = name.chars().map(|c| if c == '\\' || c == '/' || c == ':' || c.is_control() || "*?\"<>|".contains(c) { '_' } else { c }).collect();
     let clean = clean.trim().trim_matches('.').to_string();
     let clean = if clean.is_empty() { "Export".to_string() } else { clean };
-    let dir = app_paths_inner(&app)?.root.join("Exporte");
+    let mut dir = app_paths_inner(&app)?.root.join("Exporte");
+    if let Some(s) = sub {
+        let s: String = s.chars().filter(|c| c.is_alphanumeric() || *c == ' ' || *c == '-' || *c == '_').collect();
+        let s = s.trim().to_string();
+        if !s.is_empty() { dir = dir.join(s); }
+    }
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let stem = std::path::Path::new(&clean).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "Export".to_string());
     let ext = std::path::Path::new(&clean).extension().map(|s| format!(".{}", s.to_string_lossy())).unwrap_or_default();

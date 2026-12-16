@@ -1,6 +1,24 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 150,
+  "title": "Build 150",
+  "date": "16.12.2026",
+  "items": [
+   "Streamplan › Designer: Das Fenster hat jetzt immer die gleiche feste Größe. Nichts springt mehr, wenn man in den Editor klickt; „Auf alle Tage übernehmen“ ist immer da (grau, solange kein Tag angeklickt ist)",
+   "Streamplan › Designer: Neue Anordnung: Vorschaubild rechts, darunter Story/Beitrag/Quadrat über die volle Breite, darunter „Als Bild speichern“ und „Kopieren“. Links ist deutlich mehr Platz für die Einstellungen. Die Reiter sind kompakter (Bilder, Überschrift, Tage, Karte, Vorlagen)",
+   "Streamplan › Designer: Strg gedrückt halten = Objekte ohne Einrasten verschieben. Pfeiltasten verschieben das gewählte Objekt um 1 Pixel (mit Umschalt 10 Pixel)",
+   "Streamplan › Designer: „Auf alle Tage übernehmen“ steht jetzt unter „Gerade ausrichten“, „Mittig“ und „Automatisch anordnen“",
+   "Streamplan › Designer: Als Hintergrund kann zusätzlich ein Video hochgeladen werden. Mit dem Regler „Zeitpunkt“ wählst du das Bild aus dem Video. Dazu alle Photoshop-Mischmodi (Multiplizieren, Negativ multiplizieren, Ineinanderkopieren, Weiches/Hartes/Strahlendes Licht, Differenz, Luminanz …) und Deckkraft, Größe und Lage, damit die Verläufe dahinter sichtbar bleiben. Das Bild enthält den gewählten Videoausschnitt als Standbild und wird mit der Vorlage gespeichert",
+   "Streamplan › Designer: Mehrere Kategorien an einem Tag stehen wieder untereinander, auch bei „Gleicher Stream wie davor“ (die Uhrzeit steht dann nur beim ersten)",
+   "Streamplan › Designer: Die Cover der Kategorien lassen sich in der Größe einstellen (60–180 %); die Zeilen wachsen mit",
+   "Streamplan: Neuer Knopf „Speichern“ speichert den Plan nur auf dem PC (violetter Hinweis oben, „Entwurf verwerfen“ möglich). „Als Bild …“ nutzt diesen Stand. Der violette Knopf „An Twitch senden“ schickt ihn erst, wenn du es willst",
+   "Streamplan: Bilder landen im Ordner „Exporte/Streamplan“ neben bl0kz (und werden dort im Explorer markiert)",
+   "Ganze App: Alle Regler haben jetzt eine dunkle Leiste mit rosa Füllung statt der weißen",
+   "Ganze App: Alle Farbfelder öffnen einen eigenen Farbwähler mit Hex-Code-Feld (und Pipette, wo das Programm sie anbietet)"
+  ]
+ },
+ {
   "build": 149,
   "title": "Build 149",
   "date": "16.12.2026",

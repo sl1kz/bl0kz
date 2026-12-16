@@ -3435,7 +3435,7 @@ if (!fn) { this.attrappe(locals, k, 'über die offizielle Twitch-API nicht verf�
 return fn(v, this.twHelper(T)).then((res) => { if (def.out && v.var) { if (res === undefined || res === null || res === '' || (typeof res === 'number' && isNaN(res))) res = 'undefined'; locals[v.var] = String(res); if (bid) { const nm = v.var; const val2 = locals[nm]; this.setState((st) => ({ lastLocals: Object.assign({}, st.lastLocals, { [bid]: Object.assign({}, (st.lastLocals || {})[bid], { [nm]: val2 }) }) })); } this.log('Twitch', def.name + ' → {' + v.var + '} = ' + String(res).slice(0, 160)); } else this.log('Twitch', def.name + ' ausgeführt'); }).catch((e) => { this.log('Twitch', def.name + ' fehlgeschlagen: ' + e.message); this.notify('Twitch: ' + e.message); });
 }
 /* ===== Streamplan: Twitch-Sendeplan als Wochenansicht + Designer für Instagram-Bilder ===== */
-planEmpty() { return { weeks: {}, vac: null, meta: {}, cats: {} }; }
+planEmpty() { return { weeks: {}, vac: null, meta: {}, cats: {}, drafts: {} }; }
 planD() { return Object.assign(this.planEmpty(), (this.state.plan || {})[this.state.activePid] || {}); }
 planPatch(fn) { this.setState((st) => { const all = Object.assign({}, st.plan || {}); const cur = Object.assign(this.planEmpty(), all[st.activePid] || {}); all[st.activePid] = fn(cur) || cur; return { plan: all }; }); }
 planSet(p) { this.setState((st) => ({ planUi: Object.assign({}, st.planUi || {}, p) })); }
@@ -3450,6 +3450,9 @@ planIsNew(x) { return String(x.id).charAt(0) === 'n'; }
 planTconn() { const T = (this.tw || {})[this.state.activePid]; return T && T.user && T.user.id ? T : null; }
 planErrText(e) { const m = String((e && e.message) || e); if (/recurring|partner|affiliate/i.test(m)) return 'Twitch erlaubt einzelne Termine nur Affiliates und Partnern – schalte „Jede Woche wiederholen“ ein. (' + m + ')'; if (/overlap|conflict/i.test(m)) return 'Twitch meldet: Zwei Termine überschneiden sich. (' + m + ')'; return m; }
 planWeekSegs(key) { const W = this.planD().weeks[key]; return W ? W.segs : []; }
+planShown(key) { const P = this.planD(); return (P.drafts || {})[key] || this.planWeekSegs(key); }
+planSaveLocal() { const U = this.state.planUi || {}; const off = U.off || 0; const key = this.planKey(this.planMon(off)); const draft = U.draft || []; const ops = this.planDiff(this.planWeekSegs(key), draft); this.planPatch((cur) => { const d = Object.assign({}, cur.drafts || {}); if (ops.length) d[key] = JSON.parse(JSON.stringify(draft)); else delete d[key]; cur.drafts = d; return cur; }); this.planSet({ edit: false, draft: null, sel: null, err: '', catQ: '', catRes: null, msg: ops.length ? 'Lokal gespeichert – noch nicht bei Twitch. Mit „An Twitch senden“ geht es raus, „Als Bild …“ nutzt schon diesen Stand.' : 'Keine Änderungen gegenüber Twitch.' }); }
+planDiscardLocal() { const U = this.state.planUi || {}; const key = this.planKey(this.planMon(U.off || 0)); this.planPatch((cur) => { const d = Object.assign({}, cur.drafts || {}); delete d[key]; cur.drafts = d; return cur; }); this.planSet({ msg: 'Lokaler Entwurf verworfen – es gilt wieder der Stand von Twitch.' }); }
 planEff(list, x) { if (!x.o) return x.d; const e = new Date(x.s); e.setHours(24, 0, 0, 0); const nx = list.filter((y) => y.id !== x.id && !y.x && !y.del && y.s > x.s && y.s < e.getTime()).sort((a, b) => a.s - b.s)[0]; return nx ? Math.min(1380, Math.max(30, Math.round((nx.s - x.s) / 60000))) : 240; }
 async planLoad(off, force) {
   const T = this.planTconn(); if (!T) { this.planSet({ err: 'Twitch ist nicht verbunden – bitte unter Einstellungen › Profile und Accounts verbinden.' }); return; }
@@ -3478,7 +3481,7 @@ async planCovers(H, segs) {
 }
 planOpen() { this.setState({ view: 'plan', editorOpen: false, logOpen: false }); this.planLoad((this.state.planUi || {}).off || 0, false); }
 planNav(d) { const U = this.state.planUi || {}; if (U.edit) return; const off = d === 0 ? 0 : (U.off || 0) + d; this.planSet({ off: off, err: '', msg: null, sel: null }); this.planLoad(off, false); }
-planEditStart() { const U = this.state.planUi || {}; const key = this.planKey(this.planMon(U.off || 0)); this.planSet({ edit: true, draft: JSON.parse(JSON.stringify(this.planWeekSegs(key))), sel: null, err: '', msg: null, catQ: '', catRes: null }); }
+planEditStart() { const U = this.state.planUi || {}; const key = this.planKey(this.planMon(U.off || 0)); this.planSet({ edit: true, draft: JSON.parse(JSON.stringify(this.planShown(key))), sel: null, err: '', msg: null, catQ: '', catRes: null }); }
 planEditEnd() { this.planSet({ edit: false, draft: null, sel: null, err: '', catQ: '', catRes: null }); }
 planDraftSet(fn) { this.setState((st) => { const U = st.planUi || {}; const d = (U.draft || []).map((x) => Object.assign({}, x)); fn(d); return { planUi: Object.assign({}, U, { draft: d, err: '' }) }; }); }
 planSegSet(id, p) { this.planDraftSet((d) => { const x = d.find((y) => y.id === id); if (x) Object.assign(x, typeof p === 'function' ? p(x) : p); }); }
@@ -3515,7 +3518,7 @@ planCheck(draft, orig) {
   return '';
 }
 async planSend() {
-  const U = this.state.planUi || {}; const off = U.off || 0; const key = this.planKey(this.planMon(off)); const orig = this.planWeekSegs(key); const draft = U.draft || [];
+  const U = this.state.planUi || {}; const off = U.off || 0; const key = this.planKey(this.planMon(off)); const orig = this.planWeekSegs(key); const draft = U.draft || this.planShown(key);
   const T = this.planTconn(); if (!T) { this.planSet({ err: 'Twitch ist nicht verbunden.' }); return; }
   const err = this.planCheck(draft, orig); if (err) { this.planSet({ err: err }); return; }
   const ops = this.planDiff(orig, draft); if (!ops.length) { this.planEditEnd(); return; }
@@ -3540,6 +3543,7 @@ async planSend() {
   const thisWk = this.planKey(this.planMon(0)); this.planPatch((cur) => { const w2 = {}; Object.keys(cur.weeks).forEach((k) => { if (k < thisWk) w2[k] = cur.weeks[k]; }); cur.weeks = w2; return cur; });
   this._planBusy = false; await this.planLoad(off, true);
   if (fail) { this.planSet({ busy: false, prog: '', err: (done ? done + ' von ' + ops.length + ' Änderungen sind bei Twitch angekommen, dann kam ein Fehler: ' : 'Twitch hat die Änderung abgelehnt: ') + fail + ' Der Plan unten zeigt den aktuellen Stand von Twitch.', edit: false, draft: null, sel: null }); this.log('Twitch', 'Streamplan senden: ' + fail); return; }
+  this.planPatch((cur) => { const d = Object.assign({}, cur.drafts || {}); delete d[key]; cur.drafts = d; return cur; });
   this.planSet({ busy: false, prog: '', edit: false, draft: null, sel: null, msg: 'An Twitch gesendet: ' + ops.length + (ops.length === 1 ? ' Änderung' : ' Änderungen') + '.' }); this.notify('Streamplan an Twitch gesendet'); this.log('Twitch', 'Streamplan gesendet (' + ops.length + ' Änderungen)');
 }
 async planVacation(on) {
@@ -3551,21 +3555,21 @@ async planVacation(on) {
   } catch (e) { this.planSet({ busy: false, err: this.planErrText(e) }); }
 }
 planDesign() {
-  const U = this.state.planUi || {}; const off = U.off || 0; const mon = this.planMon(off); const key = this.planKey(mon); const P = this.planD(); const segs = this.planWeekSegs(key).filter((x) => !x.x); const DN = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+  const U = this.state.planUi || {}; const off = U.off || 0; const mon = this.planMon(off); const key = this.planKey(mon); const P = this.planD(); const segs = this.planShown(key).filter((x) => !x.x && !x.del); const DN = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
   if (!window.BL0KZ_Designer) { this.notify('Designer ist nicht geladen'); return; }
-  const days = DN.map((nm, i) => { const d0 = new Date(mon); d0.setDate(d0.getDate() + i); const d1 = new Date(d0); d1.setDate(d1.getDate() + 1); return { name: nm, d: d0.getDate(), m: d0.getMonth() + 1, segs: segs.filter((x) => x.s >= d0.getTime() && x.s < d1.getTime()).sort((a, b) => a.s - b.s).reduce((acc, x) => { const im = x.c && P.cats[x.c.id] ? P.cats[x.c.id].img : ''; const last = acc[acc.length - 1]; if (x.m && last) { if (x.c) last.cat = last.cat ? last.cat + ' + ' + x.c.name : x.c.name; if (im) last.imgs.push(im); if (!last.img) last.img = im; } else acc.push({ time: this.planHM(x.s), open: !!x.o, title: x.t, cat: x.c ? x.c.name : '', img: im, imgs: im ? [im] : [] }); return acc; }, []) }; });
+  const days = DN.map((nm, i) => { const d0 = new Date(mon); d0.setDate(d0.getDate() + i); const d1 = new Date(d0); d1.setDate(d1.getDate() + 1); return { name: nm, d: d0.getDate(), m: d0.getMonth() + 1, segs: segs.filter((x) => x.s >= d0.getTime() && x.s < d1.getTime()).sort((a, b) => a.s - b.s).map((x, i) => ({ time: this.planHM(x.s), open: !!x.o, title: x.t, cat: x.c ? x.c.name : '', img: x.c && P.cats[x.c.id] ? P.cats[x.c.id].img : '', cont: !!(x.m && i > 0) })) }; });
   window.BL0KZ_Designer.open({ days: days, week: { mon: mon.getTime(), kw: this.planKw(mon), key: key }, imgs: this.state.planImg || {}, design: this.state.planDsg || null,
     tpls: this.state.planTpl || [], onTpl: (l) => this.setState({ planTpl: l }), onDesign: (d) => this.setState({ planDsg: d }), onImg: (p) => this.setState((st) => ({ planImg: Object.assign({}, st.planImg || {}, p) })), onSave: (n, b64, bl, say) => this.planSaveImg(n, b64, bl, say) });
 }
 async planSaveImg(name, b64, bl, say) {
   const Tn = window.__TAURI__; const inv = Tn && Tn.core && Tn.core.invoke;
-  if (inv) { try { const path = await inv('export_file_write', { name: name, base64: b64 }); this.log('System', 'Exportiert nach ' + path); say('Gespeichert und Ordner geöffnet: ' + String(path).split(/[\\/]/).pop()); } catch (e) { say('Speichern hat nicht geklappt: ' + (e && e.message || e)); } return; }
+  if (inv) { try { const path = await inv('export_file_write', { name: name, base64: b64, sub: 'Streamplan' }); this.log('System', 'Exportiert nach ' + path); say('Gespeichert und Ordner geöffnet: ' + String(path).split(/[\\/]/).pop()); } catch (e) { say('Speichern hat nicht geklappt: ' + (e && e.message || e)); } return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = name; document.body.appendChild(a); a.click(); a.remove(); say('Bild heruntergeladen');
 }
 planVals(s) {
   const U = s.planUi || {}; const off = U.off || 0; const mon = this.planMon(off); const key = this.planKey(mon); const P = Object.assign(this.planEmpty(), (s.plan || {})[s.activePid] || {}); const W = P.weeks[key];
   const edit = !!U.edit && off >= 0; const HL = 'var(--hl,#ff0082)'; const now = Date.now(); const hm = (ms) => this.planHM(ms); const DN = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']; const conn = !!this.planTconn();
-  const base = edit && U.draft ? U.draft : (W ? W.segs : []); const list = base.filter((x) => !x.del); const streams = (((s.stats || {})[s.activePid] || {}).streams) || [];
+  const base = edit && U.draft ? U.draft : this.planShown(key); const list = base.filter((x) => !x.del); const streams = (((s.stats || {})[s.activePid] || {}).streams) || [];
   const cover = (x) => (x.c && P.cats[x.c.id] ? P.cats[x.c.id].img : '');
   const days = DN.map((nm, i) => { const d0 = new Date(mon); d0.setDate(d0.getDate() + i); const d1 = new Date(d0); d1.setDate(d1.getDate() + 1); const t0 = d0.getTime(), t1 = d1.getTime(); const today = t0 <= now && now < t1;
     const segs = list.filter((x) => x.s >= t0 && x.s < t1).sort((a, b) => a.s - b.s).map((x) => { const sel = edit && U.sel === x.id; const eff = this.planEff(list, x); const im = cover(x); const tags = []; if (x.x) tags.push({ t: 'ABGESAGT', col: '#ff8fa6' }); if (x.r) tags.push({ t: 'WÖCHENTLICH', col: '#b3a8ff' }); if (x.m) tags.push({ t: 'GLEICHER STREAM WIE DAVOR', col: '#7fe3d0' }); if (edit && this.planIsNew(x)) tags.push({ t: 'NEU', col: '#7fe3a3' });
@@ -3593,7 +3597,7 @@ planVals(s) {
       canUncancel: !!cur.x, uncancel: () => this.planSegSet(id, { x: false }),
       removeLabel: cur.r && !this.planIsNew(cur) ? 'Löschen (alle Wochen)' : 'Löschen', remove: () => { this.planDraftSet((d) => { const i = d.findIndex((y) => y.id === id); if (i >= 0) { if (this.planIsNew(d[i])) d.splice(i, 1); else d[i].del = true; } }); this.planSet({ sel: null }); }, close: () => this.planSet({ sel: null }) };
   }
-  const ops = edit && U.draft ? this.planDiff(W ? W.segs : [], U.draft) : []; const nOps = ops.length;
+  const ops = edit && U.draft ? this.planDiff(W ? W.segs : [], U.draft) : []; const nOps = ops.length; const nLocal = (P.drafts || {})[key] ? this.planDiff(W ? W.segs : [], P.drafts[key]).length : 0;
   const ago = W ? Math.max(0, Math.round((now - W.at) / 60000)) : 0; const vac = P.vac && P.vac.e > now ? P.vac : null; const dfmt = (ms) => new Date(ms).toLocaleDateString('de-DE');
   const sunD = new Date(mon); sunD.setDate(sunD.getDate() + 6); const mf = (d, o) => d.toLocaleDateString('de-DE', o);
   const sub = 'Woche ' + this.planKw(mon) + ' · ' + (mon.getMonth() === sunD.getMonth() ? mon.getDate() + '. – ' + sunD.getDate() + '. ' + mf(sunD, { month: 'long' }) : mon.getDate() + '. ' + mf(mon, { month: 'short' }) + ' – ' + sunD.getDate() + '. ' + mf(sunD, { month: 'short' })) + (sunD.getFullYear() !== new Date().getFullYear() ? ' ' + sunD.getFullYear() : '');
@@ -3602,6 +3606,7 @@ planVals(s) {
   return { planView: s.view === 'plan' && !s.editorOpen, planOnCls: s.view === 'plan' ? 'on' : '', openPlan: () => this.guard(() => this.planOpen()), railShowPlan: true,
     plSub: sub, plSync: syncTxt, plSyncCol: syncCol, plPrev: () => this.planNav(-1), plNext: () => this.planNav(1), plToday: () => this.planNav(0), plNavOp: edit ? '.4' : '1', plTodayDis: edit || off === 0, plNavDis: edit,
     plRefresh: () => { this._planBusy = false; this.planLoad(off, true); }, plRefreshDis: !!U.loading || edit || !conn, plRefreshLabel: U.loading ? 'Lädt …' : 'Von Twitch laden',
+    plLocalOn: nLocal > 0 && !edit, plLocalTxt: nLocal + (nLocal === 1 ? ' Änderung ist' : ' Änderungen sind') + ' noch nicht bei Twitch.', plSendLocal: () => this.planSend(), plSendLocalDis: !!U.busy || !conn, plSendLocalOp: (U.busy || !conn) ? '.5' : '1', plSendLocalLabel: U.busy ? 'Sendet … ' + (U.prog || '') : 'An Twitch senden (' + nLocal + ')', plDiscard: () => this.planDiscardLocal(), plSave: () => this.planSaveLocal(),
     plEdit: edit, plNotEdit: !edit, plCanEdit: off >= 0 && conn, plEditStart: () => this.planEditStart(), plEditEnd: () => this.planEditEnd(), plSend: () => this.planSend(), plSendDis: !!U.busy || !nOps, plSendOp: (U.busy || !nOps) ? '.5' : '1', plSendLabel: U.busy ? 'Sendet … ' + (U.prog || '') : 'An Twitch senden' + (nOps ? ' (' + nOps + ')' : ''), plCancelDis: !!U.busy,
     plDesign: () => this.planDesign(), plPast: off < 0, plNoConn: !conn,
     plHasErr: !!U.err, plErr: U.err || '', plHasMsg: !!U.msg && !U.err, plMsg: U.msg || '', plDays: days, plPeOpen: !!pe, pe: pe || {}, plEmptyWeek: !edit && !!W && !list.length && conn, plNoData: !W && !U.loading && conn && off < 0,
