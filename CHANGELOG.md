@@ -3,6 +3,15 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 149 – 16.12.2026
+- Streamplan › Designer: Neue Formen für die Tage: Rund, Kapsel, Schräg, Unruhig (wie dein Zackenband), Ecken ab, Ticket und Pfeil. Dazu eine Versatz-Fläche in eigener Farbe (wie der gelbe Streifen unter deinen Beispielen), eine Füllung als Verlauf von links nach rechts und für den Tag-Kasten die Form „Schräg“ mit eigener Textfarbe
+- Streamplan › Designer: Das Logo lässt sich überall platzieren, auch im Instagram-Sperrbereich oben und unten. Es bleibt nur links und rechts innerhalb des Bildes
+- Streamplan › Designer: Der Knopf heißt „Auf alle Tage übernehmen“, erscheint hervorgehoben nur, wenn ein Tag angeklickt ist, und überträgt Größe, Breite, Drehung und die waagerechte Lage (auch „Mittig“) auf alle anderen Tage
+- Streamplan › Designer: Abstände wie in Photoshop: Beim Verschieben rastet ein Tag ein, wenn der Abstand zu seinem Nachbarn genauso groß ist wie ein Abstand, den andere Elemente schon haben, oder wenn oben und unten gleich viel Platz ist. Die Abstände werden rosa mit Zahl angezeigt
+- Streamplan › Designer: „Automatisch anordnen“ erkennt den vorhandenen Abstand zwischen den Tagen, behält ihn bei und zentriert alles so, dass oben und unten gleich viel Rand zum Bildrand bleibt. Größe, Breite und Drehung bleiben erhalten
+- Streamplan: Neuer Schalter „Gleicher Stream wie davor“ im Termin. Zwei Termine eines Tages erscheinen im Bild als ein Stream (gemeinsame Kategorien und mehrere Cover). Bei Twitch bleiben es zwei Termine
+- Home: Beim Öffnen holt bl0kz den Streamplan (diese und nächste Woche) von Twitch, damit „Nächste Streams“ aktuell ist
+
 ## Build 148 – 16.12.2026
 - Home: Die Seite „Dashboard“ heißt jetzt „Home“ (Häuschen-Symbol) und ist neu aufgebaut: großer Bereich „Letzter Stream“ mit Vorschaubild, Titel, Kategorie, Zahlen und Knopf „VOD ansehen“, daneben „Nächste Streams“ und „Errungenschaften“
 - Home: „Nächste Streams“ zeigt die nächsten vier Termine aus dem Streamplan mit Cover, Tag und Uhrzeit. Ein Klick öffnet den Streamplan. Die Termine stammen aus dem zuletzt geladenen Stand des Streamplans

@@ -240,10 +240,8 @@ Besprochen am 08./09.12.2026 am Beispiel Subs. Stand heute: Twitch-Ereignisse (S
 - Gehört zusammen mit „Seite Streams mit eigenen Statistiken“ (oben).
 
 ## Streamplan – nächste Schritte (ab Build 146)
-- Streamplan beim Start von bl0kz automatisch mit Twitch abgleichen (Kevin hat noch nicht gesagt, ob er das will)
-- „Gleicher Stream wie davor“: zwei Termine als einen Stream anzeigen (z. B. Rocket League ab 17 Uhr, GTA 6 ab 22 Uhr – im Bild ein gemeinsamer Block). Heute gibt es nur „Ende offen“
+- Streamplan beim Start von bl0kz automatisch mit Twitch abgleichen (heute holt Home den Plan beim Öffnen; Kevin hat noch nicht gesagt, ob es schon beim Programmstart sein soll)
 - Kategorien mit Genre: Twitch liefert kein Genre; ginge nur über IGDB (braucht ein Client Secret, das nur lokal eingetragen werden darf, nie ins Repository)
 
 ## Home-Seite – nächste Schritte (ab Build 148)
-- „Nächste Streams“ nutzt den zuletzt geladenen Stand des Streamplans; er wird beim Öffnen von Home nicht neu von Twitch geholt
 - Vorlagen im Designer: ein Vorlagen-Wechsel pro Woche automatisch (z. B. „Standard“ vorauswählen)
