@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 143 – 16.12.2026
+- Ablauf-Editor › Kategorie, If, Switch, Case: Die Plus-Knöpfe sind weg. Stattdessen steht unter jedem Inhalt (bei If getrennt für DANN und ANSONSTEN) ein dezentes, gestricheltes Feld „Klicken, um einen neuen Block hinzuzufügen, oder Block hierher ziehen“. Ein Klick öffnet die Block-Suche, außerdem kann man Blöcke direkt auf das Feld ziehen. Das Feld ist auch bei vorhandenen Blöcken da und rutscht darunter. Wurde etwas kopiert, erscheint rechts im Feld ein Einfügen-Symbol
+- Ablauf-Editor › Kategorie, If, Switch, Case: Kopfzeile jetzt einzeilig wie bei normalen Blöcken – Name mit Schild und Anzahl der Blöcke darunter, Felder (Beschriftung darunter) in derselben Zeile, Farbpunkt, Delay-Kasten, Auge und aktiv-Punkt rechts. Bei der Kategorie steht das Kommentarfeld in der Zeile
+- Trigger: Die Beschriftungen der Trigger-Felder (bei Buttons und Commands) sind jetzt genauso hell wie bei den Blöcken
+
 ## Build 142 – 16.12.2026
 - Ablauf-Editor › Blöcke: Neue Blockzeile. Name mit Kategorie darunter, die Felder mit Beschriftung darunter und das Delay stehen jetzt in einer Reihe; Auge und „aktiv“-Punkt sitzen ganz rechts. Bei vielen Feldern brechen die Felder in die nächste Zeile um
 - Ablauf-Editor › Blöcke: Delay ist ein eigener Kasten mit Beschriftung „Delay“ (ohne Pfeil-Knöpfe) und wird orange, sobald er größer als 0 ist

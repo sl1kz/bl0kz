@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 143,
+  "title": "Build 143",
+  "date": "16.12.2026",
+  "items": [
+   "Ablauf-Editor › Kategorie, If, Switch, Case: Die Plus-Knöpfe sind weg. Stattdessen steht unter jedem Inhalt (bei If getrennt für DANN und ANSONSTEN) ein dezentes, gestricheltes Feld „Klicken, um einen neuen Block hinzuzufügen, oder Block hierher ziehen“. Ein Klick öffnet die Block-Suche, außerdem kann man Blöcke direkt auf das Feld ziehen. Das Feld ist auch bei vorhandenen Blöcken da und rutscht darunter. Wurde etwas kopiert, erscheint rechts im Feld ein Einfügen-Symbol",
+   "Ablauf-Editor › Kategorie, If, Switch, Case: Kopfzeile jetzt einzeilig wie bei normalen Blöcken – Name mit Schild und Anzahl der Blöcke darunter, Felder (Beschriftung darunter) in derselben Zeile, Farbpunkt, Delay-Kasten, Auge und aktiv-Punkt rechts. Bei der Kategorie steht das Kommentarfeld in der Zeile",
+   "Trigger: Die Beschriftungen der Trigger-Felder (bei Buttons und Commands) sind jetzt genauso hell wie bei den Blöcken"
+  ]
+ },
+ {
   "build": 142,
   "title": "Build 142",
   "date": "16.12.2026",

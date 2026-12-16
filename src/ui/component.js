@@ -5592,33 +5592,31 @@ let num = 0; const numOf = {};
 const isMotion = (x) => this.B[x.type] && this.B[x.type].sub === 'Animation';
 const pushEnd = (g) => {
 const key = 'end:' + g.id;
-const cnt = arr.filter((x) => x.parent === g.id).length;
 const isO = over && over.kind === 'block' && over.index === key;
-const show = !this.B[g.type].branches && (libDrag || cnt === 0);
 const hasAdd = !this.B[g.type].branches;
 const G = this.gc(g);
 rows.push({
 rails: railsOf(stack.map((x) => x.g)), oPad: '0 ' + (stack.length * U) + 'px 0 ' + (stack.length * U) + 'px',
-isEnd: true, isBlock: false, showDrop: show, gc: G, gbg: this.tint(G, 0.07), endPad: hasAdd ? '8px 10px 14px' : show ? '8px 10px 14px' : '0 0 14px',
-hasAdd: hasAdd, addPb: show ? '8px' : '0', label: g.title || 'Kategorie',
+isEnd: true, isBlock: false, gc: G, gbg: this.tint(G, 0.07), endPad: hasAdd ? '8px 10px 14px' : '0 0 14px',
+hasAdd: hasAdd, label: g.title || 'Kategorie', clipDisp: s.clip && s.clip.length ? 'flex' : 'none',
 add: () => this.setState({ search: { t: this.target(arr, key, 'in'), q: '' } }),
-paste: () => { if (s.clip) this.setBlocks((a) => this.insertSeg(a, this.cloneSeg(s.clip), this.target(a, key, 'in'))); },
-endH: cnt === 0 ? '42px' : '26px',
-endText: cnt === 0 ? 'Leer – Blöcke hierher ziehen' : 'In „' + g.title + '“ ablegen',
-ovIn: key + '|in', endBorder: isO ? accent : this.tint(G, 0.6), endBg: isO ? 'rgba(124,108,255,.12)' : 'transparent',
+paste: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (s.clip) this.setBlocks((a) => this.insertSeg(a, this.cloneSeg(s.clip), this.target(a, key, 'in'))); },
+stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
+ovIn: key + '|in', endBorder: isO ? accent : this.tint(G, 0.45), endBg: isO ? 'rgba(124,108,255,.12)' : 'transparent',
 dragOver: (e) => { if (!this.isBD()) return; e.preventDefault(); e.stopPropagation(); this.setOver('block', key, 'in'); },
 drop: (e) => { e.preventDefault(); e.stopPropagation(); this.dropBlock(key, 'in'); }
 });
 };
 const pushAdd = (g, br) => {
-const key = br + ':' + g.id;
+const key = br + ':' + g.id; const G = this.gc(g);
 const isO = over && over.kind === 'block' && over.index === key;
 rows.push({
 rails: railsOf(stack.map((x) => x.g)), oPad: '6px ' + (stack.length * U) + 'px 0 ' + (stack.length * U) + 'px',
-isEnd: false, isBlock: false, isBranch: false, isAdd: true, label: br === 'then' ? 'Dann' : 'Ansonsten',
-ovIn: key + '|in',
+isEnd: false, isBlock: false, isBranch: false, isAdd: true, label: br === 'then' ? 'Dann' : 'Ansonsten', clipDisp: s.clip && s.clip.length ? 'flex' : 'none',
+ovIn: key + '|in', endBorder: isO ? accent : this.tint(G, 0.45), endBg: isO ? 'rgba(124,108,255,.12)' : 'transparent',
 add: () => this.setState({ search: { t: this.target(arr, key, 'in'), q: '' } }),
-paste: () => { if (s.clip) this.setBlocks((a) => this.insertSeg(a, this.cloneSeg(s.clip), this.target(a, key, 'in'))); },
+paste: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (s.clip) this.setBlocks((a) => this.insertSeg(a, this.cloneSeg(s.clip), this.target(a, key, 'in'))); },
+stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
 dragOver: (e) => { if (!this.isBD()) return; e.preventDefault(); e.stopPropagation(); this.setOver('block', key, 'in'); },
 drop: (e) => { e.preventDefault(); e.stopPropagation(); this.dropBlock(key, 'in'); }
 });
@@ -5660,9 +5658,9 @@ const setter = (key, v) => this.setBlocks((a) => a.map((x) => (x.id === k.id ? O
 const segOf = (a) => { const i0 = a.findIndex((x) => x.id === k.id); return a.slice(i0, this.segEnd(a, i0)); };
 const dly = parseInt(k.delay, 10) || 0;
 rows.push({
-kid: k.id, isEnd: false, isBlock: true, isGroup: isG, grpClosed: isG && !!k.collapsed && !this.B[k.type].branches && !this.B[k.type].ctl, isNormal: !isG, extOff: this.extOff(def.cat), isCat: isG && !def.branches && !def.ctl, isIf: !!def.branches || !!def.ctl, ctlTag: def.ctl || 'IF', ctlName: def.name, hasCtlFields: (!!def.branches || !!def.ctl) && def.fields.length > 0, ctlHint: def.ctl ? def.de : '',
+kid: k.id, isEnd: false, isBlock: true, isGroup: isG, grpClosed: isG && !!k.collapsed && !this.B[k.type].branches && !this.B[k.type].ctl, isNormal: !isG, extOff: this.extOff(def.cat), isCat: isG && !def.branches && !def.ctl, isIf: !!def.branches || !!def.ctl, ctlTag: def.ctl || 'IF', ctlName: def.name, ttlW: (isG && !def.branches && !def.ctl) ? '250px' : '190px', tagPl: (isG && !def.branches && !def.ctl) ? '10px' : '0', groupTag: (def.branches || def.ctl) ? (def.ctl || 'IF') : 'Kategorie', ctlHint: def.ctl ? def.de : '',
 indent: '0px',
-mt: '0', numPad: isG ? '22px' : '21px',
+mt: '0', numPad: isG ? '34px' : '21px',
 oPad: ((isG || (rows.length && (rows[rows.length - 1].isEnd || rows[rows.length - 1].grpClosed))) ? '22px ' : '8px ') + (anc.length * U) + 'px 0 ' + (anc.length * U) + 'px', rails: railsOf(anc),
 fPad: '0',
 fBg: isG ? (k.collapsed ? this.tint(this.gc(k), 0.2) : 'linear-gradient(180deg,' + this.tint(this.gc(k), 0.2) + ' 0%,' + this.tint(this.gc(k), 0.2) + ' 45%,' + this.tint(this.gc(k), 0.07) + ' 100%)') : 'transparent',
@@ -5692,10 +5690,10 @@ dot: k.active !== false ? '#e4ff00' : '#ff3b5c', dotGlow: k.active !== false ? '
 ariaActive: k.active !== false ? 'true' : 'false', activeTitle: k.active !== false ? 'Aktiv – klicken zum Deaktivieren' : 'Deaktiviert – klicken zum Aktivieren',
 toggleActive: () => this.updateBlock(k.id, { active: k.active === false }),
 delay: k.delay, delayColor: dly > 0 ? '#ffd28a' : '#c9c4ef', delayBg: dly > 0 ? 'rgba(255,184,107,.1)' : 'transparent', delayBd: dly > 0 ? 'rgba(255,184,107,.45)' : 'rgba(255,255,255,.1)',
-nrmCls: isG ? '' : 'nrm', blkRad: isG ? '10px' : '14px', browPad: isG ? '6px 8px' : '10px 12px 10px 10px', browAlign: isG ? 'center' : 'flex-start',
+nrmCls: isG ? '' : 'nrm', blkRad: isG ? '10px' : '14px', browPad: '10px 12px 10px 10px', browAlign: 'flex-start',
 setDelay: (e) => this.updateBlock(k.id, { delay: e.target.value }),
 fields: this.fieldsOf(def.fields, k.values, setter, null, k.id),
-hasFields: !isG && (def.fields.length > 0 || !!def.wm), fieldsShown: !isG && def.fields.length > 0 && !k.hideFields, fieldsHidden: !isG && (def.fields.length > 0 || !!def.wm) && !!k.hideFields,
+hasFields: !isG && (def.fields.length > 0 || !!def.wm), fieldsShown: def.fields.length > 0 && !k.hideFields, fieldsHidden: !isG && (def.fields.length > 0 || !!def.wm) && !!k.hideFields,
 isWM: !!def.wm && !k.hideFields && (k.type !== 'core.waitFor' || (k.values || {}).mode === 'Animationen'),
 ...(def.wm && (k.type !== 'core.waitFor' || (k.values || {}).mode === 'Animationen') ? (() => {
 const above = arr.slice(0, idx).filter(isMotion);

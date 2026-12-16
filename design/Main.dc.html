@@ -18,6 +18,7 @@ input,select,button{font-family:inherit}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:#3d3570;border-radius:999px;border:3px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover{background:#6a5cc8;border:3px solid transparent;background-clip:padding-box}
+.addfld{display:flex;align-items:center;justify-content:center;gap:8px;min-height:34px;box-sizing:border-box;padding:6px 12px;border-radius:10px;border:1px dashed var(--ab);background:var(--abg);color:#a49fcf;font-size:12px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}.addfld:hover,.addfld:focus-visible{outline:none;color:#e9e3ff;border-color:color-mix(in srgb,var(--hl,#ff0082) 70%,transparent);background:color-mix(in srgb,var(--hl,#ff0082) 9%,transparent)}.addfld .adpaste{margin-left:auto;flex:none}
 .drag{cursor:grab}.drag:active{cursor:grabbing}
 /* Build 142: Blockzeile in einer Reihe (Titel | Felder | Delay | Auge | Punkt) */
 .brow.nrm>.grip{height:34px;box-sizing:border-box;align-self:flex-start;margin:0 -3px !important;padding:0 3px !important}
@@ -27,6 +28,7 @@ input,select,button{font-family:inherit}
 .brow.nrm>.dlyblk{order:5;margin-left:auto}
 .brow.nrm>.feye{order:6;height:34px;width:28px;align-self:flex-start}
 .brow.nrm>.indbtn{order:7;margin-top:7px}
+.brow.nrm>.grpx{order:4;align-self:flex-start;margin-top:8px}
 .drag.nrm:focus{outline:none}
 .dlyblk input[type=number]::-webkit-inner-spin-button,.dlyblk input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;appearance:none;display:none;width:0;margin:0;background:none}.dlyblk input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .drag.nrm.hot,.drag.nrm:focus-within{border-color:color-mix(in srgb,var(--hl,#ff0082) 72%,transparent) !important;box-shadow:inset 4px 0 0 var(--bar),0 0 0 1px color-mix(in srgb,var(--hl,#ff0082) 50%,transparent),0 0 22px color-mix(in srgb,var(--hl,#ff0082) 28%,transparent) !important}
@@ -1341,7 +1343,7 @@ input.rng::-moz-range-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--hl,#ff0
 <sc-if value="{{t.isReward}}" hint-placeholder-val="{{false}}"><label style="display:flex;flex-direction:column;gap:5px;font-size:11px;color:#a49fcf;font-weight:600">Name der Belohnung<input class="fld" value="{{t.reward}}" onChange="{{t.setReward}}" placeholder="Name eingeben" style="width:260px;padding:8px 10px"></label></sc-if>
 <sc-if value="{{t.hasFields}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-wrap:wrap;gap:10px 16px">
 <sc-for list="{{t.fields}}" as="f" hint-placeholder-count="2">
-<label style="display:flex;flex-direction:column;justify-content:flex-end;gap:5px;font-size:11px;color:#a49fcf;font-weight:600;flex-basis:{{f.basis}}">{{f.topLabel}}
+<label style="display:flex;flex-direction:column;justify-content:flex-end;gap:5px;font-size:11px;color:#e9e3ff;font-weight:600;flex-basis:{{f.basis}}">{{f.topLabel}}
 <sc-if value="{{f.isCheck}}" hint-placeholder-val="{{false}}"><button type="button" role="checkbox" aria-checked="{{f.ariaOn}}" onClick="{{f.flip}}" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:600;cursor:pointer"><span style="width:16px;height:16px;border-radius:4px;border:2px solid {{f.boxBorder}};background:{{f.boxBg}};display:inline-block;box-sizing:border-box"></span>{{f.label}}</button></sc-if>
 <sc-if value="{{f.isText}}" hint-placeholder-val="{{true}}"><input class="fld" value="{{f.value}}" onChange="{{f.set}}" style="width:200px;padding:8px 10px"></sc-if>
 <sc-if value="{{f.isNumber}}" hint-placeholder-val="{{false}}"><input class="fld" type="number" value="{{f.value}}" onChange="{{f.set}}" style="width:120px;padding:8px 10px"></sc-if>
@@ -1815,11 +1817,7 @@ Testen
 <sc-if value="{{r.isEnd}}" hint-placeholder-val="{{false}}">
 <div style="margin-left:32px;box-sizing:border-box;padding:{{r.oPad}};background:{{r.rails}}">
 <div style="box-sizing:border-box;border:1px solid {{r.gc}};border-top:0;border-radius:0 0 12px 12px;background:{{r.gbg}};padding:{{r.endPad}}">
-<sc-if value="{{r.hasAdd}}" hint-placeholder-val="{{false}}"><div style="display:flex;justify-content:center;padding-bottom:{{r.addPb}}"><div class="menu qbar" style="flex:none;display:flex;align-items:center;gap:1px;padding:3px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.28)"><button class="tb" onClick="{{r.paste}}" disabled="{{noClipAny}}" aria-label="Kopiertes in {{r.label}} einfügen" title="Einfügen" style="opacity:{{clipOpacity}}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="10" rx="1.5"></rect><path d="M5 2.5V1.5h4v1M5 7.5h4M7 5.5v4"></path></svg></button>
-<button class="hlb tb" style="background:var(--hl,#ff0082);color:var(--qi,#ffffff)" onClick="{{r.add}}" aria-label="Block in {{r.label}} hinzufügen" title="Block hinzufügen"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 2v10M2 7h10"></path></svg></button></div></div></sc-if>
-<sc-if value="{{r.showDrop}}" hint-placeholder-val="{{false}}">
-<div data-ov="{{r.ovIn}}" data-ovk="zone" onDragOver="{{r.dragOver}}" onDrop="{{r.drop}}" style="height:{{r.endH}};border-radius:10px;border:1px dashed {{r.endBorder}};background:{{r.endBg}};display:flex;align-items:center;justify-content:center;font-size:12px;color:#c9c4ef">{{r.endText}}</div>
-</sc-if>
+<sc-if value="{{r.hasAdd}}" hint-placeholder-val="{{false}}"><div class="addfld" role="button" tabindex="0" data-ov="{{r.ovIn}}" data-ovk="zone" onClick="{{r.add}}" onDragOver="{{r.dragOver}}" onDrop="{{r.drop}}" aria-label="Block in {{r.label}} hinzufügen" style="--ab:{{r.endBorder}};--abg:{{r.endBg}}"><svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 2v10M2 7h10"></path></svg><span>Klicken, um einen neuen Block hinzuzufügen, oder Block hierher ziehen</span><button class="tb adpaste" onClick="{{r.paste}}" onMouseDown="{{r.stop}}" disabled="{{noClipAny}}" aria-label="Kopiertes in {{r.label}} einfügen" title="Kopiertes einfügen" style="display:{{clipDisp}}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="10" rx="1.5"></rect><path d="M5 2.5V1.5h4v1M5 7.5h4M7 5.5v4"></path></svg></button></div></sc-if>
 </div>
 </div>
 </sc-if>
@@ -1839,10 +1837,7 @@ Testen
 <div style="display:flex;align-items:flex-start">
 <span style="width:32px;flex:none"></span>
 <div style="flex:1;min-width:0;box-sizing:border-box;padding:{{r.oPad}};background:{{r.rails}}">
-<div data-ov="{{r.ovIn}}" data-ovk="lbl" onDragOver="{{r.dragOver}}" onDrop="{{r.drop}}" style="display:flex;justify-content:center;padding:2px 0">
-<div class="menu qbar" style="flex:none;display:flex;align-items:center;gap:1px;padding:3px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.28)"><button class="tb" onClick="{{r.paste}}" disabled="{{noClipAny}}" aria-label="Kopiertes in {{r.label}} einfügen" title="Einfügen" style="opacity:{{clipOpacity}}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="10" rx="1.5"></rect><path d="M5 2.5V1.5h4v1M5 7.5h4M7 5.5v4"></path></svg></button>
-<button class="hlb tb" style="background:var(--hl,#ff0082);color:var(--qi,#ffffff)" onClick="{{r.add}}" aria-label="Block in {{r.label}} hinzufügen" title="Block hinzufügen"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 2v10M2 7h10"></path></svg></button></div>
-</div>
+<div class="addfld" role="button" tabindex="0" data-ov="{{r.ovIn}}" data-ovk="zone" onClick="{{r.add}}" onDragOver="{{r.dragOver}}" onDrop="{{r.drop}}" aria-label="Block in {{r.label}} hinzufügen" style="--ab:{{r.endBorder}};--abg:{{r.endBg}}"><svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 2v10M2 7h10"></path></svg><span>Klicken, um einen neuen Block hinzuzufügen, oder Block hierher ziehen</span><button class="tb adpaste" onClick="{{r.paste}}" onMouseDown="{{r.stop}}" disabled="{{noClipAny}}" aria-label="Kopiertes in {{r.label}} einfügen" title="Kopiertes einfügen" style="display:{{clipDisp}}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="10" rx="1.5"></rect><path d="M5 2.5V1.5h4v1M5 7.5h4M7 5.5v4"></path></svg></button></div>
 </div>
 </div>
 </sc-if>
@@ -1858,25 +1853,24 @@ Testen
 <sc-if value="{{r.hasTitle}}" hint-placeholder-val="{{false}}">
 <div style="padding:8px 12px 0 44px;font-size:12px;font-weight:700;letter-spacing:.03em;color:{{r.titleColor}}">{{r.title}}</div>
 </sc-if>
-<div class="brow {{r.nrmCls}}" style="display:flex;align-items:{{r.browAlign}};flex-wrap:wrap;gap:10px;padding:{{r.browPad}};min-height:42px;box-sizing:border-box">
+<div class="brow nrm" style="display:flex;align-items:{{r.browAlign}};flex-wrap:wrap;gap:10px;padding:{{r.browPad}};min-height:42px;box-sizing:border-box">
 <span class="grip" onMouseDown="{{armGrip}}" title="Ziehen zum Verschieben" style="flex:none;margin:-4px -3px;padding:4px 3px;border-radius:6px;cursor:grab;display:grid;place-items:center"><svg width="10" height="16" viewBox="0 0 10 16" fill="#6c6699" aria-hidden="true"><circle cx="3" cy="3" r="1.4"></circle><circle cx="7" cy="3" r="1.4"></circle><circle cx="3" cy="8" r="1.4"></circle><circle cx="7" cy="8" r="1.4"></circle><circle cx="3" cy="13" r="1.4"></circle><circle cx="7" cy="13" r="1.4"></circle></svg></span>
 <button class="chk" onClick="{{r.toggleSel}}" role="checkbox" aria-checked="{{r.selAria}}" aria-label="Block markieren" title="Markieren" style="width:18px;height:18px;flex:none;border-radius:5px;border:2px solid {{r.selBoxBorder}};background:{{r.selBoxBg}};display:grid;place-items:center;padding:0;cursor:pointer;box-sizing:border-box"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="2" style="opacity:{{r.selCheck}}" aria-hidden="true"><path d="M1.5 5.2l2.3 2.3 4.7-5"></path></svg></button>
 <button class="indbtn" onClick="{{r.toggleActive}}" role="switch" aria-checked="{{r.ariaActive}}" aria-label="Block aktiv" title="{{r.activeTitle}}" style="width:20px;height:20px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0;flex:none"><span style="width:10px;height:10px;border-radius:50%;background:{{r.dot}};box-shadow:0 0 7px {{r.dotGlow}}"></span></button>
 <sc-if value="{{r.isGroup}}" hint-placeholder-val="{{false}}">
-<button onClick="{{r.toggleCollapse}}" aria-label="{{r.eyeLabel}}" title="{{r.eyeLabel}}" class="tb" style="color:#ecebff">
+<button onClick="{{r.toggleCollapse}}" aria-label="{{r.eyeLabel}}" title="{{r.eyeLabel}}" class="tb feye" style="color:#ecebff">
 <sc-if value="{{r.expanded}}" hint-placeholder-val="{{true}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"></path><circle cx="8" cy="8" r="2"></circle></svg></sc-if>
 <sc-if value="{{r.collapsed}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8s2.5-5 7-5c1.3 0 2.4.4 3.4 1M15 8s-2.5 5-7 5c-1.3 0-2.4-.4-3.4-1M2 14L14 2"></path></svg></sc-if>
 </button>
+<div class="ttlcol" style="flex:none;width:{{r.ttlW}};min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px">
+<sc-if value="{{r.isCat}}" hint-placeholder-val="{{true}}"><input class="fld" aria-label="Name der Kategorie" value="{{r.title}}" onChange="{{r.setTitle}}" style="width:100%;box-sizing:border-box;font-size:14px;font-weight:700;background:transparent;border-color:transparent"></sc-if>
+<sc-if value="{{r.isIf}}" hint-placeholder-val="{{false}}"><span style="font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap">{{r.ctlName}}</span></sc-if>
+<span style="display:flex;align-items:center;gap:8px;min-width:0;padding-left:{{r.tagPl}}"><span style="flex:none;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:{{r.catColor}};background:{{r.catBg}};padding:2px 7px;border-radius:6px;white-space:nowrap">{{r.groupTag}}</span><span style="font-size:11px;color:#c9c4ef;white-space:nowrap">{{r.childCount}}</span></span>
+</div>
 <sc-if value="{{r.isCat}}" hint-placeholder-val="{{true}}">
-<span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:{{r.catColor}};background:{{r.catBg}};padding:3px 7px;border-radius:6px">Kategorie</span>
-<input class="fld" aria-label="Name der Kategorie" value="{{r.title}}" onChange="{{r.setTitle}}" style="width:220px;font-size:14px;font-weight:700;background:transparent;border-color:transparent">
+<div class="fldrow" style="flex:1 1 300px;min-width:0;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 10px"><label style="display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;font-size:11px;color:#e9e3ff;font-weight:600;line-height:1.3;min-width:0;flex:1 1 100%"><span>Kommentar</span><textarea class="fld" rows="1" aria-label="Kommentar zur Kategorie" value="{{r.comment}}" onChange="{{r.setComment}}" placeholder="Kommentar hinzufügen …" style="width:100%;box-sizing:border-box;background:rgba(0,0,0,.2);border-color:transparent;font-size:12px;color:#d6d0ff"></textarea></label></div>
 </sc-if>
-<sc-if value="{{r.isIf}}" hint-placeholder-val="{{false}}">
-<span style="font-size:12px;font-weight:800;letter-spacing:.04em;color:{{r.catColor}};background:{{r.catBg}};padding:3px 8px;border-radius:6px;white-space:nowrap">{{r.ctlTag}}</span>
-<span style="font-size:14px;font-weight:700;white-space:nowrap">{{r.ctlName}}</span>
-</sc-if>
-<span style="font-size:12px;color:#c9c4ef;margin-left:auto;white-space:nowrap">{{r.childCount}}</span>
-<label title="Farbe der Kategorie ändern" style="position:relative;width:18px;height:18px;flex:none;border-radius:50%;background:{{r.gColor}};box-shadow:inset 0 0 0 2px rgba(255,255,255,.3);cursor:pointer"><input type="color" aria-label="Farbe der Kategorie" value="{{r.gColor}}" onChange="{{r.setGColor}}" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;padding:0;border:0"></label>
+<label class="grpx" title="Farbe ändern" style="position:relative;width:18px;height:18px;flex:none;border-radius:50%;background:{{r.gColor}};box-shadow:inset 0 0 0 2px rgba(255,255,255,.3);cursor:pointer"><input type="color" aria-label="Farbe" value="{{r.gColor}}" onChange="{{r.setGColor}}" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;padding:0;border:0"></label>
 </sc-if>
 <sc-if value="{{r.isNormal}}" hint-placeholder-val="{{true}}">
 <div class="ttlcol" style="flex:none;width:190px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px"><button class="namebtn" onClick="{{r.replace}}" title="Klicken zum Ersetzen" style="font-size:14px;font-weight:600;line-height:1.2;white-space:normal;max-width:100%">{{r.name}}</button><sc-if value="{{r.extOff}}" hint-placeholder-val="{{false}}"><span title="Die Extension ist deaktiviert – der Block wird beim Ausführen übersprungen" style="flex:none;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ff6b86;background:rgba(255,59,92,.14);padding:2px 7px;border-radius:999px">deaktiviert</span></sc-if><span style="font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:{{r.catColor}}">{{r.cat}}</span></div>
@@ -1901,41 +1895,18 @@ Testen
 </sc-for>
 </div>
 </sc-if>
-<sc-if value="{{r.isNormal}}" hint-placeholder-val="{{true}}"><div class="dlyblk" style="flex:none;width:92px;display:flex;flex-direction:column-reverse;gap:4px;font-size:11px;font-weight:600;color:#e9e3ff;line-height:14px"><span>Delay</span>
+<div class="dlyblk" style="flex:none;width:92px;display:flex;flex-direction:column-reverse;gap:4px;font-size:11px;font-weight:600;color:#e9e3ff;line-height:14px"><span>Delay</span>
 <label title="Verzögerung, bevor dieser Block startet" style="display:flex;align-items:center;gap:6px;height:34px;box-sizing:border-box;padding:0 9px;border-radius:9px;border:1px solid {{r.delayBd}};background:{{r.delayBg}};color:{{r.delayColor}};font-size:12.5px;font-weight:400;line-height:normal">
 <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" style="flex:none"><circle cx="7" cy="7.5" r="5.5"></circle><path d="M7 4.5v3l2 1.5M5.5 1h3"></path></svg>
 <input class="fld" type="number" min="0" step="50" aria-label="Verzögerung in Millisekunden" value="{{r.delay}}" onChange="{{r.setDelay}}" style="flex:1;min-width:0;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:right;font-size:12.5px">ms
-</label></div></sc-if>
-<sc-if value="{{r.isGroup}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:center;gap:6px;margin-left:{{r.rightMl}};flex:none">
-<label title="Verzögerung, bevor dieser Block startet" style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:{{r.delayColor}};padding:2px 6px 2px 4px;border-radius:8px;background:{{r.delayBg}}">
-<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7.5" r="5.5"></circle><path d="M7 4.5v3l2 1.5M5.5 1h3"></path></svg>
-<input class="fld" type="number" min="0" step="50" aria-label="Verzögerung in Millisekunden" value="{{r.delay}}" onChange="{{r.setDelay}}" style="width:62px;padding:4px 6px;text-align:right">ms
-</label>
+</label></div>
 
-</div>
-</sc-if>
 </div>
 <sc-if value="{{r.isWM}}" hint-placeholder-val="{{false}}">
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 12px 10px 54px">
 <sc-for list="{{r.wmChips}}" as="w" hint-placeholder-count="2"><span style="display:inline-flex;align-items:center;gap:8px;padding:4px 4px 4px 10px;border-radius:999px;background:rgba(169,156,255,.14);box-shadow:inset 0 0 0 1px rgba(169,156,255,.55);font-size:12px;color:#ecebff;white-space:nowrap"><b style="font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#c9c0ff">{{w.num}}</b><span style="font-weight:600">{{w.name}}</span><span style="color:#a49fcf">{{w.info}}</span><button class="tb" onClick="{{w.remove}}" aria-label="Entfernen" title="Entfernen" style="width:20px;height:20px;border-radius:50%"><svg width="9" height="9" viewBox="0 0 12 12" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg></button></span></sc-for>
 <sc-if value="{{r.wmEmpty}}" hint-placeholder-val="{{true}}"><span style="font-size:12px;color:#a49fcf">{{r.wmHint}}</span></sc-if>
 <sc-if value="{{r.wmCanFill}}" hint-placeholder-val="{{true}}"><button class="hb" onClick="{{r.wmFill}}" style="padding:5px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#c9c4ef;font-size:12px;font-weight:700;cursor:pointer">{{r.wmFillLabel}}</button></sc-if>
-</div>
-</sc-if>
-<sc-if value="{{r.hasCtlFields}}" hint-placeholder-val="{{false}}">
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;padding:0 14px 12px 94px">
-<sc-for list="{{r.fields}}" as="f" hint-placeholder-count="3">
-<label style="display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:5px;font-size:11px;color:#e9e3ff;font-weight:600;line-height:1.3;min-width:0"><span title="{{f.kTitle}}" style="display:flex;align-items:center;gap:6px;min-width:0">{{f.label}}<sc-if value="{{f.kTag}}" hint-placeholder-val="{{false}}"><span style="flex:none;font-size:9.5px;font-weight:700;letter-spacing:.02em;padding:1px 6px;border-radius:5px;background:{{f.kTagBg}};color:{{f.kTagCol}}">{{f.kTagText}}</span></sc-if></span>
-<sc-if value="{{f.isText}}" hint-placeholder-val="{{true}}"><input class="fld" value="{{f.value}}" title="{{f.kTitle}}" placeholder="{{f.kPh}}" spellcheck="false" onChange="{{f.set}}" data-miss="{{f.miss}}" style="width:100%;padding:8px 10px;font-size:13px;box-shadow:{{f.kShadow}};background-color:{{f.kBg}};color:{{f.kCol}}"></sc-if>
-<sc-if value="{{f.isNumber}}" hint-placeholder-val="{{false}}"><input class="fld" inputmode="decimal" spellcheck="false" value="{{f.value}}" title="{{f.kTitle}}" onChange="{{f.set}}" data-miss="{{f.miss}}" style="width:100%;padding:8px 10px;font-size:13px;box-shadow:{{f.kShadow}};background-color:{{f.kBg}};color:{{f.kCol}}"></sc-if>
-<sc-if value="{{f.isSelect}}" hint-placeholder-val="{{false}}"><select class="fld" value="{{f.value}}" onChange="{{f.set}}" data-miss="{{f.miss}}" style="width:100%;padding:8px 10px"><sc-for list="{{f.options}}" as="o" hint-placeholder-count="3"><option value="{{o}}">{{o}}</option></sc-for></select></sc-if>
-</label>
-</sc-for>
-</div>
-</sc-if>
-<sc-if value="{{r.isCat}}" hint-placeholder-val="{{false}}">
-<div style="padding:0 12px 10px 128px">
-<textarea class="fld" rows="1" aria-label="Kommentar zur Kategorie" value="{{r.comment}}" onChange="{{r.setComment}}" placeholder="Kommentar hinzufügen …" style="width:100%;background:rgba(0,0,0,.2);border-color:transparent;font-size:12px;color:#d6d0ff"></textarea>
 </div>
 </sc-if>
 <sc-if value="{{r.settingsOpen}}" hint-placeholder-val="{{false}}">
@@ -2164,7 +2135,7 @@ Testen
 <sc-if value="{{t.hasFields}}" hint-placeholder-val="{{false}}">
 <div style="display:flex;flex-wrap:wrap;gap:10px 16px">
 <sc-for list="{{t.fields}}" as="f" hint-placeholder-count="2">
-<label style="display:flex;flex-direction:column;justify-content:flex-end;gap:5px;font-size:11px;color:#a49fcf;font-weight:600;flex-basis:{{f.basis}}">{{f.topLabel}}
+<label style="display:flex;flex-direction:column;justify-content:flex-end;gap:5px;font-size:11px;color:#e9e3ff;font-weight:600;flex-basis:{{f.basis}}">{{f.topLabel}}
 <sc-if value="{{f.isCheck}}" hint-placeholder-val="{{false}}"><button type="button" role="checkbox" aria-checked="{{f.ariaOn}}" onClick="{{f.flip}}" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;border:0;background:transparent;color:#ecebff;font-size:13px;font-weight:600;cursor:pointer"><span style="width:16px;height:16px;border-radius:4px;border:2px solid {{f.boxBorder}};background:{{f.boxBg}};display:grid;place-items:center;flex:none"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="2" style="opacity:{{f.checkOp}}" aria-hidden="true"><path d="M1.5 5.2l2.3 2.3L8.5 2.5"></path></svg></span>{{f.label}}</button></sc-if>
 <sc-if value="{{f.isText}}" hint-placeholder-val="{{true}}"><input class="fld" value="{{f.value}}" onChange="{{f.set}}" data-miss="{{f.miss}}" style="width:200px;padding:8px 10px"></sc-if>
 <sc-if value="{{f.isNumber}}" hint-placeholder-val="{{false}}"><input class="fld" type="number" value="{{f.value}}" onChange="{{f.set}}" data-miss="{{f.miss}}" style="width:120px;padding:8px 10px"></sc-if>
@@ -8336,33 +8307,31 @@ let num = 0; const numOf = {};
 const isMotion = (x) => this.B[x.type] && this.B[x.type].sub === 'Animation';
 const pushEnd = (g) => {
 const key = 'end:' + g.id;
-const cnt = arr.filter((x) => x.parent === g.id).length;
 const isO = over && over.kind === 'block' && over.index === key;
-const show = !this.B[g.type].branches && (libDrag || cnt === 0);
 const hasAdd = !this.B[g.type].branches;
 const G = this.gc(g);
 rows.push({
 rails: railsOf(stack.map((x) => x.g)), oPad: '0 ' + (stack.length * U) + 'px 0 ' + (stack.length * U) + 'px',
-isEnd: true, isBlock: false, showDrop: show, gc: G, gbg: this.tint(G, 0.07), endPad: hasAdd ? '8px 10px 14px' : show ? '8px 10px 14px' : '0 0 14px',
-hasAdd: hasAdd, addPb: show ? '8px' : '0', label: g.title || 'Kategorie',
+isEnd: true, isBlock: false, gc: G, gbg: this.tint(G, 0.07), endPad: hasAdd ? '8px 10px 14px' : '0 0 14px',
+hasAdd: hasAdd, label: g.title || 'Kategorie', clipDisp: s.clip && s.clip.length ? 'flex' : 'none',
 add: () => this.setState({ search: { t: this.target(arr, key, 'in'), q: '' } }),
-paste: () => { if (s.clip) this.setBlocks((a) => this.insertSeg(a, this.cloneSeg(s.clip), this.target(a, key, 'in'))); },
-endH: cnt === 0 ? '42px' : '26px',
-endText: cnt === 0 ? 'Leer – Blöcke hierher ziehen' : 'In „' + g.title + '“ ablegen',
-ovIn: key + '|in', endBorder: isO ? accent : this.tint(G, 0.6), endBg: isO ? 'rgba(124,108,255,.12)' : 'transparent',
+paste: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (s.clip) this.setBlocks((a) => this.insertSeg(a, this.cloneSeg(s.clip), this.target(a, key, 'in'))); },
+stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
+ovIn: key + '|in', endBorder: isO ? accent : this.tint(G, 0.45), endBg: isO ? 'rgba(124,108,255,.12)' : 'transparent',
 dragOver: (e) => { if (!this.isBD()) return; e.preventDefault(); e.stopPropagation(); this.setOver('block', key, 'in'); },
 drop: (e) => { e.preventDefault(); e.stopPropagation(); this.dropBlock(key, 'in'); }
 });
 };
 const pushAdd = (g, br) => {
-const key = br + ':' + g.id;
+const key = br + ':' + g.id; const G = this.gc(g);
 const isO = over && over.kind === 'block' && over.index === key;
 rows.push({
 rails: railsOf(stack.map((x) => x.g)), oPad: '6px ' + (stack.length * U) + 'px 0 ' + (stack.length * U) + 'px',
-isEnd: false, isBlock: false, isBranch: false, isAdd: true, label: br === 'then' ? 'Dann' : 'Ansonsten',
-ovIn: key + '|in',
+isEnd: false, isBlock: false, isBranch: false, isAdd: true, label: br === 'then' ? 'Dann' : 'Ansonsten', clipDisp: s.clip && s.clip.length ? 'flex' : 'none',
+ovIn: key + '|in', endBorder: isO ? accent : this.tint(G, 0.45), endBg: isO ? 'rgba(124,108,255,.12)' : 'transparent',
 add: () => this.setState({ search: { t: this.target(arr, key, 'in'), q: '' } }),
-paste: () => { if (s.clip) this.setBlocks((a) => this.insertSeg(a, this.cloneSeg(s.clip), this.target(a, key, 'in'))); },
+paste: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (s.clip) this.setBlocks((a) => this.insertSeg(a, this.cloneSeg(s.clip), this.target(a, key, 'in'))); },
+stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
 dragOver: (e) => { if (!this.isBD()) return; e.preventDefault(); e.stopPropagation(); this.setOver('block', key, 'in'); },
 drop: (e) => { e.preventDefault(); e.stopPropagation(); this.dropBlock(key, 'in'); }
 });
@@ -8404,9 +8373,9 @@ const setter = (key, v) => this.setBlocks((a) => a.map((x) => (x.id === k.id ? O
 const segOf = (a) => { const i0 = a.findIndex((x) => x.id === k.id); return a.slice(i0, this.segEnd(a, i0)); };
 const dly = parseInt(k.delay, 10) || 0;
 rows.push({
-kid: k.id, isEnd: false, isBlock: true, isGroup: isG, grpClosed: isG && !!k.collapsed && !this.B[k.type].branches && !this.B[k.type].ctl, isNormal: !isG, extOff: this.extOff(def.cat), isCat: isG && !def.branches && !def.ctl, isIf: !!def.branches || !!def.ctl, ctlTag: def.ctl || 'IF', ctlName: def.name, hasCtlFields: (!!def.branches || !!def.ctl) && def.fields.length > 0, ctlHint: def.ctl ? def.de : '',
+kid: k.id, isEnd: false, isBlock: true, isGroup: isG, grpClosed: isG && !!k.collapsed && !this.B[k.type].branches && !this.B[k.type].ctl, isNormal: !isG, extOff: this.extOff(def.cat), isCat: isG && !def.branches && !def.ctl, isIf: !!def.branches || !!def.ctl, ctlTag: def.ctl || 'IF', ctlName: def.name, ttlW: (isG && !def.branches && !def.ctl) ? '250px' : '190px', tagPl: (isG && !def.branches && !def.ctl) ? '10px' : '0', groupTag: (def.branches || def.ctl) ? (def.ctl || 'IF') : 'Kategorie', ctlHint: def.ctl ? def.de : '',
 indent: '0px',
-mt: '0', numPad: isG ? '22px' : '21px',
+mt: '0', numPad: isG ? '34px' : '21px',
 oPad: ((isG || (rows.length && (rows[rows.length - 1].isEnd || rows[rows.length - 1].grpClosed))) ? '22px ' : '8px ') + (anc.length * U) + 'px 0 ' + (anc.length * U) + 'px', rails: railsOf(anc),
 fPad: '0',
 fBg: isG ? (k.collapsed ? this.tint(this.gc(k), 0.2) : 'linear-gradient(180deg,' + this.tint(this.gc(k), 0.2) + ' 0%,' + this.tint(this.gc(k), 0.2) + ' 45%,' + this.tint(this.gc(k), 0.07) + ' 100%)') : 'transparent',
@@ -8436,10 +8405,10 @@ dot: k.active !== false ? '#e4ff00' : '#ff3b5c', dotGlow: k.active !== false ? '
 ariaActive: k.active !== false ? 'true' : 'false', activeTitle: k.active !== false ? 'Aktiv – klicken zum Deaktivieren' : 'Deaktiviert – klicken zum Aktivieren',
 toggleActive: () => this.updateBlock(k.id, { active: k.active === false }),
 delay: k.delay, delayColor: dly > 0 ? '#ffd28a' : '#c9c4ef', delayBg: dly > 0 ? 'rgba(255,184,107,.1)' : 'transparent', delayBd: dly > 0 ? 'rgba(255,184,107,.45)' : 'rgba(255,255,255,.1)',
-nrmCls: isG ? '' : 'nrm', blkRad: isG ? '10px' : '14px', browPad: isG ? '6px 8px' : '10px 12px 10px 10px', browAlign: isG ? 'center' : 'flex-start',
+nrmCls: isG ? '' : 'nrm', blkRad: isG ? '10px' : '14px', browPad: '10px 12px 10px 10px', browAlign: 'flex-start',
 setDelay: (e) => this.updateBlock(k.id, { delay: e.target.value }),
 fields: this.fieldsOf(def.fields, k.values, setter, null, k.id),
-hasFields: !isG && (def.fields.length > 0 || !!def.wm), fieldsShown: !isG && def.fields.length > 0 && !k.hideFields, fieldsHidden: !isG && (def.fields.length > 0 || !!def.wm) && !!k.hideFields,
+hasFields: !isG && (def.fields.length > 0 || !!def.wm), fieldsShown: def.fields.length > 0 && !k.hideFields, fieldsHidden: !isG && (def.fields.length > 0 || !!def.wm) && !!k.hideFields,
 isWM: !!def.wm && !k.hideFields && (k.type !== 'core.waitFor' || (k.values || {}).mode === 'Animationen'),
 ...(def.wm && (k.type !== 'core.waitFor' || (k.values || {}).mode === 'Animationen') ? (() => {
 const above = arr.slice(0, idx).filter(isMotion);

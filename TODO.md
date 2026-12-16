@@ -3,10 +3,6 @@
 Offene Punkte, die wir später angehen. Erledigtes wandert in `CHANGELOG.md`.
 
 
-## Block-Design (Build 142) – noch offen
-- If-, Switch- und Kategorie-Kopfzeilen auf die neue einzeilige Blockzeile umstellen (Felder in derselben Zeile, Delay als Kasten). Aktuell haben sie noch das alte Aussehen mit Felder-Zeile darunter
-- Beschriftungen der Trigger-Felder (Einstellungen unter „Trigger“) sind noch gedämpft; auf dieselbe Helligkeit wie die Block-Felder bringen, falls Kevin es möchte
-
 ## Export auf der Streamlisten-Seite (Idee von Kevin, Stand 10.12.2026)
 Streams mit Statistiken, Chat, Emotes und allem Zubehör exportieren. Auswahl, ob Clips und/oder VODs mit exportiert werden. Exporte enthalten weiterhin keine Geheimnisse.
 
