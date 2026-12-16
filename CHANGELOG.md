@@ -3,6 +3,16 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 151 – 16.12.2026
+- Streamplan › Designer: Der Tag-Kasten sitzt jetzt immer senkrecht mittig in der Karte und steht links ein Stück über. Bei mehreren Streams an einem Tag bleibt er in der Mitte der ganzen Karte
+- Streamplan › Designer: Luftiger: Alle Regler sind durch Zahlenfelder mit Pfeilen (hoch/runter) ersetzt, die Grenzen bleiben wie bei den Reglern. Der Rahmen steht in einer Zeile (Stärke, Deckkraft, Farbe)
+- Streamplan › Designer: Farben ohne Kontur, zehn pro Reihe (zwei Reihen) und daneben der Farbwähler mit Hex-Code. Auch die Farbverläufe sind ohne Kontur in Zehnerreihen. Neu: „Eigener Verlauf“ mit zwei Farben und Drehung (0–360°)
+- Streamplan › Designer: Wenn ein Video geladen ist, heißt der Knopf „Als Video speichern“ (MP4, 1080 Pixel breit, 30 Bilder pro Sekunde, ohne Ton). Du stellst Start und Länge (10–60 Sekunden) ein. Ist das Video kürzer, wird es so lang wie das Video – mit „Wiederholen (Loop)“ läuft es bis zur eingestellten Länge. Während der Aufnahme (läuft in Echtzeit) gibt es Fortschritt und „Abbrechen“. Ein Video wird beim Schließen nicht gespeichert, nur das Standbild; für eine neue Aufnahme das Video erneut hochladen
+- Streamplan › Designer: Ein 9:16-Video passt automatisch genau ins Bild und wird von der Mitte aus vergrößert
+- Streamplan › Designer: Tage ein- und ausblenden (Haken pro Tag) und „Tage ohne Stream ausblenden“. Die übrigen Tage rutschen mit ihren bisherigen Abständen zusammen; beim Wieder-Einblenden ist alles wie vorher
+- Streamplan › Designer: Datum im Tag-Kasten wahlweise nebeneinander oder gestapelt; gestapelt lassen sich die Schriftgrößen von Tag und Datum einstellen
+- Streamplan › Designer: Lange Kategorien brechen in einer zweiten Zeile um (höchstens 2 Zeilen, danach „…“). Der Zeilenabstand beim Umbruch ist kleiner als der Abstand zur nächsten Kategorie, und die Uhrzeit steht mittig zum ganzen Titel
+
 ## Build 150 – 16.12.2026
 - Streamplan › Designer: Das Fenster hat jetzt immer die gleiche feste Größe. Nichts springt mehr, wenn man in den Editor klickt; „Auf alle Tage übernehmen“ ist immer da (grau, solange kein Tag angeklickt ist)
 - Streamplan › Designer: Neue Anordnung: Vorschaubild rechts, darunter Story/Beitrag/Quadrat über die volle Breite, darunter „Als Bild speichern“ und „Kopieren“. Links ist deutlich mehr Platz für die Einstellungen. Die Reiter sind kompakter (Bilder, Überschrift, Tage, Karte, Vorlagen)
