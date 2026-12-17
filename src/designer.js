@@ -28,7 +28,7 @@
   const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100, hz: 25, zz: 12, zb: true, zi: false, zx: false, hx: false, tu: false, tx: false, cu: false, cx: false, tsh: false, tsc: '#000000', tsd: 2, tsb: 3, csh: false, csc: '#000000', csd: 2, csb: 3, gl: false, glc: '#2f7bff', glo: 60, glx: 88, gly: 100, glw: 45, glh: 140, hk: 0, hkc: '#0c0720', hv: false, zk: 0, zkc: '#0c0720', zv: false, bk: 0, bkc: '#0c0720', bv: false, zc: '#ffffff', bgw: 60, bgf: 75, bgo: 100,
     zf: '', zal: '', zu: false, bu: false, bx: true, bz: 10.5,
     tpx: 0, tpy: 0, cpx: 0, cpy: 0, dlh: 0, tpos: 'mid', dtm: false, frei: 'Frei', tbx: false, tbsh: 'pill', tbc: '#ff0082', tbo: 100, tpre: '', tsuf: '', cw: 1080, ch: 1350,
-    ibm: 'normal', iop: 100,
+    ibm: 'normal', iop: 100, zpos: 'under',
     non: false, nf: 'Inter', nc: '#d9d5f5', nz: 9, nb: false, ni: false, nu: false, nx: false, nal: 'left', npos: 'over', npx: 0, npy: 0, nk: 0, nkc: '#0c0720', nvf: false, nvc: '#0c0720', nva: 45, nvl: 3, nsh: false, nsc: '#000000', nsd: 2, nsb: 3, nsa: 45,
     hon: true, zon: true, bon: true, ton: true, con: true, hvl: 3, zvl: 3, bvl: 3, tvl: 3, cvl: 3, cvr: 0,
     hvc: '#0c0720', hva: 45, hsh: false, hsc: '#000000', hsd: 3, hsb: 4, hsa: 45,
@@ -467,7 +467,8 @@
   }
   function drawHead(S, c) {
     const cfg = S.cfg, W = Wk(S, 'T'), al = cfg.hal, ho = hOn(S), zo = zOn(S); const xf = (a2) => (a2 === 'center' ? W / 2 : a2 === 'right' ? W : 0); const x = xf(al), by = headBase(S);
-    c.save(); c.translate(0, (Hk(S, 'T') - headH0(S)) / 2);
+    const zTop = zo && ho && cfg.zpos === 'over'; /* Zeitraum über der Überschrift */
+    c.save(); c.translate(0, (Hk(S, 'T') - headH0(S)) / 2 + (zTop ? cfg.zz + 4 : 0));
     if (ho) {
       c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillStyle = cfg.hc; const raws = hLines(S).map((l) => txU(S, 'h', l)); if (!raws.some((l) => l)) raws[0] = ' ';
       /* wird der Kasten schmaler als die längste Zeile, schrumpft die Schrift mit (bis 40 %), erst danach wird gekürzt */
@@ -476,7 +477,7 @@
         if (cfg.hu && txt.trim()) { const w = Math.min(c.measureText(txt).width, W); c.fillRect(al === 'center' ? x - w / 2 : al === 'right' ? x - w : x, ly + 4, w, Math.max(2, px / 10)); } });
     }
     const dt = zo ? weekText(S.o.week, cfg.ds) : '';
-    if (dt) { const za = cfg.zal || al, zx = xf(za), zy = (ho ? by + 5 + hExt(S) : 0) + cfg.zz; c.textAlign = za; c.textBaseline = 'alphabetic'; c.globalAlpha = cfg.zk > 0 ? 1 : 0.9; c.font = fnt(S, 'z', cfg.zz); const zt = txU(S, 'z', dt); fx(S, c, 'z', zt, zx, zy, cfg.zc); if (cfg.zu) { const w = Math.min(c.measureText(zt).width, W); c.fillRect(za === 'center' ? zx - w / 2 : za === 'right' ? zx - w : zx, zy + Math.max(1.5, cfg.zz / 8), w, Math.max(1, cfg.zz / 12)); } c.globalAlpha = 1; }
+    if (dt) { const za = cfg.zal || al, zx = xf(za), zy = zTop ? cfg.zz - (cfg.zz + 4) : (ho ? by + 5 + hExt(S) : 0) + cfg.zz; c.textAlign = za; c.textBaseline = 'alphabetic'; c.globalAlpha = cfg.zk > 0 ? 1 : 0.9; c.font = fnt(S, 'z', cfg.zz); const zt = txU(S, 'z', dt); fx(S, c, 'z', zt, zx, zy, cfg.zc); if (cfg.zu) { const w = Math.min(c.measureText(zt).width, W); c.fillRect(za === 'center' ? zx - w / 2 : za === 'right' ? zx - w : zx, zy + Math.max(1.5, cfg.zz / 8), w, Math.max(1, cfg.zz / 12)); } c.globalAlpha = 1; }
     c.textAlign = 'left'; c.restore();
   }
   function drawLogo(S, c) { const im = pic(S, S.imgs.logo, S.redraw); if (im) c.drawImage(im, 0, 0, lw(S), lh(S)); }
@@ -1063,7 +1064,7 @@
     if (S.tab === 'txt') {
       const kn = 'Der Versatz schiebt eine Kopie des Textes (mit Kontur) um die eingestellte Länge in die gewählte Richtung (0° = nach rechts, 90° = nach unten). Mit dem Schalter oben rechts blendest du einen Text ganz aus.';
       return txtBlock(S, 'h', 'Überschrift', { first: 1, mn: 10, mx: 60, al: 'hal', extra: ln('Text', '<textarea id="dsHt" rows="2" maxlength="120" title="Enter = neue Zeile" style="' + inpCss + ';width:260px;height:54px;resize:vertical;line-height:1.3;font-family:inherit">' + String(c.ht == null ? '' : c.ht).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</textarea>') })
-        + txtBlock(S, 'z', 'Zeitraum', { mn: 7, mx: 30, al: 'zal', extra: ln('Anzeige', sel('dsDs', [['long', '14. – 20. Dezember'], ['short', '14.12. – 20.12.'], ['kw', 'KW 51'], ['kwlong', 'KW 51 · 14. – 20. Dezember'], ], c.ds)) })
+        + txtBlock(S, 'z', 'Zeitraum', { mn: 7, mx: 30, al: 'zal', post: ln('Platz', segV('zpos', [['under', 'Unter der Überschrift'], ['over', 'Über der Überschrift']], c.zpos || 'under')), extra: ln('Anzeige', sel('dsDs', [['long', '14. – 20. Dezember'], ['short', '14.12. – 20.12.'], ['kw', 'KW 51'], ['kwlong', 'KW 51 · 14. – 20. Dezember'], ], c.ds)) })
         + txtBlock(S, 'b', 'Datum', { size: c.dl === 'stack' ? ni('Tag', S, 'dz1', 8, 30) + ni('Datum', S, 'dz2', 7, 24) : ni('Größe', S, 'bz', 7, 24, 0.5), post: ln('Inhalt', segF('dtm', c.dtm) + '<span style="font-size:11.5px;color:#8d87c0;align-self:center">Uhrzeit statt Datum im Kasten, z. B. „MO 21:00“ – die Uhrzeit neben dem Banner entfällt</span>') + ln('Zeilenhöhe', ni('Höhe', S, 'dlh', -12, 30, 1, c.dl === 'stack' ? 'Mehr Abstand zwischen Tag und Datum (und höherer Kasten)' : 'Höhe des Datum-Kastens') ) })
         + txtBlock(S, 't', 'Uhrzeit', { post: ln('Platz', segV('tpos', [['top', 'Oben'], ['mid', 'Mitte'], ['bot', 'Unten']], c.tpos || 'mid') + '<span style="font-size:11.5px;color:#8d87c0;align-self:center">Oben/Unten = am Rand des Banners; die Kategorie rückt dann an die Stelle der Uhrzeit</span>')
           + ln('Position', ni('X', S, 'tpx', -200, 200) + ni('Y', S, 'tpy', -60, 60))

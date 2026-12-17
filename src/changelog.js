@@ -5,6 +5,7 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.162",
   "date": "17.12.2026",
   "items": [
+   "Streamplan › Designer › Texte: Der Zeitraum kann jetzt auch über der Überschrift stehen (Zeitraum › „Platz“)",
    "Streamplan › Designer › Allgemein: Das Hintergrundbild hat jetzt auch Mischmodus und Deckkraft wie das Video. Ebenen von unten nach oben: Verlauf → Bild → Video; „Abdunkeln“ liegt über allen Ebenen und steht deshalb ganz unten",
    "Streamplan › Designer: „Eigene Maße“ heißt jetzt „Eigene“; Knopf, Breite und Höhe stehen bündig unter Story, Beitrag und Quadrat",
    "Streamplan › Designer › Texte: Neuer Text „Streamtitel“ nach der Kategorie – klein über oder unter der Kategorie (Schalter „Platz“), mit An/Aus-Schalter und allen Optionen der anderen Texte (Schrift, Farbe, Größe, Ausrichtung, Kontur, Versatz, Schatten, Position X/Y). Standardmäßig aus. Er erscheint nur bei Streams, die einen eigenen Titel haben, der sich von der Kategorie unterscheidet",
