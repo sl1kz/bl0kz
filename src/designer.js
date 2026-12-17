@@ -522,7 +522,7 @@
   function close() { if (!cur) return; const S = cur; cur = null; clearTimeout(S._t); clearInterval(S._anim); if (S.keyFn) document.removeEventListener('keydown', S.keyFn); if (S.rec) { S.rec.cancel = true; try { if (S.rec.mr.state !== 'inactive') S.rec.mr.stop(); } catch (e) { /* egal */ } } if (S.vid) { try { S.vid.el.pause(); URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } } S.o.onDesign && S.o.onDesign(dsg(S)); if (S.root.parentNode) S.root.parentNode.removeChild(S.root); S.o.onClose && S.o.onClose(); }
 
   function fit2(S) { const F = fm(S), cv = S.cv; cv.style.width = F.w + 'px'; cv.style.height = F.h + 'px'; cv.width = F.w * 2; cv.height = F.h * 2; }
-  function paint(S) { if (!S.cv || cur !== S) return; const c = S.c; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, S.cv.width, S.cv.height); draw(S, c, 2, true); info(S); }
+  function paint(S) { if (!S.cv || cur !== S) return; const c = S.c; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, S.cv.width, S.cv.height); draw(S, c, 2, true); info(S); if (S.lupeRefresh) S.lupeRefresh(); }
   const selName = (r, t) => { const el = q(r, '#dsSelName'); el.textContent = t || 'nichts angeklickt'; el.style.cssText = t ? 'color:#fff;background:var(--hl,#ff0082);padding:3px 10px;border-radius:8px;letter-spacing:0;text-transform:none;font-size:12.5px;font-weight:800' : 'color:#8d87c0;letter-spacing:0;text-transform:none;font-size:12px;font-weight:600'; };
   function info(S) {
     const k = S.sel, isi = isI(k), b = isi ? null : bset(S)[k]; const r = S.root; const on = !!b && isD(k); const sb = q(r, '#dsSameBtn'); if (sb) { sb.disabled = !on; sb.style.opacity = on ? '1' : '.45'; sb.style.cursor = on ? 'pointer' : 'default'; q(r, '#dsSameTx').textContent = on ? 'Überträgt Größe, Breite, Drehung und waagerechte Lage von „' + nameOf(S, k) + '“ auf alle anderen Tage.' : 'Banner anklicken – dann kannst du seine Einstellungen auf alle anderen Tage übertragen.'; }
@@ -576,6 +576,26 @@
       const b = bset(S)[S.sel]; b.x += d[0] * st; b.y += d[1] * st; if (S.sel === 'L') fitLogo(S); S.cfg.auto = false; paint(S); save(S); e.preventDefault();
     };
     document.addEventListener('keydown', S.keyFn);
+    /* Lupe: zeigt den Bereich unter der Maus in Export-Auflösung, Pixel für Pixel vergrößert */
+    S.lz = 4; S.lp = false;
+    const lbx = q(S.root, '#dsLoupe'), lcv = q(S.root, '#dsLoupeCv'); let lev = null, lraf = 0;
+    const lupe = () => {
+      lraf = 0; if (!S.lp || !lev || cur !== S) { lbx.style.display = 'none'; return; }
+      const bb = cv.getBoundingClientRect(), F = fm(S), px = (lev.clientX - bb.left) / bb.width * F.w, py = (lev.clientY - bb.top) / bb.height * F.h;
+      if (px < 0 || py < 0 || px > F.w || py > F.h) { lbx.style.display = 'none'; return; }
+      const k = F.ex / F.w, n = Math.max(8, Math.round(200 / S.lz)), tmp = mkc(n, n), t = tmp.getContext('2d');
+      t.translate(-Math.round(px * k - n / 2), -Math.round(py * k - n / 2)); draw(S, t, k, false);
+      const L2 = lcv.getContext('2d'), side = lcv.width; L2.imageSmoothingEnabled = false; L2.fillStyle = '#0b0820'; L2.fillRect(0, 0, side, side); L2.drawImage(tmp, 0, 0, n, n, 0, 0, n * S.lz, n * S.lz);
+      const m = Math.floor(n / 2) * S.lz; L2.strokeStyle = 'rgba(255,255,255,.9)'; L2.lineWidth = 1; L2.strokeRect(m + 0.5, m + 0.5, S.lz - 1, S.lz - 1); L2.strokeStyle = 'rgba(0,0,0,.6)'; L2.strokeRect(m - 0.5, m - 0.5, S.lz + 1, S.lz + 1);
+      q(S.root, '#dsLoupeZ').textContent = S.lz + '×';
+      lbx.style.display = 'block'; const w = 208; let x = lev.clientX + 26, y = lev.clientY - w - 18; if (x + w > window.innerWidth - 6) x = lev.clientX - w - 26; if (y < 6) y = lev.clientY + 22; lbx.style.left = x + 'px'; lbx.style.top = y + 'px';
+    };
+    const lsched = () => { if (!lraf) lraf = requestAnimationFrame(lupe); };
+    S.lupeToggle = () => { S.lp = !S.lp; const b0 = q(S.root, '#dsLupe'); b0.style.background = S.lp ? 'var(--hl,#ff0082)' : 'rgba(0,0,0,.28)'; b0.style.color = S.lp ? 'var(--qi,#fff)' : '#fff'; cv.style.cursor = S.lp ? 'crosshair' : 'default'; if (!S.lp) lbx.style.display = 'none'; else lsched(); };
+    cv.addEventListener('pointermove', (e) => { lev = e; if (S.lp) lsched(); });
+    cv.addEventListener('pointerleave', () => { lev = null; lbx.style.display = 'none'; });
+    cv.addEventListener('wheel', (e) => { if (!S.lp) return; e.preventDefault(); lev = e; S.lz = clamp(S.lz + (e.deltaY < 0 ? 1 : -1), 2, 10); lsched(); }, { passive: false });
+    S.lupeRefresh = () => { if (S.lp && lev) lsched(); };
     const up = () => { if (!S.drag) return; S.drag = null; S.guides = []; S.note = ''; paint(S); save(S); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     r.addEventListener('click', (e) => {
@@ -597,6 +617,7 @@
       if (d.fmt) { S.cfg.fmt = d.fmt; if (!bset(S).T) S.cfg.auto = true; ensure(S); fit2(S); chg(S); return; }
       const a = d.act;
       if (a === 'close') close();
+      else if (a === 'lupe') S.lupeToggle();
       else if (a === 'dimg') { const kd = d.kd || 'i', mp = kd === 'g' ? 'dbg' : 'dimg'; if (S.imgs[mp] && S.imgs[mp][d.k]) { S.sel = kd + dn(d.k); chg(S); } else upDay(S, d.k, kd); }
       else if (a === 'dimgup') upDay(S, d.k, d.kd || 'i');
       else if (a === 'dimgdel') { const kd = d.kd || 'i', mp = kd === 'g' ? 'dbg' : 'dimg'; const m = Object.assign({}, S.imgs[mp]); delete m[d.k]; S.imgs[mp] = m; delete pmap(S, kd + '0')[d.k]; if (S.sel === kd + dn(d.k)) S.sel = null; S.o.onImg && S.o.onImg({ [mp]: m }); chg(S); }
@@ -956,18 +977,20 @@
       + '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-size:14px;font-weight:800;color:#fff">Ausgewähltes Objekt</span><span id="dsSelName"></span><span style="flex:1"></span><span style="font-size:11.5px;color:#8d87c0">Das, was du in der Vorschau angeklickt hast</span></div>'
       + '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' + mn2('Größe', num('dsSz', 30, 150, 100, '%')) + mn2('Drehung', num('dsRt', -180, 180, 0, '°')) + '<button type="button" data-act="straight" style="' + btnS + ';flex:1 1 auto">Rotation zurücksetzen</button><button type="button" data-act="center" style="' + btnS + ';flex:1 1 auto">Mittig</button><button type="button" data-act="auto" style="' + btnS + ';flex:1 1 auto">Automatisch anordnen</button></div>'
       + '<div id="dsSameBox" style="display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--hl,#ff0082);background:color-mix(in srgb,var(--hl,#ff0082) 12%,transparent)"><button type="button" id="dsSameBtn" data-act="same" style="flex:none;padding:10px 16px;border-radius:10px;border:0;background:var(--hl,#ff0082);color:var(--qi,#fff);font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Auf alle Tage übernehmen</button><span id="dsSameTx" style="flex:1;min-width:0;font-size:11.5px;color:#d9d3ff;line-height:1.4"></span></div></div></div>'
-      + '<div style="position:relative;padding:16px 18px;background:rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0;overflow-y:auto"><div style="height:640px;flex:none;display:flex;align-items:center;justify-content:center"><canvas id="dsCv" style="border-radius:16px;box-shadow:0 20px 44px rgba(0,0,0,.55);touch-action:none;cursor:default"></canvas></div>'
+      + '<div style="position:relative;padding:16px 18px;background:rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0;overflow-y:auto">'
+      + '<div style="display:flex;align-items:center;gap:10px;width:100%"><span style="flex:1;min-width:0;font-size:11px;color:#8d87c0;line-height:1.4">Ziehen · Ecken vergrößern · ↻ drehen · <b>Strg</b> = ohne Einrasten · Pfeiltasten = 1 px</span><button type="button" id="dsLupe" data-act="lupe" title="Lupe an/aus – mit der Maus über die Vorschau fahren, Mausrad = Zoom" style="flex:none;width:36px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;color:#fff;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.28)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>'
+      + '<div style="height:640px;flex:none;display:flex;align-items:center;justify-content:center"><canvas id="dsCv" style="border-radius:16px;box-shadow:0 20px 44px rgba(0,0,0,.55);touch-action:none;cursor:default"></canvas></div>'
       + '<div id="dsFmt" style="width:100%"></div>'
-      + '<div style="display:flex;gap:8px;width:100%"><button type="button" id="dsPng" data-act="png" style="flex:1;padding:12px;border-radius:12px;border:0;background:var(--hl,#ff0082);color:var(--qi,#fff);font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">Als Bild speichern</button><button type="button" data-act="copy" style="padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(132,112,255,.12);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Kopieren</button></div>'
       + '<span id="dsToast" style="font-size:12.5px;color:#7fe3a3;min-height:16px;opacity:0;transition:opacity .2s;text-align:center"></span>'
-      + '<span style="font-size:11.5px;color:#8d87c0;text-align:center;line-height:1.4">Ziehen · Ecken vergrößern · ↻ drehen · <b>Strg</b> = ohne Einrasten · Pfeiltasten = 1 px</span>'
+      + '<div style="display:flex;gap:8px;width:100%;margin-top:auto"><button type="button" data-act="copy" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(132,112,255,.12);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>Kopieren</button><button type="button" id="dsPng" data-act="png" style="flex:1;padding:12px;border-radius:12px;border:0;background:var(--hl,#ff0082);color:var(--qi,#fff);font-size:14px;font-weight:800;cursor:pointer;font-family:inherit"><span id="dsPngT">Als Bild speichern</span></button></div>'
+      + '<div id="dsLoupe" style="display:none;position:fixed;z-index:9999;pointer-events:none;width:204px;height:204px;border-radius:14px;overflow:hidden;border:2px solid var(--hl,#ff0082);box-shadow:0 14px 40px rgba(0,0,0,.65);background:#0b0820"><canvas id="dsLoupeCv" width="204" height="204" style="display:block"></canvas><span id="dsLoupeZ" style="position:absolute;right:6px;bottom:4px;font-size:10.5px;font-weight:800;color:#fff;background:rgba(0,0,0,.6);padding:1px 6px;border-radius:6px"></span></div>'
       + '<div id="dsRec" style="display:none;position:absolute;inset:0;z-index:5;background:rgba(10,6,28,.9);flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center"><span id="dsRecT" style="font-size:14px;font-weight:800"></span><div style="width:100%;height:10px;border-radius:6px;background:#2a2252;overflow:hidden"><div id="dsRecB" style="height:100%;width:0;background:var(--hl,#ff0082)"></div></div><button type="button" data-act="reccancel" style="' + btnCss + '">Abbrechen</button></div></div></div>';
   }
   function controls(S) {
     const r = S.root; q(r, '#dsTab').innerHTML = tabHtml(S);
     q(r, '#dsTabs').querySelectorAll('[data-tab]').forEach((t0) => { const on = t0.dataset.tab === S.tab; t0.style.background = on ? 'color-mix(in srgb,var(--hl,#ff0082) 18%,transparent)' : 'transparent'; t0.style.color = on ? '#fff' : '#a49fcf'; });
-    q(r, '#dsFmt').innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' + [['9:16', 'Story 9:16'], ['4:5', 'Beitrag 4:5'], ['1:1', 'Quadrat 1:1']].map((a) => '<span data-fmt="' + a[0] + '" style="text-align:center;padding:9px 4px;border-radius:10px;cursor:pointer;font-size:12.5px;font-weight:800;border:1px solid ' + (S.cfg.fmt === a[0] ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.14)') + ';background:' + (S.cfg.fmt === a[0] ? 'color-mix(in srgb,var(--hl,#ff0082) 16%,transparent)' : 'rgba(0,0,0,.2)') + '">' + a[1] + '</span>').join('') + '</div>';
-    const pb = q(r, '#dsPng'); if (pb) pb.textContent = (S.vid || hasGif(S)) ? 'Als Video speichern' : 'Als Bild speichern';
+    q(r, '#dsFmt').innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' + [['9:16', 'Story 9:16', [10, 18]], ['4:5', 'Beitrag 4:5', [13, 16]], ['1:1', 'Quadrat 1:1', [15, 15]]].map((a) => '<span data-fmt="' + a[0] + '" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 4px;border-radius:10px;cursor:pointer;font-size:12.5px;font-weight:800;border:1px solid ' + (S.cfg.fmt === a[0] ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.14)') + ';background:' + (S.cfg.fmt === a[0] ? 'color-mix(in srgb,var(--hl,#ff0082) 16%,transparent)' : 'rgba(0,0,0,.2)') + '"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="flex:none"><rect x="' + (10 - a[2][0] / 2) + '" y="' + (10 - a[2][1] / 2) + '" width="' + a[2][0] + '" height="' + a[2][1] + '" rx="2.2"/></svg>' + a[1] + '</span>').join('') + '</div>';
+    const pb = q(r, '#dsPngT'); if (pb) pb.textContent = (S.vid || hasGif(S)) ? 'Als Video speichern' : 'Als Bild speichern';
     info(S);
   }
 

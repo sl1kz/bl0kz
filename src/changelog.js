@@ -8,6 +8,8 @@ window.BL0KZ_CHANGELOG = [
    "Streamplan: Der Knopf „Als Bild …“ heißt jetzt „Streamplan Designer“",
    "Streamplan › Designer: Bilder über dem Banner werden rechts nicht mehr abgeschnitten – sie dürfen seitlich aus dem Banner ragen (oben ging das schon, nach unten bleibt die Banner-Form)",
    "Streamplan › Designer: Der Innere Glow liegt jetzt auch auf dem Teil eines Bildes, der aus dem Banner ragt – nur auf den Pixeln, die wirklich etwas enthalten (bei transparenten Bildern also nur auf der Figur). Ragt das Bild nicht heraus, bleibt der Glow in der Banner-Form",
+   "Streamplan › Designer: Rechts neu angeordnet – die Hinweise zum Ziehen stehen über der Vorschau, „Kopieren“ (mit Symbol) steht unten links und „Als Bild speichern“ unten rechts. Story, Beitrag und Quadrat haben je ein Symbol im passenden Format",
+   "Streamplan › Designer: Neue Lupe (Symbol über der Vorschau rechts). Ist sie an, zeigt ein Fenster beim Darüberfahren den Bereich unter der Maus in der Export-Auflösung, Pixel für Pixel vergrößert. Mit dem Mausrad änderst du den Zoom (2× bis 10×), ein Klick auf die Lupe schaltet sie wieder aus",
    "Streamplan › Designer: Der Bereich unten heißt „Ausgewähltes Objekt“, ist als eigene Karte mit farbigem Rand abgesetzt, hat mehr Abstand und nutzt die volle Breite"
   ]
  },
