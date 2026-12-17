@@ -28,6 +28,7 @@
   const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100, hz: 25, zz: 12, zb: true, zi: false, zx: false, hx: false, tu: false, tx: false, cu: false, cx: false, tsh: false, tsc: '#000000', tsd: 2, tsb: 3, csh: false, csc: '#000000', csd: 2, csb: 3, gl: false, glc: '#2f7bff', glo: 60, glx: 88, gly: 100, glw: 45, glh: 140, hk: 0, hkc: '#0c0720', hv: false, zk: 0, zkc: '#0c0720', zv: false, bk: 0, bkc: '#0c0720', bv: false, zc: '#ffffff', bgw: 60, bgf: 75, bgo: 100,
     zf: '', zal: '', zu: false, bu: false, bx: true, bz: 10.5,
     tpx: 0, tpy: 0, cpx: 0, cpy: 0, dlh: 0, tpos: 'mid', dtm: false, frei: 'Frei', tbx: false, tbsh: 'pill', tbc: '#ff0082', tbo: 100, tpre: '', tsuf: '', cw: 1080, ch: 1350,
+    non: false, nf: 'Inter', nc: '#d9d5f5', nz: 9, nb: false, ni: false, nu: false, nx: false, nal: 'left', npos: 'over', npx: 0, npy: 0, nk: 0, nkc: '#0c0720', nvf: false, nvc: '#0c0720', nva: 45, nvl: 3, nsh: false, nsc: '#000000', nsd: 2, nsb: 3, nsa: 45,
     hon: true, zon: true, bon: true, ton: true, con: true, hvl: 3, zvl: 3, bvl: 3, tvl: 3, cvl: 3, cvr: 0,
     hvc: '#0c0720', hva: 45, hsh: false, hsc: '#000000', hsd: 3, hsb: 4, hsa: 45,
     zvc: '#0c0720', zva: 45, zsh: false, zsc: '#000000', zsd: 3, zsb: 4, zsa: 45,
@@ -41,7 +42,8 @@
     z: { k: 'zk', kc: 'zkc', v: 'zv', vl: 'zvl', vc: 'zvc', va: 'zva', sh: 'zsh', sc: 'zsc', sd: 'zsd', sb: 'zsb', sa: 'zsa' },
     b: { k: 'bk', kc: 'bkc', v: 'bv', vl: 'bvl', vc: 'bvc', va: 'bva', sh: 'bsh', sc: 'bsc', sd: 'bsd', sb: 'bsb', sa: 'bsa' },
     t: { k: 'tk', kc: 'tkc', v: 'tvf', vl: 'tvl', vc: 'tvc', va: 'tva', sh: 'tsh', sc: 'tsc', sd: 'tsd', sb: 'tsb', sa: 'tsa' },
-    c: { k: 'ck', kc: 'ckc', v: 'cvf', vl: 'cvl', vc: 'cvc', va: 'cva', sh: 'csh', sc: 'csc', sd: 'csd', sb: 'csb', sa: 'csa' } };
+    c: { k: 'ck', kc: 'ckc', v: 'cvf', vl: 'cvl', vc: 'cvc', va: 'cva', sh: 'csh', sc: 'csc', sd: 'csd', sb: 'csb', sa: 'csa' },
+    n: { k: 'nk', kc: 'nkc', v: 'nvf', vl: 'nvl', vc: 'nvc', va: 'nva', sh: 'nsh', sc: 'nsc', sd: 'nsd', sb: 'nsb', sa: 'nsa' } };
   /* Ältere Designs/Vorlagen: neue Einstellungen so füllen, dass alles wie vorher aussieht */
   function mig(cfg, src) {
     src = src || {};
@@ -52,7 +54,7 @@
     if (src.ds === 'none') { cfg.zon = false; cfg.ds = 'kw'; } /* „Kein Zeitraum“ ist jetzt der An/Aus-Schalter beim Zeitraum */
     ['t', 'c'].forEach((p) => { const F = FX[p]; if (src[F.sa] == null) { if (src[F.sd] != null) cfg[F.sd] = Math.round(src[F.sd] * 1.12); cfg[F.sa] = 63; } });
   }
-  const fonts = (c) => [c.hf, c.zf, c.bf, c.tf, c.cf];
+  const fonts = (c) => [c.hf, c.zf, c.bf, c.tf, c.cf, c.nf];
   const PAL = ['#ffffff', '#e9e3ff', '#ffd28a', '#ffb703', '#ff8c1a', '#ff3b30', '#ff0082', '#ff6fb5', '#b06bff', '#6a4cff', '#00b7ff', '#00e5ff', '#3ad17a', '#d7ff00', '#2a2447', '#3a0b2e', '#1b2a6b', '#0f3d2e', '#0c0720', '#000000'];
   const DK = ['d0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6'];
   const hidden = (S, k) => !!(S.cfg.hid && S.cfg.hid[k]) || (!!S.cfg.hfree && !(((S.o.days[+k.slice(1)] || {}).segs) || []).length);
@@ -86,7 +88,7 @@
   function fit(c, t, maxW) { if (c.measureText(t).width <= maxW) return t; let s = t; while (s.length > 1 && c.measureText(s + '…').width > maxW) s = s.slice(0, -1); return s + '…'; }
   const ff = (f) => "'" + f + "', Montserrat, Inter, sans-serif";
   /* Schrift: kd = h (Überschrift), b (Datum), t (Uhrzeit), c (Kategorie); Fett/Kursiv kommen aus den Stil-Knöpfen */
-  const FK2 = { h: ['hf', 900], z: ['zf', 700], b: ['bf', 900], t: ['tf', 800], c: ['cf', 700] };
+  const FK2 = { h: ['hf', 900], z: ['zf', 700], b: ['bf', 900], t: ['tf', 800], c: ['cf', 700], n: ['nf', 500] };
   const wOf = (S, kd) => { const c = S.cfg; return c['w' + kd] != null ? c['w' + kd] : (c[kd + 'b'] !== false ? FK2[kd][1] : 500); };
   const fnt = (S, kd, px) => { const c = S.cfg, f = FK2[kd]; return (c[kd + 'i'] ? 'italic ' : '') + wOf(S, kd) + ' ' + px + 'px ' + ff(c[f[0]]); };
   /* Text mit Kontur, Versatz (Kopie von Text + Kontur in eigener Farbe, frei wählbare Länge und Richtung) und Schatten */
@@ -294,7 +296,7 @@
   }
   function layDay(S, k) {
     const cfg = S.cfg, W = Wk(S, k), di = dn(k), d = S.o.days[di], segs = d.segs || [];
-    const sig = [W, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.tpos, cfg.dtm, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di].join('|');
+    const sig = [W, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.tpos, cfg.dtm, cfg.non, cfg.nz, cfg.nf, cfg.nb, cfg.ni, cfg.nx, cfg.nal, cfg.npos, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di].join('|');
     S._lay = S._lay || {}; const hv = S._lay[k]; if (hv && hv.sig === sig) return hv;
     const c = mctx(S), RHh = RH(S); const dtm = !!cfg.dtm, p2 = dtm ? ((segs.find((s) => !s.cont) || {}).time || '') : d.d + '.' + d.m + '.'; /* im Kasten: Datum – oder (Schalter) die Uhrzeit */
     const lab = txU(S, 'b', d.name + (p2 ? ' ' + p2 : '')); let bw, bh;
@@ -311,7 +313,10 @@
     const avail = Math.max(30, W - 10 - cov - (x0 + tw)); c.font = fnt(S, 'c', cfg.cz);
     const rows = []; let tot = 0;
     if (!segs.length) rows.push({ lines: [txU(S, 'c', cfg.frei == null ? 'Frei' : String(cfg.frei))], h: RHh });
-    else segs.forEach((s) => { const lines = wrapLines(c, txU(S, 'c', s.cat || s.title || 'Stream'), avail, 2); rows.push({ lines: lines, h: RHh + (lines.length - 1) * LHh }); });
+    else segs.forEach((s) => { const lines = wrapLines(c, txU(S, 'c', s.cat || s.title || 'Stream'), avail, 2); const r = { lines: lines, h: RHh + (lines.length - 1) * LHh };
+      /* Streamtitel (klein, über oder unter der Kategorie) – nur wenn es einen gibt und er nicht gleich der Kategorie ist */
+      if (cfg.non === true && s.title && s.cat && s.title !== s.cat) { c.font = fnt(S, 'n', cfg.nz); r.tl = fit(c, txU(S, 'n', s.title), avail); r.nh = Math.round(cfg.nz * 1.25) + 2; r.h = Math.max(r.h, lines.length * LHh + r.nh + 14); c.font = fnt(S, 'c', cfg.cz); }
+      rows.push(r); });
     rows.forEach((r) => { tot += r.h; }); const H = Math.max(16, cfg.kp * 2 + tot); let y = (H - tot) / 2;
     rows.forEach((r) => { r.cy = y + r.h / 2; y += r.h; });
     return (S._lay[k] = { sig: sig, p2: p2, tMid: tMid, tbp: tbp, tStr: tStr, tEdge: tEdge, W: W, H: H, bw: bw, bh: bh, bx: bx, x0: x0, tw: tw, avail: avail, cov: cov, rows: rows, lab: lab, lh: LHh });
@@ -349,7 +354,9 @@
       const R = L.rows[i];
       if (!s.cont && cfg.ton !== false && !cfg.dtm && L.tMid) drawTime(L.tStr(s), x0 + (cfg.tpx || 0), R.cy + (cfg.tpy || 0));
       c.font = fnt(S, 'c', cfg.cz);
-      if (cfg.con !== false) R.lines.forEach((ln, j) => { const ly = R.cy + (j - (R.lines.length - 1) / 2) * L.lh + cyo; fx(S, c, 'c', ln, cx0, ly, cfg.cc); if (cfg.cu) ul(ln, cx0, ly, cfg.cz); });
+      const tH = cfg.con !== false ? R.lines.length * L.lh : 0, nH = R.tl ? R.nh : 0, top = R.cy - (tH + nH) / 2, over = (cfg.npos || 'over') !== 'under', l0 = top + (over ? nH : 0);
+      if (cfg.con !== false) R.lines.forEach((ln, j) => { const ly = l0 + (j + 0.5) * L.lh + cyo; fx(S, c, 'c', ln, cx0, ly, cfg.cc); if (cfg.cu) ul(ln, cx0, ly, cfg.cz); });
+      if (R.tl) { const ny = (over ? top : top + tH) + nH / 2 + (cfg.npy || 0), al = cfg.nal || 'left', aw = L.avail; c.font = fnt(S, 'n', cfg.nz); const w = c.measureText(R.tl).width, nx = x0 + L.tw + (cfg.npx || 0) + (al === 'center' ? (aw - w) / 2 : al === 'right' ? aw - w : 0); fx(S, c, 'n', R.tl, nx, ny, cfg.nc); if (cfg.nu) c.fillRect(nx, ny + cfg.nz * 0.42, w, Math.max(1, cfg.nz / 13)); c.font = fnt(S, 'c', cfg.cz); }
     });
     const cs = cfg.cs / 100, covW = 22 * cs, covH = 30 * cs, over = 3;
     if (cfg.cv) segs.forEach((s, i) => {
@@ -746,7 +753,7 @@
       if (id === 'dsVb') { S.cfg.vb = t.value; paint(S); save(S); return; }
       if (/^dsW_/.test(id)) { S.cfg['w' + id.slice(4)] = +t.value; if (S.cfg.auto) auto(S); S.ftick = (S.ftick || 0) + 1; paint(S); save(S); return; }
       if (/^dsN_/.test(id)) { const key = id.slice(4); S.cfg[key] = clamp(+t.value, +t.min, +t.max); if (key === 'kw') { S.cfg.auto = true; ensure(S); } if (key === 'cw' || key === 'ch') { S.cfg.auto = true; fit2(S); } if (S.cfg.auto) auto(S); if (key === 'ko') { const kp = q(r, '#dsKprev'); if (kp) kp.style.opacity = Math.max(8, S.cfg.ko) / 100; } paint(S); save(S); return; }
-      const N = NUM[id]; const FK = { dsHf: 'hf', dsZf: 'zf', dsBf: 'bf', dsTf: 'tf', dsCf: 'cf' };
+      const N = NUM[id]; const FK = { dsHf: 'hf', dsZf: 'zf', dsBf: 'bf', dsTf: 'tf', dsCf: 'cf', dsNf: 'nf' };
       if (FK[id]) { S.cfg[FK[id]] = t.value; loadFont(t.value).then(() => refont(S)); }
       else if (N) { S.cfg[N[0]] = clamp(+t.value, N[1], N[2]); if (id === 'dsKw') { S.cfg.auto = true; ensure(S); } if (id === 'dsGa') { S.cfg.grad = 'c'; rings(); gcTile(); } }
       else if (id === 'dsFrei') S.cfg.frei = t.value; else if (id === 'dsTpre') S.cfg.tpre = t.value; else if (id === 'dsTsuf') S.cfg.tsuf = t.value;
@@ -975,9 +982,9 @@
   const ln = (l, c) => '<div style="display:flex;align-items:flex-start;gap:10px"><span style="width:62px;flex:none;white-space:nowrap;font-size:12.5px;font-weight:700;color:#cfcaf0;line-height:38px">' + l + '</span><div style="flex:1;min-width:0;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;min-height:38px">' + c + '</div></div>';
   const ni = (l, S, key, mn, mx, st, tip) => '<span title="' + (tip || '') + '" style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12px;color:#a49fcf">' + l + '</span><input type="number" id="dsN_' + key + '" min="' + mn + '" max="' + mx + '" step="' + (st || 1) + '" value="' + S.cfg[key] + '" style="' + inpCss + ';width:60px"></span>';
   const ci = (l, S, key, tip) => '<span title="' + (tip || '') + '" style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12px;color:#a49fcf">' + l + '</span>' + ctile(S, key) + '</span>';
-  const FONTID = { h: 'dsHf', z: 'dsZf', b: 'dsBf', t: 'dsTf', c: 'dsCf' }, FONTK = { h: 'hf', z: 'zf', b: 'bf', t: 'tf', c: 'cf' }, COLK = { h: 'hc', z: 'zc', b: 'tt', t: 'tc', c: 'cc' }, SZK = { h: 'hz', z: 'zz', b: 'bz', t: 'tz', c: 'cz' };
+  const FONTID = { h: 'dsHf', z: 'dsZf', b: 'dsBf', t: 'dsTf', c: 'dsCf', n: 'dsNf' }, FONTK = { h: 'hf', z: 'zf', b: 'bf', t: 'tf', c: 'cf', n: 'nf' }, COLK = { h: 'hc', z: 'zc', b: 'tt', t: 'tc', c: 'cc', n: 'nc' }, SZK = { h: 'hz', z: 'zz', b: 'bz', t: 'tz', c: 'cz', n: 'nz' };
   /* Ein Text-Element: Kopfzeile mit An/Aus-Schalter, dann Schrift, Stil (Farbe, Größe), Format (kursiv/unterstrichen/GROSS + Ausrichtung), Kontur, Versatz, Schatten – bei allen gleich */
-  const ONK = { h: 'hon', z: 'zon', b: 'bon', t: 'ton', c: 'con' };
+  const ONK = { h: 'hon', z: 'zon', b: 'bon', t: 'ton', c: 'con', n: 'non' };
   const secT = (t0, first, right) => '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:' + (first ? '0 0 4px' : '18px 0 4px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)') + '"><span style="font-size:14px;font-weight:800;color:#fff">' + t0 + '</span>' + right + '</div>';
   function txtBlock(S, p, title, o) {
     o = o || {}; const c = S.cfg, F = FX[p], on = c[ONK[p]] !== false && !(p === 'z' && c.ds === 'none');
@@ -1058,6 +1065,7 @@
           + ln('Kasten', segF('tbx', c.tbx) + (c.tbx ? ci('Farbe', S, 'tbc', 'Farbe des Uhrzeit-Kastens') + ni('Deckkraft', S, 'tbo', 0, 100) : ''))
           + (c.tbx ? ln('Form', shapeTiles('tbsh', c.tbsh || 'pill')) : '') })
         + txtBlock(S, 'c', 'Kategorie', { post: ln('„Frei“-Text', '<input id="dsFrei" value="' + String(c.frei == null ? 'Frei' : c.frei).replace(/"/g, '&quot;') + '" maxlength="30" placeholder="Frei" style="' + inpCss + ';width:190px"><span style="font-size:11.5px;color:#8d87c0;align-self:center">Steht an Tagen ohne Stream. Leer = nichts</span>') + ln('Position', ni('X', S, 'cpx', -200, 200) + ni('Y', S, 'cpy', -60, 60)) })
+        + txtBlock(S, 'n', 'Streamtitel', { size: ni('Größe', S, 'nz', 6, 20, 0.5), al: 'nal', post: ln('Platz', segV('npos', [['over', 'Über der Kategorie'], ['under', 'Unter der Kategorie']], c.npos || 'over') + '<span style="font-size:11.5px;color:#8d87c0;align-self:center">Nur bei Streams mit eigenem Titel</span>') + ln('Position', ni('X', S, 'npx', -200, 200) + ni('Y', S, 'npy', -60, 60)) })
         + note(kn);
     }
     if (S.tab === 'card') return sec('Datum', true)

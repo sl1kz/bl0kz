@@ -5,6 +5,7 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.162",
   "date": "17.12.2026",
   "items": [
+   "Streamplan › Designer › Texte: Neuer Text „Streamtitel“ nach der Kategorie – klein über oder unter der Kategorie (Schalter „Platz“), mit An/Aus-Schalter und allen Optionen der anderen Texte (Schrift, Farbe, Größe, Ausrichtung, Kontur, Versatz, Schatten, Position X/Y). Standardmäßig aus. Er erscheint nur bei Streams, die einen eigenen Titel haben, der sich von der Kategorie unterscheidet",
    "Streamplan › Designer › Texte: Die Überschrift kann mehrere Zeilen haben – mit Enter im Textfeld neue Zeile (bis 4 Zeilen); Kontur, Unterstreichen und Ausrichtung gelten für jede Zeile",
    "Streamplan › Designer: Die Deckkraft sitzt jetzt direkt im Farbwähler (Balken mit Schachbrett unter dem Farbbalken, mit Prozentanzeige) – der kleine Regler neben den Farbfeldern ist weg. Andere Farbwähler der App bleiben unverändert",
    "Streamplan › Designer › Texte: Der „Frei“-Text ist änderbar (unter Kategorie, „Frei“-Text); leer lassen blendet ihn aus",
