@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 160,
+  "title": "0.1.160",
+  "date": "17.12.2026",
+  "items": [
+   "Streamplan › Designer: Keine dünnen dunklen Striche mehr auf den Figuren dort, wo ein Bild aus dem Banner ragt. Die Teile der Bildmaske überlappen sich jetzt, und der Glow wird auf Form und Bild in einem Durchgang gezeichnet (keine Naht mehr an der Formkante)"
+  ]
+ },
+ {
   "build": 159,
   "title": "0.1.159",
   "date": "17.12.2026",

@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.160 – 17.12.2026
+- Streamplan › Designer: Keine dünnen dunklen Striche mehr auf den Figuren dort, wo ein Bild aus dem Banner ragt. Die Teile der Bildmaske überlappen sich jetzt, und der Glow wird auf Form und Bild in einem Durchgang gezeichnet (keine Naht mehr an der Formkante)
+
 ## Version 0.1.159 – 17.12.2026
 - Version: bl0kz hat jetzt echte Versionsnummern 0.1.x – x ist die Testbuild-Nummer (diese Version ist 0.1.159). Sie steht in der App, im Updates-Fenster, im Installer-Dateinamen (bl0kz_0.1.159_x64-setup.exe) und in der Windows-Programmliste. „Build N“ wird nirgends mehr angezeigt
 - Updates: bl0kz sucht beim Start und danach alle 30 Minuten bei GitHub nach einer neuen Version. Gibt es eine, erscheint ein Fenster mit den Änderungen (Changelog) und der Frage, ob geladen und installiert werden soll – mit „Später“ und „Diese Version überspringen“. Mit dem Schalter Releases | Testbuilds unter Einstellungen › Updates wählst du, ob auch Testbuilds angeboten werden

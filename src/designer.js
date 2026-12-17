@@ -312,26 +312,26 @@
   const rgba = (h, a) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h)); const n = m ? parseInt(m[1], 16) : 0xffffff; return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
   /* Innerer Glow: weicher, ovaler Verlauf von einem Punkt im Banner nach außen (Farbe → durchsichtig), bleibt innerhalb der Banner-Form */
   function drawGlow(S, c, k, L) {
-    const cfg = S.cfg; if (!cfg.gl) return; const W = L.W, H = L.H, rx = Math.max(1, W * cfg.glw / 100), ry = Math.max(1, H * cfg.glh / 100);
-    c.save(); c.beginPath(); shapePath(c, W, H, cfg.sh || 'round', dn(k)); c.clip();
-    c.translate(W * cfg.glx / 100, H * cfg.gly / 100); c.scale(1, ry / rx); const g = c.createRadialGradient(0, 0, 0, 0, 0, rx);
-    g.addColorStop(0, rgba(cfg.glc, 1)); g.addColorStop(0.4, rgba(cfg.glc, 0.62)); g.addColorStop(0.75, rgba(cfg.glc, 0.18)); g.addColorStop(1, rgba(cfg.glc, 0));
-    c.globalAlpha = cfg.glo / 100; c.fillStyle = g; c.fillRect(-rx * 3, -rx * 3, rx * 6, rx * 6); c.restore();
-    glowOut(S, c, k, L, rx, ry);
-  }
-  /* Ragt das Bild über dem Banner aus der Fläche, liegt der Glow auch auf diesem Teil – nur auf Pixeln, die etwas enthalten */
-  function glowOut(S, c, k, L, rx, ry) {
-    const cfg = S.cfg, src = S.imgs.dimg && S.imgs.dimg[k]; if (!src) return; const im = pic(S, src, S.redraw); if (!im) return;
-    const W = L.W, H = L.H, b = dimgBox(S, L, im, k);
-    const X0 = Math.max(b.x, -1200), Y0 = Math.max(b.y, -1200), X1 = Math.min(b.x + b.w, W + 1200), Y1 = Math.min(b.y + b.h, H); if (X1 - X0 < 1 || Y1 - Y0 < 1) return;
+    const cfg = S.cfg; if (!cfg.gl) return; const W = L.W, H = L.H, rx = Math.max(1, W * cfg.glw / 100), ry = Math.max(1, H * cfg.glh / 100), sh = cfg.sh || 'round';
+    const grad = (g) => { g.addColorStop(0, rgba(cfg.glc, 1)); g.addColorStop(0.4, rgba(cfg.glc, 0.62)); g.addColorStop(0.75, rgba(cfg.glc, 0.18)); g.addColorStop(1, rgba(cfg.glc, 0)); return g; };
+    const src = S.imgs.dimg && S.imgs.dimg[k], im = src ? pic(S, src, S.redraw) : null;
+    if (!im) {
+      c.save(); c.beginPath(); shapePath(c, W, H, sh, dn(k)); c.clip();
+      c.translate(W * cfg.glx / 100, H * cfg.gly / 100); c.scale(1, ry / rx);
+      c.globalAlpha = cfg.glo / 100; c.fillStyle = grad(c.createRadialGradient(0, 0, 0, 0, 0, rx)); c.fillRect(-rx * 3, -rx * 3, rx * 6, rx * 6); c.restore(); return;
+    }
+    /* Mit Tagesbild: Der Glow liegt auf Form + Bild (auch auf dem Teil, der aus der Form ragt – bei transparenten Bildern nur auf der Figur).
+       Form und Bild werden erst zu EINER Maske zusammengesetzt und dann mit dem Verlauf gefüllt – so entsteht an der Formkante keine Naht. */
+    const b = dimgBox(S, L, im, k);
+    const X0 = Math.min(0, Math.max(b.x, -1200)), Y0 = Math.min(0, Math.max(b.y, -1200)), X1 = Math.max(W, Math.min(b.x + b.w, W + 1200)), Y1 = H;
     const m = c.getTransform(); let sc = Math.max(0.5, Math.hypot(m.a, m.b)); const big = Math.max(X1 - X0, Y1 - Y0) * sc; if (big > 3000) sc *= 3000 / big;
     const tmp = mkc(Math.max(1, Math.ceil((X1 - X0) * sc)), Math.max(1, Math.ceil((Y1 - Y0) * sc))), t = tmp.getContext('2d');
-    t.scale(sc, sc); t.translate(-X0, -Y0); t.imageSmoothingQuality = 'high'; t.drawImage(im, b.x, b.y, b.w, b.h);
+    t.scale(sc, sc); t.translate(-X0, -Y0);
+    t.beginPath(); shapePath(t, W, H, sh, dn(k)); t.fillStyle = '#000'; t.fill();
+    t.save(); t.beginPath(); shapePath(t, W, H, sh, dn(k)); maskRects(t, L, S, k); t.clip(); t.imageSmoothingQuality = 'high'; t.drawImage(im, b.x, b.y, b.w, b.h); t.restore();
     t.globalCompositeOperation = 'source-in'; t.save(); t.translate(W * cfg.glx / 100, H * cfg.gly / 100); t.scale(1, ry / rx);
-    const g = t.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, rgba(cfg.glc, 1)); g.addColorStop(0.4, rgba(cfg.glc, 0.62)); g.addColorStop(0.75, rgba(cfg.glc, 0.18)); g.addColorStop(1, rgba(cfg.glc, 0));
-    t.globalAlpha = cfg.glo / 100; t.fillStyle = g; t.fillRect(-rx * 3, -rx * 3, rx * 6, rx * 6); t.restore();
-    t.globalCompositeOperation = 'destination-out'; t.beginPath(); shapePath(t, W, H, cfg.sh || 'round', dn(k)); t.fillStyle = '#000'; t.fill();
-    c.save(); c.beginPath(); maskRects(c, L, S, k); c.clip(); c.drawImage(tmp, X0, Y0, X1 - X0, Y1 - Y0); c.restore();
+    t.fillStyle = grad(t.createRadialGradient(0, 0, 0, 0, 0, rx)); t.fillRect(-rx * 3, -rx * 3, rx * 6, rx * 6); t.restore();
+    c.save(); c.globalAlpha = cfg.glo / 100; c.drawImage(tmp, X0, Y0, tmp.width / sc, tmp.height / sc); c.restore();
   }
   /* Hintergrundbild im Banner: rechts, verblasst nach links, bleibt in der Banner-Form */
   function bgBox(S, L, im, dk) {
@@ -364,9 +364,11 @@
   }
   function maskRects(c, L, S, k) {
     c.rect(-3000, -3000, 6000, 3000 + L.H * 0.5);
-    const M = S && maskInfo(S, L, k), ys = Math.ceil(L.H * 0.5); if (!M || M.yBR <= ys) return;
-    const far = L.W + 3000; c.moveTo(M.xr[ys], ys); c.lineTo(far, ys); c.lineTo(far, M.yBR); c.lineTo(M.xr[Math.min(M.xr.length - 1, M.yBR - 1)], M.yBR);
-    for (let y = Math.min(M.xr.length - 1, M.yBR - 1); y >= ys; y -= 2) c.lineTo(M.xr[y], y); c.closePath();
+    /* Das Polygon überlappt oben das Rechteck und links die Form um ein paar Pixel – so bleibt zwischen den Teilen keine Naht (Antialiasing) */
+    const M = S && maskInfo(S, L, k), ys = Math.max(0, Math.floor(L.H * 0.5) - 3); if (!M || M.yBR <= ys + 3) return;
+    const far = L.W + 3000, ov = 3, xo = (y) => Math.max(0, M.xr[Math.max(0, Math.min(M.xr.length - 1, y))] - ov);
+    c.moveTo(xo(ys), ys); c.lineTo(far, ys); c.lineTo(far, M.yBR); c.lineTo(xo(M.yBR - 1), M.yBR);
+    for (let y = Math.min(M.xr.length - 1, M.yBR - 1); y >= ys; y -= 1) c.lineTo(xo(y), y); c.closePath();
   }
   function drawDayImg(S, c, dk, L) {
     const src = S.imgs.dimg && S.imgs.dimg[dk]; if (!src) return; const im = pic(S, src, S.redraw); if (!im) return;
