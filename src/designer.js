@@ -171,7 +171,8 @@
     if (S.imgs.logo && !B.L) placeLogo(S);
     S.cfg.auto = false; S.note = Math.round(gp * 10) / 10 + ' px Abstand';
   }
-  function ensure(S) { const B = bset(S); if (S.cfg.auto || ikAll(S).some((k) => !B[k])) auto(S); fitLogo(S); }
+  /* Fehlt nur das Logo (z. B. gerade hochgeladen), wird nur das Logo gesetzt – Überschrift und Banner behalten ihre Positionen */
+  function ensure(S) { const B = bset(S); if (S.cfg.auto || ['T'].concat(DK).some((k) => !B[k])) auto(S); else if (S.imgs.logo && !B.L) placeLogo(S); fitLogo(S); }
   /* Manuelles Layout: beim Aus-/Einblenden die Verschiebung für alle Formate merken bzw. vergessen */
   function setHp(S, j, on) {
     Object.keys(S.B).forEach((fk) => { const B = S.B[fk]; if (!B) return; B.hp = B.hp || {}; if (!on) { delete B.hp[j]; return; }
