@@ -3,12 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
-## Build 159 – 17.12.2026
+## Version 0.1.159 – 17.12.2026
+- Version: bl0kz hat jetzt echte Versionsnummern 0.1.x – x ist die Testbuild-Nummer (diese Version ist 0.1.159). Sie steht in der App, im Updates-Fenster, im Installer-Dateinamen (bl0kz_0.1.159_x64-setup.exe) und in der Windows-Programmliste. „Build N“ wird nirgends mehr angezeigt
 - Updates: bl0kz sucht beim Start und danach alle 30 Minuten bei GitHub nach einer neuen Version. Gibt es eine, erscheint ein Fenster mit den Änderungen (Changelog) und der Frage, ob geladen und installiert werden soll – mit „Später“ und „Diese Version überspringen“. Mit dem Schalter Releases | Testbuilds unter Einstellungen › Updates wählst du, ob auch Testbuilds angeboten werden
 - Entwicklung: Neuer GitHub-Ablauf „Release freigeben“ – macht einen getesteten Testbuild zum Release, ohne neu zu bauen
 - Streamplan › Designer: Bilder über dem Banner ragen unten nicht mehr aus der Form. Die Form begrenzt das Bild nach unten; rechts darf es ab dem unteren rechten Ende der Form gerade nach rechts herausragen (bei jeder Form). Der Glow auf dem überstehenden Teil bleibt
 
-## Build 158 – 17.12.2026
+## Version 0.1.158 – 17.12.2026
 - Streamplan: Der Knopf „Als Bild …“ heißt jetzt „Streamplan Designer“
 - Streamplan › Designer: Bilder über dem Banner werden rechts nicht mehr abgeschnitten – sie dürfen seitlich aus dem Banner ragen (oben ging das schon, nach unten bleibt die Banner-Form)
 - Streamplan › Designer: Der Innere Glow liegt jetzt auch auf dem Teil eines Bildes, der aus dem Banner ragt – nur auf den Pixeln, die wirklich etwas enthalten (bei transparenten Bildern also nur auf der Figur). Ragt das Bild nicht heraus, bleibt der Glow in der Banner-Form
@@ -16,7 +17,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Streamplan › Designer: Neue Lupe (Symbol über der Vorschau rechts). Ist sie an, zeigt ein Fenster beim Darüberfahren den Bereich unter der Maus in der Export-Auflösung, Pixel für Pixel vergrößert. Mit dem Mausrad änderst du den Zoom (2× bis 10×), ein Klick auf die Lupe schaltet sie wieder aus
 - Streamplan › Designer: Der Bereich unten heißt „Ausgewähltes Objekt“, ist als eigene Karte mit farbigem Rand abgesetzt, hat mehr Abstand und nutzt die volle Breite
 
-## Build 157 – 17.12.2026
+## Version 0.1.157 – 17.12.2026
 - Content Creator › Player: Neuer Schalter „Simpel | Advanced“ ganz rechts in der Zeile mit „Schnitt hier“, Link, Lock und „Element löschen“. Simpel zeigt die Aktivitätskurve, Buttons/Commands/Sounds, Clips und Exporte. Advanced zeigt zusätzlich Kategorie, Live-Zuschauer, eindeutige Chatter, Chat-Nachrichten, Subs/Bits und Follows
 - Content Creator › Player: Die Aktivitätskurve (wie bei Twitch) zeigt, wann im Chat und bei Ereignissen am meisten los war. Die stärksten Stellen sind nummeriert und per Klick anspringbar
 - Content Creator › Player: Neben dem Chat gibt es eine Aktivitäts-Ansicht (Alle | Aktivitätsanstieg | Clips) mit Uhrzeit, Chat-Anstieg in Prozent, neuen Subs/Follows und den dort erstellten Clips. Ein Klick springt im Video an die Stelle, „Clip“ erstellt dort einen Clip. Das Chat-Symbol blendet Chat und Aktivität ein/aus und zeigt das jeweils aktuelle Symbol
@@ -27,7 +28,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Streamplan › Designer: Farben wählst du nur noch über den Farbwähler (eine Kachel in der Farbe). Die 20 Verläufe für den Hintergrund bleiben. Alle Schalter (An/Aus, Einfarbig/Verlauf, Gerade/Schräg, Nebeneinander/Gestapelt, Ausrichtung usw.) sind eingerahmte Knöpfe wie im Content Creator. Die Überschriften der Bereiche sind weiß
 - Streamplan › Designer: Alte Designs und Vorlagen sehen unverändert aus (neue Einstellungen werden passend vorbelegt)
 
-## Build 156 – 17.12.2026
+## Version 0.1.156 – 17.12.2026
 - Designer: Die Schriftdicke-Auswahl (100–900) hat bisher nichts bewirkt – das ist behoben. Außerdem zeigt die Auswahl nur noch die Stufen, die die gewählte Schrift wirklich hat.
 - Designer: Der Zeitraum unter der Überschrift hat jetzt eine eigene Textfarbe (Reiter „Überschrift“).
 - Designer: „Hintergrund“ und „Über Banner“ liegen jetzt im Reiter „Bilder“. Die Kacheln beginnen bündig mit den anderen Einstellungen, füllen immer die ganze Breite und passen sich an, wenn Tage ein- oder ausgeblendet werden.
@@ -35,19 +36,19 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Designer: GIFs funktionieren bei beiden Bildarten. Sie laufen in der Vorschau, beim Speichern entsteht ein Video als Schleife (Länge = längstes GIF, höchstens 60 s).
 - Designer: Unten zeigt „Ausgewählt“ den Namen jetzt farbig an, und Größe, Drehung und die Knöpfe stehen in einer Zeile.
 
-## Build 155 – 17.12.2026
+## Version 0.1.155 – 17.12.2026
 - Streamplan › Designer: Schriftdicke einstellbar (100 bis 900) bei Überschrift, Zeitraum, Datum, Uhrzeit und Kategorie. Der Fett-Knopf („B“) ist dafür weggefallen. Nicht jede Schrift hat alle Stufen, dann nimmt der Designer die nächstpassende
 - Streamplan › Designer: Überschrift, Zeitraum und Datum können eine Kontur (Stärke und Farbe) haben. Der Schalter „Versatz“ schiebt eine Kopie der Kontur nach rechts unten, genauso weit wie die Kontur dick ist (harter Schatten wie bei „HALLO Meine Freunde!“)
 - Streamplan › Designer › Tage › Bilder: Neu „Hintergrundbild im Banner“ pro Tag. Es füllt die rechte Seite des Banners und verblasst nach links. Breite, Verblassen und Deckkraft sind einstellbar, Lage und Zoom pro Tag in der Vorschau (anklicken, ziehen, Ecken = Zoom). Es liegt unter dem Bild über dem Banner
 - Streamplan › Designer › Tage › Bilder: Die beiden Bildreihen heißen jetzt „Hintergrundbild im Banner“ und „Bild über dem Banner“
 
-## Build 154 – 16.12.2026
+## Version 0.1.154 – 16.12.2026
 - Streamplan › Designer › Tage › Bilder: Das Tagesbild folgt jetzt unten der Form des Banners (schräg, unruhig usw.) und ist nicht mehr gerade abgeschnitten. Oben darf es weiter herausragen
 - Streamplan › Designer › Banner: Neuer „Innerer Glow“ (An/Aus). Ein weicher, ovaler Verlauf, der von einem Punkt im Banner nach außen durchsichtig wird. Einstellbar sind Farbe, Deckkraft, Lage (waagerecht/senkrecht) und Größe (Breite/Höhe). Er liegt über dem Tagesbild, unter Text und Covern und bleibt in der Banner-Form
 - Streamplan › Designer › Banner: Banner können jetzt niedriger werden. „Höhe“ geht bis -12 px, der „Zeilenabstand“ bei den Tagen bis 14 px. Das Datum darf dann oben und unten herausragen
 - Streamplan › Designer › Tage › Bilder: Bei sehr niedrigen Bannern wird das Tagesbild nicht mehr winzig
 
-## Build 153 – 16.12.2026
+## Version 0.1.153 – 16.12.2026
 - Streamplan › Designer: „Karte“ heißt jetzt überall „Banner“ (Reiter und Hinweise)
 - Streamplan › Designer: Die Meldung „außerhalb des Bereichs“ erscheint nur noch, wenn ein Banner wirklich über den Bildrand hinausragt. Banner dürfen jetzt bis zum Bildrand breit sein (bis 360 px)
 - Streamplan › Designer › Tage: Neuer Bereich „Bilder“. Für jeden angezeigten Tag gibt es einen Platzhalter zum Bild einfügen. Das Bild liegt über dem Banner, aber unter Text und Covern, wird unten am Banner abgeschnitten und darf oben herausragen. Der untere Tag liegt immer über dem Tag davor
@@ -56,7 +57,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Streamplan › Designer › Überschrift: Neu aufgeteilt in „Überschrift“ und „Zeitraum“ (vorher „Datum“). Die Überschrift hat Stil-Knöpfe inklusive ALLES GROSS und eine Schriftgröße, der Zeitraum eine eigene Größe und eigene Stil-Knöpfe
 - Streamplan › Designer: Schatten der Cover sieht in der Vorschau und im gespeicherten Bild jetzt gleich aus
 
-## Build 152 – 16.12.2026
+## Version 0.1.152 – 16.12.2026
 - Streamplan › Designer: Das „ab“ vor der Uhrzeit ist weg
 - Streamplan › Designer: Der Bereich „Tag-Kasten“ heißt jetzt „Datum“. Das Datum hat Hintergrundfarbe, Deckkraft und viele Formen (Rund, Kapsel, Schräg, Unruhig, Ecken ab, Ticket, Pfeil) und lässt sich zusätzlich schräg stellen
 - Streamplan › Designer: Alle 20 Farbverläufe stehen in einer Zeile. Überall, wo es Farben gibt, stehen jetzt 20 in einer Reihe (danach Umbruch). Der Farbwähler mit dem Punkt ist nur noch so groß wie die anderen Farbkacheln
@@ -67,7 +68,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Streamplan › Designer: Karte: Die Höhe ist einstellbar (Innenabstand oben und unten), damit der Abstand zum Text kleiner werden kann
 - Streamplan › Designer: Neuer „Zeilenabstand“ bei der Kategorie: Zwei Kategorien lassen sich näher zusammenschieben. Die Cover dürfen sich dabei überlappen, das untere liegt immer oben
 
-## Build 151 – 16.12.2026
+## Version 0.1.151 – 16.12.2026
 - Streamplan › Designer: Der Tag-Kasten sitzt jetzt immer senkrecht mittig in der Karte und steht links ein Stück über. Bei mehreren Streams an einem Tag bleibt er in der Mitte der ganzen Karte
 - Streamplan › Designer: Luftiger: Alle Regler sind durch Zahlenfelder mit Pfeilen (hoch/runter) ersetzt, die Grenzen bleiben wie bei den Reglern. Der Rahmen steht in einer Zeile (Stärke, Deckkraft, Farbe)
 - Streamplan › Designer: Farben ohne Kontur, zehn pro Reihe (zwei Reihen) und daneben der Farbwähler mit Hex-Code. Auch die Farbverläufe sind ohne Kontur in Zehnerreihen. Neu: „Eigener Verlauf“ mit zwei Farben und Drehung (0–360°)
@@ -77,7 +78,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Streamplan › Designer: Datum im Tag-Kasten wahlweise nebeneinander oder gestapelt; gestapelt lassen sich die Schriftgrößen von Tag und Datum einstellen
 - Streamplan › Designer: Lange Kategorien brechen in einer zweiten Zeile um (höchstens 2 Zeilen, danach „…“). Der Zeilenabstand beim Umbruch ist kleiner als der Abstand zur nächsten Kategorie, und die Uhrzeit steht mittig zum ganzen Titel
 
-## Build 150 – 16.12.2026
+## Version 0.1.150 – 16.12.2026
 - Streamplan › Designer: Das Fenster hat jetzt immer die gleiche feste Größe. Nichts springt mehr, wenn man in den Editor klickt; „Auf alle Tage übernehmen“ ist immer da (grau, solange kein Tag angeklickt ist)
 - Streamplan › Designer: Neue Anordnung: Vorschaubild rechts, darunter Story/Beitrag/Quadrat über die volle Breite, darunter „Als Bild speichern“ und „Kopieren“. Links ist deutlich mehr Platz für die Einstellungen. Die Reiter sind kompakter (Bilder, Überschrift, Tage, Karte, Vorlagen)
 - Streamplan › Designer: Strg gedrückt halten = Objekte ohne Einrasten verschieben. Pfeiltasten verschieben das gewählte Objekt um 1 Pixel (mit Umschalt 10 Pixel)
@@ -90,7 +91,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Ganze App: Alle Regler haben jetzt eine dunkle Leiste mit rosa Füllung statt der weißen
 - Ganze App: Alle Farbfelder öffnen einen eigenen Farbwähler mit Hex-Code-Feld (und Pipette, wo das Programm sie anbietet)
 
-## Build 149 – 16.12.2026
+## Version 0.1.149 – 16.12.2026
 - Streamplan › Designer: Neue Formen für die Tage: Rund, Kapsel, Schräg, Unruhig (wie dein Zackenband), Ecken ab, Ticket und Pfeil. Dazu eine Versatz-Fläche in eigener Farbe (wie der gelbe Streifen unter deinen Beispielen), eine Füllung als Verlauf von links nach rechts und für den Tag-Kasten die Form „Schräg“ mit eigener Textfarbe
 - Streamplan › Designer: Das Logo lässt sich überall platzieren, auch im Instagram-Sperrbereich oben und unten. Es bleibt nur links und rechts innerhalb des Bildes
 - Streamplan › Designer: Der Knopf heißt „Auf alle Tage übernehmen“, erscheint hervorgehoben nur, wenn ein Tag angeklickt ist, und überträgt Größe, Breite, Drehung und die waagerechte Lage (auch „Mittig“) auf alle anderen Tage
@@ -99,7 +100,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Streamplan: Neuer Schalter „Gleicher Stream wie davor“ im Termin. Zwei Termine eines Tages erscheinen im Bild als ein Stream (gemeinsame Kategorien und mehrere Cover). Bei Twitch bleiben es zwei Termine
 - Home: Beim Öffnen holt bl0kz den Streamplan (diese und nächste Woche) von Twitch, damit „Nächste Streams“ aktuell ist
 
-## Build 148 – 16.12.2026
+## Version 0.1.148 – 16.12.2026
 - Home: Die Seite „Dashboard“ heißt jetzt „Home“ (Häuschen-Symbol) und ist neu aufgebaut: großer Bereich „Letzter Stream“ mit Vorschaubild, Titel, Kategorie, Zahlen und Knopf „VOD ansehen“, daneben „Nächste Streams“ und „Errungenschaften“
 - Home: „Nächste Streams“ zeigt die nächsten vier Termine aus dem Streamplan mit Cover, Tag und Uhrzeit. Ein Klick öffnet den Streamplan. Die Termine stammen aus dem zuletzt geladenen Stand des Streamplans
 - Home: „Deine Kategorien“ und „Das könnte dir gefallen“. bl0kz merkt sich ab jetzt jede Kategorie, die du streamst. Darunter Karten für Decks, Commands und Soundboard
@@ -108,7 +109,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Streamplan › Designer: Reiter „Streams“: Hintergrund der Tage einstellbar (Farbe, Deckkraft), dazu Rahmen mit Stärke, Farbe und Sichtbarkeit
 - Streamplan › Designer: Neuer Reiter „Vorlagen“. Alle Einstellungen (Farben, Schriften, Positionen, Größen, Verlauf, Hintergrundbild, Logo) lassen sich unter einem Namen speichern, laden, überschreiben und löschen
 
-## Build 147 – 16.12.2026
+## Version 0.1.147 – 16.12.2026
 - Streamplan › Designer: Schriftarten wie im Schnitt-Fenster des Content Creators (Schriften vom PC und die Google-Schriften). Die Google-Schriften brauchen Internet zum Laden
 - Streamplan › Designer: Das Logo erscheint nur, wenn eines hochgeladen ist. Es hat jedes Seitenverhältnis (Greifer und Rahmen passen sich der Form an), bleibt beim Ziehen und Vergrößern immer innerhalb des Bildes und ist unabhängig von der Überschrift: Die Ausrichtung der Überschrift verschiebt das Logo nicht mehr
 - Streamplan › Designer: Jeden Tag kann man an den seitlichen Griffen breiter oder schmaler ziehen. „Alle Tage gleich groß“ heißt jetzt „Größe auf andere anwenden“ und überträgt Größe und Breite des gewählten Tages auf die anderen
@@ -117,7 +118,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Streamplan › Designer: Reiter „Streams“: Tag, Uhrzeit und Kategorie haben je eigene Schriftart und Farbe, dazu Kartenfarbe, Cover am Rand und Breite der Tage
 - Streamplan › Bild speichern: Nach dem Speichern öffnet sich der Ordner „Exporte“ mit der neuen Datei markiert
 
-## Build 146 – 16.12.2026
+## Version 0.1.146 – 16.12.2026
 - Streamplan: Neue Seite mit Kalender-Symbol links unter „Content Creator“. Zeigt deinen Twitch-Streamplan als Woche (Mo–So) mit Uhrzeit, Kategorie-Cover und Titel. Mit ‹ und › blätterst du durch Wochen, „Diese Woche“ springt zurück. Die Daten kommen direkt von Twitch, „Von Twitch laden“ holt sie neu
 - Streamplan › Bearbeiten: Pro Tag „+ Stream“. Rechts öffnet sich „Stream bearbeiten“ mit Titel (bis 140 Zeichen), Kategorie-Suche (zuletzt benutzte stehen direkt da), Tag, Start, Ende, „Ende offen“ (auf dem Plan steht dann nur „ab 17:00“) und „Jede Woche wiederholen“. Mehrere Streams pro Tag sind möglich
 - Streamplan › An Twitch senden: Schickt nur das, was du geändert hast (neu, geändert, gelöscht, abgesagt). Vorher prüft bl0kz, ob ein Termin in der Vergangenheit liegt oder sich mit einem anderen überschneidet, und sagt dir das in einfachen Worten. Danach zeigt die Seite wieder den echten Stand von Twitch. Wiederholende Termine: Änderungen und Löschen gelten für alle Wochen (steht im Bearbeiten-Feld); ändert sich die Uhrzeit, legt bl0kz die Serie bei Twitch neu an. „Nur diesen Termin absagen“ gibt es nur für den nächsten Termin einer Serie, weil Twitch immer den nächsten absagt
@@ -128,20 +129,20 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Streamplan › Designer: Bei Story 9:16 hält die Anordnung oben und unten genau den Platz frei, den Instagram für Profilbild und Chatzeile braucht (8,72 %, aus deinem Screenshot gemessen). Ragt etwas hinein, wird es orange. „Automatisch anordnen“ ordnet alles passend neu an
 - Streamplan › Bild speichern: „Als Bild speichern“ legt eine PNG-Datei im Ordner „Exporte“ ab, „Kopieren“ legt das Bild in die Zwischenablage
 
-## Build 145 – 16.12.2026
+## Version 0.1.145 – 16.12.2026
 - Variablen › OBS: Neuer Reiter „OBS“ neben „Globale Variablen“ und „Eigene Variablen“. Er zeigt live alle OBS-Werte, die man in Blöcken benutzen kann: verbunden, aktuelle/vorherige/Vorschau-Szene, Studio-Modus, Stream, Aufnahme, Replay-Puffer, virtuelle Kamera, Stream-Dauer, Profil, Szenensammlung, Übergang sowie CPU, FPS, verpasste und verlorene Bilder und Bitrate. Jeder Eintrag hat eine kurze Erklärung und – wo bekannt – den Hinweis, wie man denselben Wert in SAMMI oder Streamer.bot bekommt. Ein Klick kopiert die Variable, z. B. {obs.streaming}. Ist OBS nicht verbunden, steht oben ein Hinweis
 - Variablen › OBS: Die Werte stehen in Blöcken und Feldern als {obs.streaming}, {obs.recording}, {obs.cpu} usw. zur Verfügung (1 = ja, 0 = nein bei Ja/Nein-Werten). Bei mehreren OBS-PCs gibt es sie zusätzlich pro PC, z. B. {obs.Streaming_PC.streaming}
 - Variablen: Die automatischen OBS-Variablen stehen nicht mehr unter „Globale Variablen“, sondern im neuen Reiter „OBS“
 
-## Build 144 – 16.12.2026
+## Version 0.1.144 – 16.12.2026
 - Ablauf-Editor › If: DANN und ANSONSTEN sind jetzt richtige abgesetzte Bereiche. Jeder hat eine eigene dunklere Fläche mit Rand und runden Ecken. Oben steht die Überschrift mit Hinweis, darin liegen die Blöcke, und unten schließt das Feld „Klicken, um einen neuen Block hinzuzufügen …“ den Bereich ab. Verschachtelte Ifs und Kategorien in einem Zweig liegen sauber in dessen Bereich
 
-## Build 143 – 16.12.2026
+## Version 0.1.143 – 16.12.2026
 - Ablauf-Editor › Kategorie, If, Switch, Case: Die Plus-Knöpfe sind weg. Stattdessen steht unter jedem Inhalt (bei If getrennt für DANN und ANSONSTEN) ein dezentes, gestricheltes Feld „Klicken, um einen neuen Block hinzuzufügen, oder Block hierher ziehen“. Ein Klick öffnet die Block-Suche, außerdem kann man Blöcke direkt auf das Feld ziehen. Das Feld ist auch bei vorhandenen Blöcken da und rutscht darunter. Wurde etwas kopiert, erscheint rechts im Feld ein Einfügen-Symbol
 - Ablauf-Editor › Kategorie, If, Switch, Case: Kopfzeile jetzt einzeilig wie bei normalen Blöcken – Name mit Schild und Anzahl der Blöcke darunter, Felder (Beschriftung darunter) in derselben Zeile, Farbpunkt, Delay-Kasten, Auge und aktiv-Punkt rechts. Bei der Kategorie steht das Kommentarfeld in der Zeile
 - Trigger: Die Beschriftungen der Trigger-Felder (bei Buttons und Commands) sind jetzt genauso hell wie bei den Blöcken
 
-## Build 142 – 16.12.2026
+## Version 0.1.142 – 16.12.2026
 - Ablauf-Editor › Blöcke: Neue Blockzeile. Name mit Kategorie darunter, die Felder mit Beschriftung darunter und das Delay stehen jetzt in einer Reihe; Auge und „aktiv“-Punkt sitzen ganz rechts. Bei vielen Feldern brechen die Felder in die nächste Zeile um
 - Ablauf-Editor › Blöcke: Delay ist ein eigener Kasten mit Beschriftung „Delay“ (ohne Pfeil-Knöpfe) und wird orange, sobald er größer als 0 ist
 - Ablauf-Editor › Blöcke: Alle Feld-Beschriftungen sind jetzt gleich hell und gut lesbar (vorher waren sie bei normalen Blöcken gedämpft)
@@ -149,7 +150,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Ablauf-Editor › If, Kategorie: Das Plus zum Hinzufügen sitzt jetzt mittig – bei DANN und ANSONSTEN jeweils unter den Blöcken des Zweigs, in der Kategorie unter deren Blöcken. Die kleinen Leisten rechts in den Kopfzeilen von DANN/ANSONSTEN entfallen
 - Ablauf-Editor › Blöcke: Das Kategorie-Schild beim Drüberfahren entfällt, die Kategorie steht jetzt immer unter dem Namen
 
-## Build 141 – 16.12.2026
+## Version 0.1.141 – 16.12.2026
 - Content Creator: Der Player bewegt sich nicht mehr, wenn ein Menü aufgeht – Profil-Menü und Namensschilder der linken Leiste liegen wieder hinter dem Player (Stand vor Build 140)
 - Decks › Ausgewählter Button: Jede Änderung am Button (Name, ID, Farbe, Textfarbe, Größe, Icon, Trigger, Optionen …) zählt jetzt als Änderung am Deck. Oben im Deck leuchtet „Speichern“ auf, „Verwerfen“ setzt alles zurück
 - Decks › Ausgewählter Button: Neuer „Speichern“-Knopf ganz unten, der aufleuchtet, sobald es Änderungen gibt
@@ -157,17 +158,17 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - IDs: Button-, Command- und Sound-IDs müssen jetzt überall eindeutig sein. Wer eine schon vergebene ID einträgt, bekommt einen Hinweis und die alte ID bleibt. Neue IDs werden automatisch so vergeben, dass es keine Überschneidung gibt
 - Gruppen (Decks und Commands): Die drei Punkte sind jetzt immer sichtbar, das Menü schließt sich bei einem Klick daneben, und unter dem Gruppennamen ist keine Trennlinie mehr – Kopfzeile und Einträge wirken wie ein Element
 
-## Build 140 – 16.12.2026
+## Version 0.1.140 – 16.12.2026
 - Linke Leiste (Decks und Commands): Beim Drüberfahren leuchten die Einträge wieder in der Hover-Farbe (standardmäßig pink) statt in Violett/Weiß
 - Content Creator: Alle Knöpfe und Auswahlfelder (Zurück, Vor, Geschwindigkeit, Springen …) haben jetzt dieselbe deckende Farbe. Vorher waren sie durchsichtig bzw. leicht unterschiedlich. Das Lautstärke-Symbol hat die gleiche Farbe wie die anderen Symbole
 - Content Creator: Die Namen der linken Leiste und das Profil-Menü erscheinen jetzt auch über dem Player – der Player weicht kurz aus, solange sie sichtbar sind
 - Decks und Commands: Gruppen sind jetzt ein Kasten. Die Einträge stehen sichtbar innerhalb der Gruppe, nicht mehr darunter
 - Startbildschirm: Logo größer, Glow etwas größer und die Farbbewegung schneller
 
-## Build 139 – 16.12.2026
+## Version 0.1.139 – 16.12.2026
 - Startbildschirm: Der Glow ist jetzt klein und dezent und liegt direkt an den Formen des Logos. Farben wandern langsam durch die Buchstaben. Der Farbring und die großen Farbflächen sind weg
 
-## Build 138 – 16.12.2026
+## Version 0.1.138 – 16.12.2026
 - Oberfläche: Konturen sind wieder 1 px dick (nur die bewusst dicken Stellen bleiben bei 2 px)
 - Commands: Ein bearbeiteter Command bekommt nur noch Rand und Glow in der Highlight-Farbe – der Hintergrund bleibt unverändert
 - Decks › Ausgewählter Button: Neue Einstellung „Textfarbe“ (Farbfelder und Farbrad). Gilt im Deck, im Popout und in der Vorschau
@@ -175,7 +176,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Decks und Commands: Einträge und ganze Gruppen lassen sich per Ziehen verschieben – Einträge auch in eine Gruppe hinein
 - Startbildschirm: Logo steht in der Mitte mit einem bunten, wandernden Glow (ähnlich den KI-Animationen von Google). Version, Ladebalken und Text sind in der unteren Hälfte
 
-## Build 137 – 16.12.2026
+## Version 0.1.137 – 16.12.2026
 - Decks › Ausgewählter Button: Bei „Emoji“ erscheint jetzt das komplette Emoji-Menü mit allen Kategorien und „Zuletzt verwendet“. Einfügen per Tastatur geht weiter
 - Decks und Commands: Der Abstand der Listen-Überschrift ist jetzt auf beiden Seiten gleich
 - Oberfläche: Graue Flächen und Knöpfe sind jetzt violett getönt wie die Auswahlfelder – in der ganzen App und im Content Creator
@@ -190,7 +191,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Content Creator › Schnitt-Fenster: Der Play-Knopf ist rund, pink und leuchtet wie der große Play-Knopf
 - Content Creator: Übernimmt jetzt die Highlight- und Hover-Farbe aus den Einstellungen
 
-## Build 136 – 16.12.2026
+## Version 0.1.136 – 16.12.2026
 - Decks: Die rechte Leiste „Ausgewählter Button“ ist jetzt immer da (330 px breit, wie im Entwurf). Ohne Auswahl steht dort „Nichts ausgewählt“; erst nach einem Klick auf einen Button erscheint der Inhalt. Ein Klick ins Leere im Raster hebt die Auswahl wieder auf
 - Decks › Ausgewählter Button: Schnell-Einstellungen wie im Entwurf – Name und Button-ID, Farbe (Reiter und Farbfelder), Textgröße (Regler, „Auto“ zurücksetzbar), Breite und Höhe mit Plus/Minus, Icon (Nur Text, Emoji, Eigenes Icon), Textschatten und Button aktiv. Ist daneben kein Platz, kommt der Hinweis „Hier ist kein Platz“
 - Decks › Ausgewählter Button: „Ablauf bearbeiten“, Trigger, Optionen, Kopieren, JSON und Löschen sind unten fest
@@ -203,12 +204,12 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Content Creator: Neuer Look wie im Entwurf – Kopfleiste mit Zurück-Knopf und Lokal/Twitch- sowie VOD/Clips-Schaltern, großer leuchtender Play-Knopf, pinker „Clip“-Knopf mit Glow, Chat-Leiste, Timeline mit Werkzeugleiste oben und lila Spuren, Stream-Karten mit Chips (Twitch, Lokal, Exporte, Raids, Subs, Follower)
 - Sound Link: Überarbeitet – Glas-Karten, Blöcke mit Farbverlauf und Glow in der Blockfarbe, größere Pegelanzeige, pinke Haupt-Knöpfe
 
-## Build 135 – 16.12.2026
+## Version 0.1.135 – 16.12.2026
 - Statistiken: Die Seite hat jetzt vier Reiter – Übersicht (Kennzahlen und Verlauf), Buttons & Commands, Streams und Kanalpunkte
 - Einstellungen › Interface: Der Abschnitt „Linke Leiste“ ist wieder entfernt – Statistiken, Content Creator, Sound Link und OBS Studio sind immer in der Leiste
 - Oberfläche: Restliche lila Flächen (Listen, Menüs, Auswahlfelder, gestrichelte Felder) auf den neuen halbtransparenten Stil umgestellt
 
-## Build 134 – 16.12.2026
+## Version 0.1.134 – 16.12.2026
 - Decks: Neues Button-Panel rechts neben dem Raster. Klickst du einen Button an, siehst du dort Name, Farbe, Blöcke, den Aktiv-Schalter und Schnellzugriffe: Ablauf bearbeiten, Aussehen, Trigger, Optionen, Duplizieren, Als JSON kopieren, Löschen
 - Dashboard: Neue Kennzahlen-Kacheln oben (Decks, Buttons, Commands, Extensions)
 - Statistiken: Es sind zuerst nur die vier wichtigsten Zahlen zu sehen; die übrigen (Raids, Subs & Bits, Streams) lassen sich mit „Weitere Zahlen“ einblenden
@@ -217,43 +218,43 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Content Creator: Stream-Liste, Player und Schnitt-Fenster im neuen Stil (halbtransparente Flächen, rundere Karten, Farbverlauf im Hintergrund)
 - Oberfläche: Dialoge (z. B. Button-Einstellungen) und die Extensions-Seite im neuen Stil
 
-## Build 133 – 16.12.2026
+## Version 0.1.133 – 16.12.2026
 - Block-Editor: Die Farbauswahl für den Button ist jetzt ein einzelnes Farbfeld oben links; ein Klick öffnet die Farben (und bei Drehreglern die Wahl Hintergrund/Ring). Das spart Platz in der Kopfzeile
 - Oberfläche: Neues Design, Etappe 2 (weiterer Teil) – Felder, Knöpfe, Rahmen und Eingabefelder im ganzen Programm (Editor, Button-Einstellungen, Commands, Extensions) sind jetzt im selben halbtransparenten Stil wie die Karten
 
-## Build 132 – 16.12.2026
+## Version 0.1.132 – 16.12.2026
 - Oberfläche: Das Profilbild sitzt wieder in der linken Leiste – jetzt direkt über „Extensions“ und „Einstellungen“ (nicht mehr auf der Extensions-Seite). Der grüne Versions-Punkt bleibt ganz unten
 - Oberfläche: Neues Design, Etappe 2 (erster Teil) – Karten und Felder auf Dashboard, Statistiken, Decks, Commands, Extensions und Einstellungen sind jetzt runder und halbtransparent („Glas-Look“) statt dunkellila
 
-## Build 131 – 16.12.2026
+## Version 0.1.131 – 16.12.2026
 - Oberfläche: Decks, Commands und Soundboard sind jetzt getrennt – jedes hat ein eigenes Symbol in der linken Leiste und zeigt nur noch seine eigene Liste
 - Oberfläche: Oben links steht das echte bl0kz-Logo (ohne Hintergrund)
 - Oberfläche: Das Profil (Wechseln, Exportieren, Importieren, Profilbild, Aktiv-Punkt) findest du jetzt oben auf der Seite „Extensions“
 - Oberfläche: Der grüne Punkt ganz unten zeigt weiter die Version an (beim Darüberfahren steht die Versionsnummer da)
 
-## Build 130 – 16.12.2026
+## Version 0.1.130 – 16.12.2026
 - Oberfläche: Neues Design, Etappe 1 – links gibt es jetzt eine schmale Icon-Leiste (Dashboard, Decks, Commands, Statistiken, Content Creator, Sound Link, OBS Studio; unten Extensions, Einstellungen, Profil). Beim Darüberfahren erscheint der Name
 - Oberfläche: Die Liste mit Decks, Commands und Soundboards ist nur noch auf den Seiten „Decks“ und „Commands“ zu sehen – auf allen anderen Seiten hast du mehr Platz
 - Oberfläche: Das Profil-Menü öffnet sich jetzt vom Profilbild unten links
 - Oberfläche: Hintergrund mit sanftem Farbverlauf in deiner Akzentfarbe
 
-## Build 129 – 16.12.2026
+## Version 0.1.129 – 16.12.2026
 - Oberfläche: Zurück zum Aussehen von Build 125 (linke Seitenleiste mit Decks und Commands). Das neue Menü oben (Builds 126–128) ist auf dem Zweig „menue-oben“ gesichert und kann später wieder aufgegriffen werden
 - Oberfläche: Wer in den Builds 126–128 auf einer der neuen Seiten (Home, Deck-Liste, Command-Liste, Soundboard) war, landet beim Start wieder auf dem Dashboard
 
-## Build 128 – 16.12.2026
+## Version 0.1.128 – 16.12.2026
 - Hauptmenü: Kein Zucken mehr beim Hovern über die Kacheln (die Kacheln wachsen jetzt weich, ohne dass die Maus zwischen zwei Kacheln hin und her springt)
 - Hauptmenü: Der Name der Kachel steht jetzt wie bei der PS5 rechts neben der großen Kachel, unter den anderen Kacheln – auch in der kleinen Leiste oben
 - Hauptmenü: Wachsen und Einblenden des Namens dauern jetzt 0,3 Sekunden; der Inhalt darunter rutscht nicht mehr so weit nach unten
 
-## Build 127 – 15.12.2026
+## Version 0.1.127 – 15.12.2026
 - Hauptmenü: Die Kacheln zeigen nur noch das Icon. Die aktive Kachel ist groß mit hellem Rand, ihr Name steht darunter (wie bei der PS5). Fährt man mit der Maus über eine Kachel, wird sie ebenfalls groß und zeigt ihren Namen; das gilt auch in der kleinen Leiste oben
 - Hauptmenü: Abstände neu – die Kachel-Leiste sitzt mittiger zwischen oberer Leiste und Überschrift
 - Kopfzeile: „Home“, „Profil“ und „OBS“ in Montserrat Bold (bleibt beim Hovern und Anklicken gleich breit, nichts zuckt)
 - Kopfzeile: Profilbild kleiner, mehr Abstand zwischen Profilbild, Einstellungen und Extensions; Extensions hat jetzt ein Puzzle-Icon
 - Decks und Commands (Karten): Symbol oben, darunter die Angabe (z. B. „0 Buttons · 4×3“), der Name ganz unten; oben und unten gleich viel Abstand
 
-## Build 126 – 15.12.2026
+## Version 0.1.126 – 15.12.2026
 - Neues Hauptmenü: Die linke Seitenleiste ist weg. Oben gibt es Home, Profil und OBS, rechts Extensions, Einstellungen und das Profil-Menü (Profil wechseln, exportieren, importieren, Bild ändern)
 - Neues Hauptmenü: Unter der Kopfzeile liegen Kacheln für Dashboard, Decks, Commands, Soundboard, Statistik, Content Creator, Sound Link und OBS Studio. Auf der Startseite „Home“ sind sie groß, in jedem anderen Bereich werden sie klein und bleiben oben sichtbar
 - Decks: Eigene Seite mit Karten (Schalter aktiv/aus, ⋮-Menü mit Einstellungen, Duplizieren, Exportieren, Löschen, Ziehen zum Sortieren, „Deck hinzufügen“ mit Neu/Import/Remote Deck, Suche, Remote-Decks). Ein Klick auf die Karte öffnet den Editor, oben links bringt „Decks“ zurück
@@ -263,42 +264,42 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Start: Die App startet immer auf „Home“
 - Aussehen: Dunkel-violetter Hintergrund mit Leuchten
 
-## Build 125 – 10.12.2026
+## Version 0.1.125 – 10.12.2026
 - Export-Fenster: Überschrift jetzt „Clipname.mp4“ wurde exportiert!; die Angaben 16:9 und 9:16 stehen über den Videos
 - Export-Fenster: Statt Reitern gibt es drei Plattform-Knöpfe (Instagram, YouTube, TikTok) mit Haken rechts – hochgeladen wird auf alle angehakten (die Auswahl wird gemerkt). Darunter ein Titel-Feld (nur YouTube) und eine Beschreibung für alle angehakten Plattformen; der Zeichenzähler zeigt das strengste Limit
 - Export-Fenster: „Ordner öffnen“ unten links, „Auf Plattformen hochladen“ (bei nur einer Plattform z. B. „Auf Instagram hochladen“) und „Fertig“ unten rechts auf einer Höhe. Der Hinweis „noch nicht verknüpft“ ist weg
 
-## Build 124 – 10.12.2026
+## Version 0.1.124 – 10.12.2026
 - Export: Nach dem Export öffnet sich ein Fenster mit Vorschau (16:9 und/oder 9:16, bei beiden nebeneinander und gemeinsam abspielbar, nur ein Video mit Ton), Knopf „Ordner öffnen“ und „Fertig“ unten rechts
 - Export: Reiter für Instagram, YouTube und TikTok mit Beschreibung und Zeichenzähler (Instagram 2200, TikTok 4000; YouTube Titel 100 und Beschreibung 5000). Der Upload-Knopf ist noch ein Platzhalter und wird später mit Einstellungen › Social Media verknüpft
 - Export: Nach dem Export bleibst du im VOD (oder auf der Clips-Seite), wo du zuletzt warst, statt im Clip-Fenster zu landen. Die Timeline zeigt den neuen Export sofort
 
-## Build 123 – 10.12.2026
+## Version 0.1.123 – 10.12.2026
 - Clips: Reihenfolge der Knöpfe ist jetzt Play, Im VOD, Ordner, danach das Schere-Symbol (bei Twitch-Clips: Play, Im VOD, Laden, Schere)
 - Clips: Der Ordner-Knopf öffnet jetzt den Ordner mit markierter Datei statt „Dokumente“ (Pfade mit Leerzeichen wurden falsch an Windows übergeben)
 - Untertitel: Ein Wort ohne Satzzeichen vor einer Pause (z. B. „Ich“ nach „… geiler.“) wird jetzt zum nächsten Satz gesetzt statt ans Ende des alten
 - Untertitel: „Nur Sprache erkennen (VAD)“ ist wieder standardmäßig an (zusammen mit „Mit Ton abgleichen“ am besten)
 
-## Build 122 – 10.12.2026
+## Version 0.1.122 – 10.12.2026
 - Untertitel: Neuer Ton-Abgleich. Die Wörter bleiben in der richtigen Reihenfolge, liegen möglichst dort, wo wirklich Ton ist (nicht in Stille), und werden nicht mehr hinter eine Pause geschoben oder stark zusammengequetscht
 - Untertitel: Neuer Schalter „Mit Ton abgleichen“ unter „Untertitel erzeugen“ (standardmäßig an). Aus = reine Whisper-Zeiten, nur absurd lang gedehnte Wörter werden gekürzt
 - Untertitel: „Nur Sprache erkennen (VAD)“ ist jetzt standardmäßig aus, weil es bei leiser Sprache das Satzende abschneiden konnte
 - Clips: Neuer Filter oben auf der Seite: Alle / Twitch / Lokal / Exportiert (wird gemerkt)
 
-## Build 121 – 10.12.2026
+## Version 0.1.121 – 10.12.2026
 - Untertitel, Erkennung: Neue Zeit-Korrektur, entwickelt an deinen drei Test-Clips. bl0kz misst jetzt die Lautstärke im Sprachbereich (alle 50 ms) und trennt „leise“ von „laut“ automatisch. Wörter, die Whisper in eine leise Stelle gelegt hat (z. B. von Störgeräuschen erzeugt, während du noch gar nicht sprichst), rücken ans Ende dieser Pause, also dorthin, wo wirklich etwas zu hören ist
 - Untertitel, Erkennung: Zu lang gedehnte Wörter („Ich habe“ über 2 Sekunden, obwohl gar nicht gesprochen wird) werden auf eine natürliche Länge gekürzt; Wörter vor einer Pause rücken an das Wort danach, Wörter mit Satzzeichen behalten ihren Anfang
 - Untertitel, Export-Datei: Die Datei „.untertitel.json“ enthält jetzt auch die gemessene Schwelle und die gefundenen Pausen
 
-## Build 120 – 10.12.2026
+## Version 0.1.120 – 10.12.2026
 - Export: Sind Untertitel dabei, legt bl0kz im Ordner „Exporte“ neben das Video eine Datei „<Name>.untertitel.json“ – mit Clip-Titel, Export-Titel, Quelldatei, Bereich, Schnitten, den Whisper-Rohzeiten, den Zeiten nach der Korrektur, den gefundenen Pausen im Ton und den Einstellungen (VAD, Modell). Damit lässt sich das Untertitel-Timing genau auswerten, ohne Screenshots
 
-## Build 119 – 10.12.2026
+## Version 0.1.119 – 10.12.2026
 - Untertitel: Neuer Schalter „Nur Sprache erkennen (VAD)“ unter „Untertitel erzeugen“ (standardmäßig an). Whisper hört dann nur dort hin, wo wirklich gesprochen wird – weniger Zufallswörter bei Musik und Spielsound. Beim ersten Mal lädt bl0kz dafür ein kleines Zusatzmodell; klappt das nicht, wird ohne VAD erkannt
 - Untertitel: Bekannte Whisper-Fehltexte aus Fernseh-Abspännen („Copyright WDR 2021“, „Untertitel im Auftrag …“, „Vielen Dank fürs Zuschauen“, „[Musik]“) werden automatisch aussortiert
 - Untertitel: Der Reiter hat jetzt zwei Unterreiter – „Texte“ (die erkannten Sätze) und „Stil“ (Aussehen der Untertitel)
 
-## Build 118 – 10.12.2026
+## Version 0.1.118 – 10.12.2026
 - Schnitt-Fenster: Der Knopf ↺ (setzte den Bereich auf das ganze VOD) ist ersetzt durch echtes Rückgängig und Wiederholen (Symbole, auch Strg+Z / Strg+Y); es merkt sich Bereich, Schnitte, Ebenen, Untertitel, Sounds und den 9:16-Ausschnitt
 - Schnitt-Fenster: Der zuletzt eingestellte 9:16-Ausschnitt (Aufteilung, Vollbild/gestapelt, Rahmen) wird gespeichert und beim nächsten Clip wieder geladen
 - Untertitel, Erkennung: Wörter, die laut Whisper mitten in einer Pause beginnen, rücken ans Ende der Pause (egal wie lang); die Pausen werden nur im Sprachbereich des Tons gesucht, damit Musik und Spielsound sie weniger verdecken
@@ -306,43 +307,43 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Clips-Seite: Jeder lokale Clip und jeder Export hat einen Ordner-Knopf, der die Datei im Explorer anzeigt; „Abspielen“ heißt jetzt „Play“
 - Clips-Seite: Oben rechts auf den Vorschaubildern stehen die Formate 16:9 und/oder 9:16 (je nachdem, was es gibt); Exporte zeigen jetzt auch ihre Länge in Sekunden; neue Exporte haben einen „Im VOD“-Knopf; Twitch-Clips haben einen „Im VOD“-Knopf
 
-## Build 117 – 10.12.2026
+## Version 0.1.117 – 10.12.2026
 - Player, Timeline: Das kurze Zucken eines Scrollbalkens am rechten Rand des ganzen Players beim Bewegen des Zoom-Balkens ist weg
 - Player, Timeline: Neue dünne Spur „Exporte“ (gelb-grün) über den Clips zeigt, welcher Zeitraum des Streams exportiert wurde (gilt für Exporte ab diesem Build; Mauszeiger darüber zeigt den Namen, Klick springt dorthin)
 - Untertitel, Erkennung: Whisper unterdrückt jetzt Geräusche und Musik gezielt (Schalter „-sns“ und „-nth“), Zeilen wie „[Musik]“ oder „♪“ werden aussortiert; kennt die Whisper-Version die Schalter nicht, läuft die Erkennung wie vorher
 
-## Build 116 – 10.12.2026
+## Version 0.1.116 – 10.12.2026
 - Schnitt-Fenster: Man kann jetzt bis 15× in das 5-Minuten-Fenster hineinzoomen (vorher 8×)
 - Schnitt-Fenster, Untertitel: Untertitel-Blöcke können sich nicht mehr überlappen – beim Verschieben und beim Ziehen der Enden stoppen sie am Nachbarn und rasten magnetisch an dessen Anfang bzw. Ende ein; gilt auch für die Felder „Start“ und „Länge“ in der Seitenleiste, für neu erzeugte Untertitel und für eingefügte Sätze
 - Untertitel, Erkennung: Das Timing wird jetzt feiner am echten Ton ausgerichtet – der Schwellwert passt sich der Lautstärke an (auch mit Spielton im Hintergrund), jedes Wort rastet an Sprechbeginn und Sprechende ein, und eine gleichmäßige Verschiebung der ganzen Erkennung wird automatisch ausgeglichen
 
-## Build 115 – 10.12.2026
+## Version 0.1.115 – 10.12.2026
 - Schnitt-Fenster, Clip aus dem VOD: Man kann jetzt bis 8× in das 5-Minuten-Fenster hineinzoomen (vorher je nach VOD-Länge nur etwa 3,6×), damit sich Untertitel und Ebenen genau anpassen lassen
 - Player, Timeline: Die Chat-Balken liegen jetzt auf einem festen Zeitraster und springen beim Zoomen oder Scrollen nicht mehr hin und her; ihre Höhe bleibt beim Scrollen gleich
 - Player, Timeline: Die Zeilen der Clips (und aller anderen Spuren) werden einmal für den ganzen Stream festgelegt und ändern sich beim Hineinzoomen und Scrollen nicht mehr
 - Player, Timeline: „Rückgängig“ und „Wiederholen“ sind nur noch Symbole und stehen mit „Schnitt hier“ zentriert in der Mitte (Rückgängig links, Schnitt hier Mitte, Wiederholen rechts); Sperre, Andocken und Löschen bleiben rechts
 
-## Build 114 – 10.12.2026
+## Version 0.1.114 – 10.12.2026
 - Schnitt-Fenster: Der markierte Bereich lässt sich als Ganzes verschieben (Ziehen auf der lila Fläche zwischen den gelben Griffen; ein einfacher Klick wählt wie bisher das Stück aus). Die Länge bleibt gleich, Schnitte und entfernte Stücke bleiben an ihrer festen Stelle im Video
 - Alle Zeitleisten (Player, Schnitt-Fenster, Twitch-Clip-Fenster): Kleine Striche für die feinen Zeitschritte, mittlere und lange Striche für die groben (z. B. 5 s, 10 s, 30 s, 1 min, 5 min). Sie passen sich dem Zoom an, damit man Zeiten immer gut abschätzen kann
 
-## Build 113 – 10.12.2026
+## Version 0.1.113 – 10.12.2026
 - Twitch-Clip-Fenster: Der markierte Bereich lässt sich nicht mehr links oder rechts aus dem sichtbaren Zeitfenster ziehen; „früher/später“ verschiebt das Fenster nur so weit, dass die Auswahl drin bleibt
 - Schnitt-Fenster: Eigener Scrollbalken, der sich nur auf den bearbeitbaren Bereich (bei VOD-Clips die 5 Minuten) bezieht. Bei Zoom ×1 ist er ausgeblendet, mit jedem Zoom wird der Balken kleiner. Seitlich scrollen geht auch mit Shift + Mausrad
 
-## Build 112 – 10.12.2026
+## Version 0.1.112 – 10.12.2026
 - Player, Rückgängig/Wiederholen: Die Meldung „Kein Stream“ ist behoben (der Stream-Name kam beim Zurückholen nicht an)
 - Player, Timeline: Twitch-VOD und lokale Videos haben jetzt getrennte Bereiche – das Twitch-VOD steht immer in einer eigenen Zeile ganz oben, lokale Videos behalten ihre Zeilen (Hochziehen erstellt weiter eine neue Video-Zeile)
 - Player, Timeline: Gesperrte Videos zeigen keine Ziehgriffe mehr
 - Schnitt-Fenster und Twitch-Clip-Fenster: Zeitstrahl ist starr und zeigt nur noch die Zeit im VOD (keine mitwandernde 0 mehr); beim Verschieben des markierten Bereichs bleibt der Zeitstrahl stehen
 - Schnitt-Fenster, Play: Die Vorschau startet immer am Anfangsmarker, wenn der Bereich geändert wurde oder der Cursor außerhalb steht. Vorher passierte beim Drücken von Play oft nichts, bis man in die Zeitleiste klickte (die Vorschau setzte sich dauernd selbst zurück, solange das Video noch suchte)
 
-## Build 111 – 10.12.2026
+## Version 0.1.111 – 10.12.2026
 - Schnitt-Fenster, Clip aus dem VOD: Der sichtbare Bereich ist jetzt auf das Fenster (4 Minuten vor, 1 Minute nach dem Cursor) festgelegt – man kann nicht mehr auf das ganze VOD herauszoomen oder wegscrollen; hineinzoomen geht weiter
 - Schnitt-Fenster, Clip aus dem VOD: Die Auswahl (Anfang/Ende) lässt sich nicht mehr aus diesem Fenster herausziehen, der Clip kann also nicht ungewollt Stunden lang werden
 - Twitch-Clip: Beim Clippen aus einem Twitch-VOD wird alles außer dem Video abgedunkelt (Chat, Steuerung, Timeline), nur das Video bleibt hell; dazu ein Hinweis, dass der Clip auf Twitch gespeichert, heruntergeladen und danach im Content Creator weiterbearbeitet wird
 
-## Build 110 – 10.12.2026
+## Version 0.1.110 – 10.12.2026
 - Player, Schloss: Das Schloss gilt jetzt pro Video und bleibt gespeichert (auch nach dem Schließen und beim nächsten Öffnen). Ein gesperrtes Video lässt sich nicht verschieben, kürzen, schneiden oder löschen
 - Player, Rückgängig: Ältere Videos ohne gespeicherte Startzeit blockierten das Zurückholen eines Schritts – behoben
 - Player, Timeline: Clips stehen nur dann untereinander, wenn sie sich überschneiden; sonst teilen sie sich eine Zeile
@@ -353,23 +354,23 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Untertitel-Erkennung: Wörter, die laut Erkennung mitten in einer Sprechpause beginnen, rücken ans Ende der Pause (Sätze erscheinen nicht mehr so früh, wenn der Ton Pausen hat)
 - Twitch-Clip-Fenster: Zeitstrahl über der Zeitleiste (0 = Beginn des Clips, darunter die Zeit im VOD)
 
-## Build 109 – 09.12.2026
+## Version 0.1.109 – 09.12.2026
 - Player, Chat-Suche: Der Filter durchsucht jetzt den ganzen Chat, egal wo der Cursor steht (vorher nur bis zur aktuellen Stelle); ein Klick auf einen Treffer springt dorthin
 - Player, Timeline: Neue Knöpfe „Rückgängig“ und „Wiederholen“ (auch Strg+Z / Strg+Y) für Verschieben, Kürzen, Zeilenwechsel, Schneiden, Löschen eines Stücks und Abgleich. Ein komplett gelöschtes Video oder ein neuer Import setzt den Verlauf zurück
 - Schnitt-Fenster, Untertitel: Mindestbreite der Blöcke jetzt in Pixeln – Längen stimmen auch bei starkem Zoom und die Griffe lassen sich fassen
 - Schnitt-Fenster, Untertitel: „Start“ und die Zeit neben jedem Satz zählen ab Beginn des Auswahlbereichs (0 = hier beginnt der Clip)
 - Twitch-VOD herunterladen: Fortschrittsbalken mit „x MB von ca. y GB“; vorab Schätzung der Größe im Original und nach Neuberechnung (wird genauer, sobald der Download läuft)
 
-## Build 108 – 09.12.2026
+## Version 0.1.108 – 09.12.2026
 - Content Creator: Twitch-Clips eines Streams werden gleich beim Öffnen gesucht – sie erscheinen sofort in der Timeline und im Springen-Knopf, nicht erst nach einem Klick auf „Clips“
 
-## Build 107 – 09.12.2026
+## Version 0.1.107 – 09.12.2026
 - Player, Springen zu Clips/Stellen: „Zurück“ springt jetzt zur vorherigen Stelle (vorher oft nur an den Anfang der aktuellen)
 - Clip (lokales VOD): Das Schnitt-Fenster zeigt beim Öffnen etwa 2 Minuten links und rechts vom Cursor; mit dem Zoom lässt es sich bis zum ganzen Video rauszoomen (Zoom jetzt bis 200×)
 - Clip über mehrere Videodateien: Liegt der Moment in einem Übergang zum nächsten Part, setzt bl0kz die Stücke aus allen betroffenen Videos zu einem Schnitt-Fenster zusammen (kurze Vorbereitung, danach normal schneiden); die Hilfsdatei wird beim Schließen gelöscht
 - Videos: Bei gleicher Zeile hat ein Video mit bekannter Länge Vorrang vor einem ohne bekannte Länge
 
-## Build 106 – 09.12.2026
+## Version 0.1.106 – 09.12.2026
 - Timeline: markierte Videos haben links und rechts Greifer zum Kürzen und Verlängern (nur bei offenem Schloss); die Länge wird im Stream gespeichert
 - Timeline: mehrere Video-Zeilen – ein Element nach oben aus der Zeile ziehen erstellt eine neue Zeile, leere Zeilen verschwinden von selbst; oben liegende Zeilen haben beim Abspielen Vorrang
 - Timeline: Andocken (Link-Symbol unter der Timeline) – Elemente rasten bei kleinem Abstand an Enden anderer Elemente und am Stream-Anfang/-Ende ein, auch über Zeilen hinweg; ausgeschaltet lässt sich frei verschieben
@@ -377,7 +378,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - „Element löschen“ löscht bei einem Stück nur das Stück, die Videodatei bleibt; erst das letzte Stück eines importierten Videos löscht auch die Datei
 - Abspielen läuft von Stück zu Stück und von Datei zu Datei automatisch weiter
 
-## Build 105 – 09.12.2026
+## Version 0.1.105 – 09.12.2026
 - Chat: Twitch-Emotes sind jetzt animiert (wenn es sie animiert gibt) und werden mit ihrem Namen im Emotes-Ordner gespeichert (z. B. tw_123_Kappa.gif); ältere Streams laden sie online animiert und speichern sie beim Ansehen nach
 - Timeline: Klick auf ein Video bewegt den Cursor nicht mehr, sondern markiert das Video in der Highlight-Farbe (nochmal klicken oder Esc hebt die Markierung auf)
 - Timeline: nur das markierte Video lässt sich verschieben, und nur solange das Schloss (unter der Timeline, rechts) offen ist
@@ -385,11 +386,11 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Zeitleiste: Zeiten vor dem Stream-Beginn werden mit Minus angezeigt
 - Clip-Knopf: Filmklappe statt Schere
 
-## Build 104 – 09.12.2026
+## Version 0.1.104 – 09.12.2026
 - Content Creator, Chat: neuer Filter (Trichter-Symbol oben im Chat) – nach Name, Wort oder Emote suchen und nur Mods, VIPs, Subs oder den Streamer zeigen; Klick auf eine Nachricht springt dorthin
 - Timeline: Beim Verschieben eines Videos bleibt der Cursor an seiner Stelle
 
-## Build 103 – 09.12.2026
+## Version 0.1.103 – 09.12.2026
 - Content Creator, Abgleich und Import: Gespeicherte Video-Positionen werden jetzt wirklich übernommen (vorher sprang das Video nach dem Speichern auf die alte Stelle zurück, z. B. nach 7 Stunden)
 - Abgleich: Nach „beginnt/endet genau hier“, „beginnt/endet mit dem Stream“, Ereignis und Uhrzeit bleibt der Cursor an der gewählten Stelle
 - Timeline: neue Zeitleiste oben mit Zeit seit Stream-Beginn und Uhrzeit; Klick darauf springt dorthin
@@ -397,7 +398,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - „Video löschen“ (rot, mit Mülleimer) steht jetzt neben „+ VOD“, sobald ein importiertes Video ausgewählt ist
 - Zeitanzeige unter dem Play-Knopf sitzt ganz links
 
-## Build 102 – 09.12.2026
+## Version 0.1.102 – 09.12.2026
 - VOD-Import: Der Ladebalken zeigt jetzt den echten Fortschritt (vorher sofort 99 %)
 - VOD-Import: Die Startzeit des Ausschnitts wird als Abstand zum Stream-Beginn eingegeben (02:00:00 = 2 Stunden nach Start), nicht mehr als Tageszeit
 - Timeline: Videos ohne gespeicherte Zeit liegen am Stream-Anfang statt weit rechts; alle lokalen Videos lassen sich mit der Maus verschieben
@@ -405,23 +406,23 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Zeitanzeige unter dem Play-Knopf: Zeit seit Stream-Beginn / feste Stream-Länge (unabhängig von der Länge der Videodatei), dahinter die Uhrzeit
 - Timeline: beim Darüberfahren steht „h:mm:ss – hh:mm:ss Uhr“ (Zeit seit Stream-Beginn und Uhrzeit)
 
-## Build 101 – 09.12.2026
+## Version 0.1.101 – 09.12.2026
 - Content Creator, VOD importieren: neues Fenster – „Kompletter Stream“ oder „Ausschnitt“, optional mit Startuhrzeit in der Timeline
 - Content Creator, VOD importieren: Ladebalken beim Kopieren; wählbar „Kopieren“ (Original bleibt) oder „Verschieben“
 - Content Creator, Timeline: ein importierter Ausschnitt ist ein eigener gelber Block und lässt sich zeitlich ziehen; die Position wird im Stream gespeichert
 - Content Creator, Abgleich: neue Knöpfe „VOD-Ausschnitt beginnt genau hier“ und „VOD-Ausschnitt endet genau hier“ (am Cursor)
 - Content Creator, Abgleich: der Cursor lässt sich auch ohne passendes Video frei setzen
 
-## Build 100 – 09.12.2026
+## Version 0.1.100 – 09.12.2026
 - Content Creator: obere Leiste (Test-Trigger, aktive Trigger …) ist dort ausgeblendet
 - Remote Deck: Regler folgen schneller und flüssiger, wie beim Popout-Deck
 
-## Build 98 – 09.12.2026
+## Version 0.1.98 – 09.12.2026
 - Schnitt, Audio: Sprachaufnahme wurde nicht eingefügt („Keine Daten“) – behoben
 - Schnitt: Meldungen erscheinen jetzt über dem Schnitt-Fenster statt dahinter
 - Content Creator, Liste: öffnet sich ein Fenster aus der oberen Leiste, verschwindet die Liste kurz, statt sich zu verschieben
 
-## Build 97 – 09.12.2026
+## Version 0.1.97 – 09.12.2026
 - Content Creator, Liste: Einträge sind schlanker; Titel, Infos, Quellen-Auswahl und Knöpfe sitzen mittig, die Anzeigen „Lokal“ und „Twitch“ bleiben oben rechts
 - Content Creator, Liste: gibt es kein VOD, heißt der Knopf „Im Player ansehen“ – du siehst dann Timeline, Clips, Chat, Buttons und Ereignisse
 - Content Creator, Liste: Zähler mit Beschriftung („Clips: Twitch, Lokal, Exporte“) plus Raids, Subs (jedes Geschenk zählt einzeln) und neue Follower
@@ -430,7 +431,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Schnitt, Audio: Mikrofon wählbar, Pegelanzeige beim Aufnehmen, verständliche Meldungen (keine Erlaubnis, nichts angekommen, fast stumm)
 - Decks: ob Decks und Commands kompakt oder aufgeklappt sind, bleibt nach dem Neustart erhalten
 
-## Build 96 – 09.12.2026
+## Version 0.1.96 – 09.12.2026
 - Content Creator: komplett neu aufgebaut – zuerst eine Liste deiner Streams mit der Überschrift „Content Creator“ (wie auf den anderen Seiten), der Kalender und die linke Leiste sind weg
 - Content Creator, Liste: oben Zeiträume „Letzter Stream, Letzte Woche, Letzter Monat, Letztes Jahr, Gesamt“, Lupe zum Suchen (nach VOD, Clips und Ersteller), „Verlauf“ mit den letzten 10 geöffneten Streams und der Einstellungen-Knopf
 - Content Creator, Liste: unter der Überschrift steht der Ordner, in dem bl0kz die Inhalte speichert, mit Knopf zum Öffnen
@@ -443,20 +444,20 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Content Creator, Player: Vollbild füllt jetzt das ganze Fenster (auch über dem Hauptmenü), Esc oder der Knopf beendet es
 - Content Creator, Player: Schnitt- und Clip-Fenster fahren von unten hoch; der Positionsstrich ist auch über dem gewählten Bereich gut zu sehen
 
-## Build 95 – 08.12.2026
+## Version 0.1.95 – 08.12.2026
 - Content Creator, Player: Steuerleiste neu geordnet – oben die Zeitangabe (klein, mittig), darunter mittig Geschwindigkeit, 10 Sekunden zurück, runder Play-Knopf, 10 Sekunden vor und Lautstärke (alles mit Icons); darunter links „VOD hinzufügen“ und „VOD herunterladen“, in der Mitte die Springen-Knöpfe (Icons) mit dem Dropdown (Clips, Raids, Follows …), rechts „Clip erstellen“, „Chat EIN/AUS“ und Vollbild
 - Content Creator, Player: „Eigenes Video“ heißt jetzt „VOD hinzufügen“; der Knopf „Clip zu Clip“ und die Anzeige „(Auto)“ (Qualität) sind entfernt
 - Content Creator, Player: Springen zur nächsten Stelle blieb beim ersten Eintrag hängen (z. B. bei Clips) – behoben
 - Content Creator, Player: öffnet oben ein Fenster, wird der Player nicht mehr zusammengequetscht, sondern nur dort beschnitten, wo das Fenster liegt
 
-## Build 94 – 08.12.2026
+## Version 0.1.94 – 08.12.2026
 - Fernbedienung (Remote-Deck): Drehregler sehen jetzt genauso aus und lassen sich genauso bedienen wie die Original-Regler (Ring, Punkt, Wert; ziehen, Mausrad, Klick)
 - Aktive Trigger: Fenster etwas breiter; die Reiter lassen sich mit der Maus zur Seite ziehen, damit „Commands“ nicht mehr abgeschnitten wird
 - Schnitt: „Sound-Datei einfügen“ und „Aufnehmen“ gibt es nur noch im Reiter „Audio“ (nicht mehr über der Zeitleiste); der Aufnahme-Knopf ist ein roter Punkt im Kreis und wird bei laufender Aufnahme komplett rot mit weißem Symbol und dem Text „Stopp“
 - Schnitt: Alles in der Zeitleiste außer dem Clip selbst (Texte, Bilder, Sounds, Sprachaufnahmen, Untertitel) lässt sich markieren und mit Entf löschen
 - Linux: Build-Anleitung ergänzt (Ton-Bibliothek), damit der Linux-Build nicht mehr abbricht
 
-## Build 93 – 08.12.2026
+## Version 0.1.93 – 08.12.2026
 - Variablen: oben wählst du zwischen „Globale Variablen“ und „Eigene Variablen“; bei „Eigene“ stehen alle Buttons mit ihrer Button-ID, aufklappbar mit den dauerhaften Variablen und Werten
 - Allgemein: Klick auf „OBS 0/1 verbunden“ öffnet ein Fenster zum Aktualisieren bzw. neu Verbinden
 - Content Creator: der Video-Player bleibt sichtbar, wenn oben ein Fenster aufgeht (er weicht nur aus)
@@ -481,19 +482,19 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Schnitt: „Untertitel erzeugen“ fragt, ob eigene oder geänderte Sätze behalten werden sollen
 - Schnitt: Zoom in der Zeitleiste (− und ＋ unten, oder Strg + Mausrad)
 
-## Build 92 – 08.12.2026
+## Version 0.1.92 – 08.12.2026
 - Aktive Trigger: neuer Reiter „Alles“ zeigt Warteschlangen, Buttons und Commands zusammen
 - Aktive Trigger: fertige Einträge blenden sich jetzt langsam aus, statt sofort zu verschwinden
 - Buttons: neue Variablen `{cooldown.user}`, `{cooldown.global}`, `{cooldown.seconds}` und `{cooldown.time}` (Cooldown-Zeit des Buttons, z. B. in „Send Twitch Chat Message“)
 
-## Build 91 – 08.12.2026
+## Version 0.1.91 – 08.12.2026
 - Allgemein: neues Logo (App-Symbol, Startbild, Programm-Icon)
 - Allgemein: die Seitenleiste mit Profil, Dashboard usw. reicht jetzt ganz nach oben; die obere Leiste schließt rechts daran an, das Logo ist dort entfernt
 - Allgemein: bl0kz merkt sich Fenstergröße, Position und ob es maximiert war
 - Variablen: {time} zeigt jetzt auch die Sekunden (HH:mm:ss); {uhrzeit} bleibt HH:mm
 - Content Creator: der Knopf „Clip“ heißt „Clip erstellen“; der Knopf „Highlight“ ist entfernt
 
-## Build 90 – 08.12.2026
+## Version 0.1.90 – 08.12.2026
 - Sound Link: Ansicht wie bei den Decks – leere Plätze gestrichelt mit großem Plus, höchstens 4 Blöcke pro Zeile (bei schmalem Fenster weniger)
 - Sound Link: Klick auf einen Block öffnet ihn über die ganze Seite; Änderungen gelten erst nach „Übernehmen“ (Abbrechen verwirft). Dadurch ruckelt die Namenseingabe nicht mehr, und beim Übernehmen wird der Block neu gestartet – ein Quellenwechsel gilt sofort
 - Sound Link: jeder Block hat einen An/Aus-Punkt wie die Deck-Buttons; Titel „Block 1 „Name“ bearbeiten“; Feld heißt nur noch „Name“
@@ -504,7 +505,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Netzwerk: verbundene PCs lassen sich mit „Entfernen“ aus der Liste nehmen (und wieder zulassen)
 - Sound Link: Block-Programme starten wieder (Windows Defender hatte die veränderte Programm-Kopie blockiert, „os error 225“)
 
-## Build 88 – 08.12.2026
+## Version 0.1.88 – 08.12.2026
 - Einstellungen: neuer Bereich „Netzwerk“ – bl0kz mit anderen bl0kz im Heimnetz verbinden (Name des PCs, Verbindungs-Code zum Kopieren, Code vom anderen PC eintragen, Neuen Code erzeugen, gefundene PCs, IP von Hand). Der Code gilt für alles; es gibt keine Rollen wie Erst- oder Zweit-PC, beide dürfen dieselben Konten haben
 - Decks: neuer Schalter „Mit anderen bl0kz teilen“ in den Deck-Einstellungen
 - Decks: neu „Remote Deck …“ im Plus-Menü – ein geteiltes Deck von einem anderen PC auswählen; es erscheint in der Deck-Liste unter „Remote“ mit 🔗 vor dem Namen, zeigt nur das Deck-Raster (nicht bearbeitbar), wird grau wenn der andere PC nicht erreichbar ist, und alles, was du drückst, läuft auf dem PC, dem das Deck gehört
@@ -512,13 +513,13 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Sound Link: Empfangen spielt automatisch als App unter dem Blocknamen („Abspielen auf“ entfällt); „Auch als Mikrofon in Windows anbieten“ nimmt automatisch ein freies virtuelles Kabel und nennt das Mikrofon wie den Block (hervorgehoben angezeigt, einmalige Admin-Abfrage). Das Häkchen „Kabel-Mikrofon nennen“ entfällt, es passiert immer
 - Sounds: Sound-Blöcke und ElevenLabs spielen jetzt über einen eigenen Player in bl0kz.exe – Wave Link sollte sie als App „bl0kz“ zeigen statt unter „System“ (bitte testen)
 
-## Build 84 – 04.12.2026
+## Version 0.1.84 – 04.12.2026
 - Content Creator: Stream-Marker vom Twitch-VOD erscheinen über der Timeline als Dreieck in Highlight-Farbe mit gestrichelter Linie (Beschreibung beim Überfahren, Klick springt hin)
 - Content Creator: der Knopf „Clip“ öffnet direkt das Schnitt-Fenster – beim lokalen VOD die letzten 30 Sekunden, beim Twitch-VOD die Twitch-Clip-Leiste
 - Content Creator: die Twitch-Clip-Leiste liegt jetzt unten und benutzt den normalen Player (kein zweiter Twitch-Player mehr – der hat das Standbild hinterlassen)
 - Content Creator: Umschalter „Lokal | Twitch“ steht links vom Titel, die aktive Quelle ist in der Highlight-Farbe
 
-## Build 83 – 04.12.2026
+## Version 0.1.83 – 04.12.2026
 - Exporte: Dateinamen (Event-Log-Export, Profil-, OBS- und Extension-Exporte, OBS-Import-Sicherungen) tragen jetzt die Ortszeit statt der Weltzeit (vorher 2 Stunden zu früh)
 - Statistiken: „Decks & Commands“ und „Twitch Stats“ lassen sich wieder ausblenden; auch der Zeitraum wechselt wieder sofort (die Seite wurde seit der Trennung vom Dashboard nicht neu berechnet)
 - Statistiken: neuer Bereich „Chat“ – Top-Chatter (Nachrichten pro Nutzer) und meistgenutzte Emotes (Twitch, 7TV, BTTV, FFZ) aus den aufgezeichneten Stream-Chats, je 20 pro Seite zum Blättern; richtet sich nach dem gewählten Zeitraum
@@ -526,96 +527,96 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Content Creator: Knopf „Popout“ entfernt – bearbeitet wird direkt in bl0kz
 - Content Creator: Auswahlfelder (z. B. Geschwindigkeit) im dunklen bl0kz-Design
 
-## Build 82 – 04.12.2026
+## Version 0.1.82 – 04.12.2026
 - Fenster: Verschieben an der oberen Leiste läuft jetzt direkt über Windows – sollte auch mit eingebettetem Player sofort gehen, ohne vorher die Größe zu ändern
 - Start: beim Einlesen des OBS-Ordners zeigt der Startbildschirm Fortschritt und was gerade gelesen wird (z. B. welche Log-Datei); die Zeiten stehen danach im Event Log unter „Start fertig“
 
-## Build 81 – 04.12.2026
+## Version 0.1.81 – 04.12.2026
 - Start: der Startbildschirm wartet jetzt auf alles – OBS-Ordner und OBS-Logs einlesen (das hat bisher nach dem Start die Oberfläche für mehrere Sekunden blockiert), Verbindung zu OBS (höchstens 10 s), Twitch (höchstens 15 s) und den Player; erst dann erscheint die App
 - Start: dauert der Start länger als 60 Sekunden, erscheint „Im abgesicherten Modus starten“ – bl0kz startet dann einmal ohne OBS-Ordner, ohne OBS-Verbindung (WebSocket) und ohne Twitch; unten erscheint ein Hinweis mit „Normal neu starten“
 
-## Build 80 – 04.12.2026
+## Version 0.1.80 – 04.12.2026
 - Leistung: das automatische Backup beim Start hat alle Daten (Decks mit Bildern usw.) zweimal komplett umgewandelt und bl0kz dabei mehrere Sekunden eingefroren – jetzt wird das einmal hinter dem Startbildschirm vorbereitet und wiederverwendet; das Backup läuft außerdem erst, wenn bl0kz eine Weile ruhig läuft
 - Fenster: das Verschieben aus Build 79 ist zurückgenommen (es sprang hin und her) – wieder wie vorher
 - Event Log: die Knöpfe „Zum VOD“ sind entfernt
 - Diagnose: im Event Log (Bereich „System“) steht nach dem Start, wie groß die gespeicherten Daten sind und welche Teile am größten sind
 
-## Build 79 – 04.12.2026
+## Version 0.1.79 – 04.12.2026
 - Fenster: Verschieben an der oberen Leiste neu – nimmt Windows das Ziehen nicht an (hängt), schiebt bl0kz das Fenster selbst; Doppelklick maximiert wie gewohnt
 - Diagnose: im Event Log (Bereich „System“) steht jetzt, wie lange der Start gedauert hat (mit allen Schritten), wann die Oberfläche länger als 0,4 s blockiert war und ob bl0kz beim Verschieben einspringen musste
 
-## Build 78 – 04.12.2026
+## Version 0.1.78 – 04.12.2026
 - Leistung: Datei-, Prozess- und Netzwerk-Befehle von bl0kz laufen jetzt im Hintergrund statt auf dem Fenster-Faden – das Fenster ruckelt und friert nicht mehr ein, wenn bl0kz gerade viel lädt (z. B. kurz nach dem Start)
 - Start: der Startbildschirm wartet jetzt, bis der Player wirklich fertig geladen hat (Streams, VODs, erster Stream)
 
-## Build 77 – 04.12.2026
+## Version 0.1.77 – 04.12.2026
 - Content Creator: der eigene Bereich für den Player aus Build 75 ist zurückgenommen – er machte die ganze App träge (Seiten wurden halb gezeichnet, Fenster ließ sich schlecht verschieben)
 - Content Creator: gegen das alte Standbild im pausierten Twitch-VOD wird der Twitch-Player beim Springen jetzt kurz aus- und wieder eingeblendet
 
-## Build 76 – 04.12.2026
+## Version 0.1.76 – 04.12.2026
 - Start: bl0kz startete in Build 75 nicht (nur das Symbol im Infobereich) – behoben
 - Start: der Startbildschirm ist jetzt in der App selbst (kein eigenes Fenster mehr); das Fenster erscheint sofort
 - Start: der Player der Seite „Content Creator“ wird immer einmal im Hintergrund vorgeladen – egal, auf welcher Seite bl0kz startet; erst danach verschwindet der Startbildschirm und es geht dort weiter, wo du aufgehört hast
 - Content Creator: der Player wird beim Wechsel auf die Seite nicht jedes Mal neu geladen
 
-## Build 75 – 04.12.2026
+## Version 0.1.75 – 04.12.2026
 - Start: steht bl0kz auf „Content Creator“, wartet der Startbildschirm („Player wird geladen …“), bis der Player fertig ist – danach erscheint das Fenster und lässt sich sofort verschieben
 - Content Creator: Twitch-Player läuft in einem eigenen Bereich ohne Video-Overlay der Grafikkarte – gegen das alte Standbild, das bei pausiertem Twitch-VOD nach dem Springen stehen blieb
 - Content Creator: beim Klicken in die Timeline springt der weiße Strich auch bei Twitch-VODs sofort mit
 - Schnitt-Fenster: „＋ Logo“ heißt jetzt „＋ Bild“
 
-## Build 74 – 04.12.2026
+## Version 0.1.74 – 04.12.2026
 - Content Creator: bei Twitch-VODs ohne Chat erscheint mitten im Chat der Knopf „⬇ Chat laden“ (vorher war der Knopf gleich wieder verschwunden)
 
-## Build 73 – 04.12.2026
+## Version 0.1.73 – 04.12.2026
 - Content Creator: wird bl0kz auf der Seite „Content Creator“ gestartet, lädt der Player jetzt sofort (vorher erschien nur der Hinweis auf die Einstellungen)
 - Fenster: lässt sich nach dem Start wieder sofort an der oberen Leiste verschieben (vorher erst nach einer Größenänderung)
 - Twitch-Clip-Fenster: das Video passt jetzt ins Fenster, alle Knöpfe sind erreichbar
 - Content Creator: nach dem Twitch-Clip-Fenster blieb im Twitch-VOD manchmal ein Standbild über dem Video liegen – behoben
 
-## Build 72 – 04.12.2026
+## Version 0.1.72 – 04.12.2026
 - Content Creator: neues Fenster „Twitch-Clip“ für Streams ohne eigenes VOD – Bereich im Twitch-VOD wählen (5–60 Sekunden), „Clip erstellen und bearbeiten“: bl0kz erstellt den Clip auf Twitch, lädt ihn herunter und öffnet ihn im Schnitt-Fenster (erreichbar über „Clip“ › „Schnitt-Fenster“ beim Twitch-VOD)
 - Content Creator: Twitch-Clips aus reinen Twitch-VODs bekommen automatisch einen eigenen Stream-Ordner
 - Content Creator: Twitch-Chat wird nach dem Stream automatisch nachgeladen und im Stream-Ordner gespeichert
 - Content Creator: oben im Chat umschalten zwischen „bl0kz“ (eigene Aufzeichnung) und „Twitch“ (Chat aus dem VOD, mit deinen Ereignissen)
 - Schnitt-Fenster: in 9:16 unter dem Video wählen zwischen „Gestapelt“ (zwei Ausschnitte) und „Vollbild“ (ein Hochkant-Ausschnitt, im 16:9-Bild verschiebbar und in der Größe änderbar)
 
-## Build 71 – 04.12.2026
+## Version 0.1.71 – 04.12.2026
 - Schnitt-Fenster: jede Text- und Logo-Ebene hat einen eigenen Balken unter der Zeitleiste – in der Mitte ziehen = verschieben, an den Enden ziehen = kürzer/länger (die Knöpfe „ab hier / bis hier / immer“ sind weg)
 - Schnitt-Fenster: Ebenen mit dem Greifer ⠿ nach oben oder unten ziehen – oben in der Liste = vorne im Bild
 - Schnitt-Fenster: Ebenen lassen sich einklappen (auch alle auf einmal); neue Ebenen klappen die anderen automatisch ein
 - Schnitt-Fenster: beim Export wählen: 16:9, 9:16 oder beide nacheinander
 - Schnitt-Fenster: 16:9 und 9:16 haben eigene Ebenen und einen eigenen Untertitel-Stil – beim ersten Wechsel wird alles aus dem anderen Format übernommen (oder die ★-Vorlage geladen)
 
-## Build 70 – 04.12.2026
+## Version 0.1.70 – 04.12.2026
 - Neu: Startbildschirm mit Logo, Version und Fortschritt („Daten werden geladen …“) – das Hauptfenster erscheint erst, wenn alles bereit ist
 - Content Creator: Scrollbalken, Häkchen, Schieberegler und Farbfelder im Player und Schnitt-Fenster im bl0kz-Design
 - Schnitt-Fenster: Einstellungen für Texte und Untertitel neu angeordnet – Bezeichnung links, Einstellung rechts; Schatten hat jetzt eine eigene Farbe
 - Schnitt-Fenster: über 70 Google Fonts zur Auswahl, dazu „Andere“: jede Google-Schrift per Namen laden
 
-## Build 69 – 04.12.2026
+## Version 0.1.69 – 04.12.2026
 - Schnitt-Fenster: neues Format 9:16 – links das 16:9-Bild mit zwei Ausschnitten (Oben/Unten), die man verschiebt und am Punkt vergrößert (Seitenverhältnis bleibt), rechts die Hochkant-Vorschau; der gelbe Balken ändert die Aufteilung oben/unten. Export in 1080×1920
 - Schnitt-Fenster: Ebenen in 16:9 und 9:16 – Texte (z. B. Name) mit Schriftart, Größe, Farbe, Hintergrund, Kontur, Schatten und Leuchten sowie Logos (Bild wählen); direkt in der Vorschau verschieben, sichtbar „ab hier“/„bis hier“
 - Schnitt-Fenster: Untertitel automatisch erzeugen (whisper.cpp, offline auf dem PC, Deutsch) – Wort für Wort leuchtend oder ganze Zeile, Stil frei einstellbar, Zeilen bearbeiten oder löschen, Position in der Vorschau ziehen
 - Schnitt-Fenster: Vorlagen speichern und laden (Format, Ausschnitte, Ebenen, Untertitel-Stil); mit ★ wird eine Vorlage beim Öffnen des Formats automatisch geladen
 - Einstellungen › Content Creator: Sprachmodell für Untertitel wählbar (base / small / medium)
 
-## Build 68 – 04.12.2026
+## Version 0.1.68 – 04.12.2026
 - Content Creator: neues Schnitt-Fenster – Vorschau, Anfang/Ende mit Griffen ziehen, Schnitte setzen (Taste S), Stücke entfernen oder wieder behalten (Entf), Vorschau überspringt entfernte Stücke; Export als MP4 in den Ordner „Exporte“ des Streams (über die Grafikkarte, wenn möglich) mit Fortschrittsanzeige
 - Content Creator: Schnitt-Fenster erreichbar über ✂ bei lokalen Clips, Exporten und Twitch-Clips (werden vorher automatisch geladen) sowie über „✂ Clip › Schnitt-Fenster“ im lokalen VOD
 - Content Creator: Reiter „Clips“ zeigt jetzt auch die Exporte
 - Content Creator: Ein aus dem Twitch-VOD erstellter Clip wird automatisch geladen, sobald Twitch ihn verarbeitet hat, und erscheint ohne Neustart bei den Clips
 
-## Build 67 – 04.12.2026
+## Version 0.1.67 – 04.12.2026
 - Save Clip: vertikale Clips von Aitum Vertical werden jetzt zuverlässig gefunden – bl0kz gibt Aitum einen eigenen Dateinamen mit, holt die Datei aus dem Aitum-Ordner und legt sie als „Titel_vertical.mp4“ in den Clips-Ordner des Streams
 - Einstellungen › Content Creator: neues Feld „Ordner der Aitum-Backtrack-Clips“ (leer = aus den Aitum-Einstellungen lesen); zeigt an, wo bl0kz die Aitum-Einstellungen gesucht hat
 - Save Clip: Steht der Befehl im Titel (z. B. „!clip Kevin baut einen Unfall“ bei {message}), wird „!clip“ im Dateinamen weggelassen
 - Content Creator: Die Aufnahme wurde nach dem Stream manchmal unnötig als „(2)“ umbenannt – behoben
 
-## Build 66 – 04.12.2026
+## Version 0.1.66 – 04.12.2026
 - Content Creator: Fehler behoben, durch den der Player auf „Player lädt …“ hängen blieb und bl0kz nicht mehr reagierte. Klappt die eigene Player-Ansicht nicht, schaltet bl0kz automatisch auf den eingebetteten Player um (Twitch-VODs dann über „Popout“)
 
-## Build 65 – 04.12.2026
+## Version 0.1.65 – 04.12.2026
 - Content Creator: Twitch-VODs laufen jetzt auch direkt auf der Seite (nicht nur im Popout) – der Player ist dafür eine eigene Ansicht im Fenster
 - Content Creator: Beim Hochziehen des Trenners wachsen die Spuren der Timeline mit (Chat, Video, Ereignisse, Clips)
 - Content Creator: Ohne VOD neuer Schalter „⏭ Clip zu Clip“ – an: springt von Clip zu Clip; aus: die Timeline läuft durch, damit man Chat, Buttons und Ereignisse zwischen den Clips nachverfolgen kann
@@ -623,30 +624,30 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Save Clip: vertikal jetzt als Auswahl „Automatisch, wenn der Backtrack läuft“ (Standard) – speichert den Aitum-Backtrack direkt mit dem Titel als Dateinamen; „Länge“ als Auswahl (kürzen oder ganzen Puffer behalten)
 - Content Creator: Replay-Puffer und Aitum-Backtrack, die bl0kz gestartet hat, werden nach dem Stream wieder gestoppt
 
-## Build 64 – 04.12.2026
+## Version 0.1.64 – 04.12.2026
 - Content Creator: Im Kalender sind jetzt nur die Tage mit Streams farbig (auch reine Twitch-VODs); Klick auf einen Tag zeigt die Streams dieses Tages
 - Content Creator: Chat alter Twitch-VODs nachladen („⬇ Chat von Twitch laden“) – mit Abzeichen und Emotes, gespeichert als chat-twitch.jsonl im Stream-Ordner (für reine Twitch-VODs wird ein eigener Ordner angelegt). Die eigene Aufzeichnung wird nie überschrieben; beide Chats ergänzen sich ohne doppelte Nachrichten. Läuft über einen inoffiziellen Twitch-Weg und kann irgendwann aufhören zu funktionieren
 - Content Creator: „✂ Clip“ im Player – aus dem lokalen VOD einen Clip beliebiger Länge schneiden oder aus dem Twitch-VOD einen Twitch-Clip (5–60 Sekunden) erstellen, jeweils bis zur aktuellen Stelle
 
-## Build 62 – 04.12.2026
+## Version 0.1.62 – 04.12.2026
 - Content Creator: Kalender über der Stream-Liste – Wochen mit Streams sind farbig (je mehr Streams, desto kräftiger), Pfeile für Monate und Jahre (ab Januar 2026). Die Liste zeigt die letzten 7 Tage oder die angeklickte Woche
 - Content Creator: Twitch-VODs, die noch online sind, erscheinen auch ohne Aufzeichnung in der Liste und lassen sich abspielen
 - Content Creator: Ohne VOD laufen die Clips beim Abspielen an ihrer Stelle – der Player springt von Clip zu Clip, Chat und Timeline laufen mit
 - Content Creator: Trenner zwischen Video und Timeline zum Größer-/Kleinerziehen; Timeline mit Zoom (Mausrad, Zoom-Leiste mit Griffen, Doppelklick = alles); Ereignisse und Clips als kleine Balken auf höchstens 5 Zeilen
 - Einstellungen › Content Creator: Replay-Puffer – Länge für OBS direkt einstellen, Puffer von OBS und Aitum Vertical startet automatisch mit der Aufzeichnung; „Save Clip“ findet den Aitum-Ordner für vertikale Clips selbst
 
-## Build 61 – 04.12.2026
+## Version 0.1.61 – 04.12.2026
 - Neu: Seite „Content Creator“ in der Seitenleiste – alle aufgezeichneten Streams mit eigenem Player: lokales VOD oder Twitch-VOD (Umschalter Lokal/Twitch an derselben Stelle), daneben der aufgezeichnete Chat mit Abzeichen und allen Emotes (Twitch, BTTV, FFZ, 7TV); gelöschte Nachrichten werden durchgestrichen
 - Content Creator: Timeline mit Spuren für Chat-Aktivität, Subs & Bits, Follows, Raids, Kanalpunkte, Hype Train, Moderation, Buttons & Commands und Clips – zum An- und Ausschalten; Klick springt an die Stelle, „Highlight“ springt zu Stellen mit viel Aktivität
 - Content Creator: Reiter „Clips“ mit lokalen Clips (auch vertikal) und Twitch-Clips des Streams; Twitch-Clips lassen sich in den Clips-Ordner laden
 - Content Creator: Popout-Fenster, Vollbild, Chat ein- und ausklappen (Taste C), Kapitelliste kopieren (z. B. für YouTube), Ordner öffnen; MKV-Aufnahmen lassen sich verlustfrei in MP4 umwandeln
 - Event Log: neuer Knopf „Zum VOD“ öffnet den Player genau an der Stelle des Eintrags
 
-## Build 60 – 04.12.2026
+## Version 0.1.60 – 04.12.2026
 - Einstellungen › Content Creator: neuer Schalter „Stream mit OBS aufnehmen (lokales VOD)“ – startet die Aufnahme in OBS beim Live-Gehen automatisch im Stream-Ordner und stoppt sie danach, damit das VOD genau zum Chat passt. Aus = bl0kz fasst die Aufnahme nicht an (spart Speicherplatz). Ersetzt „OBS-Aufnahmeordner automatisch verwalten“
 - Einstellungen › Content Creator: „Chat und Ereignisse aufzeichnen“ ist jetzt ein eigener Schalter für alles rund um Chat, Ereignisse, Buttons und Commands – bei Problemen abschaltbar, Clips funktionieren weiter
 
-## Build 59 – 04.12.2026
+## Version 0.1.59 – 04.12.2026
 - Neu: Einstellungen › Content Creator – Streams automatisch aufzeichnen. Beim Live-Gehen (Twitch oder OBS) legt bl0kz im Content-Ordner einen Ordner pro Stream an (Datum, Uhrzeit, Titel) mit VOD, Clips, stream.json und chat.jsonl
 - Content Creator: Der ganze Chat wird mit Uhrzeit aufgezeichnet (Farbe, Abzeichen, Emotes, Antworten); gelöschte Nachrichten, Timeouts und Banns werden markiert. Dazu alle Ereignisse (Follows, Subs, Bits, Raids, Kanalpunkte, Hype Train …), ausgelöste Buttons und Commands
 - Content Creator: Emotes von Twitch, BTTV, FFZ und 7TV sowie Abzeichen werden beim Stream-Start gemerkt; Bilder benutzter Emotes landen einmal im Ordner „Emotes“
@@ -654,13 +655,13 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Blöcke: neu „Save Clip“ – speichert den Replay-Puffer mit Titel (z. B. aus „!clip …“) und eigener Länge in den Clips-Ordner des Streams, auf Wunsch auch den vertikalen Puffer von Aitum Vertical. Zum Kürzen lädt bl0kz einmalig ffmpeg (ca. 100 MB)
 - Blöcke: „Create Clip“ (Twitch) hat jetzt Titel und Länge (5–60 Sekunden)
 
-## Build 58 – 03.12.2026
+## Version 0.1.58 – 03.12.2026
 - Paket importieren: nimmt jetzt .bl0kz- und .json-Dateien (Deck, Paket oder einzelner Button) – auch per Ziehen aus einem Ordner
 - Paket importieren: In der Übersicht steht unter jedem Deck eine Vorschau mit allen Buttons; oben kann man direkt eine andere Datei hineinziehen. „Dein OBS-Ordner“ erscheint nur noch, wenn das Paket OBS-Teile enthält
 - OBS-Import: Die Sicherung kann jetzt auch einfach in das Feld gezogen werden
 - Button aus JSON einfügen: neue Fläche zum Hineinziehen oder Auswählen einer .json-Datei; Text einfügen geht weiterhin
 
-## Build 57 – 03.12.2026
+## Version 0.1.57 – 03.12.2026
 - Einstellungen › „Mit Windows starten“ funktioniert jetzt: bl0kz startet beim Anmelden und geht gleich klein in die Taskleiste (bzw. in den Infobereich, wenn „Beim Schließen in den Infobereich minimieren“ an ist)
 - Blöcke: neu „Enable/Disable Triggers“ – Trigger oder Timer von Buttons (per Button-ID oder Gruppen-ID), einzelne Commands oder ganze Command-Gruppen an-, aus- oder umschalten. In den Button-Optionen gibt es dazu „Trigger pausiert“ und „Timer pausiert“
 - Blöcke: neu „Queue Control“ – Warteschlange leeren, pausieren oder fortsetzen. Pausieren lässt den laufenden Button zu Ende laufen, neue warten. In „Aktive Trigger“ gibt es dafür auch einen Knopf
@@ -670,11 +671,11 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Extensions › ElevenLabs (v2.3.0): Ausgabe „Audiogerät (App-Einstellung)“, „OBS-Medienquelle“ oder „Browserquelle (Overlay)“; eigenes Ausgabegerät im Block entfällt
 - Aktive Trigger › Warteschlangen: „Wartet seit …“ entfernt
 
-## Build 56 – 03.12.2026
+## Version 0.1.56 – 03.12.2026
 - Decks › Drehregler: Der Regler, den man in der App dreht, ruckelt nicht mehr – er und seine per Kabel verbundenen Regler werden beim Drehen direkt gezeichnet, der Rest der App nur noch ungefähr 9-mal pro Sekunde
 - Decks › Drehregler: Mitgedrehte Regler folgen direkter (kürzerer Übergang)
 
-## Build 55 – 03.12.2026
+## Version 0.1.55 – 03.12.2026
 - Buttons › Warteschlange: funktioniert jetzt. Ohne Gruppen-ID wartet ein Button auf sich selbst; Buttons mit derselben Gruppen-ID und eingeschalteter Warteschlange laufen nacheinander in der Reihenfolge, in der sie ausgelöst wurden. Beim Testen im Ablauf wird nicht gewartet
 - Aktive Trigger: neue Reiter „Warteschlangen“, „Buttons“ und „Commands“ mit Zähler. Jede Warteschlange (Name = Gruppen-ID) zeigt den laufenden Button und alle wartenden in der richtigen Reihenfolge – mit Stopp, Entfernen und „Leeren“
 - Docks: „Aktive Trigger“ und „Event Log“ gibt es jetzt als Link für OBS-Docks, Handy oder Browser (…:8765/triggerlist und …:8765/eventlog, mit Zugangsschlüssel). Link-Knopf oben im jeweiligen Fenster. Der Log-Export speichert die Datei auf dem Gerät, auf dem das Log offen ist
@@ -682,10 +683,10 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Seitenleiste: Suche über den Decks – findet Decks, Command-Gruppen und Soundboards über ihren Namen, Button-Namen, Button-IDs, Gruppen-IDs sowie Text und Variablen von Commands
 - Seitenleiste: Bereich „Soundboards“ unter den Commands (noch ohne Funktion – kommt bald)
 
-## Build 54 – 03.12.2026
+## Version 0.1.54 – 03.12.2026
 - Einstellungen › Allgemeines: „Lokale Dateien – Ordner freigeben“ entfernt. Dateien werden über ihren vollen Pfad gefunden (z. B. C:\…\sound.mp3); alte Freigaben werden vergessen, und der Start ist bei großen Ordnern schneller
 
-## Build 53 – 03.12.2026
+## Version 0.1.53 – 03.12.2026
 - Buttons und Commands › Cooldowns: „Nachricht bei Cooldown“ – schreibt in den Twitch-Chat, wer noch warten muss, mit Variablen wie {user}, {cooldown.seconds}, {cooldown.time}, {cooldown.type}, {cooldown.name} und allen globalen Variablen. Pro Person höchstens einmal je Cooldown
 - Buttons und Commands › Cooldowns: „Ohne Cooldown“ für Broadcaster, Moderatoren, VIPs oder Subscriber und eine eigene Cooldown-Liste: Whitelisted haben nie einen Cooldown, Blacklisted immer
 - Cooldowns: Lange Cooldowns (ab 30 Sekunden) überstehen jetzt einen Neustart von bl0kz
@@ -693,30 +694,30 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Fenster: Eigene Fensterleiste im bl0kz-Design (Symbol, Name, Version, Minimieren, Maximieren, Schließen) – im Hauptfenster und im Popout-Deck. Doppelklick auf die Leiste maximiert
 - Oberfläche: „by sl1kz“ neben dem Logo entfernt; Einstellungen › Über zeigt jetzt Version, Entwickler, Releases, Speicherort der Daten, Verbindungen und Lizenzen
 
-## Build 52 – 03.12.2026
+## Version 0.1.52 – 03.12.2026
 - Decks › Drehregler: Ring und Punkt gleiten jetzt weich zum neuen Wert, statt zu springen – in der App, im Popout-Deck und bei allen mitgedrehten Reglern. Der Regler, den man gerade anfasst, folgt der Maus weiterhin ohne Verzögerung
 - Decks › Drehregler: Beim Drehen zeichnet die App höchstens einmal pro Bild neu statt bei jeder Mausbewegung, und das Popout-Deck bekommt währenddessen die Werte deutlich öfter
 - Extensions › ElevenLabs (v2.2.0): Drehregler-Ziel „ElevenLabs: Lautstärke (alle Ansagen)“ – wird mit der Lautstärke im Block verrechnet, lange drücken schaltet alle Ansagen stumm
 - Extensions: Die Extension-Dateien im Release tragen jetzt die Versionsnummer im Namen (z. B. spotify-1.2.0.bl0k)
 
-## Build 51 – 03.12.2026
+## Version 0.1.51 – 03.12.2026
 - Decks › Drehregler: Extensions können jetzt eigene Ziele unter „Was wird gedreht?“ anbieten. Ist die Extension aus, verschwindet das Ziel; eingerichtete Regler behalten ihre Einstellung und zeigen einen Hinweis
 - Extensions › Spotify (v1.2.0): Drehregler-Ziel „Spotify: Lautstärke“ – dreht die Spotify-Lautstärke direkt (Premium nötig), lange drücken schaltet stumm und wieder laut. Der Regler holt sich den echten Wert aus Spotify
 - Extensions › YouTube Music (v1.1.0): Drehregler-Ziel „YouTube Music: Lautstärke“ für YouTube Music Desktop, lange drücken schaltet stumm. Ändert man die Lautstärke in der App, folgt der Regler sofort
 
-## Build 50 – 03.12.2026
+## Version 0.1.50 – 03.12.2026
 - Popout-Deck › Drehregler: Beim Drehen ruckelt nichts mehr, und der Regler springt nicht mehr hin und her. Fährt man beim Drehen mehrmals hin und her (auch über andere Regler), passen Anzeige und echter Wert jetzt immer zusammen
 - Decks › Drehregler: Kabel zu einem Wave-Link-Regler laufen nicht mehr davon – vorher konnte ein mitgedrehter Regler (z. B. OBS-Quelle 0–100) bei einer kurzen Bewegung schon bei 100 % sein, obwohl der Haupt-Regler kaum gedreht hatte
 - Decks › Drehregler: Ist ein Regler markiert, sieht man alle vier Kabel-Anschlüsse. Beim Drüberfahren mit der Maus sind sie schon durchsichtig zu sehen
 
-## Build 49 – 03.12.2026
+## Version 0.1.49 – 03.12.2026
 - Decks › Drehregler: Kabel haben jetzt vier feste Anschlüsse – links in der oberen Hälfte, rechts in der unteren Hälfte, oben rechts und unten links. So sind Kabel auch zwischen Nachbarn lang genug zum Anfassen. Das + erscheint nur in der Nähe dieser Anschlüsse
 - Decks › Drehregler: Kabel abziehen – am Ende des Kabels (beim mitgedrehten Regler) anfassen und wegziehen. Auf einem anderen Regler loslassen steckt es um, irgendwo anders loslassen entfernt es. Am Anfang des Kabels lässt sich nichts abziehen
 - Decks › Drehregler: Das × zum Löschen erscheint nur noch beim Drüberfahren über ein Kabel, mittig auf dem Richtungspfeil. Die hellen Punkte im Kabel sind weg
 - Decks › Drehregler: neuer Aufbau – Name oben, darunter der Regler, dann die Schrittweite und ganz unten das Feld mit Kanal/Block. Das Feld wird bei kleinen Buttons deutlich schmaler. Gilt auch im Popout-Deck
 - Decks: Die Lauf-Anzeige macht beim Zurückkommen dort weiter, wo der Button gerade ist (z. B. nach 4 von 10 Sekunden bei 40 %), statt neu anzufangen – im Deck, im Popout-Deck und beim Test-Knopf im Button
 
-## Build 48 – 02.12.2026
+## Version 0.1.48 – 02.12.2026
 - Decks › Drehregler: Der „+“-Punkt für Kabel läuft jetzt auf der Kontur des Reglers entlang und erscheint nur ganz am Rand – über Schrittweite und Ziel-Leiste kommt er nicht mehr. Das + sitzt mittig im Kreis
 - Decks › Drehregler: Der Name des Ziels unter dem Regler läuft langsam hin und her, wenn er nicht ganz hineinpasst (Maus drüber hält ihn an)
 - Decks › Drehregler: Wave Link „beide Mixe“ dreht jetzt beide Mix-Regler gemeinsam (wie bei Wave Link 2), jeden von seinem eigenen Stand aus – nicht mehr den dritten Kanal-Regler. Gilt auch für den Block Set Channel Volume mit „Ändern um“
@@ -727,7 +728,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Button-Einstellungen: „Optionen“ steht im Menü und bei den Reitern jetzt an erster Stelle. Das Namensfeld hat einen Hintergrund, damit man sieht, dass man es ändern kann
 - Einstellungen: Schalter, die in neueren Builds dazugekommen sind (z. B. Glow beim Ausführen), bekommen beim Start ihren Standardwert, wenn sie in den gespeicherten Daten noch fehlen
 
-## Build 47 – 02.12.2026
+## Version 0.1.47 – 02.12.2026
 - Decks › Drehregler: Kabel zwischen Drehreglern. Fährt man mit der Maus an den Rand eines Drehreglers, erscheint ein kleiner „+“-Punkt. Den zieht man als Kabel heraus (es wackelt beim Ziehen) und lässt es auf einem anderen Drehregler los – in der Nähe rastet es ein und spannt sich beim Verbinden. Mehrere Kabel reihen sich an einer Seite auf, ein Pfeil zeigt die Richtung. Ist ein Drehregler markiert, werden die anderen Kabel abgedunkelt. Kabel löschen: Maus über das Kabel und auf das × klicken
 - Decks › Drehregler: Verbundene Drehregler drehen mit – um denselben Prozentwert, jeder von seinem eigenen Stand aus, zwischen 0 und 100. Dreht man einen „mitgedrehten“ Regler selbst, bewegt sich nur dieser
 - Decks › Drehregler: neue Ziele „Wave Link: Kanal“ und „Wave Link: Mix“ (nur bei eingeschalteter Wave-Link-Extension). Klick wechselt beim Kanal zwischen beiden Mixen, Monitor- und Stream-Mix, lange drücken schaltet stumm
@@ -737,7 +738,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Variablen: neue Zeit-Variablen time (HH:mm), time_hour, time_minute und time_seconds
 - Globale Variablen: Fenster ist breiter
 
-## Build 45 – 02.12.2026
+## Version 0.1.45 – 02.12.2026
 - Extensions: neue eingebaute Extension „Wave Link“ für Elgato Wave Link 2 und 3 (Version wählbar oder automatisch). Erkennt, ob Wave Link installiert ist – wenn nicht, ist die Extension aus und bietet den Download bzw. die Ordner-Angabe an. Zeigt alle Kanäle, Mixe, Ausgabegeräte und Sounds mit ihren aktuellen Werten
 - Blöcke Wave Link: Set Channel Volume (setzen oder um ± ändern, für alle Mixe oder einen, mit Überblenden), Mute Channel, Set Mix Volume, Mute Mix, Channel Effect, Set Output Device, Switch Monitoring (nur Wave Link 2), Play Sound und Add Focused App to Channel (nur Wave Link 3), Get Volume
 - Trigger Wave Link: Verbunden/getrennt, Kanal stumm/laut, Kanal-Lautstärke geändert, Mix stumm/laut, Mix-Lautstärke geändert, Effekt an/aus, Ausgabe gewechselt – gleich für Wave Link 2 und 3
@@ -746,12 +747,12 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - OBS Studio › Live-Werte: Zeigt an, wie lange der Stream schon läuft (kommt direkt von OBS)
 - Beenden: Läuft eine Performance-Session oder bist du live, fragt bl0kz vor dem Beenden nach (Fenster schließen oder „Beenden“ im Infobereich). Abschalten per Haken „Nicht mehr fragen“ oder unter Einstellungen › Allgemeines › „Vor dem Beenden fragen“. Beim Beenden wird die Session sauber gespeichert
 
-## Build 44 – 02.12.2026
+## Version 0.1.44 – 02.12.2026
 - OBS Studio › Live-Werte: Die Live-Ansicht merkt sich jetzt die letzten 6 Stunden statt nur 1 Stunde. Eine laufende Session hält bis zu 24 Stunden (vorher knapp 14) und wird wie bisher jede Minute gespeichert
 - OBS Studio › Live-Werte: Während einer Session kann man auch mit „1 Std“ oder „3 Std“ (neu) bis zum Anfang der Session zurückscrollen
 - OBS Studio › Live-Werte: Lange Zeiträume werden schneller gezeichnet – Spitzen bleiben dabei sichtbar
 
-## Build 43 – 02.12.2026
+## Version 0.1.43 – 02.12.2026
 - Trigger OBS (neue Kategorie): Verbunden/getrennt, Stream gestartet/beendet, Aufnahme (gestartet, beendet, pausiert, fortgesetzt – mit Dateipfad), Replay-Puffer (gespeichert, gestartet, beendet), Virtuelle Kamera, Studio-Modus und Vorschau, Quelle ein-/ausgeblendet, Filter an/aus, Audio stumm/laut, Lautstärke geändert, Medium (gestartet, zu Ende, pausiert …), Szenenübergang, Screenshot gespeichert, Szenensammlung/Profil gewechselt, OBS wird beendet und „Beliebiges OBS-Ereignis“ für alles andere. „Szene gewechselt“ ist dorthin umgezogen. Bei mehreren OBS lässt sich jeder Trigger auf eine Verbindung beschränken
 - Trigger System & Eingaben (neue Kategorie): Tastenkürzel (funktioniert überall in Windows, auch im Spiel), MIDI (Noten, Regler, Programmwechsel), Webhook (Aufruf einer Adresse, Werte aus Adresse und JSON werden Variablen), Programm gestartet/beendet, Datei/Ordner geändert, Zwischenablage geändert
 - Trigger Twitch: „Erste Nachricht eines Zuschauers“ (in diesem Stream oder zum ersten Mal überhaupt). „Chat-Nachricht“ liefert jetzt auch {msgId} und {channel} und kann Nachrichten aus beigetretenen Kanälen annehmen
@@ -762,20 +763,20 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Twitch-Blöcke, die vorher fehlten: Pin / Unpin / Update / Get Pinned Chat Message, Join / Leave Channel (Chat eines anderen Kanals mitlesen), Get Custom Power-ups, Create EventSub Subscription
 - Load Clipboard liest die Zwischenablage jetzt auch, wenn bl0kz nicht im Vordergrund ist
 
-## Build 41 – 02.12.2026
+## Version 0.1.41 – 02.12.2026
 - Stream Deck: ist jetzt eine eingebaute Extension (Extensions › Stream Deck) mit eigenem An/Aus-Schalter, Status und „Plugin installieren“. Die Decks-Einstellungen sind wieder nur für die bl0kz-Decks da
 - Stream Deck: neue Aktion „bl0kz-Leistung“ – zeigt OBS-Werte (OBS CPU, FPS, Renderzeit, verlorene Frames für Netz/Rendern/Encoder, Upload, Netz-Stau, OBS-Speicher, Stream live/offline) und PC-Werte (CPU gesamt, Grafikkarten-Auslastung, Grafikkarten-Temperatur bei NVIDIA, Arbeitsspeicher) mit kleiner Verlaufskurve; ab einer einstellbaren Grenze wird die Taste rot
 - Stream Deck: neue Aktion „bl0kz-Trigger“ – löst die Trigger „Taste gedrückt“ und „Drehregler“ (Drücken, links, rechts) über einen frei wählbaren Namen aus. Diese beiden Trigger funktionieren damit jetzt wirklich
 - Trigger „Drehregler“: Aktion „Alle“ dazu (reagiert auf Drücken und Drehen); die Variablen dir und ticks sagen, was passiert ist
 - Stream-Deck-Plugin: Version 1.1 – in bl0kz unter Extensions › Stream Deck einmal neu installieren
 
-## Build 40 – 02.12.2026
+## Version 0.1.40 – 02.12.2026
 - OBS Studio: „OBS installieren“ hat jetzt ein Download-Symbol und klappt ein Fenster auf – dort die Version wählen und „Ausgewählte Version installieren“
 - OBS-Performance (Live-Werte): bl0kz merkt sich, wie lange ein Button gelaufen ist. Klick auf einen Button in der Ereignis-Liste zeigt seine ganze Laufzeit als lila Fläche im Verlauf (mit Name und Dauer), die OBS-Änderungen dieses Buttons werden hervorgehoben; nochmal klicken hebt die Auswahl auf. Ohne Auswahl sieht man wie bisher nur den Startzeitpunkt
 - OBS-Performance: In der Ereignis-Liste steht bei Buttons die Dauer („dauerte 50,0 s“)
 - Sprung zum Block (Pfeil ↗ in den Live-Werten und Klick im Event Log): bl0kz wartet jetzt, bis der Block-Editor gezeichnet ist, scrollt direkt zur ausgelösten Zeile und lässt sie kurz aufleuchten – vorher landete man bei langen Buttons oft nur oben im Button
 
-## Build 39 – 02.12.2026
+## Version 0.1.39 – 02.12.2026
 - OBS Studio: „OBS-Performance“ heißt jetzt „OBS Studio“ und ist in Tabs aufgeteilt – Übersicht, Live-Werte, Logs, Plugins, Exportieren; beim Öffnen startet immer die Übersicht
 - OBS Studio: Oben rechts „OBS installieren“ (frisches, portables OBS in einen gewählten Ordner – wird danach automatisch geladen) und „OBS & Medien importieren“; das Feld OBS-Ordner bleibt immer sichtbar und hat neben „Neu einlesen“ den Knopf „Entladen“
 - OBS Studio › Übersicht: große Versionsnummer mit der Update-Funktion, darunter Szenen, Quellen, Filter, Audioquellen, Docks, Leinwand und Szenensammlung (auch ohne OBS-Verbindung, direkt aus dem OBS-Ordner) und „Dein PC“
@@ -785,14 +786,14 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - OBS Studio › Plugins: alle Plugins sind direkt sichtbar; neuer Knopf „Alle updaten“ installiert alle verfügbaren Updates nacheinander (OBS muss geschlossen sein)
 - OBS Studio › Exportieren: aufgeräumt wie in OBS – Schalter „Einstellungen“ mit den OBS-Seiten (Allgemein, Stream, Ausgabe, Audio, Video …) und ihren Abschnitten (Updates, Quellenausrichtung …), jeweils mit eigenem Schalter und aufklappbar mit allen Werten; danach Szenen und Quellen, Docks und Sonstiges. Die Namen kommen aus den Sprachdateien von OBS. Ausgeschaltete Abschnitte landen nicht in der Export-Datei
 
-## Build 38 – 02.12.2026
+## Version 0.1.38 – 02.12.2026
 - Stream Deck: neues bl0kz-Plugin für die Stream-Deck-App (ab Version 6.5) – installieren unter Einstellungen › Decks › Stream Deck › „Installieren“ oder als bl0kz.streamDeckPlugin aus dem Release
 - Stream Deck: Aktion „bl0kz-Button“ – Button per Liste wählen (Deck › Name · Button-ID); Taste zeigt Name und Farbe aus bl0kz, einen pinken Rand während der Button läuft und ein Kreuz, wenn er deaktiviert ist; kurz drücken löst aus, lang drücken kann einen zweiten Button auslösen; Buttons, die in bl0kz „gehalten“ werden, laufen auch auf dem Stream Deck nur, solange die Taste gedrückt ist
 - Stream Deck: Aktion „bl0kz-Variable“ – zeigt eine Button- oder globale Variable live auf der Taste an, mit Text davor/danach (z. B. „Tode: 42 ☠“), eigener Hintergrundfarbe und optional einem Button beim Drücken; auch die Button-Aktion kann statt des Namens eine Variable zeigen
 - Stream Deck: Aktion „bl0kz-Drehregler“ (Stream Deck +) – drehen ändert den Wert (1×, 2×, 5× oder 10× so schnell), drücken/tippen wirkt wie ein Klick in bl0kz, lang drücken setzt auf den Startwert; das Display zeigt Name, Wert und Balken
 - Stream Deck: Die Verbindung läuft nur auf diesem PC (nichts geht ins Netzwerk) und koppelt sich von selbst; an- und ausschalten unter Einstellungen › Decks
 
-## Build 37 – 02.12.2026
+## Version 0.1.37 – 02.12.2026
 - ElevenLabs (Extension 2.1.0 – bitte die neue elevenlabs.bl0k aus dem Release einspielen): Prepare Speech gibt jeder Ansage automatisch einen Namen (Ansage1, Ansage2 …) im Feld „Ansage (Variable)“; der Name lässt sich ändern
 - ElevenLabs: Play Speech wählt die Ansage per Auswahlliste – „Letzte vorbereitete Ansage“, die Ansagen aus diesem Button oder „Eigener Name“ für Ansagen aus anderen Buttons; alte Blöcke funktionieren weiter
 - ElevenLabs: Prepare Speech kann bei „Bis sie fertig erzeugt ist“ die Länge der Ansage (ms) gleich als Variable speichern
@@ -800,7 +801,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - ElevenLabs: Jede Ansage wird als Ansage_Datum_Uhrzeit.mp3 im Ordner Extensions\elevenlabs\history neben bl0kz gespeichert (abschaltbar unter Extensions › ElevenLabs, dort auch „Ordner öffnen“)
 - ElevenLabs: Die Ausgabe „Overlay“ ist aus der Liste entfernt, bis es sie wirklich gibt
 
-## Build 36 – 01.12.2026
+## Version 0.1.36 – 01.12.2026
 - OBS-Performance: Buttons sind jetzt lila markiert; was ein Button in OBS ändert, steht als eigenes Ereignis darunter – Szene blau, Quelle grün, Filter pink (wie die Felder in den Blöcken)
 - OBS-Performance: Jedes Ereignis zeigt, in welchem Button und in welchem Block es passiert ist (z. B. „in „Magische Miesmuschel“ · Block 4“); der Pfeil ↗ springt direkt zum Block bzw. Button
 - OBS-Performance: Ereignis-Arten (Buttons, Szenen, Quellen, Filter, Stream, Andere) lassen sich per Klick ein- und ausblenden
@@ -809,7 +810,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Event Log: Ist das Log zu, zeichnet bl0kz für neue Einträge nichts mehr neu (nur der Zähler ändert sich) – das bremst die App beim Streamen nicht mehr aus
 - Event Log: Geöffnet werden zuerst nur die neuesten 150 Einträge gezeigt („Weitere anzeigen“ lädt mehr nach); sehr lange Details werden im Fenster gekürzt, in der Log-Datei stehen sie vollständig
 
-## Build 35 – 01.12.2026
+## Version 0.1.35 – 01.12.2026
 - OBS-Performance: Die Live-Werte aktualisieren sich jetzt einzeln, ohne dass die ganze Seite neu berechnet wird – das kurze Stocken jede Sekunde ist weg
 - OBS-Performance: Klick auf einen Live-Wert (z. B. CPU) öffnet eine große Ansicht mit Achsen, Uhrzeiten und Aktuell/Minimum/Durchschnitt/Maximum; oben lässt sich zwischen allen Werten umschalten
 - OBS-Performance: In der großen Ansicht sind ausgeführte Buttons, Szenenwechsel und Stream-Start/-Ende als Markierungen eingezeichnet, darunter steht die Liste der Ereignisse mit dem Wert davor und dem Höchstwert in den 8 Sekunden danach; rote Bereiche zeigen, wo ein Wert kritisch war
@@ -817,7 +818,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - OBS-Performance: Sessions werden als Datei im Ordner „OBS-Performance“ neben bl0kz gespeichert (während der Session jede Minute, damit nach einem Absturz nichts fehlt) und bleiben nach einem Neustart erhalten; „Kurven“ öffnet eine gespeicherte Session in der großen Ansicht, „Ordner“ öffnet den Ordner, ✕ löscht die Datei
 - OBS-Performance: Die letzte Stunde Live-Werte bleibt im Speicher (vorher 10 Minuten)
 
-## Build 34 – 01.12.2026
+## Version 0.1.34 – 01.12.2026
 - Paket importieren: neue Pakete (ZIP aus Build 33) lassen sich einspielen – Datei über „Paket-Datei wählen …“ öffnen, Übersicht zeigt Decks, OBS-Szenen, Dateien, Plugins, Schriften und Hinweise
 - Paket importieren: Decks mit gleicher Deck-ID (oder gleichem Namen) werden erkannt – Buttons ins vorhandene Deck einfügen (Raster wächst bei Bedarf), Deck ersetzen, als neues Deck anlegen oder überspringen
 - Paket importieren: Dateien landen in Importe\Decks\<Deck-ID> (bei einem einzelnen Button in einem Unterordner mit der Button-ID); alle Pfade in Blöcken und OBS-Quellen werden darauf umgestellt, auch Pfade mit Variablen und Pfade in JSON-Feldern
@@ -829,7 +830,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Paket importieren: vorher automatische Sicherung (Backups, „vor-Import“); danach schließt das Fenster und unten erscheint eine Leiste „Prüfen · Nachholen · Ordner · Rückgängig“ – Rückgängig entfernt die angelegten Szenen/Quellen in OBS und stellt Decks und Commands wieder her
 - Paket exportieren: Im Schritt „OBS-Szenen“ waren die gelben Vorschläge falsch verschachtelt, dadurch konnten die folgenden Schritte verrutschen – behoben
 
-## Build 33 – 01.12.2026
+## Version 0.1.33 – 01.12.2026
 - Paket exportieren: neuer Schritt „Auswahl“ – mehrere Decks und darin alle oder einzelne Buttons wählen; einzelne Buttons auch direkt über das Button-Menü „Als Paket exportieren …“
 - Paket exportieren: Command-Gruppen, die die Buttons benutzen, kommen automatisch mit
 - Paket exportieren: Es kommen nur noch die Szenen mit, die die Buttons wirklich brauchen (die kleinste Szene mit der benutzten Quelle, alles darin, Filter-Verweise). Szenen, die nur Ziel eines Filters oder einer Bedingung sind, stehen als gelbe Vorschläge darunter und sind nicht ausgewählt – mit Hinweis, warum man nichts Unnötiges mitnehmen sollte
@@ -837,12 +838,12 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Paket exportieren: neues Paketformat (ZIP wie beim OBS-Export, wird im Ordner Exporte gespeichert) – mit den Plugin-Dateien, den Schriften der Textquellen und einem Steckbrief der benutzten Extensions
 - Paket importieren: Pakete im neuen Format kommen mit dem nächsten Build; bis dahin zeigt bl0kz einen Hinweis. Der OBS-Import erkennt Deck-Pakete und schickt sie nicht mehr in den falschen Import
 
-## Build 32 – 01.12.2026
+## Version 0.1.32 – 01.12.2026
 - Leistung: Speichern schreibt höchstens alle 4 Sekunden auf die Platte und wandelt nur geänderte Teile neu um – vorher wurde bei jeder Variablen-Änderung alles (inklusive aller Bilder und Statistiken) neu gespeichert
 - Leistung: Decks im Netzwerk (Handy, Tablet, OBS-Dock) bekommen die fertige Ansicht wiederverwendet, solange sich nichts geändert hat, statt sie zweimal pro Sekunde neu zu bauen
 - Block-Editor: rot markierte Felder (fehlende Quelle/Datei) pulsieren nur noch 3-mal und bleiben dann rot umrandet, statt endlos zu blinken
 
-## Build 31 – 01.12.2026
+## Version 0.1.31 – 01.12.2026
 - Leistung: Während des Streams wurde die ganze App jede Sekunde neu gezeichnet (Performance-Messung) – jetzt nur noch, wenn OBS-Performance offen ist
 - Leistung: Stummschalten in OBS lädt nicht mehr alle Szenen neu; die Filter aller Quellen werden nur noch gezählt, wenn OBS-Performance offen ist (vorher hunderte Anfragen an OBS)
 - Leistung: Log-Einträge werden gesammelt und nur noch alle paar Sekunden angezeigt (bei offenem Event Log sofort); die Filter-Zähler im Event Log werden nur noch bei offenem Log berechnet – vorher wurde bl0kz mit jedem Eintrag langsamer
@@ -851,7 +852,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Einstellungen › Allgemein: neue Einstellung „Grafikbeschleunigung“ (Automatisch, Immer an, Aus) mit Knopf zum Neustarten
 - Deck: Beim Verschieben eines Buttons startet nicht mehr die „Bearbeiten“-Wackel-Animation
 
-## Build 30 – 01.12.2026
+## Version 0.1.30 – 01.12.2026
 - Block-Editor: deutlich schneller bei vielen OBS-Szenen und -Quellen – die Vorschlagslisten werden nur noch berechnet, wenn man sie aufklappt (Neuzeichnen etwa 7× schneller)
 - Leistung: Statistiken werden nur noch berechnet, wenn das Dashboard offen ist
 - Leistung: bl0kz wird im Hintergrund nicht mehr von Windows gebremst (wichtig, wenn OBS oder ein Spiel das Fenster verdeckt) und zeichnet über die Grafikkarte
@@ -859,7 +860,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - OBS exportieren/importieren: Lua- und Python-Skripte kommen automatisch mit (mit ihrem Ordner, wenn er bis 25 MB groß ist) und die Pfade in OBS werden beim Import passend umgestellt
 - Importieren: Bei der falschen Datei sagt bl0kz jetzt klar, was es ist und wo man sie öffnet (z. B. „Das ist kein Profil-Backup, sondern ein OBS-Export …“)
 
-## Build 29 – 01.12.2026
+## Version 0.1.29 – 01.12.2026
 - Downloads: Die Installationsdateien tragen jetzt die Testbuild-Nummer im Namen (z. B. bl0kz_0.1.0_TB29_x64-setup.exe) – kein Überschreiben-Problem mehr beim Speichern
 - OBS-Performance: „OBS-Version“ (vorher „OBS-Update“) steht jetzt ganz oben
 - OBS-Performance: Knopf „OBS & Medien importieren“ oben rechts neben der Überschrift, „OBS & Medien exportieren“ unten rechts
@@ -869,36 +870,36 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Schlüssel eingeben: kein Ruckeln mehr beim Tippen; schlichteres Feld nur mit Punkten und Bindestrichen, ohne Rahmen; „🔓 Entsperren“ mittig
 - Profil importieren: Absturz behoben, wenn man versehentlich einen OBS-Export (ZIP) auswählt – bl0kz öffnet ihn jetzt direkt im OBS-Import
 
-## Build 28 – 01.12.2026
+## Version 0.1.28 – 01.12.2026
 - Schriften: bl0kz liest jetzt die echten Namen direkt aus den Schriftdateien – Schriften wie „The Sherloks“, „FOT-RodinBokutoh Pro“, „FOT-Seurat Pro EB“ oder „Clarendon“ werden gefunden, auch wenn Windows sie anders anzeigt
 - Schlüssel: Knopf „Kopieren“ (OBS, Profile, Deck-Pakete) leuchtet beim Drüberfahren, gibt beim Klicken nach und zeigt kurz grün „✓ Kopiert“
 - Schlüssel eingeben: fünf große Felder mit Bindestrichen dazwischen; der Cursor springt von selbst ins nächste Feld, Rücktaste springt zurück, Einfügen verteilt den ganzen Schlüssel, Enter entsperrt
 - Importieren: Das Auswahl-Fenster startet im bl0kz-Ordner (Exporte bzw. Programmordner bei Extensions und Command-Gruppen) – kein Suchen in %appdata% mehr
 
-## Build 27 – 01.12.2026
+## Version 0.1.27 – 01.12.2026
 - OBS exportieren: optionaler Asset-Ordner (Bilder, Sounds, Videos …) wird komplett mit eingepackt; bl0kz zeigt, wie viele Pfade in deinen Szenen dorthin zeigen und welche Dateien außerhalb liegen und nicht mitkommen
 - OBS importieren: Asset-Ordner mit importieren (Ort frei wählbar) und auf Wunsch alle Pfade in OBS auf den neuen Ordner umstellen – mit Hinweis auf den alten Pfad für andere Programme
 - OBS importieren: Pfade, die in den OBS- oder Plugin-Ordner zeigen (z. B. Shader und Beispiele vom Shaderfilter, auch aus ProgramData), werden automatisch auf den neuen OBS-Ordner umgestellt; bei den Plugins steht, welche eigene Pfade speichern
 - OBS importieren: Übersicht „Pfade“ – was umgestellt wird und welche Dateien woanders liegen
 - OBS importieren: Knopf „Als Kopie“ ohne Klammern
 
-## Build 26 – 01.12.2026
+## Version 0.1.26 – 01.12.2026
 - OBS exportieren (neu): zwei Wege – „Alles kopieren ohne Geheimnisse“ oder „ALLES mit Stream-Key und Passwörtern“ (dann immer verschlüsselt); Plugins werden komplett mitkopiert (Liste mit Häkchen und Größe), benutzte Schriften aus dem Windows-Schriftordner kommen mit, und auf Wunsch das OBS-Programm selbst
 - OBS exportieren: die Datei ist jetzt eine echte ZIP-Datei (auch mehrere GB kein Problem), verschlüsselt mit AES-256 – lässt sich mit dem Schlüssel notfalls sogar mit 7-Zip öffnen
 - OBS importieren (neu): Schritt für Schritt – Ziel (dein OBS oder ein eigener Ordner), OBS-Programm (nicht ändern, aus der Sicherung oder eine Version herunterladen), Plugins (1:1 aus dem Export oder vorher auf eine neuere Version umstellen, „Alles aktualisieren“), Auswahl der Bereiche (Allgemein, Video, Audio, Stream, Hotkeys … einzeln), Szenensammlungen einzeln mit „Überschreiben“ oder „Als Kopie“, Schriften
 - OBS importieren: fehlende Schriften werden für deinen Benutzer installiert (vorhandene bleiben unverändert) und als Sicherung in OBS\fonts abgelegt; OBS wird dabei portabel und lässt sich überallhin mitnehmen
 - OBS importieren: ältere Exporte (.bl0kz als Text) öffnen weiterhin im bisherigen Import
 
-## Build 25 – 01.12.2026
+## Version 0.1.25 – 01.12.2026
 - OBS-Plugins: bei Plugins mit mehreren Windows-ZIPs (z. B. Move, Source Copy) wird jetzt die normale ZIP genommen statt der „programdata“-Variante, die für einen anderen Ordner gedacht ist
 - OBS-Plugins: passt die gewünschte Version nicht, werden ältere Releases nach einer passenden ZIP durchsucht; GitHub wird pro Plugin nur noch einmal in 20 Minuten gefragt (schont das Limit von 60 Abfragen pro Stunde)
 - OBS-Import: wenn keine ZIP gefunden wird, steht im Log (Debug) genau, was GitHub geliefert hat
 
-## Build 24 – 30.11.2026
+## Version 0.1.24 – 30.11.2026
 - Start: bl0kz blieb blau und leer, sobald eine Extension mit eigenem Code installiert war (Fehler aus Build 22) – behoben
 - Start: falls die Oberfläche doch einmal nicht starten kann, erscheint jetzt eine Fehlermeldung statt eines leeren Fensters
 
-## Build 23 – 30.11.2026
+## Version 0.1.23 – 30.11.2026
 - Pakete (Test): Deck über „⋯ › Als Paket exportieren …“ in eine Datei packen – Schritt für Schritt: Buttons wählen, OBS-Szenen (automatisch alle, die die Buttons benutzen, alles Verschachtelte und Szenen, auf die Filter verweisen; zusätzlich per Namensanfang wie „DC_“), Dateien und Plugins, Speichern
 - Pakete: Szenen lassen sich aufklappen – man sieht jede Quelle mit ihren Filtern und kann sie mit dem Auge live in OBS ein- und ausblenden; Häkchen weg = Szene wird nicht exportiert
 - Pakete: alle Dateien aus Buttons und OBS-Quellen (Sounds, Bilder, Videos, Texte, ganze Ordner wie bei Diashows) kommen mit; wahlweise „Nur Deck und Buttons“ ohne Dateien; Verschlüsselung mit Schlüssel und QR-Code wie beim OBS-Export
@@ -906,7 +907,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Pakete: beim Import vorhandenes Deck ergänzen (nur neue Buttons, Raster wächst), ersetzen oder als neues Deck anlegen; vorhandene Szenen behalten oder als Kopie anlegen; Plugins mit Version prüfen und weglassen; Geräte-Quellen (Kamera, Mikrofon) werden zum Neu-Auswählen aufgelistet
 - Editor: Felder mit einer Szene, Quelle oder Datei, die es nicht gibt, leuchten rot pulsierend
 
-## Build 22 – 30.11.2026
+## Version 0.1.22 – 30.11.2026
 - YouTube Music: neue Extension (ytmusic.bl0k) – steuert die Desktop-App „YouTube Music Desktop“ auf deinem PC: Play/Pause, Next, Back, Lautstärke (auch per Drehregler), Stumm, Springen, Wiederholen, Mischen, Like, Song oder Playlist per Link abspielen, zur Warteschlange hinzufügen, auf Song-Ende warten, Song-Infos, Warteschlange und Playlists als Variablen, Trigger „Song gewechselt“
 - Extensions: dürfen jetzt mit Programmen auf diesem PC sprechen (127.0.0.1) – nur über die Ports, die beim Import angezeigt werden; unter Einstellungen › Allgemein › Extensions lässt sich das für alle wieder sperren
 - Extensions: können eigene Trigger mitbringen und WebSocket-Verbindungen aufbauen; Trigger einer fehlenden Extension bleiben am Button erhalten („– Extension fehlt“)
@@ -915,7 +916,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Test-Trigger: „Felder leeren“ leert jetzt wirklich alle Textfelder; die Beispielwerte stehen nur noch grau als Hinweis darin
 - Editor: das Variablen-Fenster ist so breit wie der längste Eintrag, lange Texte brechen um, und die Größe lässt sich an der Ecke unten rechts ziehen (bleibt gespeichert)
 
-## Build 21 – 30.11.2026
+## Version 0.1.21 – 30.11.2026
 - Spotify 1.1.0: „Play“ hat kein Link-Feld mehr und drückt nur Play (gewähltes Gerät, sonst Standard-Gerät); alte Play-Blöcke mit Link werden beim Update automatisch zu „Play Song“
 - Spotify 1.1.0: neuer Block „Play Song“ – Song per Link oder Suche, Start ab Sekunde, Lautstärke, Wiederholen und „Ablauf wartet“ bis Start oder Ende
 - Spotify 1.1.0: neuer Block „Wait For Song End“; „Get Track Info“ liefert auch, ob Smart Shuffle an ist; bei „Shuffle aus“ mit Smart Shuffle erscheint ein Hinweis im Event Log
@@ -925,28 +926,28 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Bedienung: Rechtsklick in der App ist aus – außer auf Decks, Command-Gruppen und Buttons, dort öffnet er deren Menü (in Textfeldern geht er weiter für Kopieren/Einfügen)
 - Bedienung: angeklicktes Deck, Command-Gruppe, Button, Command oder Block mit Entf löschen – mit Sicherheitsabfrage
 
-## Build 20 – 30.11.2026
+## Version 0.1.20 – 30.11.2026
 - ElevenLabs: ist nicht mehr fest eingebaut, sondern eine Extension (elevenlabs.bl0k) – gleiche Blöcke (Text to Speech, Prepare Speech, Play Speech, Wait For Speech) und gleiche Einstellungen mit Kontingent und Stimmen
 - ElevenLabs: beim Installieren werden deine vorhandenen Ansage-Blöcke in Buttons und Commands automatisch übernommen, ebenso API-Schlüssel, Standard-Stimme und -Modell
 - Buttons: Blöcke einer nicht installierten Extension bleiben erhalten und werden übersprungen, statt die Oberfläche hängen zu lassen
 - Extensions: können jetzt Audio über bl0kz abspielen (Ausgabegerät, Lautstärke, warten bis fertig), Info-Zeilen und Balken in ihren Einstellungen zeigen und alte Blöcke übernehmen
 - Extensions: Anfragen von Extensions erscheinen im Event Log unter Debug
 
-## Build 19 – 30.11.2026
+## Version 0.1.19 – 30.11.2026
 - Extensions: echtes Extension-System – eine .bl0k-Datei bringt jetzt ihren eigenen Code, ihre Blöcke, Einstellungen, Knöpfe und Auswahllisten mit; bl0kz muss dafür nicht geändert werden
 - Extensions: der Code einer Extension läuft abgeschottet und darf nur mit den Adressen sprechen, die beim Import angezeigt werden
 - Extensions: installierte Extensions bleiben nach einem Neustart erhalten; beim Entfernen verschwinden auch ihre Blöcke; Export gibt die komplette Extension als .bl0k aus
 - Spotify: ist nicht mehr fest eingebaut, sondern die erste echte Extension (spotify.bl0k) – mit Anmeldung, Standard-Gerät und 21 Blöcken (Play, Pause, Stop, Next, Back, Set Volume am Drehregler, Shuffle/Repeat, Geräte, Song-Infos, Cover, Warteschlange, Suche, Song Request, Favoriten mit Playlist, Playlists, Zufall-Song/-Playlist/-Album)
 - Releases: die Extension-Dateien hängen ab jetzt an jedem Release
 
-## Build 18 – 30.11.2026
+## Version 0.1.18 – 30.11.2026
 - OBS-Performance: nach einem OBS-Update zeigen Kachel und OBS-Update-Bereich in Grün „Aktualisiert auf: …“ – bis OBS neu gestartet und die Version neu eingelesen ist
 - Plugins: nach dem Laden steht in Grün „Aktualisiert auf: …“ mit „OBS neu starten“ statt der alten Version – bleibt auch nach Seitenwechsel und Neustart erhalten
 - Popout-Deck: Drehregler dreht sich sofort flüssig mit (im eigenen Fenster, auf dem Handy und im Browser); Schritte werden gebündelt an bl0kz geschickt
 - Deck im Browser/Handy: fragt öfter nach, solange sich etwas bewegt – andere Geräte sehen Änderungen schneller
 - Einstellungen: neuer Bereich „Decks“ mit Deck-Fernbedienung und den Links zu allen Decks (vorher unter „Allgemeines“)
 
-## Build 17 – 30.11.2026
+## Version 0.1.17 – 30.11.2026
 - Ordner: bl0kz legt seine Ordner jetzt neben bl0kz.exe an – „Daten“ (Einstellungen), „Backups“ und „Exporte“; bisherige Daten werden beim ersten Start automatisch übernommen
 - Backups: funktionieren jetzt wirklich – automatisch (bei jedem Start, täglich oder wöchentlich), von Hand, mit Liste und „Wiederherstellen“; alte werden nach „Aufbewahren“ gelöscht
 - Backups: enthalten keine Passwörter, Tokens oder API-Schlüssel; beim Wiederherstellen bleiben die aktuellen Anmeldungen erhalten, vorher wird automatisch noch ein Backup gemacht
@@ -954,13 +955,13 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Export: exportierte Dateien landen im Ordner „Exporte“ neben bl0kz.exe statt im Download-Ordner
 - Einstellungen › Backups: Knöpfe zum Öffnen von Programm-, Backup-, Export- und Datenordner
 
-## Build 16 – 30.11.2026
+## Version 0.1.16 – 30.11.2026
 - Extensions: neues Symbol in der Seitenleiste
 - Extensions: Liste alphabetisch und in „Eingebaut“ und „Extensions“ unterteilt (ohne Zusatz-Text am Namen)
 - Extensions: An/Aus-Punkt sitzt am Rand wie bei Decks und Commands und schaltet die Extension direkt per Klick
 - Extensions: eine gelöschte Extension wird beim erneuten Import richtig als „Installieren“ angezeigt und wieder vollständig eingerichtet
 
-## Build 15 – 30.11.2026
+## Version 0.1.15 – 30.11.2026
 - OBS-Performance: Plugins stehen in einer Zeile; die Webseite öffnet ein kleines Symbol; „Versionen“ wird zur Versionsliste und „Update laden“ lädt die gewählte Version
 - OBS-Performance: Exportieren/Importieren-Knöpfe stehen jetzt unter dem Inhalt
 - OBS-Performance: aufgeklappte Werte öffnen sich groß oben (mit Schalter darin), die übrigen Bereiche rücken nach
@@ -968,16 +969,16 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Erweiterungen › Twitch: Schalter „Antworten über den Bot“ entfernt (gibt es im Profil)
 - Erweiterungen › Twitch: neuer Bereich „Kanalpunkte-Belohnungen“ – alle Belohnungen ansehen, aktualisieren, neue erstellen, von bl0kz erstellte bearbeiten und löschen
 
-## Build 14 – 30.11.2026
+## Version 0.1.14 – 30.11.2026
 - Editor: Blöcke ziehen ruckelt nicht mehr, auch bei vielen Blöcken (beim Ziehen wird nichts mehr neu gezeichnet)
 - Editor: Loslassen genau auf der Linie zwischen zwei Blöcken legt den Block jetzt ab, statt ihn verschwinden zu lassen
 - Deck: neuer Link-Knopf neben „Als Popout öffnen“ kopiert den Link zu genau diesem Deck
 - Popout-Deck: Link kopieren funktioniert jetzt zuverlässig (eigene Zwischenablage der App); ist die Fernbedienung aus, steht der Hinweis direkt im Popout
 
-## Build 13 – 30.11.2026
+## Version 0.1.13 – 30.11.2026
 - Einrichtung: OBS-Name, -Adresse, -Port und -Passwort werden nicht mehr geleert, wenn man ins nächste Feld wechselt (passierte nach dem Löschen des letzten Profils)
 
-## Build 12 – 30.11.2026
+## Version 0.1.12 – 30.11.2026
 - OBS-Performance: neuer Bereich „OBS-Update“ – Version wählen und OBS direkt aus bl0kz aktualisieren (mit Fortschrittsbalken)
 - OBS-Update: portables OBS wird ausgetauscht, Einstellungen und eigene Plugins bleiben, alte Version wird gesichert; installiertes OBS bekommt den offiziellen Installer
 - OBS-Performance: Kachel „OBS-Version“ zeigt „Update verfügbar“ und springt zum OBS-Update
@@ -985,11 +986,11 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - OBS-Import: Hinweis, wenn der Export von einem anderen System stammt
 - Linux: OBS-Einstellungen werden an den richtigen Orten gesucht (auch Flatpak und Snap), Hinweis zum OBS-Update per Terminal
 
-## Build 11 – 30.11.2026
+## Version 0.1.11 – 30.11.2026
 - Logo: neue Version des Logos oben links
 - App-Symbol: Roboter größer; Symbol in Taskleiste und Startmenü wird jetzt sicher neu eingebaut
 
-## Build 10 – 29.11.2026
+## Version 0.1.10 – 29.11.2026
 - Popout-Deck: Link-Knopf kopiert die Netzwerk-Adresse jetzt wirklich (mit kurzer Bestätigung)
 - OBS-Import: OBS-Version wählbar, die Version aus dem Export ist markiert
 - OBS-Import: Fenster schließen lässt den Import unten in einer Leiste weiterlaufen (wieder aufklappbar); „Import abbrechen“ stoppt nach dem aktuellen Schritt
@@ -999,12 +1000,12 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Plugins: klare Meldung, wenn das GitHub-Limit (60 Abfragen pro Stunde) erreicht ist
 - Linux: zusätzlich .deb und .AppImage bei jedem Build
 
-## Build 9 – 29.11.2026
+## Version 0.1.9 – 29.11.2026
 - OBS exportieren / importieren: alle Szenensammlungen mit Szenen und Quellen sind jetzt dabei (Bilder, Videos und Sounds bleiben an ihrem Pfad)
 - OBS exportieren: Overlay-Adressen mit Zugangsschlüssel (z. B. StreamElements in Browser-Quellen) gelten als Geheimnis und werden nur mit dem Schalter für Geheimnisse exportiert
 - OBS exportieren: Hotkeys in Szenen bleiben erhalten
 
-## Build 8 – 29.11.2026
+## Version 0.1.8 – 29.11.2026
 - Deck im Netzwerk: Decks lassen sich im Browser von Handy, Tablet oder als OBS-Dock öffnen (Einstellungen › Allgemeines › Deck-Fernbedienung) – Adressen mit Zugangsschlüssel
 - Popout-Deck: Decks wechseln funktioniert wieder, Link-Knopf kopiert die Netzwerk-Adresse
 - Ziehen und Ablegen: Buttons, Blöcke und Commands lassen sich in der App wieder verschieben (kein Verbots-Symbol mehr)
@@ -1014,7 +1015,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - OBS-Performance: „Auswertung der OBS-Logs“ steht jetzt vor „Plugins“; „OBS-Einstellungen“ heißt „OBS exportieren / importieren“ und erklärt, was drin ist
 - Fehlerbehebung: Profil-Import und andere Dialoge, die in Build 3–7 hängen bleiben konnten
 
-## Build 7 – 29.11.2026
+## Version 0.1.7 – 29.11.2026
 - Logo: neues bl0kz-Logo oben links mit „by sl1kz“
 - App-Symbol: neues Windows-Symbol mit Verlauf von unten rechts (pink) nach oben links (lila)
 - Kopfzeile: Zähler in „Event Log“, „Aktive Trigger“ und „Globale Variablen“ haben feste Breite und zittern nicht mehr
@@ -1022,7 +1023,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Twitch: Bot-Konto erscheint in der Liste „Twitch-Verbindungen“ mit Status und Problemen
 - Twitch: „Verbinden“ in der Liste führt jetzt zum Profil statt direkt zur Anmeldung
 
-## Build 6 – 29.11.2026
+## Version 0.1.6 – 29.11.2026
 - OBS-Plugins: Updates direkt in den OBS-Ordner installieren – mit Fortschrittsbalken, Sicherung der alten Dateien und Prüfung, ob OBS geschlossen ist
 - OBS-Plugins: Knopf „Versionen“ zeigt alle Versionen eines Plugins zur Auswahl, falls eine neue Version Probleme macht
 - OBS-Performance: Kopfzeile neu – Titel, Art und Pfad oben, Infos darunter
@@ -1038,7 +1039,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Farbwähler: ruckelt nicht mehr beim Ziehen
 - Über: Platzhalter durch echte Links und Lizenzen ersetzt
 
-## Build 5 – 29.11.2026
+## Version 0.1.5 – 29.11.2026
 - Test-Trigger: fixierte Test-Trigger öffnen sich als eigene Windows-Fenster
 - Start: OBS, Twitch, API-Schlüssel und Audiogeräte verbinden sich automatisch
 - OBS-Ordner: wird direkt von der Festplatte gelesen (kein „Dateien hochladen?“ mehr) und beim Start neu eingelesen
@@ -1048,19 +1049,19 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Profile: Löschen nur nach Eintippen des Profilnamens
 - Updates: direkt in der App laden und installieren, Versionsliste
 
-## Build 4 – 29.11.2026
+## Version 0.1.4 – 29.11.2026
 - Twitch: Link zum Anmelden mit Öffnen- und Kopieren-Knopf
 - Twitch: Bot-Konto pro Profil verbinden
 - Twitch: Anmeldung bleibt nach Neustart erhalten und wird automatisch erneuert
 - Schriften: Inter und Montserrat sind eingebaut (auch ohne Internet)
 - Updates: Prüfung auf neue Versionen
 
-## Build 3 – 29.11.2026
+## Version 0.1.3 – 29.11.2026
 - App: komplette Oberfläche aus dem Entwurf
 - Speichern: Daten liegen in einer Datei mit Sicherung
 
-## Build 2 – 28.11.2026
+## Version 0.1.2 – 28.11.2026
 - App: erster Download über GitHub-Releases
 
-## Build 1 – 28.11.2026
+## Version 0.1.1 – 28.11.2026
 - App: Grundgerüst (Tauri)

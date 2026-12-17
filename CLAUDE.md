@@ -13,7 +13,8 @@
 - `src/app.js` startet alles und speichert die Daten (Liste `KEEP`) über die Rust-Befehle `load_state`/`save_state` in `state.json` im Ordner `Daten` neben bl0kz.exe (mit `state.bak.json` als Sicherung). Ist der Programmordner schreibgeschützt, liegt alles im App-Datenordner. Daneben: `Backups`, `Exporte`.
 
 ## Changelog
-- Jede Änderung, die der Nutzer merkt, kommt in `CHANGELOG.md` unter „## Build N – Datum“ (N = nächste GitHub-Run-Nummer, vorher mit `gh run list` prüfen). Format: „Bereich: was sich geändert hat“.
+- Die Version heißt **0.1.N**, N = GitHub-Run-Nummer des Builds (Build 159 = Version 0.1.159). Der GitHub-Build setzt sie selbst in `Cargo.toml`/`tauri.conf.json` (im Repository bleibt 0.1.0). Intern bleibt der Tag `build-N` (ältere App-Versionen suchen danach).
+- Jede Änderung, die der Nutzer merkt, kommt in `CHANGELOG.md` unter „## Version 0.1.N – Datum“ (N = nächste GitHub-Run-Nummer, vorher mit `gh run list` prüfen). Format: „Bereich: was sich geändert hat“. In der App und gegenüber Kevin immer „Version 0.1.N“ sagen, nicht „Build N“.
 - `node tools/port.js` erzeugt daraus auch `src/changelog.js` (Reiter „Changelog“ in der App); der GitHub-Build schreibt den Abschnitt in den Release-Text.
 
 ## To-do
@@ -25,5 +26,5 @@
 - Der Content Creator ist eine eigene Fläche über dem Hauptfenster (`cc_view`). Alles, was im Hauptfenster als Popup oder obere Leiste erscheint, würde von ihr verdeckt – deshalb ist die obere Leiste im Content Creator ausgeblendet. Neue Popups im Hauptfenster dürfen nicht dort auftauchen, wo der Content Creator liegt.
 
 ## Testbuilds und Releases
-- Jeder Push auf `main` baut einen **Testbuild** (Tag `build-N`, auf GitHub als Vorabversion markiert). Die App zeigt unter Einstellungen › Updates mit dem Schalter „Releases | Testbuilds“, was angeboten wird.
-- Ein **Release** ist ein getesteter Testbuild, der freigegeben wird: GitHub › Actions › „Release freigeben“ › Build-Nummer eintragen (oder `gh workflow run release.yml -f build=N`). Es wird nichts neu gebaut. Wieder zurück: Haken „zurueck“ setzen. Nur auf Kevins Wunsch freigeben.
+- Jeder Push auf `main` baut einen **Testbuild** (Tag `build-N`, Name „bl0kz 0.1.N (Testbuild)“, auf GitHub als Vorabversion markiert). Die App zeigt unter Einstellungen › Updates mit dem Schalter „Releases | Testbuilds“, was angeboten wird.
+- Ein **Release** ist ein getesteter Testbuild, der freigegeben wird: GitHub › Actions › „Release freigeben“ › die Zahl hinter 0.1. eintragen (oder `gh workflow run release.yml -f build=N`). Es wird nichts neu gebaut. Wieder zurück: Haken „zurueck“ setzen. Nur auf Kevins Wunsch freigeben.

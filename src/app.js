@@ -784,8 +784,9 @@
     const saved = await loadSaved();
     try { window.BL0KZ_VERSION = invoke ? await invoke('app_version') : 'Browser'; } catch (e) { window.BL0KZ_VERSION = '?'; }
     try { window.BL0KZ_BUILD = invoke ? (await invoke('app_build')) || '' : ''; } catch (e) { window.BL0KZ_BUILD = ''; }
-    try { if (window.bl0kzBar) window.bl0kzBar.setSub('Version ' + window.BL0KZ_VERSION + (window.BL0KZ_BUILD ? ' · Build ' + window.BL0KZ_BUILD : '')); } catch (e) {}
-    try { document.getElementById('bootVer').textContent = 'Version ' + window.BL0KZ_VERSION + (window.BL0KZ_BUILD ? ' · Build ' + window.BL0KZ_BUILD : ''); } catch (e) {}
+    if (window.BL0KZ_BUILD) window.BL0KZ_VERSION = '0.1.' + window.BL0KZ_BUILD; // Version = 0.1.<Build-Nummer>
+    try { if (window.bl0kzBar) window.bl0kzBar.setSub('Version ' + window.BL0KZ_VERSION); } catch (e) {}
+    try { document.getElementById('bootVer').textContent = 'Version ' + window.BL0KZ_VERSION; } catch (e) {}
     // Hauptfenster gleich zeigen – der Startbildschirm liegt darin, bis alles fertig ist
     let autoStart = false, toTray = false;
     if (invoke) { autoStart = await invoke('started_by_autostart').catch(() => false); toTray = !!(autoStart && saved && saved.state && saved.state.tg && saved.state.tg.minimize); invoke('app_ready', { show: !toTray }).catch(() => {}); }
@@ -844,7 +845,7 @@
     const rv = comp.renderVals; comp._rvRaw = rv;
     comp.renderVals = function () {
       const v = rv.call(this) || {};
-      v.appVersion = window.BL0KZ_VERSION + (window.BL0KZ_BUILD ? ' · Build ' + window.BL0KZ_BUILD : '');
+      v.appVersion = window.BL0KZ_VERSION;
       pop.take(v); // fixierte Test-Trigger kommen in eigene Fenster
       return v;
     };

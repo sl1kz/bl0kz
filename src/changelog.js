@@ -2,9 +2,10 @@
 window.BL0KZ_CHANGELOG = [
  {
   "build": 159,
-  "title": "Build 159",
+  "title": "0.1.159",
   "date": "17.12.2026",
   "items": [
+   "Version: bl0kz hat jetzt echte Versionsnummern 0.1.x – x ist die Testbuild-Nummer (diese Version ist 0.1.159). Sie steht in der App, im Updates-Fenster, im Installer-Dateinamen (bl0kz_0.1.159_x64-setup.exe) und in der Windows-Programmliste. „Build N“ wird nirgends mehr angezeigt",
    "Updates: bl0kz sucht beim Start und danach alle 30 Minuten bei GitHub nach einer neuen Version. Gibt es eine, erscheint ein Fenster mit den Änderungen (Changelog) und der Frage, ob geladen und installiert werden soll – mit „Später“ und „Diese Version überspringen“. Mit dem Schalter Releases | Testbuilds unter Einstellungen › Updates wählst du, ob auch Testbuilds angeboten werden",
    "Entwicklung: Neuer GitHub-Ablauf „Release freigeben“ – macht einen getesteten Testbuild zum Release, ohne neu zu bauen",
    "Streamplan › Designer: Bilder über dem Banner ragen unten nicht mehr aus der Form. Die Form begrenzt das Bild nach unten; rechts darf es ab dem unteren rechten Ende der Form gerade nach rechts herausragen (bei jeder Form). Der Glow auf dem überstehenden Teil bleibt"
@@ -12,7 +13,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 158,
-  "title": "Build 158",
+  "title": "0.1.158",
   "date": "17.12.2026",
   "items": [
    "Streamplan: Der Knopf „Als Bild …“ heißt jetzt „Streamplan Designer“",
@@ -25,7 +26,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 157,
-  "title": "Build 157",
+  "title": "0.1.157",
   "date": "17.12.2026",
   "items": [
    "Content Creator › Player: Neuer Schalter „Simpel | Advanced“ ganz rechts in der Zeile mit „Schnitt hier“, Link, Lock und „Element löschen“. Simpel zeigt die Aktivitätskurve, Buttons/Commands/Sounds, Clips und Exporte. Advanced zeigt zusätzlich Kategorie, Live-Zuschauer, eindeutige Chatter, Chat-Nachrichten, Subs/Bits und Follows",
@@ -41,7 +42,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 156,
-  "title": "Build 156",
+  "title": "0.1.156",
   "date": "17.12.2026",
   "items": [
    "Designer: Die Schriftdicke-Auswahl (100–900) hat bisher nichts bewirkt – das ist behoben. Außerdem zeigt die Auswahl nur noch die Stufen, die die gewählte Schrift wirklich hat.",
@@ -54,7 +55,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 155,
-  "title": "Build 155",
+  "title": "0.1.155",
   "date": "17.12.2026",
   "items": [
    "Streamplan › Designer: Schriftdicke einstellbar (100 bis 900) bei Überschrift, Zeitraum, Datum, Uhrzeit und Kategorie. Der Fett-Knopf („B“) ist dafür weggefallen. Nicht jede Schrift hat alle Stufen, dann nimmt der Designer die nächstpassende",
@@ -65,7 +66,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 154,
-  "title": "Build 154",
+  "title": "0.1.154",
   "date": "16.12.2026",
   "items": [
    "Streamplan › Designer › Tage › Bilder: Das Tagesbild folgt jetzt unten der Form des Banners (schräg, unruhig usw.) und ist nicht mehr gerade abgeschnitten. Oben darf es weiter herausragen",
@@ -76,7 +77,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 153,
-  "title": "Build 153",
+  "title": "0.1.153",
   "date": "16.12.2026",
   "items": [
    "Streamplan › Designer: „Karte“ heißt jetzt überall „Banner“ (Reiter und Hinweise)",
@@ -90,7 +91,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 152,
-  "title": "Build 152",
+  "title": "0.1.152",
   "date": "16.12.2026",
   "items": [
    "Streamplan › Designer: Das „ab“ vor der Uhrzeit ist weg",
@@ -106,7 +107,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 151,
-  "title": "Build 151",
+  "title": "0.1.151",
   "date": "16.12.2026",
   "items": [
    "Streamplan › Designer: Der Tag-Kasten sitzt jetzt immer senkrecht mittig in der Karte und steht links ein Stück über. Bei mehreren Streams an einem Tag bleibt er in der Mitte der ganzen Karte",
@@ -121,7 +122,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 150,
-  "title": "Build 150",
+  "title": "0.1.150",
   "date": "16.12.2026",
   "items": [
    "Streamplan › Designer: Das Fenster hat jetzt immer die gleiche feste Größe. Nichts springt mehr, wenn man in den Editor klickt; „Auf alle Tage übernehmen“ ist immer da (grau, solange kein Tag angeklickt ist)",
@@ -139,7 +140,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 149,
-  "title": "Build 149",
+  "title": "0.1.149",
   "date": "16.12.2026",
   "items": [
    "Streamplan › Designer: Neue Formen für die Tage: Rund, Kapsel, Schräg, Unruhig (wie dein Zackenband), Ecken ab, Ticket und Pfeil. Dazu eine Versatz-Fläche in eigener Farbe (wie der gelbe Streifen unter deinen Beispielen), eine Füllung als Verlauf von links nach rechts und für den Tag-Kasten die Form „Schräg“ mit eigener Textfarbe",
@@ -153,7 +154,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 148,
-  "title": "Build 148",
+  "title": "0.1.148",
   "date": "16.12.2026",
   "items": [
    "Home: Die Seite „Dashboard“ heißt jetzt „Home“ (Häuschen-Symbol) und ist neu aufgebaut: großer Bereich „Letzter Stream“ mit Vorschaubild, Titel, Kategorie, Zahlen und Knopf „VOD ansehen“, daneben „Nächste Streams“ und „Errungenschaften“",
@@ -167,7 +168,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 147,
-  "title": "Build 147",
+  "title": "0.1.147",
   "date": "16.12.2026",
   "items": [
    "Streamplan › Designer: Schriftarten wie im Schnitt-Fenster des Content Creators (Schriften vom PC und die Google-Schriften). Die Google-Schriften brauchen Internet zum Laden",
@@ -181,7 +182,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 146,
-  "title": "Build 146",
+  "title": "0.1.146",
   "date": "16.12.2026",
   "items": [
    "Streamplan: Neue Seite mit Kalender-Symbol links unter „Content Creator“. Zeigt deinen Twitch-Streamplan als Woche (Mo–So) mit Uhrzeit, Kategorie-Cover und Titel. Mit ‹ und › blätterst du durch Wochen, „Diese Woche“ springt zurück. Die Daten kommen direkt von Twitch, „Von Twitch laden“ holt sie neu",
@@ -197,7 +198,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 145,
-  "title": "Build 145",
+  "title": "0.1.145",
   "date": "16.12.2026",
   "items": [
    "Variablen › OBS: Neuer Reiter „OBS“ neben „Globale Variablen“ und „Eigene Variablen“. Er zeigt live alle OBS-Werte, die man in Blöcken benutzen kann: verbunden, aktuelle/vorherige/Vorschau-Szene, Studio-Modus, Stream, Aufnahme, Replay-Puffer, virtuelle Kamera, Stream-Dauer, Profil, Szenensammlung, Übergang sowie CPU, FPS, verpasste und verlorene Bilder und Bitrate. Jeder Eintrag hat eine kurze Erklärung und – wo bekannt – den Hinweis, wie man denselben Wert in SAMMI oder Streamer.bot bekommt. Ein Klick kopiert die Variable, z. B. {obs.streaming}. Ist OBS nicht verbunden, steht oben ein Hinweis",
@@ -207,7 +208,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 144,
-  "title": "Build 144",
+  "title": "0.1.144",
   "date": "16.12.2026",
   "items": [
    "Ablauf-Editor › If: DANN und ANSONSTEN sind jetzt richtige abgesetzte Bereiche. Jeder hat eine eigene dunklere Fläche mit Rand und runden Ecken. Oben steht die Überschrift mit Hinweis, darin liegen die Blöcke, und unten schließt das Feld „Klicken, um einen neuen Block hinzuzufügen …“ den Bereich ab. Verschachtelte Ifs und Kategorien in einem Zweig liegen sauber in dessen Bereich"
@@ -215,7 +216,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 143,
-  "title": "Build 143",
+  "title": "0.1.143",
   "date": "16.12.2026",
   "items": [
    "Ablauf-Editor › Kategorie, If, Switch, Case: Die Plus-Knöpfe sind weg. Stattdessen steht unter jedem Inhalt (bei If getrennt für DANN und ANSONSTEN) ein dezentes, gestricheltes Feld „Klicken, um einen neuen Block hinzuzufügen, oder Block hierher ziehen“. Ein Klick öffnet die Block-Suche, außerdem kann man Blöcke direkt auf das Feld ziehen. Das Feld ist auch bei vorhandenen Blöcken da und rutscht darunter. Wurde etwas kopiert, erscheint rechts im Feld ein Einfügen-Symbol",
@@ -225,7 +226,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 142,
-  "title": "Build 142",
+  "title": "0.1.142",
   "date": "16.12.2026",
   "items": [
    "Ablauf-Editor › Blöcke: Neue Blockzeile. Name mit Kategorie darunter, die Felder mit Beschriftung darunter und das Delay stehen jetzt in einer Reihe; Auge und „aktiv“-Punkt sitzen ganz rechts. Bei vielen Feldern brechen die Felder in die nächste Zeile um",
@@ -238,7 +239,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 141,
-  "title": "Build 141",
+  "title": "0.1.141",
   "date": "16.12.2026",
   "items": [
    "Content Creator: Der Player bewegt sich nicht mehr, wenn ein Menü aufgeht – Profil-Menü und Namensschilder der linken Leiste liegen wieder hinter dem Player (Stand vor Build 140)",
@@ -251,7 +252,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 140,
-  "title": "Build 140",
+  "title": "0.1.140",
   "date": "16.12.2026",
   "items": [
    "Linke Leiste (Decks und Commands): Beim Drüberfahren leuchten die Einträge wieder in der Hover-Farbe (standardmäßig pink) statt in Violett/Weiß",
@@ -263,7 +264,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 139,
-  "title": "Build 139",
+  "title": "0.1.139",
   "date": "16.12.2026",
   "items": [
    "Startbildschirm: Der Glow ist jetzt klein und dezent und liegt direkt an den Formen des Logos. Farben wandern langsam durch die Buchstaben. Der Farbring und die großen Farbflächen sind weg"
@@ -271,7 +272,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 138,
-  "title": "Build 138",
+  "title": "0.1.138",
   "date": "16.12.2026",
   "items": [
    "Oberfläche: Konturen sind wieder 1 px dick (nur die bewusst dicken Stellen bleiben bei 2 px)",
@@ -284,7 +285,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 137,
-  "title": "Build 137",
+  "title": "0.1.137",
   "date": "16.12.2026",
   "items": [
    "Decks › Ausgewählter Button: Bei „Emoji“ erscheint jetzt das komplette Emoji-Menü mit allen Kategorien und „Zuletzt verwendet“. Einfügen per Tastatur geht weiter",
@@ -304,7 +305,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 136,
-  "title": "Build 136",
+  "title": "0.1.136",
   "date": "16.12.2026",
   "items": [
    "Decks: Die rechte Leiste „Ausgewählter Button“ ist jetzt immer da (330 px breit, wie im Entwurf). Ohne Auswahl steht dort „Nichts ausgewählt“; erst nach einem Klick auf einen Button erscheint der Inhalt. Ein Klick ins Leere im Raster hebt die Auswahl wieder auf",
@@ -322,7 +323,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 135,
-  "title": "Build 135",
+  "title": "0.1.135",
   "date": "16.12.2026",
   "items": [
    "Statistiken: Die Seite hat jetzt vier Reiter – Übersicht (Kennzahlen und Verlauf), Buttons & Commands, Streams und Kanalpunkte",
@@ -332,7 +333,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 134,
-  "title": "Build 134",
+  "title": "0.1.134",
   "date": "16.12.2026",
   "items": [
    "Decks: Neues Button-Panel rechts neben dem Raster. Klickst du einen Button an, siehst du dort Name, Farbe, Blöcke, den Aktiv-Schalter und Schnellzugriffe: Ablauf bearbeiten, Aussehen, Trigger, Optionen, Duplizieren, Als JSON kopieren, Löschen",
@@ -346,7 +347,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 133,
-  "title": "Build 133",
+  "title": "0.1.133",
   "date": "16.12.2026",
   "items": [
    "Block-Editor: Die Farbauswahl für den Button ist jetzt ein einzelnes Farbfeld oben links; ein Klick öffnet die Farben (und bei Drehreglern die Wahl Hintergrund/Ring). Das spart Platz in der Kopfzeile",
@@ -355,7 +356,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 132,
-  "title": "Build 132",
+  "title": "0.1.132",
   "date": "16.12.2026",
   "items": [
    "Oberfläche: Das Profilbild sitzt wieder in der linken Leiste – jetzt direkt über „Extensions“ und „Einstellungen“ (nicht mehr auf der Extensions-Seite). Der grüne Versions-Punkt bleibt ganz unten",
@@ -364,7 +365,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 131,
-  "title": "Build 131",
+  "title": "0.1.131",
   "date": "16.12.2026",
   "items": [
    "Oberfläche: Decks, Commands und Soundboard sind jetzt getrennt – jedes hat ein eigenes Symbol in der linken Leiste und zeigt nur noch seine eigene Liste",
@@ -375,7 +376,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 130,
-  "title": "Build 130",
+  "title": "0.1.130",
   "date": "16.12.2026",
   "items": [
    "Oberfläche: Neues Design, Etappe 1 – links gibt es jetzt eine schmale Icon-Leiste (Dashboard, Decks, Commands, Statistiken, Content Creator, Sound Link, OBS Studio; unten Extensions, Einstellungen, Profil). Beim Darüberfahren erscheint der Name",
@@ -386,7 +387,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 129,
-  "title": "Build 129",
+  "title": "0.1.129",
   "date": "16.12.2026",
   "items": [
    "Oberfläche: Zurück zum Aussehen von Build 125 (linke Seitenleiste mit Decks und Commands). Das neue Menü oben (Builds 126–128) ist auf dem Zweig „menue-oben“ gesichert und kann später wieder aufgegriffen werden",
@@ -395,7 +396,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 128,
-  "title": "Build 128",
+  "title": "0.1.128",
   "date": "16.12.2026",
   "items": [
    "Hauptmenü: Kein Zucken mehr beim Hovern über die Kacheln (die Kacheln wachsen jetzt weich, ohne dass die Maus zwischen zwei Kacheln hin und her springt)",
@@ -405,7 +406,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 127,
-  "title": "Build 127",
+  "title": "0.1.127",
   "date": "15.12.2026",
   "items": [
    "Hauptmenü: Die Kacheln zeigen nur noch das Icon. Die aktive Kachel ist groß mit hellem Rand, ihr Name steht darunter (wie bei der PS5). Fährt man mit der Maus über eine Kachel, wird sie ebenfalls groß und zeigt ihren Namen; das gilt auch in der kleinen Leiste oben",
@@ -417,7 +418,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 126,
-  "title": "Build 126",
+  "title": "0.1.126",
   "date": "15.12.2026",
   "items": [
    "Neues Hauptmenü: Die linke Seitenleiste ist weg. Oben gibt es Home, Profil und OBS, rechts Extensions, Einstellungen und das Profil-Menü (Profil wechseln, exportieren, importieren, Bild ändern)",
@@ -432,7 +433,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 125,
-  "title": "Build 125",
+  "title": "0.1.125",
   "date": "10.12.2026",
   "items": [
    "Export-Fenster: Überschrift jetzt „Clipname.mp4“ wurde exportiert!; die Angaben 16:9 und 9:16 stehen über den Videos",
@@ -442,7 +443,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 124,
-  "title": "Build 124",
+  "title": "0.1.124",
   "date": "10.12.2026",
   "items": [
    "Export: Nach dem Export öffnet sich ein Fenster mit Vorschau (16:9 und/oder 9:16, bei beiden nebeneinander und gemeinsam abspielbar, nur ein Video mit Ton), Knopf „Ordner öffnen“ und „Fertig“ unten rechts",
@@ -452,7 +453,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 123,
-  "title": "Build 123",
+  "title": "0.1.123",
   "date": "10.12.2026",
   "items": [
    "Clips: Reihenfolge der Knöpfe ist jetzt Play, Im VOD, Ordner, danach das Schere-Symbol (bei Twitch-Clips: Play, Im VOD, Laden, Schere)",
@@ -463,7 +464,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 122,
-  "title": "Build 122",
+  "title": "0.1.122",
   "date": "10.12.2026",
   "items": [
    "Untertitel: Neuer Ton-Abgleich. Die Wörter bleiben in der richtigen Reihenfolge, liegen möglichst dort, wo wirklich Ton ist (nicht in Stille), und werden nicht mehr hinter eine Pause geschoben oder stark zusammengequetscht",
@@ -474,7 +475,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 121,
-  "title": "Build 121",
+  "title": "0.1.121",
   "date": "10.12.2026",
   "items": [
    "Untertitel, Erkennung: Neue Zeit-Korrektur, entwickelt an deinen drei Test-Clips. bl0kz misst jetzt die Lautstärke im Sprachbereich (alle 50 ms) und trennt „leise“ von „laut“ automatisch. Wörter, die Whisper in eine leise Stelle gelegt hat (z. B. von Störgeräuschen erzeugt, während du noch gar nicht sprichst), rücken ans Ende dieser Pause, also dorthin, wo wirklich etwas zu hören ist",
@@ -484,7 +485,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 120,
-  "title": "Build 120",
+  "title": "0.1.120",
   "date": "10.12.2026",
   "items": [
    "Export: Sind Untertitel dabei, legt bl0kz im Ordner „Exporte“ neben das Video eine Datei „<Name>.untertitel.json“ – mit Clip-Titel, Export-Titel, Quelldatei, Bereich, Schnitten, den Whisper-Rohzeiten, den Zeiten nach der Korrektur, den gefundenen Pausen im Ton und den Einstellungen (VAD, Modell). Damit lässt sich das Untertitel-Timing genau auswerten, ohne Screenshots"
@@ -492,7 +493,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 119,
-  "title": "Build 119",
+  "title": "0.1.119",
   "date": "10.12.2026",
   "items": [
    "Untertitel: Neuer Schalter „Nur Sprache erkennen (VAD)“ unter „Untertitel erzeugen“ (standardmäßig an). Whisper hört dann nur dort hin, wo wirklich gesprochen wird – weniger Zufallswörter bei Musik und Spielsound. Beim ersten Mal lädt bl0kz dafür ein kleines Zusatzmodell; klappt das nicht, wird ohne VAD erkannt",
@@ -502,7 +503,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 118,
-  "title": "Build 118",
+  "title": "0.1.118",
   "date": "10.12.2026",
   "items": [
    "Schnitt-Fenster: Der Knopf ↺ (setzte den Bereich auf das ganze VOD) ist ersetzt durch echtes Rückgängig und Wiederholen (Symbole, auch Strg+Z / Strg+Y); es merkt sich Bereich, Schnitte, Ebenen, Untertitel, Sounds und den 9:16-Ausschnitt",
@@ -515,7 +516,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 117,
-  "title": "Build 117",
+  "title": "0.1.117",
   "date": "10.12.2026",
   "items": [
    "Player, Timeline: Das kurze Zucken eines Scrollbalkens am rechten Rand des ganzen Players beim Bewegen des Zoom-Balkens ist weg",
@@ -525,7 +526,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 116,
-  "title": "Build 116",
+  "title": "0.1.116",
   "date": "10.12.2026",
   "items": [
    "Schnitt-Fenster: Man kann jetzt bis 15× in das 5-Minuten-Fenster hineinzoomen (vorher 8×)",
@@ -535,7 +536,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 115,
-  "title": "Build 115",
+  "title": "0.1.115",
   "date": "10.12.2026",
   "items": [
    "Schnitt-Fenster, Clip aus dem VOD: Man kann jetzt bis 8× in das 5-Minuten-Fenster hineinzoomen (vorher je nach VOD-Länge nur etwa 3,6×), damit sich Untertitel und Ebenen genau anpassen lassen",
@@ -546,7 +547,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 114,
-  "title": "Build 114",
+  "title": "0.1.114",
   "date": "10.12.2026",
   "items": [
    "Schnitt-Fenster: Der markierte Bereich lässt sich als Ganzes verschieben (Ziehen auf der lila Fläche zwischen den gelben Griffen; ein einfacher Klick wählt wie bisher das Stück aus). Die Länge bleibt gleich, Schnitte und entfernte Stücke bleiben an ihrer festen Stelle im Video",
@@ -555,7 +556,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 113,
-  "title": "Build 113",
+  "title": "0.1.113",
   "date": "10.12.2026",
   "items": [
    "Twitch-Clip-Fenster: Der markierte Bereich lässt sich nicht mehr links oder rechts aus dem sichtbaren Zeitfenster ziehen; „früher/später“ verschiebt das Fenster nur so weit, dass die Auswahl drin bleibt",
@@ -564,7 +565,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 112,
-  "title": "Build 112",
+  "title": "0.1.112",
   "date": "10.12.2026",
   "items": [
    "Player, Rückgängig/Wiederholen: Die Meldung „Kein Stream“ ist behoben (der Stream-Name kam beim Zurückholen nicht an)",
@@ -576,7 +577,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 111,
-  "title": "Build 111",
+  "title": "0.1.111",
   "date": "10.12.2026",
   "items": [
    "Schnitt-Fenster, Clip aus dem VOD: Der sichtbare Bereich ist jetzt auf das Fenster (4 Minuten vor, 1 Minute nach dem Cursor) festgelegt – man kann nicht mehr auf das ganze VOD herauszoomen oder wegscrollen; hineinzoomen geht weiter",
@@ -586,7 +587,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 110,
-  "title": "Build 110",
+  "title": "0.1.110",
   "date": "10.12.2026",
   "items": [
    "Player, Schloss: Das Schloss gilt jetzt pro Video und bleibt gespeichert (auch nach dem Schließen und beim nächsten Öffnen). Ein gesperrtes Video lässt sich nicht verschieben, kürzen, schneiden oder löschen",
@@ -602,7 +603,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 109,
-  "title": "Build 109",
+  "title": "0.1.109",
   "date": "09.12.2026",
   "items": [
    "Player, Chat-Suche: Der Filter durchsucht jetzt den ganzen Chat, egal wo der Cursor steht (vorher nur bis zur aktuellen Stelle); ein Klick auf einen Treffer springt dorthin",
@@ -614,7 +615,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 108,
-  "title": "Build 108",
+  "title": "0.1.108",
   "date": "09.12.2026",
   "items": [
    "Content Creator: Twitch-Clips eines Streams werden gleich beim Öffnen gesucht – sie erscheinen sofort in der Timeline und im Springen-Knopf, nicht erst nach einem Klick auf „Clips“"
@@ -622,7 +623,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 107,
-  "title": "Build 107",
+  "title": "0.1.107",
   "date": "09.12.2026",
   "items": [
    "Player, Springen zu Clips/Stellen: „Zurück“ springt jetzt zur vorherigen Stelle (vorher oft nur an den Anfang der aktuellen)",
@@ -633,7 +634,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 106,
-  "title": "Build 106",
+  "title": "0.1.106",
   "date": "09.12.2026",
   "items": [
    "Timeline: markierte Videos haben links und rechts Greifer zum Kürzen und Verlängern (nur bei offenem Schloss); die Länge wird im Stream gespeichert",
@@ -646,7 +647,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 105,
-  "title": "Build 105",
+  "title": "0.1.105",
   "date": "09.12.2026",
   "items": [
    "Chat: Twitch-Emotes sind jetzt animiert (wenn es sie animiert gibt) und werden mit ihrem Namen im Emotes-Ordner gespeichert (z. B. tw_123_Kappa.gif); ältere Streams laden sie online animiert und speichern sie beim Ansehen nach",
@@ -659,7 +660,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 104,
-  "title": "Build 104",
+  "title": "0.1.104",
   "date": "09.12.2026",
   "items": [
    "Content Creator, Chat: neuer Filter (Trichter-Symbol oben im Chat) – nach Name, Wort oder Emote suchen und nur Mods, VIPs, Subs oder den Streamer zeigen; Klick auf eine Nachricht springt dorthin",
@@ -668,7 +669,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 103,
-  "title": "Build 103",
+  "title": "0.1.103",
   "date": "09.12.2026",
   "items": [
    "Content Creator, Abgleich und Import: Gespeicherte Video-Positionen werden jetzt wirklich übernommen (vorher sprang das Video nach dem Speichern auf die alte Stelle zurück, z. B. nach 7 Stunden)",
@@ -681,7 +682,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 102,
-  "title": "Build 102",
+  "title": "0.1.102",
   "date": "09.12.2026",
   "items": [
    "VOD-Import: Der Ladebalken zeigt jetzt den echten Fortschritt (vorher sofort 99 %)",
@@ -694,7 +695,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 101,
-  "title": "Build 101",
+  "title": "0.1.101",
   "date": "09.12.2026",
   "items": [
    "Content Creator, VOD importieren: neues Fenster – „Kompletter Stream“ oder „Ausschnitt“, optional mit Startuhrzeit in der Timeline",
@@ -706,7 +707,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 100,
-  "title": "Build 100",
+  "title": "0.1.100",
   "date": "09.12.2026",
   "items": [
    "Content Creator: obere Leiste (Test-Trigger, aktive Trigger …) ist dort ausgeblendet",
@@ -715,7 +716,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 98,
-  "title": "Build 98",
+  "title": "0.1.98",
   "date": "09.12.2026",
   "items": [
    "Schnitt, Audio: Sprachaufnahme wurde nicht eingefügt („Keine Daten“) – behoben",
@@ -725,7 +726,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 97,
-  "title": "Build 97",
+  "title": "0.1.97",
   "date": "09.12.2026",
   "items": [
    "Content Creator, Liste: Einträge sind schlanker; Titel, Infos, Quellen-Auswahl und Knöpfe sitzen mittig, die Anzeigen „Lokal“ und „Twitch“ bleiben oben rechts",
@@ -739,7 +740,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 96,
-  "title": "Build 96",
+  "title": "0.1.96",
   "date": "09.12.2026",
   "items": [
    "Content Creator: komplett neu aufgebaut – zuerst eine Liste deiner Streams mit der Überschrift „Content Creator“ (wie auf den anderen Seiten), der Kalender und die linke Leiste sind weg",
@@ -757,7 +758,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 95,
-  "title": "Build 95",
+  "title": "0.1.95",
   "date": "08.12.2026",
   "items": [
    "Content Creator, Player: Steuerleiste neu geordnet – oben die Zeitangabe (klein, mittig), darunter mittig Geschwindigkeit, 10 Sekunden zurück, runder Play-Knopf, 10 Sekunden vor und Lautstärke (alles mit Icons); darunter links „VOD hinzufügen“ und „VOD herunterladen“, in der Mitte die Springen-Knöpfe (Icons) mit dem Dropdown (Clips, Raids, Follows …), rechts „Clip erstellen“, „Chat EIN/AUS“ und Vollbild",
@@ -768,7 +769,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 94,
-  "title": "Build 94",
+  "title": "0.1.94",
   "date": "08.12.2026",
   "items": [
    "Fernbedienung (Remote-Deck): Drehregler sehen jetzt genauso aus und lassen sich genauso bedienen wie die Original-Regler (Ring, Punkt, Wert; ziehen, Mausrad, Klick)",
@@ -780,7 +781,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 93,
-  "title": "Build 93",
+  "title": "0.1.93",
   "date": "08.12.2026",
   "items": [
    "Variablen: oben wählst du zwischen „Globale Variablen“ und „Eigene Variablen“; bei „Eigene“ stehen alle Buttons mit ihrer Button-ID, aufklappbar mit den dauerhaften Variablen und Werten",
@@ -810,7 +811,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 92,
-  "title": "Build 92",
+  "title": "0.1.92",
   "date": "08.12.2026",
   "items": [
    "Aktive Trigger: neuer Reiter „Alles“ zeigt Warteschlangen, Buttons und Commands zusammen",
@@ -820,7 +821,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 91,
-  "title": "Build 91",
+  "title": "0.1.91",
   "date": "08.12.2026",
   "items": [
    "Allgemein: neues Logo (App-Symbol, Startbild, Programm-Icon)",
@@ -832,7 +833,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 90,
-  "title": "Build 90",
+  "title": "0.1.90",
   "date": "08.12.2026",
   "items": [
    "Sound Link: Ansicht wie bei den Decks – leere Plätze gestrichelt mit großem Plus, höchstens 4 Blöcke pro Zeile (bei schmalem Fenster weniger)",
@@ -848,7 +849,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 88,
-  "title": "Build 88",
+  "title": "0.1.88",
   "date": "08.12.2026",
   "items": [
    "Einstellungen: neuer Bereich „Netzwerk“ – bl0kz mit anderen bl0kz im Heimnetz verbinden (Name des PCs, Verbindungs-Code zum Kopieren, Code vom anderen PC eintragen, Neuen Code erzeugen, gefundene PCs, IP von Hand). Der Code gilt für alles; es gibt keine Rollen wie Erst- oder Zweit-PC, beide dürfen dieselben Konten haben",
@@ -861,7 +862,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 84,
-  "title": "Build 84",
+  "title": "0.1.84",
   "date": "04.12.2026",
   "items": [
    "Content Creator: Stream-Marker vom Twitch-VOD erscheinen über der Timeline als Dreieck in Highlight-Farbe mit gestrichelter Linie (Beschreibung beim Überfahren, Klick springt hin)",
@@ -872,7 +873,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 83,
-  "title": "Build 83",
+  "title": "0.1.83",
   "date": "04.12.2026",
   "items": [
    "Exporte: Dateinamen (Event-Log-Export, Profil-, OBS- und Extension-Exporte, OBS-Import-Sicherungen) tragen jetzt die Ortszeit statt der Weltzeit (vorher 2 Stunden zu früh)",
@@ -885,7 +886,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 82,
-  "title": "Build 82",
+  "title": "0.1.82",
   "date": "04.12.2026",
   "items": [
    "Fenster: Verschieben an der oberen Leiste läuft jetzt direkt über Windows – sollte auch mit eingebettetem Player sofort gehen, ohne vorher die Größe zu ändern",
@@ -894,7 +895,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 81,
-  "title": "Build 81",
+  "title": "0.1.81",
   "date": "04.12.2026",
   "items": [
    "Start: der Startbildschirm wartet jetzt auf alles – OBS-Ordner und OBS-Logs einlesen (das hat bisher nach dem Start die Oberfläche für mehrere Sekunden blockiert), Verbindung zu OBS (höchstens 10 s), Twitch (höchstens 15 s) und den Player; erst dann erscheint die App",
@@ -903,7 +904,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 80,
-  "title": "Build 80",
+  "title": "0.1.80",
   "date": "04.12.2026",
   "items": [
    "Leistung: das automatische Backup beim Start hat alle Daten (Decks mit Bildern usw.) zweimal komplett umgewandelt und bl0kz dabei mehrere Sekunden eingefroren – jetzt wird das einmal hinter dem Startbildschirm vorbereitet und wiederverwendet; das Backup läuft außerdem erst, wenn bl0kz eine Weile ruhig läuft",
@@ -914,7 +915,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 79,
-  "title": "Build 79",
+  "title": "0.1.79",
   "date": "04.12.2026",
   "items": [
    "Fenster: Verschieben an der oberen Leiste neu – nimmt Windows das Ziehen nicht an (hängt), schiebt bl0kz das Fenster selbst; Doppelklick maximiert wie gewohnt",
@@ -923,7 +924,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 78,
-  "title": "Build 78",
+  "title": "0.1.78",
   "date": "04.12.2026",
   "items": [
    "Leistung: Datei-, Prozess- und Netzwerk-Befehle von bl0kz laufen jetzt im Hintergrund statt auf dem Fenster-Faden – das Fenster ruckelt und friert nicht mehr ein, wenn bl0kz gerade viel lädt (z. B. kurz nach dem Start)",
@@ -932,7 +933,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 77,
-  "title": "Build 77",
+  "title": "0.1.77",
   "date": "04.12.2026",
   "items": [
    "Content Creator: der eigene Bereich für den Player aus Build 75 ist zurückgenommen – er machte die ganze App träge (Seiten wurden halb gezeichnet, Fenster ließ sich schlecht verschieben)",
@@ -941,7 +942,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 76,
-  "title": "Build 76",
+  "title": "0.1.76",
   "date": "04.12.2026",
   "items": [
    "Start: bl0kz startete in Build 75 nicht (nur das Symbol im Infobereich) – behoben",
@@ -952,7 +953,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 75,
-  "title": "Build 75",
+  "title": "0.1.75",
   "date": "04.12.2026",
   "items": [
    "Start: steht bl0kz auf „Content Creator“, wartet der Startbildschirm („Player wird geladen …“), bis der Player fertig ist – danach erscheint das Fenster und lässt sich sofort verschieben",
@@ -963,7 +964,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 74,
-  "title": "Build 74",
+  "title": "0.1.74",
   "date": "04.12.2026",
   "items": [
    "Content Creator: bei Twitch-VODs ohne Chat erscheint mitten im Chat der Knopf „⬇ Chat laden“ (vorher war der Knopf gleich wieder verschwunden)"
@@ -971,7 +972,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 73,
-  "title": "Build 73",
+  "title": "0.1.73",
   "date": "04.12.2026",
   "items": [
    "Content Creator: wird bl0kz auf der Seite „Content Creator“ gestartet, lädt der Player jetzt sofort (vorher erschien nur der Hinweis auf die Einstellungen)",
@@ -982,7 +983,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 72,
-  "title": "Build 72",
+  "title": "0.1.72",
   "date": "04.12.2026",
   "items": [
    "Content Creator: neues Fenster „Twitch-Clip“ für Streams ohne eigenes VOD – Bereich im Twitch-VOD wählen (5–60 Sekunden), „Clip erstellen und bearbeiten“: bl0kz erstellt den Clip auf Twitch, lädt ihn herunter und öffnet ihn im Schnitt-Fenster (erreichbar über „Clip“ › „Schnitt-Fenster“ beim Twitch-VOD)",
@@ -994,7 +995,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 71,
-  "title": "Build 71",
+  "title": "0.1.71",
   "date": "04.12.2026",
   "items": [
    "Schnitt-Fenster: jede Text- und Logo-Ebene hat einen eigenen Balken unter der Zeitleiste – in der Mitte ziehen = verschieben, an den Enden ziehen = kürzer/länger (die Knöpfe „ab hier / bis hier / immer“ sind weg)",
@@ -1006,7 +1007,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 70,
-  "title": "Build 70",
+  "title": "0.1.70",
   "date": "04.12.2026",
   "items": [
    "Neu: Startbildschirm mit Logo, Version und Fortschritt („Daten werden geladen …“) – das Hauptfenster erscheint erst, wenn alles bereit ist",
@@ -1017,7 +1018,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 69,
-  "title": "Build 69",
+  "title": "0.1.69",
   "date": "04.12.2026",
   "items": [
    "Schnitt-Fenster: neues Format 9:16 – links das 16:9-Bild mit zwei Ausschnitten (Oben/Unten), die man verschiebt und am Punkt vergrößert (Seitenverhältnis bleibt), rechts die Hochkant-Vorschau; der gelbe Balken ändert die Aufteilung oben/unten. Export in 1080×1920",
@@ -1029,7 +1030,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 68,
-  "title": "Build 68",
+  "title": "0.1.68",
   "date": "04.12.2026",
   "items": [
    "Content Creator: neues Schnitt-Fenster – Vorschau, Anfang/Ende mit Griffen ziehen, Schnitte setzen (Taste S), Stücke entfernen oder wieder behalten (Entf), Vorschau überspringt entfernte Stücke; Export als MP4 in den Ordner „Exporte“ des Streams (über die Grafikkarte, wenn möglich) mit Fortschrittsanzeige",
@@ -1040,7 +1041,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 67,
-  "title": "Build 67",
+  "title": "0.1.67",
   "date": "04.12.2026",
   "items": [
    "Save Clip: vertikale Clips von Aitum Vertical werden jetzt zuverlässig gefunden – bl0kz gibt Aitum einen eigenen Dateinamen mit, holt die Datei aus dem Aitum-Ordner und legt sie als „Titel_vertical.mp4“ in den Clips-Ordner des Streams",
@@ -1051,7 +1052,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 66,
-  "title": "Build 66",
+  "title": "0.1.66",
   "date": "04.12.2026",
   "items": [
    "Content Creator: Fehler behoben, durch den der Player auf „Player lädt …“ hängen blieb und bl0kz nicht mehr reagierte. Klappt die eigene Player-Ansicht nicht, schaltet bl0kz automatisch auf den eingebetteten Player um (Twitch-VODs dann über „Popout“)"
@@ -1059,7 +1060,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 65,
-  "title": "Build 65",
+  "title": "0.1.65",
   "date": "04.12.2026",
   "items": [
    "Content Creator: Twitch-VODs laufen jetzt auch direkt auf der Seite (nicht nur im Popout) – der Player ist dafür eine eigene Ansicht im Fenster",
@@ -1072,7 +1073,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 64,
-  "title": "Build 64",
+  "title": "0.1.64",
   "date": "04.12.2026",
   "items": [
    "Content Creator: Im Kalender sind jetzt nur die Tage mit Streams farbig (auch reine Twitch-VODs); Klick auf einen Tag zeigt die Streams dieses Tages",
@@ -1082,7 +1083,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 62,
-  "title": "Build 62",
+  "title": "0.1.62",
   "date": "04.12.2026",
   "items": [
    "Content Creator: Kalender über der Stream-Liste – Wochen mit Streams sind farbig (je mehr Streams, desto kräftiger), Pfeile für Monate und Jahre (ab Januar 2026). Die Liste zeigt die letzten 7 Tage oder die angeklickte Woche",
@@ -1094,7 +1095,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 61,
-  "title": "Build 61",
+  "title": "0.1.61",
   "date": "04.12.2026",
   "items": [
    "Neu: Seite „Content Creator“ in der Seitenleiste – alle aufgezeichneten Streams mit eigenem Player: lokales VOD oder Twitch-VOD (Umschalter Lokal/Twitch an derselben Stelle), daneben der aufgezeichnete Chat mit Abzeichen und allen Emotes (Twitch, BTTV, FFZ, 7TV); gelöschte Nachrichten werden durchgestrichen",
@@ -1106,7 +1107,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 60,
-  "title": "Build 60",
+  "title": "0.1.60",
   "date": "04.12.2026",
   "items": [
    "Einstellungen › Content Creator: neuer Schalter „Stream mit OBS aufnehmen (lokales VOD)“ – startet die Aufnahme in OBS beim Live-Gehen automatisch im Stream-Ordner und stoppt sie danach, damit das VOD genau zum Chat passt. Aus = bl0kz fasst die Aufnahme nicht an (spart Speicherplatz). Ersetzt „OBS-Aufnahmeordner automatisch verwalten“",
@@ -1115,7 +1116,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 59,
-  "title": "Build 59",
+  "title": "0.1.59",
   "date": "04.12.2026",
   "items": [
    "Neu: Einstellungen › Content Creator – Streams automatisch aufzeichnen. Beim Live-Gehen (Twitch oder OBS) legt bl0kz im Content-Ordner einen Ordner pro Stream an (Datum, Uhrzeit, Titel) mit VOD, Clips, stream.json und chat.jsonl",
@@ -1128,7 +1129,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 58,
-  "title": "Build 58",
+  "title": "0.1.58",
   "date": "03.12.2026",
   "items": [
    "Paket importieren: nimmt jetzt .bl0kz- und .json-Dateien (Deck, Paket oder einzelner Button) – auch per Ziehen aus einem Ordner",
@@ -1139,7 +1140,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 57,
-  "title": "Build 57",
+  "title": "0.1.57",
   "date": "03.12.2026",
   "items": [
    "Einstellungen › „Mit Windows starten“ funktioniert jetzt: bl0kz startet beim Anmelden und geht gleich klein in die Taskleiste (bzw. in den Infobereich, wenn „Beim Schließen in den Infobereich minimieren“ an ist)",
@@ -1154,7 +1155,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 56,
-  "title": "Build 56",
+  "title": "0.1.56",
   "date": "03.12.2026",
   "items": [
    "Decks › Drehregler: Der Regler, den man in der App dreht, ruckelt nicht mehr – er und seine per Kabel verbundenen Regler werden beim Drehen direkt gezeichnet, der Rest der App nur noch ungefähr 9-mal pro Sekunde",
@@ -1163,7 +1164,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 55,
-  "title": "Build 55",
+  "title": "0.1.55",
   "date": "03.12.2026",
   "items": [
    "Buttons › Warteschlange: funktioniert jetzt. Ohne Gruppen-ID wartet ein Button auf sich selbst; Buttons mit derselben Gruppen-ID und eingeschalteter Warteschlange laufen nacheinander in der Reihenfolge, in der sie ausgelöst wurden. Beim Testen im Ablauf wird nicht gewartet",
@@ -1176,7 +1177,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 54,
-  "title": "Build 54",
+  "title": "0.1.54",
   "date": "03.12.2026",
   "items": [
    "Einstellungen › Allgemeines: „Lokale Dateien – Ordner freigeben“ entfernt. Dateien werden über ihren vollen Pfad gefunden (z. B. C:\\…\\sound.mp3); alte Freigaben werden vergessen, und der Start ist bei großen Ordnern schneller"
@@ -1184,7 +1185,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 53,
-  "title": "Build 53",
+  "title": "0.1.53",
   "date": "03.12.2026",
   "items": [
    "Buttons und Commands › Cooldowns: „Nachricht bei Cooldown“ – schreibt in den Twitch-Chat, wer noch warten muss, mit Variablen wie {user}, {cooldown.seconds}, {cooldown.time}, {cooldown.type}, {cooldown.name} und allen globalen Variablen. Pro Person höchstens einmal je Cooldown",
@@ -1197,7 +1198,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 52,
-  "title": "Build 52",
+  "title": "0.1.52",
   "date": "03.12.2026",
   "items": [
    "Decks › Drehregler: Ring und Punkt gleiten jetzt weich zum neuen Wert, statt zu springen – in der App, im Popout-Deck und bei allen mitgedrehten Reglern. Der Regler, den man gerade anfasst, folgt der Maus weiterhin ohne Verzögerung",
@@ -1208,7 +1209,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 51,
-  "title": "Build 51",
+  "title": "0.1.51",
   "date": "03.12.2026",
   "items": [
    "Decks › Drehregler: Extensions können jetzt eigene Ziele unter „Was wird gedreht?“ anbieten. Ist die Extension aus, verschwindet das Ziel; eingerichtete Regler behalten ihre Einstellung und zeigen einen Hinweis",
@@ -1218,7 +1219,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 50,
-  "title": "Build 50",
+  "title": "0.1.50",
   "date": "03.12.2026",
   "items": [
    "Popout-Deck › Drehregler: Beim Drehen ruckelt nichts mehr, und der Regler springt nicht mehr hin und her. Fährt man beim Drehen mehrmals hin und her (auch über andere Regler), passen Anzeige und echter Wert jetzt immer zusammen",
@@ -1228,7 +1229,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 49,
-  "title": "Build 49",
+  "title": "0.1.49",
   "date": "03.12.2026",
   "items": [
    "Decks › Drehregler: Kabel haben jetzt vier feste Anschlüsse – links in der oberen Hälfte, rechts in der unteren Hälfte, oben rechts und unten links. So sind Kabel auch zwischen Nachbarn lang genug zum Anfassen. Das + erscheint nur in der Nähe dieser Anschlüsse",
@@ -1240,7 +1241,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 48,
-  "title": "Build 48",
+  "title": "0.1.48",
   "date": "02.12.2026",
   "items": [
    "Decks › Drehregler: Der „+“-Punkt für Kabel läuft jetzt auf der Kontur des Reglers entlang und erscheint nur ganz am Rand – über Schrittweite und Ziel-Leiste kommt er nicht mehr. Das + sitzt mittig im Kreis",
@@ -1256,7 +1257,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 47,
-  "title": "Build 47",
+  "title": "0.1.47",
   "date": "02.12.2026",
   "items": [
    "Decks › Drehregler: Kabel zwischen Drehreglern. Fährt man mit der Maus an den Rand eines Drehreglers, erscheint ein kleiner „+“-Punkt. Den zieht man als Kabel heraus (es wackelt beim Ziehen) und lässt es auf einem anderen Drehregler los – in der Nähe rastet es ein und spannt sich beim Verbinden. Mehrere Kabel reihen sich an einer Seite auf, ein Pfeil zeigt die Richtung. Ist ein Drehregler markiert, werden die anderen Kabel abgedunkelt. Kabel löschen: Maus über das Kabel und auf das × klicken",
@@ -1271,7 +1272,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 45,
-  "title": "Build 45",
+  "title": "0.1.45",
   "date": "02.12.2026",
   "items": [
    "Extensions: neue eingebaute Extension „Wave Link“ für Elgato Wave Link 2 und 3 (Version wählbar oder automatisch). Erkennt, ob Wave Link installiert ist – wenn nicht, ist die Extension aus und bietet den Download bzw. die Ordner-Angabe an. Zeigt alle Kanäle, Mixe, Ausgabegeräte und Sounds mit ihren aktuellen Werten",
@@ -1285,7 +1286,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 44,
-  "title": "Build 44",
+  "title": "0.1.44",
   "date": "02.12.2026",
   "items": [
    "OBS Studio › Live-Werte: Die Live-Ansicht merkt sich jetzt die letzten 6 Stunden statt nur 1 Stunde. Eine laufende Session hält bis zu 24 Stunden (vorher knapp 14) und wird wie bisher jede Minute gespeichert",
@@ -1295,7 +1296,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 43,
-  "title": "Build 43",
+  "title": "0.1.43",
   "date": "02.12.2026",
   "items": [
    "Trigger OBS (neue Kategorie): Verbunden/getrennt, Stream gestartet/beendet, Aufnahme (gestartet, beendet, pausiert, fortgesetzt – mit Dateipfad), Replay-Puffer (gespeichert, gestartet, beendet), Virtuelle Kamera, Studio-Modus und Vorschau, Quelle ein-/ausgeblendet, Filter an/aus, Audio stumm/laut, Lautstärke geändert, Medium (gestartet, zu Ende, pausiert …), Szenenübergang, Screenshot gespeichert, Szenensammlung/Profil gewechselt, OBS wird beendet und „Beliebiges OBS-Ereignis“ für alles andere. „Szene gewechselt“ ist dorthin umgezogen. Bei mehreren OBS lässt sich jeder Trigger auf eine Verbindung beschränken",
@@ -1311,7 +1312,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 41,
-  "title": "Build 41",
+  "title": "0.1.41",
   "date": "02.12.2026",
   "items": [
    "Stream Deck: ist jetzt eine eingebaute Extension (Extensions › Stream Deck) mit eigenem An/Aus-Schalter, Status und „Plugin installieren“. Die Decks-Einstellungen sind wieder nur für die bl0kz-Decks da",
@@ -1323,7 +1324,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 40,
-  "title": "Build 40",
+  "title": "0.1.40",
   "date": "02.12.2026",
   "items": [
    "OBS Studio: „OBS installieren“ hat jetzt ein Download-Symbol und klappt ein Fenster auf – dort die Version wählen und „Ausgewählte Version installieren“",
@@ -1334,7 +1335,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 39,
-  "title": "Build 39",
+  "title": "0.1.39",
   "date": "02.12.2026",
   "items": [
    "OBS Studio: „OBS-Performance“ heißt jetzt „OBS Studio“ und ist in Tabs aufgeteilt – Übersicht, Live-Werte, Logs, Plugins, Exportieren; beim Öffnen startet immer die Übersicht",
@@ -1349,7 +1350,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 38,
-  "title": "Build 38",
+  "title": "0.1.38",
   "date": "02.12.2026",
   "items": [
    "Stream Deck: neues bl0kz-Plugin für die Stream-Deck-App (ab Version 6.5) – installieren unter Einstellungen › Decks › Stream Deck › „Installieren“ oder als bl0kz.streamDeckPlugin aus dem Release",
@@ -1361,7 +1362,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 37,
-  "title": "Build 37",
+  "title": "0.1.37",
   "date": "02.12.2026",
   "items": [
    "ElevenLabs (Extension 2.1.0 – bitte die neue elevenlabs.bl0k aus dem Release einspielen): Prepare Speech gibt jeder Ansage automatisch einen Namen (Ansage1, Ansage2 …) im Feld „Ansage (Variable)“; der Name lässt sich ändern",
@@ -1374,7 +1375,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 36,
-  "title": "Build 36",
+  "title": "0.1.36",
   "date": "01.12.2026",
   "items": [
    "OBS-Performance: Buttons sind jetzt lila markiert; was ein Button in OBS ändert, steht als eigenes Ereignis darunter – Szene blau, Quelle grün, Filter pink (wie die Felder in den Blöcken)",
@@ -1388,7 +1389,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 35,
-  "title": "Build 35",
+  "title": "0.1.35",
   "date": "01.12.2026",
   "items": [
    "OBS-Performance: Die Live-Werte aktualisieren sich jetzt einzeln, ohne dass die ganze Seite neu berechnet wird – das kurze Stocken jede Sekunde ist weg",
@@ -1401,7 +1402,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 34,
-  "title": "Build 34",
+  "title": "0.1.34",
   "date": "01.12.2026",
   "items": [
    "Paket importieren: neue Pakete (ZIP aus Build 33) lassen sich einspielen – Datei über „Paket-Datei wählen …“ öffnen, Übersicht zeigt Decks, OBS-Szenen, Dateien, Plugins, Schriften und Hinweise",
@@ -1418,7 +1419,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 33,
-  "title": "Build 33",
+  "title": "0.1.33",
   "date": "01.12.2026",
   "items": [
    "Paket exportieren: neuer Schritt „Auswahl“ – mehrere Decks und darin alle oder einzelne Buttons wählen; einzelne Buttons auch direkt über das Button-Menü „Als Paket exportieren …“",
@@ -1431,7 +1432,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 32,
-  "title": "Build 32",
+  "title": "0.1.32",
   "date": "01.12.2026",
   "items": [
    "Leistung: Speichern schreibt höchstens alle 4 Sekunden auf die Platte und wandelt nur geänderte Teile neu um – vorher wurde bei jeder Variablen-Änderung alles (inklusive aller Bilder und Statistiken) neu gespeichert",
@@ -1441,7 +1442,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 31,
-  "title": "Build 31",
+  "title": "0.1.31",
   "date": "01.12.2026",
   "items": [
    "Leistung: Während des Streams wurde die ganze App jede Sekunde neu gezeichnet (Performance-Messung) – jetzt nur noch, wenn OBS-Performance offen ist",
@@ -1455,7 +1456,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 30,
-  "title": "Build 30",
+  "title": "0.1.30",
   "date": "01.12.2026",
   "items": [
    "Block-Editor: deutlich schneller bei vielen OBS-Szenen und -Quellen – die Vorschlagslisten werden nur noch berechnet, wenn man sie aufklappt (Neuzeichnen etwa 7× schneller)",
@@ -1468,7 +1469,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 29,
-  "title": "Build 29",
+  "title": "0.1.29",
   "date": "01.12.2026",
   "items": [
    "Downloads: Die Installationsdateien tragen jetzt die Testbuild-Nummer im Namen (z. B. bl0kz_0.1.0_TB29_x64-setup.exe) – kein Überschreiben-Problem mehr beim Speichern",
@@ -1483,7 +1484,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 28,
-  "title": "Build 28",
+  "title": "0.1.28",
   "date": "01.12.2026",
   "items": [
    "Schriften: bl0kz liest jetzt die echten Namen direkt aus den Schriftdateien – Schriften wie „The Sherloks“, „FOT-RodinBokutoh Pro“, „FOT-Seurat Pro EB“ oder „Clarendon“ werden gefunden, auch wenn Windows sie anders anzeigt",
@@ -1494,7 +1495,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 27,
-  "title": "Build 27",
+  "title": "0.1.27",
   "date": "01.12.2026",
   "items": [
    "OBS exportieren: optionaler Asset-Ordner (Bilder, Sounds, Videos …) wird komplett mit eingepackt; bl0kz zeigt, wie viele Pfade in deinen Szenen dorthin zeigen und welche Dateien außerhalb liegen und nicht mitkommen",
@@ -1506,7 +1507,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 26,
-  "title": "Build 26",
+  "title": "0.1.26",
   "date": "01.12.2026",
   "items": [
    "OBS exportieren (neu): zwei Wege – „Alles kopieren ohne Geheimnisse“ oder „ALLES mit Stream-Key und Passwörtern“ (dann immer verschlüsselt); Plugins werden komplett mitkopiert (Liste mit Häkchen und Größe), benutzte Schriften aus dem Windows-Schriftordner kommen mit, und auf Wunsch das OBS-Programm selbst",
@@ -1518,7 +1519,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 25,
-  "title": "Build 25",
+  "title": "0.1.25",
   "date": "01.12.2026",
   "items": [
    "OBS-Plugins: bei Plugins mit mehreren Windows-ZIPs (z. B. Move, Source Copy) wird jetzt die normale ZIP genommen statt der „programdata“-Variante, die für einen anderen Ordner gedacht ist",
@@ -1528,7 +1529,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 24,
-  "title": "Build 24",
+  "title": "0.1.24",
   "date": "30.11.2026",
   "items": [
    "Start: bl0kz blieb blau und leer, sobald eine Extension mit eigenem Code installiert war (Fehler aus Build 22) – behoben",
@@ -1537,7 +1538,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 23,
-  "title": "Build 23",
+  "title": "0.1.23",
   "date": "30.11.2026",
   "items": [
    "Pakete (Test): Deck über „⋯ › Als Paket exportieren …“ in eine Datei packen – Schritt für Schritt: Buttons wählen, OBS-Szenen (automatisch alle, die die Buttons benutzen, alles Verschachtelte und Szenen, auf die Filter verweisen; zusätzlich per Namensanfang wie „DC_“), Dateien und Plugins, Speichern",
@@ -1550,7 +1551,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 22,
-  "title": "Build 22",
+  "title": "0.1.22",
   "date": "30.11.2026",
   "items": [
    "YouTube Music: neue Extension (ytmusic.bl0k) – steuert die Desktop-App „YouTube Music Desktop“ auf deinem PC: Play/Pause, Next, Back, Lautstärke (auch per Drehregler), Stumm, Springen, Wiederholen, Mischen, Like, Song oder Playlist per Link abspielen, zur Warteschlange hinzufügen, auf Song-Ende warten, Song-Infos, Warteschlange und Playlists als Variablen, Trigger „Song gewechselt“",
@@ -1564,7 +1565,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 21,
-  "title": "Build 21",
+  "title": "0.1.21",
   "date": "30.11.2026",
   "items": [
    "Spotify 1.1.0: „Play“ hat kein Link-Feld mehr und drückt nur Play (gewähltes Gerät, sonst Standard-Gerät); alte Play-Blöcke mit Link werden beim Update automatisch zu „Play Song“",
@@ -1579,7 +1580,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 20,
-  "title": "Build 20",
+  "title": "0.1.20",
   "date": "30.11.2026",
   "items": [
    "ElevenLabs: ist nicht mehr fest eingebaut, sondern eine Extension (elevenlabs.bl0k) – gleiche Blöcke (Text to Speech, Prepare Speech, Play Speech, Wait For Speech) und gleiche Einstellungen mit Kontingent und Stimmen",
@@ -1591,7 +1592,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 19,
-  "title": "Build 19",
+  "title": "0.1.19",
   "date": "30.11.2026",
   "items": [
    "Extensions: echtes Extension-System – eine .bl0k-Datei bringt jetzt ihren eigenen Code, ihre Blöcke, Einstellungen, Knöpfe und Auswahllisten mit; bl0kz muss dafür nicht geändert werden",
@@ -1603,7 +1604,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 18,
-  "title": "Build 18",
+  "title": "0.1.18",
   "date": "30.11.2026",
   "items": [
    "OBS-Performance: nach einem OBS-Update zeigen Kachel und OBS-Update-Bereich in Grün „Aktualisiert auf: …“ – bis OBS neu gestartet und die Version neu eingelesen ist",
@@ -1615,7 +1616,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 17,
-  "title": "Build 17",
+  "title": "0.1.17",
   "date": "30.11.2026",
   "items": [
    "Ordner: bl0kz legt seine Ordner jetzt neben bl0kz.exe an – „Daten“ (Einstellungen), „Backups“ und „Exporte“; bisherige Daten werden beim ersten Start automatisch übernommen",
@@ -1628,7 +1629,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 16,
-  "title": "Build 16",
+  "title": "0.1.16",
   "date": "30.11.2026",
   "items": [
    "Extensions: neues Symbol in der Seitenleiste",
@@ -1639,7 +1640,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 15,
-  "title": "Build 15",
+  "title": "0.1.15",
   "date": "30.11.2026",
   "items": [
    "OBS-Performance: Plugins stehen in einer Zeile; die Webseite öffnet ein kleines Symbol; „Versionen“ wird zur Versionsliste und „Update laden“ lädt die gewählte Version",
@@ -1652,7 +1653,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 14,
-  "title": "Build 14",
+  "title": "0.1.14",
   "date": "30.11.2026",
   "items": [
    "Editor: Blöcke ziehen ruckelt nicht mehr, auch bei vielen Blöcken (beim Ziehen wird nichts mehr neu gezeichnet)",
@@ -1663,7 +1664,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 13,
-  "title": "Build 13",
+  "title": "0.1.13",
   "date": "30.11.2026",
   "items": [
    "Einrichtung: OBS-Name, -Adresse, -Port und -Passwort werden nicht mehr geleert, wenn man ins nächste Feld wechselt (passierte nach dem Löschen des letzten Profils)"
@@ -1671,7 +1672,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 12,
-  "title": "Build 12",
+  "title": "0.1.12",
   "date": "30.11.2026",
   "items": [
    "OBS-Performance: neuer Bereich „OBS-Update“ – Version wählen und OBS direkt aus bl0kz aktualisieren (mit Fortschrittsbalken)",
@@ -1684,7 +1685,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 11,
-  "title": "Build 11",
+  "title": "0.1.11",
   "date": "30.11.2026",
   "items": [
    "Logo: neue Version des Logos oben links",
@@ -1693,7 +1694,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 10,
-  "title": "Build 10",
+  "title": "0.1.10",
   "date": "29.11.2026",
   "items": [
    "Popout-Deck: Link-Knopf kopiert die Netzwerk-Adresse jetzt wirklich (mit kurzer Bestätigung)",
@@ -1708,7 +1709,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 9,
-  "title": "Build 9",
+  "title": "0.1.9",
   "date": "29.11.2026",
   "items": [
    "OBS exportieren / importieren: alle Szenensammlungen mit Szenen und Quellen sind jetzt dabei (Bilder, Videos und Sounds bleiben an ihrem Pfad)",
@@ -1718,7 +1719,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 8,
-  "title": "Build 8",
+  "title": "0.1.8",
   "date": "29.11.2026",
   "items": [
    "Deck im Netzwerk: Decks lassen sich im Browser von Handy, Tablet oder als OBS-Dock öffnen (Einstellungen › Allgemeines › Deck-Fernbedienung) – Adressen mit Zugangsschlüssel",
@@ -1733,7 +1734,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 7,
-  "title": "Build 7",
+  "title": "0.1.7",
   "date": "29.11.2026",
   "items": [
    "Logo: neues bl0kz-Logo oben links mit „by sl1kz“",
@@ -1746,7 +1747,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 6,
-  "title": "Build 6",
+  "title": "0.1.6",
   "date": "29.11.2026",
   "items": [
    "OBS-Plugins: Updates direkt in den OBS-Ordner installieren – mit Fortschrittsbalken, Sicherung der alten Dateien und Prüfung, ob OBS geschlossen ist",
@@ -1767,7 +1768,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 5,
-  "title": "Build 5",
+  "title": "0.1.5",
   "date": "29.11.2026",
   "items": [
    "Test-Trigger: fixierte Test-Trigger öffnen sich als eigene Windows-Fenster",
@@ -1782,7 +1783,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 4,
-  "title": "Build 4",
+  "title": "0.1.4",
   "date": "29.11.2026",
   "items": [
    "Twitch: Link zum Anmelden mit Öffnen- und Kopieren-Knopf",
@@ -1794,7 +1795,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 3,
-  "title": "Build 3",
+  "title": "0.1.3",
   "date": "29.11.2026",
   "items": [
    "App: komplette Oberfläche aus dem Entwurf",
@@ -1803,7 +1804,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 2,
-  "title": "Build 2",
+  "title": "0.1.2",
   "date": "28.11.2026",
   "items": [
    "App: erster Download über GitHub-Releases"
@@ -1811,7 +1812,7 @@ window.BL0KZ_CHANGELOG = [
  },
  {
   "build": 1,
-  "title": "Build 1",
+  "title": "0.1.1",
   "date": "28.11.2026",
   "items": [
    "App: Grundgerüst (Tauri)"

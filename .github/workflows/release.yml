@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       build:
-        description: "Build-Nummer (z. B. 158)"
+        description: "Die Zahl hinter 0.1. (bei Version 0.1.158 also 158)"
         required: true
       zurueck:
         description: "Wieder zum Testbuild machen (statt zum Release)"
@@ -29,8 +29,8 @@ jobs:
         run: |
           tag="build-${{ inputs.build }}"
           if [ "${{ inputs.zurueck }}" = "true" ]; then
-            gh release edit "$tag" --repo "${{ github.repository }}" --prerelease=true --latest=false --title "bl0kz Testbuild ${{ inputs.build }}"
+            gh release edit "$tag" --repo "${{ github.repository }}" --prerelease=true --latest=false --title "bl0kz 0.1.${{ inputs.build }} (Testbuild)"
           else
-            gh release edit "$tag" --repo "${{ github.repository }}" --prerelease=false --latest --title "bl0kz Release ${{ inputs.build }}"
+            gh release edit "$tag" --repo "${{ github.repository }}" --prerelease=false --latest --title "bl0kz 0.1.${{ inputs.build }}"
           fi
           gh release view "$tag" --repo "${{ github.repository }}" --json name,isPrerelease
