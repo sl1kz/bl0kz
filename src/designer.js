@@ -317,6 +317,21 @@
     c.translate(W * cfg.glx / 100, H * cfg.gly / 100); c.scale(1, ry / rx); const g = c.createRadialGradient(0, 0, 0, 0, 0, rx);
     g.addColorStop(0, rgba(cfg.glc, 1)); g.addColorStop(0.4, rgba(cfg.glc, 0.62)); g.addColorStop(0.75, rgba(cfg.glc, 0.18)); g.addColorStop(1, rgba(cfg.glc, 0));
     c.globalAlpha = cfg.glo / 100; c.fillStyle = g; c.fillRect(-rx * 3, -rx * 3, rx * 6, rx * 6); c.restore();
+    glowOut(S, c, k, L, rx, ry);
+  }
+  /* Ragt das Bild über dem Banner aus der Fläche, liegt der Glow auch auf diesem Teil – nur auf Pixeln, die etwas enthalten */
+  function glowOut(S, c, k, L, rx, ry) {
+    const cfg = S.cfg, src = S.imgs.dimg && S.imgs.dimg[k]; if (!src) return; const im = pic(S, src, S.redraw); if (!im) return;
+    const W = L.W, H = L.H, b = dimgBox(S, L, im, k);
+    const X0 = Math.max(b.x, -1200), Y0 = Math.max(b.y, -1200), X1 = Math.min(b.x + b.w, W + 1200), Y1 = Math.min(b.y + b.h, H); if (X1 - X0 < 1 || Y1 - Y0 < 1) return;
+    const m = c.getTransform(); let sc = Math.max(0.5, Math.hypot(m.a, m.b)); const big = Math.max(X1 - X0, Y1 - Y0) * sc; if (big > 3000) sc *= 3000 / big;
+    const tmp = mkc(Math.max(1, Math.ceil((X1 - X0) * sc)), Math.max(1, Math.ceil((Y1 - Y0) * sc))), t = tmp.getContext('2d');
+    t.scale(sc, sc); t.translate(-X0, -Y0); t.imageSmoothingQuality = 'high'; t.drawImage(im, b.x, b.y, b.w, b.h);
+    t.globalCompositeOperation = 'source-in'; t.save(); t.translate(W * cfg.glx / 100, H * cfg.gly / 100); t.scale(1, ry / rx);
+    const g = t.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, rgba(cfg.glc, 1)); g.addColorStop(0.4, rgba(cfg.glc, 0.62)); g.addColorStop(0.75, rgba(cfg.glc, 0.18)); g.addColorStop(1, rgba(cfg.glc, 0));
+    t.globalAlpha = cfg.glo / 100; t.fillStyle = g; t.fillRect(-rx * 3, -rx * 3, rx * 6, rx * 6); t.restore();
+    t.globalCompositeOperation = 'destination-out'; t.beginPath(); shapePath(t, W, H, cfg.sh || 'round', dn(k)); t.fillStyle = '#000'; t.fill();
+    c.save(); c.beginPath(); maskRects(c, L); c.clip(); c.drawImage(tmp, X0, Y0, X1 - X0, Y1 - Y0); c.restore();
   }
   /* Hintergrundbild im Banner: rechts, verblasst nach links, bleibt in der Banner-Form */
   function bgBox(S, L, im, dk) {
@@ -331,9 +346,11 @@
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.35, 'rgba(0,0,0,.22)'); g.addColorStop(0.7, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,1)'); t.fillStyle = g; t.fillRect(0, 0, L.W, L.H);
     c.save(); c.beginPath(); shapePath(c, L.W, L.H, cfg.sh || 'round', dn(dk)); c.clip(); c.globalAlpha = cfg.bgo / 100; c.drawImage(tmp, 0, 0, L.W, L.H); c.restore();
   }
+  /* Wohin ein Bild über dem Banner ragen darf: oben frei, rechts frei (bis zur Unterkante), unten nur in der Banner-Form */
+  function maskRects(c, L) { c.rect(-3000, -3000, 6000, 3000 + L.H * 0.5); c.rect(L.W * 0.6, -3000, 6000, 3000 + L.H); }
   function drawDayImg(S, c, dk, L) {
     const src = S.imgs.dimg && S.imgs.dimg[dk]; if (!src) return; const im = pic(S, src, S.redraw); if (!im) return;
-    const b = dimgBox(S, L, im, dk); c.save(); c.beginPath(); shapePath(c, L.W, L.H, S.cfg.sh || 'round', dn(dk)); c.rect(-3000, -3000, 6000, 3000 + L.H * 0.5); c.clip(); c.imageSmoothingQuality = 'high'; c.drawImage(im, b.x, b.y, b.w, b.h); c.restore();
+    const b = dimgBox(S, L, im, dk); c.save(); c.beginPath(); shapePath(c, L.W, L.H, S.cfg.sh || 'round', dn(dk)); maskRects(c, L); c.clip(); c.imageSmoothingQuality = 'high'; c.drawImage(im, b.x, b.y, b.w, b.h); c.restore();
   }
   const cv2loc = (S, dk, px, py) => { const b = bset(S)[dk], g = geom(S, dk), r = -b.r * Math.PI / 180, dx = px - g.cx, dy = py - g.cy; return [(dx * Math.cos(r) - dy * Math.sin(r)) / b.s + Wk(S, dk) / 2, (dx * Math.sin(r) + dy * Math.cos(r)) / b.s + Hk(S, dk) / 2]; };
   const loc2cv = (S, dk, lx, ly) => { const b = bset(S)[dk], g = geom(S, dk), r = b.r * Math.PI / 180, rx = (lx - Wk(S, dk) / 2) * b.s, ry = (ly - Hk(S, dk) / 2) * b.s; return [g.cx + rx * Math.cos(r) - ry * Math.sin(r), g.cy + rx * Math.sin(r) + ry * Math.cos(r)]; };
@@ -821,7 +838,7 @@
   const alBtns = (cur0, key) => '<div style="' + FR + '">' + [['left', 'M3 5h14M3 9h9M3 13h12', 'Linksbündig'], ['center', 'M3 5h14M6 9h8M4 13h12', 'Zentriert'], ['right', 'M3 5h14M8 9h9M5 13h12', 'Rechtsbündig']].map((a) => '<span data-al="' + a[0] + '" data-ak="' + (key || 'hal') + '" title="' + a[2] + '" style="' + fb(cur0 === a[0], 'padding:0;width:28px') + '"><svg width="16" height="14" viewBox="0 0 20 18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="' + a[1] + '"/></svg></span>').join('') + '</div>';
   const shapeTiles = (attr, cur0) => '<div style="display:flex;flex-wrap:wrap;gap:6px">' + SHAPES.map((x) => '<span data-' + attr + '="' + x[0] + '" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 5px;border-radius:9px;border:1px solid ' + (cur0 === x[0] ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.14)') + ';background:' + (cur0 === x[0] ? 'color-mix(in srgb,var(--hl,#ff0082) 16%,transparent)' : 'rgba(0,0,0,.2)') + '"><img src="' + shapeThumb(x[0]) + '" width="46" height="22" alt=""><span style="font-size:10.5px;font-weight:700">' + x[1] + '</span></span>').join('') + '</div>';
   const mn2 = (l, c) => '<span style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12.5px;color:#cfcaf0">' + l + '</span>' + c + '</span>';
-  const btnS = btnCss.replace('padding:6px 11px', 'padding:6px 9px').replace('font-size:12.5px', 'font-size:12px');
+  const btnS = btnCss.replace('padding:6px 11px', 'padding:8px 10px').replace('font-size:12.5px', 'font-size:12px');
   const mini = (l, c) => '<div style="display:flex;align-items:center;gap:8px;min-width:0"><span style="width:62px;flex:none;font-size:12.5px;color:#cfcaf0">' + l + '</span>' + c + '</div>';
   function selF(id, v) {
     const g = GF.slice().sort((a, b2) => a.localeCompare(b2)); const has = SYSF.indexOf(v) >= 0 || g.indexOf(v) >= 0; const o = (f) => '<option' + (f === v ? ' selected' : '') + '>' + f + '</option>';
@@ -935,9 +952,10 @@
       + '<div style="padding:18px 22px 16px;display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0"><div style="display:flex;align-items:center"><span style="font-size:19px;font-weight:800;flex:1">Designer</span><button type="button" data-act="close" aria-label="Schließen" style="border:0;background:none;color:#a49fcf;font-size:20px;cursor:pointer">✕</button></div>'
       + '<div id="dsTabs" style="display:flex;gap:4px;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:8px">' + tabs.map((t0) => '<span data-tab="' + t0[0] + '" style="padding:7px 13px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:800;background:' + (S.tab === t0[0] ? 'color-mix(in srgb,var(--hl,#ff0082) 18%,transparent)' : 'transparent') + ';color:' + (S.tab === t0[0] ? '#fff' : '#a49fcf') + '">' + t0[1] + '</span>').join('') + '</div>'
       + '<div id="dsTab" style="display:flex;flex-direction:column;gap:5px;flex:1;min-height:0;overflow-y:auto;padding:6px 10px 6px 0">' + tabHtml(S) + '</div>'
-      + '<div style="border-top:1px solid rgba(255,255,255,.1);padding-top:10px;display:flex;flex-direction:column;gap:8px;flex:none"><span style="font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8d87c0;display:flex;align-items:center;gap:8px">Ausgewählt <span id="dsSelName"></span></span>'
-      + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' + mn2('Größe', num('dsSz', 30, 150, 100, '%')) + mn2('Drehung', num('dsRt', -180, 180, 0, '°')) + '<button type="button" data-act="straight" style="' + btnS + '">Rotation zurücksetzen</button><button type="button" data-act="center" style="' + btnS + '">Mittig</button><button type="button" data-act="auto" style="' + btnS + '">Automatisch anordnen</button></div>'
-      + '<div id="dsSameBox" style="display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;border:1px solid var(--hl,#ff0082);background:color-mix(in srgb,var(--hl,#ff0082) 12%,transparent)"><button type="button" id="dsSameBtn" data-act="same" style="flex:none;padding:9px 14px;border-radius:10px;border:0;background:var(--hl,#ff0082);color:var(--qi,#fff);font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Auf alle Tage übernehmen</button><span id="dsSameTx" style="font-size:11.5px;color:#d9d3ff;line-height:1.35"></span></div></div></div>'
+      + '<div style="flex:none;margin-top:6px;padding:14px 16px 16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-left:4px solid var(--hl,#ff0082);box-shadow:0 -10px 26px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:14px">'
+      + '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-size:14px;font-weight:800;color:#fff">Ausgewähltes Objekt</span><span id="dsSelName"></span><span style="flex:1"></span><span style="font-size:11.5px;color:#8d87c0">Das, was du in der Vorschau angeklickt hast</span></div>'
+      + '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' + mn2('Größe', num('dsSz', 30, 150, 100, '%')) + mn2('Drehung', num('dsRt', -180, 180, 0, '°')) + '<button type="button" data-act="straight" style="' + btnS + ';flex:1 1 auto">Rotation zurücksetzen</button><button type="button" data-act="center" style="' + btnS + ';flex:1 1 auto">Mittig</button><button type="button" data-act="auto" style="' + btnS + ';flex:1 1 auto">Automatisch anordnen</button></div>'
+      + '<div id="dsSameBox" style="display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--hl,#ff0082);background:color-mix(in srgb,var(--hl,#ff0082) 12%,transparent)"><button type="button" id="dsSameBtn" data-act="same" style="flex:none;padding:10px 16px;border-radius:10px;border:0;background:var(--hl,#ff0082);color:var(--qi,#fff);font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Auf alle Tage übernehmen</button><span id="dsSameTx" style="flex:1;min-width:0;font-size:11.5px;color:#d9d3ff;line-height:1.4"></span></div></div></div>'
       + '<div style="position:relative;padding:16px 18px;background:rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0;overflow-y:auto"><div style="height:640px;flex:none;display:flex;align-items:center;justify-content:center"><canvas id="dsCv" style="border-radius:16px;box-shadow:0 20px 44px rgba(0,0,0,.55);touch-action:none;cursor:default"></canvas></div>'
       + '<div id="dsFmt" style="width:100%"></div>'
       + '<div style="display:flex;gap:8px;width:100%"><button type="button" id="dsPng" data-act="png" style="flex:1;padding:12px;border-radius:12px;border:0;background:var(--hl,#ff0082);color:var(--qi,#fff);font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">Als Bild speichern</button><button type="button" data-act="copy" style="padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(132,112,255,.12);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Kopieren</button></div>'

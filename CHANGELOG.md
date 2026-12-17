@@ -5,6 +5,9 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Build 158 – 17.12.2026
 - Streamplan: Der Knopf „Als Bild …“ heißt jetzt „Streamplan Designer“
+- Streamplan › Designer: Bilder über dem Banner werden rechts nicht mehr abgeschnitten – sie dürfen seitlich aus dem Banner ragen (oben ging das schon, nach unten bleibt die Banner-Form)
+- Streamplan › Designer: Der Innere Glow liegt jetzt auch auf dem Teil eines Bildes, der aus dem Banner ragt – nur auf den Pixeln, die wirklich etwas enthalten (bei transparenten Bildern also nur auf der Figur). Ragt das Bild nicht heraus, bleibt der Glow in der Banner-Form
+- Streamplan › Designer: Der Bereich unten heißt „Ausgewähltes Objekt“, ist als eigene Karte mit farbigem Rand abgesetzt, hat mehr Abstand und nutzt die volle Breite
 
 ## Build 157 – 17.12.2026
 - Content Creator › Player: Neuer Schalter „Simpel | Advanced“ ganz rechts in der Zeile mit „Schnitt hier“, Link, Lock und „Element löschen“. Simpel zeigt die Aktivitätskurve, Buttons/Commands/Sounds, Clips und Exporte. Advanced zeigt zusätzlich Kategorie, Live-Zuschauer, eindeutige Chatter, Chat-Nachrichten, Subs/Bits und Follows

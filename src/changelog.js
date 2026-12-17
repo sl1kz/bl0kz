@@ -5,7 +5,10 @@ window.BL0KZ_CHANGELOG = [
   "title": "Build 158",
   "date": "17.12.2026",
   "items": [
-   "Streamplan: Der Knopf „Als Bild …“ heißt jetzt „Streamplan Designer“"
+   "Streamplan: Der Knopf „Als Bild …“ heißt jetzt „Streamplan Designer“",
+   "Streamplan › Designer: Bilder über dem Banner werden rechts nicht mehr abgeschnitten – sie dürfen seitlich aus dem Banner ragen (oben ging das schon, nach unten bleibt die Banner-Form)",
+   "Streamplan › Designer: Der Innere Glow liegt jetzt auch auf dem Teil eines Bildes, der aus dem Banner ragt – nur auf den Pixeln, die wirklich etwas enthalten (bei transparenten Bildern also nur auf der Figur). Ragt das Bild nicht heraus, bleibt der Glow in der Banner-Form",
+   "Streamplan › Designer: Der Bereich unten heißt „Ausgewähltes Objekt“, ist als eigene Karte mit farbigem Rand abgesetzt, hat mehr Abstand und nutzt die volle Breite"
   ]
  },
  {
