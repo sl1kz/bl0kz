@@ -1,6 +1,23 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 161,
+  "title": "0.1.161",
+  "date": "17.12.2026",
+  "items": [
+   "Streamplan › Designer: Alle Farbfelder im Designer haben jetzt einen Deckkraft-Regler direkt daneben (Schrift, Kontur, Banner, Datum, Uhrzeit-Kasten usw.). Er wird in Vorlagen mitgespeichert",
+   "Streamplan › Designer › Texte: Das Datum hat „Zeilenhöhe“ – bei Tag/Datum untereinander mehr (oder weniger) Abstand, nebeneinander ein höherer Kasten",
+   "Streamplan › Designer › Texte: Kategorie und Uhrzeit haben Position X und Y",
+   "Streamplan › Designer › Texte: Die Uhrzeit hat „Platz“ Oben / Mitte / Unten. Oben und Unten setzen sie auf den oberen bzw. unteren Rand des Banners (mit X/Y fein einstellbar); die Kategorie rückt dann an die Stelle der Uhrzeit. Mitte ist wie bisher",
+   "Streamplan › Designer › Texte: Die Uhrzeit hat Text davor und danach (z. B. „Beginn:“ und „Uhr“) und einen eigenen Kasten mit Form, Farbe und Deckkraft",
+   "Streamplan › Designer › Banner: Die Banner-Form steht jetzt auf gleicher Höhe wie die Datum-Form (Beschriftung links, nicht mehr eingerückt)",
+   "Streamplan › Designer › Banner: 14 neue Formen für Banner, Datum und Uhrzeit – Pinselstrich, Trockenpinsel, Zerrissen, Welle, Zackig, Briefmarke, Sechseck, Banderole, Trapez, Schräg links, Ecken innen, Sprechblase, Blob, Tropfen",
+   "Streamplan › Designer: Unter Story / Beitrag / Quadrat gibt es „Eigene Maße“ mit Breite und Höhe in Pixel (100–4096)",
+   "Streamplan › Designer: Alle neuen Einstellungen werden in Vorlagen gespeichert und beim Laden wiederhergestellt",
+   "Streamplan › Designer: Beim Einfügen eines Logos springt die Überschrift nicht mehr an die Startposition zurück"
+  ]
+ },
+ {
   "build": 160,
   "title": "0.1.160",
   "date": "17.12.2026",

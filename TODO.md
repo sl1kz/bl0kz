@@ -3,6 +3,9 @@
 Offene Punkte, die wir später angehen. Erledigtes wandert in `CHANGELOG.md`.
 
 
+## Deckkraft-Regler an allen übrigen Farbfeldern (Wunsch von Kevin, Stand 17.12.2026)
+Im Streamplan-Designer haben alle Farbfelder jetzt einen Deckkraft-Regler (Version 0.1.161). Noch nicht umgesetzt: die übrigen Farbfelder der App (Deck, Ringe, Kategorien, Content-Creator-Player u. a.) – dort speichern viele Stellen die Farbe als reinen 6-stelligen Wert, das muss einzeln geprüft werden.
+
 ## Export auf der Streamlisten-Seite (Idee von Kevin, Stand 10.12.2026)
 Streams mit Statistiken, Chat, Emotes und allem Zubehör exportieren. Auswahl, ob Clips und/oder VODs mit exportiert werden. Exporte enthalten weiterhin keine Geheimnisse.
 
