@@ -5,6 +5,12 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.160",
   "date": "17.12.2026",
   "items": [
+   "Streamplan › Designer › Texte: Jeder Text (Überschrift, Zeitraum, Datum, Uhrzeit, Kategorie) hat oben rechts einen An/Aus-Schalter. „Kein Zeitraum“ ist dadurch der Aus-Schalter beim Zeitraum. Beim Datum verschwindet nur der Text, der Kasten bleibt",
+   "Streamplan › Designer › Texte: Neu geordnet – Schrift, Stil (Farbe, Größe), Format (kursiv, unterstrichen, GROSS und Ausrichtung zusammen in einer Zeile), Kontur, Versatz, Schatten",
+   "Streamplan › Designer › Texte: Die Länge des Versatzes ist bei allen Texten einstellbar (bisher war sie so groß wie die Kontur-Stärke); der Versatz geht jetzt auch ohne Kontur",
+   "Streamplan › Designer: Die Überschrift hat Griffe für Breite (links/rechts) und Höhe (oben/unten) wie die Banner. Wird der Kasten schmaler als der Text, schrumpft die Schrift mit",
+   "Streamplan › Designer › Bilder: Neuer Knopf „Neu würfeln“ bei den Covern – würfelt die Drehung aller Cover neu, beliebig oft; „Zurücksetzen“ bringt die ursprüngliche Drehung zurück",
+   "Streamplan › Designer: Videos und GIF-Aufnahmen werden mit 60 Bildern pro Sekunde exportiert (vorher 30)",
    "Streamplan › Designer: Keine dünnen dunklen Striche mehr auf den Figuren dort, wo ein Bild aus dem Banner ragt. Die Teile der Bildmaske überlappen sich jetzt, und der Glow wird auf Form und Bild in einem Durchgang gezeichnet (keine Naht mehr an der Formkante)"
   ]
  },

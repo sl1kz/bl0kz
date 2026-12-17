@@ -27,6 +27,7 @@
   const FMT = { '9:16': { w: 360, h: 640, ex: 1080, ey: 1920, safe: 127 / 1456 }, '4:5': { w: 360, h: 450, ex: 1080, ey: 1350, safe: 0 }, '1:1': { w: 360, h: 360, ex: 1080, ey: 1080, safe: 0 } };
   const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100, hz: 25, zz: 12, zb: true, zi: false, zx: false, hx: false, tu: false, tx: false, cu: false, cx: false, tsh: false, tsc: '#000000', tsd: 2, tsb: 3, csh: false, csc: '#000000', csd: 2, csb: 3, gl: false, glc: '#2f7bff', glo: 60, glx: 88, gly: 100, glw: 45, glh: 140, hk: 0, hkc: '#0c0720', hv: false, zk: 0, zkc: '#0c0720', zv: false, bk: 0, bkc: '#0c0720', bv: false, zc: '#ffffff', bgw: 60, bgf: 75, bgo: 100,
     zf: '', zal: '', zu: false, bu: false, bx: true, bz: 10.5,
+    hon: true, zon: true, bon: true, ton: true, con: true, hvl: 3, zvl: 3, bvl: 3, tvl: 3, cvl: 3, cvr: 0,
     hvc: '#0c0720', hva: 45, hsh: false, hsc: '#000000', hsd: 3, hsb: 4, hsa: 45,
     zvc: '#0c0720', zva: 45, zsh: false, zsc: '#000000', zsd: 3, zsb: 4, zsa: 45,
     bvc: '#0c0720', bva: 45, bsh: false, bsc: '#000000', bsd: 2, bsb: 3, bsa: 45,
@@ -35,17 +36,19 @@
     soa: 51, ksh: false, ksc: '#000000', ksd: 6, ksb: 10, ksa: 90, dtx: 0, dty: 0, cvx: 0, cvy: 0 };
   /* Text-Effekte je Text: h Überschrift, z Zeitraum, b Datum, t Uhrzeit, c Kategorie (Kontur, Versatz, Schatten) */
   const FX = {
-    h: { k: 'hk', kc: 'hkc', v: 'hv', vc: 'hvc', va: 'hva', sh: 'hsh', sc: 'hsc', sd: 'hsd', sb: 'hsb', sa: 'hsa' },
-    z: { k: 'zk', kc: 'zkc', v: 'zv', vc: 'zvc', va: 'zva', sh: 'zsh', sc: 'zsc', sd: 'zsd', sb: 'zsb', sa: 'zsa' },
-    b: { k: 'bk', kc: 'bkc', v: 'bv', vc: 'bvc', va: 'bva', sh: 'bsh', sc: 'bsc', sd: 'bsd', sb: 'bsb', sa: 'bsa' },
-    t: { k: 'tk', kc: 'tkc', v: 'tvf', vc: 'tvc', va: 'tva', sh: 'tsh', sc: 'tsc', sd: 'tsd', sb: 'tsb', sa: 'tsa' },
-    c: { k: 'ck', kc: 'ckc', v: 'cvf', vc: 'cvc', va: 'cva', sh: 'csh', sc: 'csc', sd: 'csd', sb: 'csb', sa: 'csa' } };
+    h: { k: 'hk', kc: 'hkc', v: 'hv', vl: 'hvl', vc: 'hvc', va: 'hva', sh: 'hsh', sc: 'hsc', sd: 'hsd', sb: 'hsb', sa: 'hsa' },
+    z: { k: 'zk', kc: 'zkc', v: 'zv', vl: 'zvl', vc: 'zvc', va: 'zva', sh: 'zsh', sc: 'zsc', sd: 'zsd', sb: 'zsb', sa: 'zsa' },
+    b: { k: 'bk', kc: 'bkc', v: 'bv', vl: 'bvl', vc: 'bvc', va: 'bva', sh: 'bsh', sc: 'bsc', sd: 'bsd', sb: 'bsb', sa: 'bsa' },
+    t: { k: 'tk', kc: 'tkc', v: 'tvf', vl: 'tvl', vc: 'tvc', va: 'tva', sh: 'tsh', sc: 'tsc', sd: 'tsd', sb: 'tsb', sa: 'tsa' },
+    c: { k: 'ck', kc: 'ckc', v: 'cvf', vl: 'cvl', vc: 'cvc', va: 'cva', sh: 'csh', sc: 'csc', sd: 'csd', sb: 'csb', sa: 'csa' } };
   /* Ältere Designs/Vorlagen: neue Einstellungen so füllen, dass alles wie vorher aussieht */
   function mig(cfg, src) {
     src = src || {};
     if (src.zc == null) cfg.zc = cfg.hc;
     if (!cfg.zf) cfg.zf = cfg.hf; if (!cfg.zal) cfg.zal = cfg.hal;
-    Object.keys(FX).forEach((p) => { const F = FX[p]; if (src[F.vc] == null) cfg[F.vc] = cfg[F.kc]; });
+    Object.keys(FX).forEach((p) => { const F = FX[p]; if (src[F.vc] == null) cfg[F.vc] = cfg[F.kc];
+      if (src[F.vl] == null && Object.keys(src).length) cfg[F.vl] = cfg[F.v] ? cfg[F.k] : Math.max(3, cfg[F.k]); }); /* früher war die Länge des Versatzes = Dicke der Kontur */
+    if (src.ds === 'none') { cfg.zon = false; cfg.ds = 'kw'; } /* „Kein Zeitraum“ ist jetzt der An/Aus-Schalter beim Zeitraum */
     ['t', 'c'].forEach((p) => { const F = FX[p]; if (src[F.sa] == null) { if (src[F.sd] != null) cfg[F.sd] = Math.round(src[F.sd] * 1.12); cfg[F.sa] = 63; } });
   }
   const fonts = (c) => [c.hf, c.zf, c.bf, c.tf, c.cf];
@@ -85,19 +88,20 @@
   const FK2 = { h: ['hf', 900], z: ['zf', 700], b: ['bf', 900], t: ['tf', 800], c: ['cf', 700] };
   const wOf = (S, kd) => { const c = S.cfg; return c['w' + kd] != null ? c['w' + kd] : (c[kd + 'b'] !== false ? FK2[kd][1] : 500); };
   const fnt = (S, kd, px) => { const c = S.cfg, f = FK2[kd]; return (c[kd + 'i'] ? 'italic ' : '') + wOf(S, kd) + ' ' + px + 'px ' + ff(c[f[0]]); };
-  /* Text mit Kontur, Versatz (Kopie der Kontur in eigener Farbe, so weit weg wie die Kontur dick ist, in frei wählbarer Richtung) und Schatten */
-  function txFx(c, t, x, y, fill, ow, oc, vs, vc, va, sh) {
+  /* Text mit Kontur, Versatz (Kopie von Text + Kontur in eigener Farbe, frei wählbare Länge und Richtung) und Schatten */
+  function txFx(c, t, x, y, fill, ow, oc, vs, vc, va, sh, vl) {
     const sdw = () => { if (sh) shd(c, true, sh.col, sh.dx, sh.dy, sh.bl); };
-    if (ow > 0) {
-      c.save(); c.lineJoin = 'round'; c.miterLimit = 2; c.lineWidth = ow * 2;
-      if (vs) { const a = (va == null ? 45 : va) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), n = Math.max(1, Math.ceil(ow / 0.7)); c.strokeStyle = vc || oc; c.fillStyle = vc || oc; for (let i = n; i >= 1; i--) { const d = ow * i / n; c.save(); c.translate(ca * d, sa * d); if (i === n) sdw(); c.strokeText(t, x, y); c.fillText(t, x, y); c.restore(); } }
-      c.strokeStyle = oc; c.fillStyle = oc; if (!vs) sdw(); c.strokeText(t, x, y); shd(c, false); c.restore();
-      c.fillStyle = fill; c.fillText(t, x, y);
-    } else { c.fillStyle = fill; sdw(); c.fillText(t, x, y); shd(c, false); }
+    const L = vs ? (vl == null ? ow : vl) : 0; let shDone = false;
+    if (L > 0) {
+      const a = (va == null ? 45 : va) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), n = Math.max(1, Math.ceil(L / 0.7));
+      for (let i = n; i >= 1; i--) { const d = L * i / n; c.save(); c.lineJoin = 'round'; c.miterLimit = 2; c.strokeStyle = vc || oc; c.fillStyle = vc || oc; c.translate(ca * d, sa * d); if (i === n) { sdw(); shDone = true; } if (ow > 0) { c.lineWidth = ow * 2; c.strokeText(t, x, y); } c.fillText(t, x, y); c.restore(); }
+    }
+    if (ow > 0) { c.save(); c.lineJoin = 'round'; c.miterLimit = 2; c.lineWidth = ow * 2; c.strokeStyle = oc; c.fillStyle = oc; if (!shDone) sdw(); c.strokeText(t, x, y); shd(c, false); c.restore(); }
+    c.fillStyle = fill; if (ow <= 0 && !shDone) sdw(); c.fillText(t, x, y); shd(c, false);
   }
   function fx(S, c, p, t, x, y, fill) {
     const g = S.cfg, F = FX[p], a = g[F.sa] * Math.PI / 180, d = g[F.sd];
-    txFx(c, t, x, y, fill, g[F.k], g[F.kc], g[F.v], g[F.vc], g[F.va], g[F.sh] ? { col: g[F.sc], dx: Math.cos(a) * d, dy: Math.sin(a) * d, bl: g[F.sb] } : null);
+    txFx(c, t, x, y, fill, g[F.k], g[F.kc], g[F.v], g[F.vc], g[F.va], g[F.sh] ? { col: g[F.sc], dx: Math.cos(a) * d, dy: Math.sin(a) * d, bl: g[F.sb] } : null, g[F.vl]);
   }
 
   const txU = (S, kd, t) => (S.cfg[kd + 'x'] ? String(t).toUpperCase() : String(t));
@@ -114,7 +118,9 @@
   const dpRef = (S, key) => { const m = pmap(S, key), dk = 'd' + key.slice(1); return (m[dk] = m[dk] || { x: 0, y: 0, s: 1 }); };
   const dsg = (S) => ({ cfg: S.cfg, B: S.B, dp: S.dp, gp: S.gp });
   const headBase = (S) => Math.round(S.cfg.hz * 0.92);
-  const headH = (S) => headBase(S) + 5 + (S.cfg.ds === 'none' ? 0 : S.cfg.zz + 4);
+  const hOn = (S) => S.cfg.hon !== false, zOn = (S) => S.cfg.zon !== false && S.cfg.ds !== 'none';
+  const headH0 = (S) => (hOn(S) ? headBase(S) + 5 : 0) + (zOn(S) ? S.cfg.zz + 4 : 0); /* Höhe der Texte selbst */
+  const headH = (S) => { const t = bset(S).T; return Math.max(16, t && t.h != null ? t.h : headH0(S)); }; /* Höhe des Kastens (mit Griffen änderbar) */
 
   /* ---------- Zustand ---------- */
   function mk(o) {
@@ -131,7 +137,7 @@
   const lAR = (S) => S.logoAR || 1;
   const lw = (S) => (lAR(S) >= 1 ? LB : LB * lAR(S));
   const lh = (S) => (lAR(S) >= 1 ? LB / lAR(S) : LB);
-  const Wk = (S, k) => (k === 'L' ? lw(S) : k === 'T' ? S.cfg.kw : (bset(S)[k] && bset(S)[k].w) || S.cfg.kw);
+  const Wk = (S, k) => (k === 'L' ? lw(S) : k === 'T' ? ((bset(S).T && bset(S).T.w) || S.cfg.kw) : (bset(S)[k] && bset(S)[k].w) || S.cfg.kw);
   const Hk = (S, k) => (k === 'L' ? lh(S) : k === 'T' ? headH(S) : layDay(S, k).H);
   function bset(S) { const f = S.cfg.fmt; S.B[f] = S.B[f] || {}; return S.B[f]; }
 
@@ -144,7 +150,7 @@
     const dTop = top + Hk(S, 'T') + 14; const sum = vs.reduce((a, k) => a + Hk(S, k), 0);
     const avail = bot - dTop; const s = Math.min(1, avail / (sum + GAP * gaps)); const gp = s < 1 ? GAP * s : (gaps ? Math.min(16, (avail - sum) / gaps) : 0);
     const total = Hk(S, 'T') + 14 + sum * s + gp * gaps; const y0 = TOP(S) + (BOT(S) - TOP(S) - total) / 2;
-    B.T = { x: x0, y: y0, r: 0, s: 1 }; B.hp = {};
+    const oT = B.T || {}; B.T = { x: x0, y: y0, r: 0, s: 1 }; if (oT.w != null) B.T.w = oT.w; if (oT.h != null) B.T.h = oT.h; B.hp = {};
     let y = y0 + Hk(S, 'T') + 14;
     DK.forEach((k) => { const hs = Hk(S, k) * s; B[k] = { x: x0, y: y - (Hk(S, k) - hs) / 2, r: 0, s: s }; if (hidden(S, k)) B.hp[dn(k)] = hs + gp; y += hs + gp; });
     if (S.imgs.logo && !B.L) placeLogo(S);
@@ -217,6 +223,8 @@
   /* ---------- Zeichnen (Vorschau und Export) ---------- */
   function drawCover(c, img, x, y, w, h) { const r = Math.max(w / img.width, h / img.height); const iw = img.width * r, ih = img.height * r; c.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); }
   const COVA = [-6, 5, -3, 7, -5, 4];
+  /* Drehung der Cover: Standard ist eine feste Reihenfolge; „Neu würfeln“ setzt eine Zufallszahl (cvr), aus der jedes Cover seinen eigenen Winkel (−8° bis 8°) bekommt */
+  const covAng = (cfg, di, i, j) => { const sd = cfg.cvr | 0; if (!sd) return COVA[(di + i + j) % COVA.length]; const v = Math.sin(sd * 12.9898 + (di * 7 + i * 3 + j) * 78.233) * 43758.5453; return Math.round(((v - Math.floor(v)) * 2 - 1) * 80) / 10; };
   const SHAPES = [['round', 'Rund'], ['pill', 'Kapsel'], ['slant', 'Schräg'], ['rough', 'Unruhig'], ['chamfer', 'Ecken ab'], ['ticket', 'Ticket'], ['arrow', 'Pfeil']];
   function shapePath(c, W, H, sh, sd) {
     const poly = (p) => { p.forEach((a, i) => (i ? c.lineTo(a[0], a[1]) : c.moveTo(a[0], a[1]))); c.closePath(); };
@@ -247,7 +255,7 @@
   }
   function layDay(S, k) {
     const cfg = S.cfg, W = Wk(S, k), di = dn(k), d = S.o.days[di], segs = d.segs || [];
-    const sig = [W, cfg.cs, cfg.cv, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di].join('|');
+    const sig = [W, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di].join('|');
     S._lay = S._lay || {}; const hv = S._lay[k]; if (hv && hv.sig === sig) return hv;
     const c = mctx(S), RHh = RH(S); const lab = txU(S, 'b', d.name + ' ' + d.d + '.' + d.m + '.'); let bw, bh;
     if (cfg.dl === 'stack') { c.font = fnt(S, 'b', cfg.dz1); const w1 = c.measureText(txU(S, 'b', d.name)).width; c.font = fnt(S, 'b', cfg.dz2); const w2 = c.measureText(d.d + '.' + d.m + '.').width; bw = Math.max(40, Math.max(w1, w2) + 20); bh = cfg.dz1 + cfg.dz2 + 12; }
@@ -256,7 +264,7 @@
     const bx = -TAGOV + bw / 2, x0 = -TAGOV + bw + 10;
     const cs = cfg.cs / 100, covW = 22 * cs; const nImg = (s) => (s.imgs && s.imgs.length ? s.imgs.length : 1);
     const cov = cfg.cv && segs.length ? covW - 3 + 6 + (Math.max.apply(null, segs.map(nImg)) - 1) * 15 * cs : 0;
-    c.font = fnt(S, 't', cfg.tz); const tw = segs.length ? Math.max.apply(null, segs.filter((s) => !s.cont).map((s) => c.measureText(txU(S, 't', s.time)).width).concat([0])) + 10 : 0;
+    c.font = fnt(S, 't', cfg.tz); const tw = segs.length && cfg.ton !== false ? Math.max.apply(null, segs.filter((s) => !s.cont).map((s) => c.measureText(txU(S, 't', s.time)).width).concat([0])) + 10 : 0;
     const avail = Math.max(30, W - 10 - cov - (x0 + tw)); c.font = fnt(S, 'c', cfg.cz);
     const rows = []; let tot = 0;
     if (!segs.length) rows.push({ lines: [txU(S, 'c', 'Frei')], h: RHh });
@@ -279,24 +287,25 @@
     c.save(); c.translate(-L.bw / 2, -L.bh / 2); c.beginPath(); shapePath(c, L.bw, L.bh, cfg.bs || 'pill', di + 3); c.globalAlpha = cfg.bo / 100; c.fillStyle = cfg.ac; c.fill(); c.restore();
     c.fillStyle = cfg.tt; c.textAlign = 'center'; c.textBaseline = 'middle';
     const ulc = (t, y, px) => { const w = c.measureText(t).width; c.fillRect(-w / 2, y + px * 0.42, w, Math.max(1, px / 13)); };
-    if (cfg.dl === 'stack') { const tt = cfg.dz1 + cfg.dz2 + 2, n1 = txU(S, 'b', d.name), n2 = d.d + '.' + d.m + '.', y1 = -tt / 2 + cfg.dz1 / 2, y2 = tt / 2 - cfg.dz2 / 2; c.font = fnt(S, 'b', cfg.dz1); fx(S, c, 'b', n1, 0, y1, cfg.tt); if (cfg.bu) ulc(n1, y1, cfg.dz1); c.font = fnt(S, 'b', cfg.dz2); fx(S, c, 'b', n2, 0, y2, cfg.tt); if (cfg.bu) ulc(n2, y2, cfg.dz2); }
+    if (cfg.bon === false) { /* Datum-Text aus: nur der Kasten bleibt */ }
+    else if (cfg.dl === 'stack') { const tt = cfg.dz1 + cfg.dz2 + 2, n1 = txU(S, 'b', d.name), n2 = d.d + '.' + d.m + '.', y1 = -tt / 2 + cfg.dz1 / 2, y2 = tt / 2 - cfg.dz2 / 2; c.font = fnt(S, 'b', cfg.dz1); fx(S, c, 'b', n1, 0, y1, cfg.tt); if (cfg.bu) ulc(n1, y1, cfg.dz1); c.font = fnt(S, 'b', cfg.dz2); fx(S, c, 'b', n2, 0, y2, cfg.tt); if (cfg.bu) ulc(n2, y2, cfg.dz2); }
     else { c.font = fnt(S, 'b', cfg.bz); fx(S, c, 'b', L.lab, 0, 0.5, cfg.tt); if (cfg.bu) ulc(L.lab, 0.5, cfg.bz); }
     c.textAlign = 'left'; c.restore();
     c.textBaseline = 'middle'; const x0 = L.x0; const segs = d.segs || [];
     const ul = (t, x, y, px) => { c.fillRect(x, y + px * 0.42, c.measureText(t).width, Math.max(1, px / 13)); };
-    if (!segs.length) { c.globalAlpha = 0.85; c.font = (cfg.ci ? 'italic ' : '') + '500 ' + cfg.cz + 'px ' + ff(cfg.cf); const ft = txU(S, 'c', 'Frei'); fx(S, c, 'c', ft, x0, L.rows[0].cy, cfg.cc); if (cfg.cu) ul(ft, x0, L.rows[0].cy, cfg.cz); c.globalAlpha = 1; return; }
+    if (!segs.length) { if (cfg.con === false) return; c.globalAlpha = 0.85; c.font = (cfg.ci ? 'italic ' : '') + '500 ' + cfg.cz + 'px ' + ff(cfg.cf); const ft = txU(S, 'c', 'Frei'); fx(S, c, 'c', ft, x0, L.rows[0].cy, cfg.cc); if (cfg.cu) ul(ft, x0, L.rows[0].cy, cfg.cz); c.globalAlpha = 1; return; }
     segs.forEach((s, i) => {
       const R = L.rows[i];
-      if (!s.cont) { const tt = txU(S, 't', s.time); c.font = fnt(S, 't', cfg.tz); fx(S, c, 't', tt, x0, R.cy, cfg.tc); if (cfg.tu) ul(tt, x0, R.cy, cfg.tz); }
+      if (!s.cont && cfg.ton !== false) { const tt = txU(S, 't', s.time); c.font = fnt(S, 't', cfg.tz); fx(S, c, 't', tt, x0, R.cy, cfg.tc); if (cfg.tu) ul(tt, x0, R.cy, cfg.tz); }
       c.font = fnt(S, 'c', cfg.cz);
-      R.lines.forEach((ln, j) => { const ly = R.cy + (j - (R.lines.length - 1) / 2) * L.lh; fx(S, c, 'c', ln, x0 + L.tw, ly, cfg.cc); if (cfg.cu) ul(ln, x0 + L.tw, ly, cfg.cz); });
+      if (cfg.con !== false) R.lines.forEach((ln, j) => { const ly = R.cy + (j - (R.lines.length - 1) / 2) * L.lh; fx(S, c, 'c', ln, x0 + L.tw, ly, cfg.cc); if (cfg.cu) ul(ln, x0 + L.tw, ly, cfg.cz); });
     });
     const cs = cfg.cs / 100, covW = 22 * cs, covH = 30 * cs, over = 3;
     if (cfg.cv) segs.forEach((s, i) => {
       const cy = L.rows[i].cy; const ims = s.imgs && s.imgs.length ? s.imgs : [s.img || null];
       for (let j = ims.length - 1; j >= 0; j--) {
         const im = ims[j] ? pic(S, ims[j], redraw) : null;
-        c.save(); c.translate(W - covW / 2 + over - j * 15 * cs + (cfg.cvx || 0), cy + (cfg.cvy || 0)); c.rotate(COVA[(di + i + j) % COVA.length] * Math.PI / 180);
+        c.save(); c.translate(W - covW / 2 + over - j * 15 * cs + (cfg.cvx || 0), cy + (cfg.cvy || 0)); c.rotate(covAng(cfg, di, i, j) * Math.PI / 180);
         shd(c, true, 'rgba(0,0,0,.5)', 0, 2, 6); rrect(c, -covW / 2, -covH / 2, covW, covH, 3); c.fillStyle = '#2a2447'; c.fill(); shd(c, false);
         if (im) { c.save(); c.clip(); drawCover(c, im, -covW / 2, -covH / 2, covW, covH); c.restore(); }
         rrect(c, -covW / 2, -covH / 2, covW, covH, 3); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke(); c.restore();
@@ -394,12 +403,18 @@
     return { corners: [loc2cv(S, dk, b.x, b.y), loc2cv(S, dk, b.x + b.w, b.y), loc2cv(S, dk, b.x + b.w, y2), loc2cv(S, dk, b.x, y2)], center: loc2cv(S, dk, b.cx, b.cy) };
   }
   function drawHead(S, c) {
-    const cfg = S.cfg, W = Wk(S, 'T'), al = cfg.hal; const xf = (a2) => (a2 === 'center' ? W / 2 : a2 === 'right' ? W : 0); const x = xf(al), by = headBase(S);
-    c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillStyle = cfg.hc; c.font = fnt(S, 'h', cfg.hz); const txt = fit(c, txU(S, 'h', cfg.ht || ' '), W); fx(S, c, 'h', txt, x, by, cfg.hc);
-    if (cfg.hu) { const w = Math.min(c.measureText(txt).width, W); c.fillRect(al === 'center' ? x - w / 2 : al === 'right' ? x - w : x, by + 4, w, Math.max(2, cfg.hz / 10)); }
-    const dt = weekText(S.o.week, cfg.ds);
-    if (dt) { const za = cfg.zal || al, zx = xf(za), zy = by + 5 + cfg.zz; c.textAlign = za; c.globalAlpha = cfg.zk > 0 ? 1 : 0.9; c.font = fnt(S, 'z', cfg.zz); const zt = txU(S, 'z', dt); fx(S, c, 'z', zt, zx, zy, cfg.zc); if (cfg.zu) { const w = Math.min(c.measureText(zt).width, W); c.fillRect(za === 'center' ? zx - w / 2 : za === 'right' ? zx - w : zx, zy + Math.max(1.5, cfg.zz / 8), w, Math.max(1, cfg.zz / 12)); } c.globalAlpha = 1; }
-    c.textAlign = 'left';
+    const cfg = S.cfg, W = Wk(S, 'T'), al = cfg.hal, ho = hOn(S), zo = zOn(S); const xf = (a2) => (a2 === 'center' ? W / 2 : a2 === 'right' ? W : 0); const x = xf(al), by = headBase(S);
+    c.save(); c.translate(0, (Hk(S, 'T') - headH0(S)) / 2);
+    if (ho) {
+      c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillStyle = cfg.hc; const raw = txU(S, 'h', cfg.ht || ' ');
+      /* wird der Kasten schmaler als der Text, schrumpft die Schrift mit (bis 40 %), erst danach wird gekürzt */
+      c.font = fnt(S, 'h', cfg.hz); const w0 = c.measureText(raw).width; const px = w0 > W ? Math.max(cfg.hz * 0.4, cfg.hz * W / w0) : cfg.hz; c.font = fnt(S, 'h', px);
+      const txt = fit(c, raw, W); fx(S, c, 'h', txt, x, by, cfg.hc);
+      if (cfg.hu) { const w = Math.min(c.measureText(txt).width, W); c.fillRect(al === 'center' ? x - w / 2 : al === 'right' ? x - w : x, by + 4, w, Math.max(2, px / 10)); }
+    }
+    const dt = zo ? weekText(S.o.week, cfg.ds) : '';
+    if (dt) { const za = cfg.zal || al, zx = xf(za), zy = (ho ? by + 5 : 0) + cfg.zz; c.textAlign = za; c.textBaseline = 'alphabetic'; c.globalAlpha = cfg.zk > 0 ? 1 : 0.9; c.font = fnt(S, 'z', cfg.zz); const zt = txU(S, 'z', dt); fx(S, c, 'z', zt, zx, zy, cfg.zc); if (cfg.zu) { const w = Math.min(c.measureText(zt).width, W); c.fillRect(za === 'center' ? zx - w / 2 : za === 'right' ? zx - w : zx, zy + Math.max(1.5, cfg.zz / 8), w, Math.max(1, cfg.zz / 12)); } c.globalAlpha = 1; }
+    c.textAlign = 'left'; c.restore();
   }
   function drawLogo(S, c) { const im = pic(S, S.imgs.logo, S.redraw); if (im) c.drawImage(im, 0, 0, lw(S), lh(S)); }
   const BM = { normal: 'source-over', darken: 'darken', multiply: 'multiply', 'color-burn': 'color-burn', lighten: 'lighten', screen: 'screen', 'color-dodge': 'color-dodge', overlay: 'overlay', 'soft-light': 'soft-light', 'hard-light': 'hard-light', difference: 'difference', exclusion: 'exclusion', hue: 'hue', saturation: 'saturation', color: 'color', luminosity: 'luminosity' };
@@ -462,7 +477,7 @@
     const g = geom(S, k), b = bset(S)[k], r = b.r * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
     const P = (lx, ly) => [g.cx + lx * cs - ly * sn, g.cy + lx * sn + ly * cs];
     const hw = g.w / 2 + 3, hh = g.h / 2 + 3;
-    return { corners: [P(-hw, -hh), P(hw, -hh), P(hw, hh), P(-hw, hh)], rot: P(0, -hh - 26), top: P(0, -hh), left: isD(k) ? P(-hw, 0) : null, right: isD(k) ? P(hw, 0) : null };
+    return { corners: [P(-hw, -hh), P(hw, -hh), P(hw, hh), P(-hw, hh)], rot: P(0, -hh - 26), top: P(0, -hh), left: isD(k) || k === 'T' ? P(-hw, 0) : null, right: isD(k) || k === 'T' ? P(hw, 0) : null, hT: k === 'T' ? P(0, -hh) : null, hB: k === 'T' ? P(0, hh) : null };
   }
   function drawUi(S, c) {
     const F = fm(S);
@@ -484,6 +499,7 @@
     c.beginPath(); c.moveTo(H.top[0], H.top[1]); c.lineTo(H.rot[0], H.rot[1]); c.stroke();
     c.fillStyle = col; H.corners.forEach((p) => { c.fillRect(p[0] - 5, p[1] - 5, 10, 10); });
     [H.left, H.right].forEach((p) => { if (p) { c.save(); c.translate(p[0], p[1]); c.rotate(bset(S)[k].r * Math.PI / 180); rrect(c, -4, -9, 8, 18, 4); c.fill(); c.restore(); } });
+    [H.hT, H.hB].forEach((p) => { if (p) { c.save(); c.translate(p[0], p[1]); c.rotate(bset(S)[k].r * Math.PI / 180); rrect(c, -9, -4, 18, 8, 4); c.fill(); c.restore(); } });
     c.beginPath(); c.arc(H.rot[0], H.rot[1], 9, 0, 7); c.fill(); c.fillStyle = '#171230'; c.font = '900 12px Inter, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('↻', H.rot[0], H.rot[1] + 0.5); c.textAlign = 'left';
     const note = S.note || (o ? 'außerhalb des Bereichs' : ''); if (note) { const bb = bbox(S, k); const tx = clamp((bb.l + bb.r) / 2, 60, F.w - 60), ty = Math.min(F.h - 14, bb.b + 20); c.font = '800 10.5px Inter, sans-serif'; const w = c.measureText(note).width + 16; rrect(c, tx - w / 2, ty - 9, w, 18, 9); c.fillStyle = o && !S.note ? '#ffb86b' : '#ffffff'; c.fill(); c.fillStyle = '#171230'; c.textAlign = 'center'; c.fillText(note, tx, ty + 0.5); c.textAlign = 'left'; }
   }
@@ -568,6 +584,8 @@
         if (Math.hypot(p[0] - H.rot[0], p[1] - H.rot[1]) < 13) { S.drag = { m: 'rot', k: S.sel }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; }
         const sd = [['L', H.left], ['R', H.right]].find((x) => x[1] && Math.hypot(p[0] - x[1][0], p[1] - x[1][1]) < 12);
         if (sd) { S.drag = { m: 'wid', k: S.sel, side: sd[0] }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; }
+        const sv = [['T', H.hT], ['B', H.hB]].find((x) => x[1] && Math.hypot(p[0] - x[1][0], p[1] - x[1][1]) < 12);
+        if (sv) { S.drag = { m: 'hgt', k: S.sel, side: sv[0] }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; }
         if (H.corners.some((c) => Math.hypot(p[0] - c[0], p[1] - c[1]) < 11)) { S.drag = { m: 'scl', k: S.sel, s0: B[S.sel].s, d0: Math.hypot(p[0] - g.cx, p[1] - g.cy) }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; } }
       const k = hit(S, p[0], p[1]);
       if (k && isI(k)) { const dk = dkOf(k), o = dpOf(S, k), l0 = cv2loc(S, dk, p[0], p[1]); S.sel = k; if (S.tab !== 'img') S.tab = 'img'; controls(S); const le = q(S.root, '#dsImgSec'); if (le) le.scrollIntoView({ block: 'nearest' }); S.drag = { m: 'imov', k: k, l0: l0, x0: o.x, y0: o.y }; cv.setPointerCapture(e.pointerId); paint(S); e.preventDefault(); return; }
@@ -585,7 +603,8 @@
       const free = e.ctrlKey || e.metaKey;
       if (D.m === 'mov') { const rr = snapMove(S, D.k, p[0] - D.ox, p[1] - D.oy, free); if (free) S.note = 'frei – ohne Einrasten'; b.x = rr[0]; b.y = rr[1] + shiftOf(S, D.k); if (rr[2]) S.note = 'ausgerichtet'; }
       else if (D.m === 'rot') { const g = geom(S, D.k); let a = Math.atan2(p[1] - g.cy, p[0] - g.cx) * 180 / Math.PI + 90; a = ((a + 180) % 360 + 360) % 360 - 180; const n = Math.round(a / 90) * 90; S.guides = []; if (!free && Math.abs(a - n) <= 4) { a = n; S.note = 'gerade ✓'; S.guides = [{ v: g.cy, h: true, c: '#00e5ff', dash: true }]; } else S.note = Math.round(a) + '°'; b.r = Math.round(a * 10) / 10; }
-      else if (D.m === 'wid') { const g = geom(S, D.k), r = b.r * Math.PI / 180, ux = Math.cos(r), uy = Math.sin(r); const lx = ((p[0] - g.cx) * ux + (p[1] - g.cy) * uy) / b.s; const W0 = Wk(S, D.k); let W1 = D.side === 'R' ? lx + W0 / 2 : W0 / 2 - lx; W1 = clamp(W1, 180, 360); const dW = (W1 - W0) * (D.side === 'R' ? 1 : -1) / 2 * b.s; const H0 = Hk(S, D.k); const ncx = g.cx + ux * dW, ncy = g.cy + uy * dW; b.w = Math.round(W1); b.x = ncx - W1 / 2; b.y = ncy - H0 / 2 + shiftOf(S, D.k); S.note = Math.round(W1) + ' breit'; }
+      else if (D.m === 'wid') { const g = geom(S, D.k), r = b.r * Math.PI / 180, ux = Math.cos(r), uy = Math.sin(r); const lx = ((p[0] - g.cx) * ux + (p[1] - g.cy) * uy) / b.s; const W0 = Wk(S, D.k); let W1 = D.side === 'R' ? lx + W0 / 2 : W0 / 2 - lx; W1 = clamp(W1, D.k === 'T' ? 60 : 180, 360); const dW = (W1 - W0) * (D.side === 'R' ? 1 : -1) / 2 * b.s; const H0 = Hk(S, D.k); const ncx = g.cx + ux * dW, ncy = g.cy + uy * dW; b.w = Math.round(W1); b.x = ncx - W1 / 2; b.y = ncy - H0 / 2 + shiftOf(S, D.k); S.note = Math.round(W1) + ' breit'; }
+      else if (D.m === 'hgt') { const g = geom(S, D.k), r = b.r * Math.PI / 180, ux = Math.cos(r), uy = Math.sin(r); const ly = (-(p[0] - g.cx) * uy + (p[1] - g.cy) * ux) / b.s; const H0 = Hk(S, D.k); let H1 = D.side === 'B' ? ly + H0 / 2 : H0 / 2 - ly; H1 = clamp(H1, 16, 240); const dH = (H1 - H0) * (D.side === 'B' ? 1 : -1) / 2 * b.s; const W0 = Wk(S, D.k); b.h = Math.round(H1); b.x = g.cx - uy * dH - W0 / 2; b.y = g.cy + ux * dH - H1 / 2; S.note = Math.round(H1) + ' hoch'; }
       else { const g = geom(S, D.k); let s = D.s0 * Math.hypot(p[0] - g.cx, p[1] - g.cy) / D.d0; s = clamp(s, 0.3, 1.5); if (!free && Math.abs(s - 1) < 0.03) { s = 1; S.note = '100 %'; } else S.note = Math.round(s * 100) + ' %'; b.s = s; }
       if (D.k === 'L') fitLogo(S);
       paint(S);
@@ -638,6 +657,8 @@
       if (d.cv) { S.cfg.cv = d.cv === '1'; chg(S); return; }
       if (d.fmt) { S.cfg.fmt = d.fmt; if (!bset(S).T) S.cfg.auto = true; ensure(S); fit2(S); chg(S); return; }
       const a = d.act;
+      if (a === 'covrnd') { S.cfg.cvr = 1 + Math.floor(Math.random() * 99999); chg(S); return; }
+      if (a === 'covrst') { S.cfg.cvr = 0; chg(S); return; }
       if (a === 'close') close();
       else if (a === 'lupe') S.lupeToggle();
       else if (a === 'dimg') { const kd = d.kd || 'i', mp = kd === 'g' ? 'dbg' : 'dimg'; if (S.imgs[mp] && S.imgs[mp][d.k]) { S.sel = kd + dn(d.k); chg(S); } else upDay(S, d.k, kd); }
@@ -759,7 +780,7 @@
       if (cur !== S) return; S.ftick = (S.ftick || 0) + 1;
       const out = mkc(F.ex, F.ey), oc = out.getContext('2d'), k = F.ex / F.w, kb = BM[cfg.vb] ? k : k / 2;
       const R = { base: bgBase(S, F, kb, false), cc: mkc(F.w * kb, F.h * kb), L: mkc(F.w * kb, F.h * kb) };
-      const mr = new MediaRecorder(out.captureStream(30), { mimeType: mt, videoBitsPerSecond: 6000000 }); const chunks = []; const rec = S.rec = { mr: mr, cancel: false, t0: 0 };
+      const mr = new MediaRecorder(out.captureStream(60), { mimeType: mt, videoBitsPerSecond: 12000000 }); const chunks = []; const rec = S.rec = { mr: mr, cancel: false, t0: 0 };
       mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
       const done = () => { try { v.pause(); } catch (e) { /* egal */ } v.onseeked = V.onseek; V.busy = false; vidSeek(S, cfg.vs); };
       mr.onstop = () => {
@@ -798,7 +819,7 @@
     Promise.all(fonts(cfg).map(loadFont)).then(() => {
       if (cur !== S) return; S.ftick = (S.ftick || 0) + 1;
       const out = mkc(F.ex, F.ey), oc = out.getContext('2d'), k = F.ex / F.w;
-      const mr = new MediaRecorder(out.captureStream(30), { mimeType: mt, videoBitsPerSecond: 6000000 }); const chunks = []; const rec = S.rec = { mr: mr, cancel: false, t0: 0 };
+      const mr = new MediaRecorder(out.captureStream(60), { mimeType: mt, videoBitsPerSecond: 12000000 }); const chunks = []; const rec = S.rec = { mr: mr, cancel: false, t0: 0 };
       mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
       mr.onstop = () => {
         S.rec = null; if (cur === S) recUi(S, false); if (rec.cancel) { toast(S, 'Aufnahme abgebrochen'); return; }
@@ -896,13 +917,19 @@
   const ni = (l, S, key, mn, mx, st, tip) => '<span title="' + (tip || '') + '" style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12px;color:#a49fcf">' + l + '</span><input type="number" id="dsN_' + key + '" min="' + mn + '" max="' + mx + '" step="' + (st || 1) + '" value="' + S.cfg[key] + '" style="' + inpCss + ';width:60px"></span>';
   const ci = (l, S, key, tip) => '<span title="' + (tip || '') + '" style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12px;color:#a49fcf">' + l + '</span>' + ctile(S, key) + '</span>';
   const FONTID = { h: 'dsHf', z: 'dsZf', b: 'dsBf', t: 'dsTf', c: 'dsCf' }, FONTK = { h: 'hf', z: 'zf', b: 'bf', t: 'tf', c: 'cf' }, COLK = { h: 'hc', z: 'zc', b: 'tt', t: 'tc', c: 'cc' }, SZK = { h: 'hz', z: 'zz', b: 'bz', t: 'tz', c: 'cz' };
-  /* Ein Text-Element: Zeile Schrift, Zeile Kontur, Zeile Schatten – bei allen gleich */
+  /* Ein Text-Element: Kopfzeile mit An/Aus-Schalter, dann Schrift, Stil (Farbe, Größe), Format (kursiv/unterstrichen/GROSS + Ausrichtung), Kontur, Versatz, Schatten – bei allen gleich */
+  const ONK = { h: 'hon', z: 'zon', b: 'bon', t: 'ton', c: 'con' };
+  const secT = (t0, first, right) => '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:' + (first ? '0 0 4px' : '18px 0 4px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)') + '"><span style="font-size:14px;font-weight:800;color:#fff">' + t0 + '</span>' + right + '</div>';
   function txtBlock(S, p, title, o) {
-    o = o || {}; const c = S.cfg, F = FX[p];
-    let h = sec(title, o.first) + (o.extra || '');
-    if (o.hide) return h;
-    h += ln('Schrift', selF(FONTID[p], c[FONTK[p]]) + ci('Farbe', S, COLK[p]) + (o.size || ni('Größe', S, SZK[p], o.mn || 8, o.mx || 30)) + wSel(S, p) + styBtns(S, p, true, true) + (o.al ? alBtns(c[o.al], o.al) : ''));
-    h += ln('Kontur', ci('Farbe', S, F.kc) + ni('Stärke', S, F.k, 0, 12) + inl('Versatz', segF(F.v, c[F.v])) + (c[F.v] ? ci('Farbe', S, F.vc, 'Farbe des Versatzes') + ni('Winkel', S, F.va, 0, 360, 5, '0° = nach rechts, 90° = nach unten') : ''));
+    o = o || {}; const c = S.cfg, F = FX[p], on = c[ONK[p]] !== false && !(p === 'z' && c.ds === 'none');
+    let h = secT(title, o.first, segF(ONK[p], on));
+    if (!on) return h;
+    h += (o.extra || '');
+    h += ln('Schrift', selF(FONTID[p], c[FONTK[p]]) + wSel(S, p));
+    h += ln('Stil', ci('Farbe', S, COLK[p]) + (o.size || ni('Größe', S, SZK[p], o.mn || 8, o.mx || 30)));
+    h += ln('Format', styBtns(S, p, true, true) + (o.al ? alBtns(c[o.al], o.al) : ''));
+    h += ln('Kontur', ci('Farbe', S, F.kc) + ni('Stärke', S, F.k, 0, 12));
+    h += ln('Versatz', segF(F.v, c[F.v]) + (c[F.v] ? ci('Farbe', S, F.vc, 'Farbe des Versatzes') + ni('Länge', S, F.vl, 0, 40, 0.5, 'So weit ist die Kopie des Textes verschoben') + ni('Winkel', S, F.va, 0, 360, 5, '0° = nach rechts, 90° = nach unten') : ''));
     h += ln('Schatten', segF(F.sh, c[F.sh]) + (c[F.sh] ? ci('Farbe', S, F.sc) + ni('Abstand', S, F.sd, 0, 20) + ni('Weichheit', S, F.sb, 0, 30) + ni('Winkel', S, F.sa, 0, 360, 5, '0° = nach rechts, 90° = nach unten') : ''));
     return h;
   }
@@ -958,12 +985,13 @@
         + row('Logo', thumb(S.imgs.logo, 'rgba(0,0,0,.28)').replace('center/cover', 'center/contain no-repeat') + nm(S.imgs.logo ? 'Gespeichert – bleibt, bis du ein neues hochlädst.' : 'Ohne Logo wird nichts angezeigt.') + '<button type="button" data-act="lgup" style="' + btnCss + '">' + (S.imgs.logo ? 'Neues Logo …' : 'Logo hochladen …') + '</button>' + (S.imgs.logo ? '<button type="button" data-act="lgdel" style="' + btnCss + '">Entfernen</button>' : ''))
         + dayImgsHtml(S)
         + sec('Kategorie-Cover')
-        + ln('Cover', inl('Anzeigen', seg([['1', 'An'], ['0', 'Aus']], c.cv ? '1' : '0', 'cv')) + ni('Größe %', S, 'cs', 60, 180) + ni('Position X', S, 'cvx', -60, 60) + ni('Y', S, 'cvy', -60, 60));
+        + ln('Cover', inl('Anzeigen', seg([['1', 'An'], ['0', 'Aus']], c.cv ? '1' : '0', 'cv')) + ni('Größe %', S, 'cs', 60, 180) + ni('Position X', S, 'cvx', -60, 60) + ni('Y', S, 'cvy', -60, 60))
+        + ln('Drehung', '<button type="button" data-act="covrnd" title="Würfelt die Drehung aller Cover neu – so oft du willst" style="' + btnCss + ';display:inline-flex;align-items:center;gap:7px">' + ICO_RE + 'Neu würfeln</button>' + (c.cvr ? '<button type="button" data-act="covrst" title="Zurück zur ursprünglichen Drehung" style="' + btnCss + '">Zurücksetzen</button>' : ''));
     }
     if (S.tab === 'txt') {
-      const kn = 'Der Versatz schiebt eine Kopie der Kontur in die gewählte Richtung (0° = nach rechts, 90° = nach unten), so weit wie die Kontur dick ist. Ohne Kontur-Stärke ist er nicht zu sehen.';
+      const kn = 'Der Versatz schiebt eine Kopie des Textes (mit Kontur) um die eingestellte Länge in die gewählte Richtung (0° = nach rechts, 90° = nach unten). Mit dem Schalter oben rechts blendest du einen Text ganz aus.';
       return txtBlock(S, 'h', 'Überschrift', { first: 1, mn: 10, mx: 60, al: 'hal', extra: ln('Text', '<input id="dsHt" value="' + String(c.ht).replace(/"/g, '&quot;') + '" maxlength="40" style="' + inpCss + ';width:260px">') })
-        + txtBlock(S, 'z', 'Zeitraum', { mn: 7, mx: 30, al: 'zal', hide: c.ds === 'none', extra: ln('Anzeige', sel('dsDs', [['long', '14. – 20. Dezember'], ['short', '14.12. – 20.12.'], ['kw', 'KW 51'], ['kwlong', 'KW 51 · 14. – 20. Dezember'], ['none', 'Kein Zeitraum']], c.ds)) })
+        + txtBlock(S, 'z', 'Zeitraum', { mn: 7, mx: 30, al: 'zal', extra: ln('Anzeige', sel('dsDs', [['long', '14. – 20. Dezember'], ['short', '14.12. – 20.12.'], ['kw', 'KW 51'], ['kwlong', 'KW 51 · 14. – 20. Dezember'], ], c.ds)) })
         + txtBlock(S, 'b', 'Datum', { size: c.dl === 'stack' ? ni('Tag', S, 'dz1', 8, 30) + ni('Datum', S, 'dz2', 7, 24) : ni('Größe', S, 'bz', 7, 24, 0.5) })
         + txtBlock(S, 't', 'Uhrzeit') + txtBlock(S, 'c', 'Kategorie')
         + note(kn);
@@ -1000,7 +1028,7 @@
       + '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' + mn2('Größe', num('dsSz', 30, 150, 100, '%')) + mn2('Drehung', num('dsRt', -180, 180, 0, '°')) + '<button type="button" data-act="straight" style="' + btnS + ';flex:1 1 auto">Rotation zurücksetzen</button><button type="button" data-act="center" style="' + btnS + ';flex:1 1 auto">Mittig</button><button type="button" data-act="auto" style="' + btnS + ';flex:1 1 auto">Automatisch anordnen</button></div>'
       + '<div id="dsSameBox" style="display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--hl,#ff0082);background:color-mix(in srgb,var(--hl,#ff0082) 12%,transparent)"><button type="button" id="dsSameBtn" data-act="same" style="flex:none;padding:10px 16px;border-radius:10px;border:0;background:var(--hl,#ff0082);color:var(--qi,#fff);font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Auf alle Tage übernehmen</button><span id="dsSameTx" style="flex:1;min-width:0;font-size:11.5px;color:#d9d3ff;line-height:1.4"></span></div></div></div>'
       + '<div style="position:relative;padding:16px 18px;background:rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0;overflow-y:auto">'
-      + '<div style="display:flex;align-items:center;gap:10px;width:100%"><span style="flex:1;min-width:0;font-size:11px;color:#8d87c0;line-height:1.4">Ziehen · Ecken vergrößern · ↻ drehen · <b>Strg</b> = ohne Einrasten · Pfeiltasten = 1 px</span><button type="button" id="dsLupe" data-act="lupe" title="Lupe an/aus – mit der Maus über die Vorschau fahren, Mausrad = Zoom" style="flex:none;width:36px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;color:#fff;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.28)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>'
+      + '<div style="display:flex;align-items:center;gap:10px;width:100%"><span style="flex:1;min-width:0;font-size:11px;color:#8d87c0;line-height:1.4">Ziehen · Ecken vergrößern · Seitengriffe = Breite (Überschrift auch Höhe) · ↻ drehen · <b>Strg</b> = ohne Einrasten · Pfeiltasten = 1 px</span><button type="button" id="dsLupe" data-act="lupe" title="Lupe an/aus – mit der Maus über die Vorschau fahren, Mausrad = Zoom" style="flex:none;width:36px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;color:#fff;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.28)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>'
       + '<div style="height:640px;flex:none;display:flex;align-items:center;justify-content:center"><canvas id="dsCv" style="border-radius:16px;box-shadow:0 20px 44px rgba(0,0,0,.55);touch-action:none;cursor:default"></canvas></div>'
       + '<div id="dsFmt" style="width:100%"></div>'
       + '<span id="dsToast" style="font-size:12.5px;color:#7fe3a3;min-height:16px;opacity:0;transition:opacity .2s;text-align:center"></span>'
