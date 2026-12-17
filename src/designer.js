@@ -119,8 +119,11 @@
   const dpRef = (S, key) => { const m = pmap(S, key), dk = 'd' + key.slice(1); return (m[dk] = m[dk] || { x: 0, y: 0, s: 1 }); };
   const dsg = (S) => ({ cfg: S.cfg, B: S.B, dp: S.dp, gp: S.gp });
   const headBase = (S) => Math.round(S.cfg.hz * 0.92);
+  const hLines = (S) => String(S.cfg.ht == null ? '' : S.cfg.ht).split(/\r?\n/).slice(0, 4); /* Überschrift mit Zeilenumbrüchen (Enter) */
+  const hPitch = (S) => Math.round(S.cfg.hz * 1.05); /* Abstand von Zeile zu Zeile */
+  const hExt = (S) => (hOn(S) ? (hLines(S).length - 1) * hPitch(S) : 0);
   const hOn = (S) => S.cfg.hon !== false, zOn = (S) => S.cfg.zon !== false && S.cfg.ds !== 'none';
-  const headH0 = (S) => (hOn(S) ? headBase(S) + 5 : 0) + (zOn(S) ? S.cfg.zz + 4 : 0); /* Höhe der Texte selbst */
+  const headH0 = (S) => (hOn(S) ? headBase(S) + 5 + hExt(S) : 0) + (zOn(S) ? S.cfg.zz + 4 : 0); /* Höhe der Texte selbst */
   const headH = (S) => { const t = bset(S).T; return Math.max(16, t && t.h != null ? t.h : headH0(S)); }; /* Höhe des Kastens (mit Griffen änderbar) */
 
   /* ---------- Zustand ---------- */
@@ -458,14 +461,14 @@
     const cfg = S.cfg, W = Wk(S, 'T'), al = cfg.hal, ho = hOn(S), zo = zOn(S); const xf = (a2) => (a2 === 'center' ? W / 2 : a2 === 'right' ? W : 0); const x = xf(al), by = headBase(S);
     c.save(); c.translate(0, (Hk(S, 'T') - headH0(S)) / 2);
     if (ho) {
-      c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillStyle = cfg.hc; const raw = txU(S, 'h', cfg.ht || ' ');
-      /* wird der Kasten schmaler als der Text, schrumpft die Schrift mit (bis 40 %), erst danach wird gekürzt */
-      c.font = fnt(S, 'h', cfg.hz); const w0 = c.measureText(raw).width; const px = w0 > W ? Math.max(cfg.hz * 0.4, cfg.hz * W / w0) : cfg.hz; c.font = fnt(S, 'h', px);
-      const txt = fit(c, raw, W); fx(S, c, 'h', txt, x, by, cfg.hc);
-      if (cfg.hu) { const w = Math.min(c.measureText(txt).width, W); c.fillRect(al === 'center' ? x - w / 2 : al === 'right' ? x - w : x, by + 4, w, Math.max(2, px / 10)); }
+      c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillStyle = cfg.hc; const raws = hLines(S).map((l) => txU(S, 'h', l)); if (!raws.some((l) => l)) raws[0] = ' ';
+      /* wird der Kasten schmaler als die längste Zeile, schrumpft die Schrift mit (bis 40 %), erst danach wird gekürzt */
+      c.font = fnt(S, 'h', cfg.hz); const w0 = Math.max.apply(null, raws.map((l) => c.measureText(l).width)); const px = w0 > W ? Math.max(cfg.hz * 0.4, cfg.hz * W / w0) : cfg.hz; c.font = fnt(S, 'h', px);
+      raws.forEach((raw, i) => { const ly = by + i * hPitch(S), txt = fit(c, raw, W); fx(S, c, 'h', txt, x, ly, cfg.hc);
+        if (cfg.hu && txt.trim()) { const w = Math.min(c.measureText(txt).width, W); c.fillRect(al === 'center' ? x - w / 2 : al === 'right' ? x - w : x, ly + 4, w, Math.max(2, px / 10)); } });
     }
     const dt = zo ? weekText(S.o.week, cfg.ds) : '';
-    if (dt) { const za = cfg.zal || al, zx = xf(za), zy = (ho ? by + 5 : 0) + cfg.zz; c.textAlign = za; c.textBaseline = 'alphabetic'; c.globalAlpha = cfg.zk > 0 ? 1 : 0.9; c.font = fnt(S, 'z', cfg.zz); const zt = txU(S, 'z', dt); fx(S, c, 'z', zt, zx, zy, cfg.zc); if (cfg.zu) { const w = Math.min(c.measureText(zt).width, W); c.fillRect(za === 'center' ? zx - w / 2 : za === 'right' ? zx - w : zx, zy + Math.max(1.5, cfg.zz / 8), w, Math.max(1, cfg.zz / 12)); } c.globalAlpha = 1; }
+    if (dt) { const za = cfg.zal || al, zx = xf(za), zy = (ho ? by + 5 + hExt(S) : 0) + cfg.zz; c.textAlign = za; c.textBaseline = 'alphabetic'; c.globalAlpha = cfg.zk > 0 ? 1 : 0.9; c.font = fnt(S, 'z', cfg.zz); const zt = txU(S, 'z', dt); fx(S, c, 'z', zt, zx, zy, cfg.zc); if (cfg.zu) { const w = Math.min(c.measureText(zt).width, W); c.fillRect(za === 'center' ? zx - w / 2 : za === 'right' ? zx - w : zx, zy + Math.max(1.5, cfg.zz / 8), w, Math.max(1, cfg.zz / 12)); } c.globalAlpha = 1; }
     c.textAlign = 'left'; c.restore();
   }
   function drawLogo(S, c) { const im = pic(S, S.imgs.logo, S.redraw); if (im) c.drawImage(im, 0, 0, lw(S), lh(S)); }
@@ -790,7 +793,7 @@
     }
   }
   function chg(S) { if (S.cfg.auto) auto(S); paint(S); controls(S); save(S); }
-  function refont(S) { if (cur !== S) return; S.ftick = (S.ftick || 0) + 1; if (S.cfg.auto) auto(S); paint(S); const ae = document.activeElement; if (!(ae && /^(INPUT|SELECT)$/.test(ae.tagName)) && S.root && q(S.root, '#dsTab')) controls(S); }
+  function refont(S) { if (cur !== S) return; S.ftick = (S.ftick || 0) + 1; if (S.cfg.auto) auto(S); paint(S); const ae = document.activeElement; if (!(ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) && S.root && q(S.root, '#dsTab')) controls(S); }
 
   function vidGrab(S) {
     const V = S.vid; if (!V) return; const v = V.el; const k = Math.min(1, 1080 / Math.max(v.videoWidth, v.videoHeight)); const cv = document.createElement('canvas'); cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k); cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
@@ -1046,7 +1049,7 @@
     }
     if (S.tab === 'txt') {
       const kn = 'Der Versatz schiebt eine Kopie des Textes (mit Kontur) um die eingestellte Länge in die gewählte Richtung (0° = nach rechts, 90° = nach unten). Mit dem Schalter oben rechts blendest du einen Text ganz aus.';
-      return txtBlock(S, 'h', 'Überschrift', { first: 1, mn: 10, mx: 60, al: 'hal', extra: ln('Text', '<input id="dsHt" value="' + String(c.ht).replace(/"/g, '&quot;') + '" maxlength="40" style="' + inpCss + ';width:260px">') })
+      return txtBlock(S, 'h', 'Überschrift', { first: 1, mn: 10, mx: 60, al: 'hal', extra: ln('Text', '<textarea id="dsHt" rows="2" maxlength="120" title="Enter = neue Zeile" style="' + inpCss + ';width:260px;height:54px;resize:vertical;line-height:1.3;font-family:inherit">' + String(c.ht == null ? '' : c.ht).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</textarea>') })
         + txtBlock(S, 'z', 'Zeitraum', { mn: 7, mx: 30, al: 'zal', extra: ln('Anzeige', sel('dsDs', [['long', '14. – 20. Dezember'], ['short', '14.12. – 20.12.'], ['kw', 'KW 51'], ['kwlong', 'KW 51 · 14. – 20. Dezember'], ], c.ds)) })
         + txtBlock(S, 'b', 'Datum', { size: c.dl === 'stack' ? ni('Tag', S, 'dz1', 8, 30) + ni('Datum', S, 'dz2', 7, 24) : ni('Größe', S, 'bz', 7, 24, 0.5), post: ln('Inhalt', segF('dtm', c.dtm) + '<span style="font-size:11.5px;color:#8d87c0;align-self:center">Uhrzeit statt Datum im Kasten, z. B. „MO 21:00“ – die Uhrzeit neben dem Banner entfällt</span>') + ln('Zeilenhöhe', ni('Höhe', S, 'dlh', -12, 30, 1, c.dl === 'stack' ? 'Mehr Abstand zwischen Tag und Datum (und höherer Kasten)' : 'Höhe des Datum-Kastens') ) })
         + txtBlock(S, 't', 'Uhrzeit', { post: ln('Platz', segV('tpos', [['top', 'Oben'], ['mid', 'Mitte'], ['bot', 'Unten']], c.tpos || 'mid') + '<span style="font-size:11.5px;color:#8d87c0;align-self:center">Oben/Unten = am Rand des Banners; die Kategorie rückt dann an die Stelle der Uhrzeit</span>')
