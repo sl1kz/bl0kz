@@ -66,6 +66,10 @@
   let jump0 = true;
   const S = { jump: jump0, v0: 0, v1: 1, streams: [], cur: null, items: [], del: {}, em: {}, bd: {}, vods: [], tw: null, clips: [], twClips: null, src: null, P: null, tab: 'vod', R0: 0, R1: 1, shown: -1, hi: [], follow: true, itemsOwn: [], itemsTw: [], autoChat: {} };
   try { S.chatSrc = localStorage.getItem('bl0kz.ccChatSrc') || 'own'; } catch (e) { S.chatSrc = 'own'; }
+  // Simpel / Advanced (Zeitleiste) und Chat- / Aktivitäts-Ansicht (rechte Leiste) – bleiben über Neustarts
+  const SIMPLE = { run: 1, clip: 1 };
+  try { S.adv = localStorage.getItem('bl0kz.ccAdv') === '1'; S.pan = localStorage.getItem('bl0kz.ccPan') === 'act' ? 'act' : 'chat'; } catch (e) { S.adv = false; S.pan = 'chat'; }
+  S.actTab = 'all'; S.actSel = 0; S.actOpen = {};
 
   // ---------------------------------------------------------------- Streams laden
   // ---------------------------------------------------------------- Einstellungen, Verlauf (bleiben über Neustarts)
@@ -480,9 +484,46 @@
 
   // ---------------------------------------------------------------- Timeline
   function buildChips() {
+    $('chips').style.display = S.adv ? '' : 'none';
     const have = {}; S.items.forEach((o) => { const c = catOf(o); if (c) have[c] = 1; }); if (S.clips.length) have.clip = 1;
     $('chips').innerHTML = CATS.filter((c) => have[c.id]).map((c) => '<button class="chip' + (filtOn(c.id) ? ' on' : '') + '" data-c="' + c.id + '" style="--c:' + c.c + '"><i></i>' + esc(c.name) + '</button>').join('') + (S.items.length ? '' : '<span style="color:#6f6a9c;font-size:12px">Für diesen Stream wurden keine Chat-Daten aufgezeichnet</span>');
     $('chips').querySelectorAll('.chip').forEach((b) => { b.onclick = () => { filt[b.dataset.c] = !filtOn(b.dataset.c); try { localStorage.setItem('bl0kz.ccFilt', JSON.stringify(filt)); } catch (e) {} buildChips(); drawTimeline(); renderChat(true); }; });
+  }
+  // ---------------------------------------------------------------- Aktivität (Anstiege wie bei Twitch)
+  const ACTW = { 'tw.follow': 4, 'tw.sub': 8, 'tw.giftbomb': 12, 'tw.bits': 5, 'tw.raid': 10, 'tw.hype': 6, 'tw.reward': 1 };
+  const clipList = () => (S.clips || []).map((c) => ({ a: clipT0(c), b: clipT1(c), c: c, loc: 1 })).concat((S.twClips || []).map((c) => ({ a: c.start, b: c.start + c.dur * 1000, c: c, tw: 1 })));
+  function actData() {
+    if (!S.cur || !S.items.length) return null;
+    const key = [S.cur.name, S.items.length, S.chatSrc, S.R0, S.R1, (S.clips || []).length, (S.twClips || []).length].join('|');
+    if (S.act && S.act.key === key) return S.act;
+    const t0 = S.R0, span = Math.max(60000, S.R1 - S.R0), bw = (NICE.find((x) => x * 1000 >= span / 240) || 21600) * 1000, n = Math.ceil(span / bw) + 1;
+    const score = new Array(n).fill(0), chat = new Array(n).fill(0), subs = new Array(n).fill(0), fol = new Array(n).fill(0), us = new Array(n).fill(null); let total = 0;
+    S.items.forEach((o) => { const i = Math.floor((o.t - t0) / bw); if (i < 0 || i >= n) return; if (o.k === 'msg') { chat[i]++; score[i]++; total++; (us[i] || (us[i] = new Set())).add(o.u || o.n || ''); } else if (o.k === 'ev') { const w = ACTW[o.tt]; if (w) score[i] += w; if (o.tt === 'tw.sub') subs[i]++; else if (o.tt === 'tw.giftbomb') subs[i] += +((o.d || {}).amount) || 1; else if (o.tt === 'tw.follow') fol[i]++; } });
+    const sm = score.map((v, i) => { let s = 0, c = 0; for (let q = i - 1; q <= i + 1; q++) if (q >= 0 && q < n) { s += score[q]; c++; } return s / c; });
+    const mean = sm.reduce((a, b) => a + b, 0) / n, sd = Math.sqrt(sm.reduce((a, b) => a + (b - mean) * (b - mean), 0) / n), thr = mean + Math.max(0.8 * sd, 1);
+    const mx = Math.max(1, ...sm), minD = Math.max(3, Math.round(300000 / bw), Math.round(n / 24)), peaks = [];
+    if (total >= 10) sm.map((v, i) => [v, i]).filter((x) => x[0] > thr && x[0] >= (sm[x[1] - 1] || 0) && x[0] >= (sm[x[1] + 1] || 0)).sort((a, b) => b[0] - a[0]).forEach((x) => { if (peaks.length >= 8 || peaks.some((p) => Math.abs(p.i - x[1]) < minD)) return; peaks.push({ i: x[1], v: x[0] }); });
+    const cl = clipList();
+    peaks.forEach((p, k) => { p.n = k + 1; p.t = t0 + p.i * bw; p.pct = Math.round((p.v / (mean || 1) - 1) * 100); p.subs = 0; p.fol = 0; for (let q = p.i - 1; q <= p.i + 1; q++) { if (q >= 0 && q < n) { p.subs += subs[q]; p.fol += fol[q]; } } const w = Math.max(2 * bw, 60000); p.clips = cl.filter((x) => x.a <= p.t + bw + w && x.b >= p.t - w); });
+    const uniq = us.map((s) => (s ? s.size : 0));
+    return (S.act = { key: key, t0: t0, bw: bw, n: n, sm: sm, uniq: uniq, thr: thr, max: mx, umax: Math.max(1, ...uniq), peaks: peaks, mean: mean });
+  }
+  // Linie + Fläche für das Zeitleisten-Feld (Zeichenfläche 1000 × 100, nur der sichtbare Ausschnitt)
+  function ptsPath(pts) { if (pts.length < 2) return null; const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(''); return { line: d, area: d + 'L' + pts[pts.length - 1][0].toFixed(1) + ' 100L' + pts[0][0].toFixed(1) + ' 100Z' }; }
+  function binPath(A, arr, mx) { const i0 = Math.max(0, Math.floor((V0() - A.t0) / A.bw) - 1), i1 = Math.min(A.n - 1, Math.ceil((V1() - A.t0) / A.bw) + 1), pts = []; for (let i = i0; i <= i1; i++) pts.push([X(A.t0 + (i + 0.5) * A.bw) * 10, 100 - (arr[i] / (mx || 1)) * 95]); return ptsPath(pts); }
+  function actLanes(k, lanes) {
+    const A = actData(); const sv = (id, h, top, body) => '<svg class="cv" viewBox="0 0 1000 100" preserveAspectRatio="none" style="top:' + top + 'px;height:' + (h - top) + 'px">' + body + '</svg>';
+    if (A && A.max > 0) {
+      const H = Math.round(50 * k), top = 16, sp = binPath(A, A.sm, A.max), thY = 100 - (A.thr / A.max) * 95;
+      const badges = A.peaks.map((p) => { const x = X(p.t + A.bw / 2); return x < 0 || x > 100 ? '' : '<div class="apk" data-pk="' + p.t + '" data-n="' + p.n + '" style="left:' + x + '%" data-tip="' + esc('Aktivitätsanstieg ' + p.n + ' · ' + clock(p.t, 1) + ' Uhr · Chat-Aktivität ↑' + p.pct + ' %') + '">' + p.n + '</div>'; }).join('');
+      if (sp) lanes.push('<div class="lane" style="height:' + H + 'px"><label>Aktivität</label>' + sv('a', H, top, '<defs><clipPath id="actClip"><rect x="0" y="0" width="1000" height="' + thY + '"/></clipPath></defs><path d="' + sp.area + '" fill="rgba(255,255,255,.09)"/><path d="' + sp.area + '" fill="#8b5cf6" clip-path="url(#actClip)"/><line x1="0" x2="1000" y1="' + thY + '" y2="' + thY + '" stroke="#b79cff" stroke-width="1" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/><path d="' + sp.line + '" fill="none" stroke="#e8e6ff" stroke-width="1.3" vector-effect="non-scaling-stroke"/>') + badges + '</div>');
+    }
+    if (!S.adv) return;
+    const g = ((S.cur.meta && S.cur.meta.games) || []).filter((x) => x && x.name);
+    if (g.length) { const end = S.cur.end || S.R1; const segs = g.map((x, i) => ({ n: x.name, a: i === 0 ? S.cur.start : (Date.parse(x.at) || S.cur.start), b: i < g.length - 1 ? (Date.parse(g[i + 1].at) || end) : end })); lanes.push('<div class="lane" style="height:' + Math.round(20 * k) + 'px"><label>Kategorie</label>' + segs.map((s) => { const a = Math.max(0, X(s.a)), b = Math.min(100, X(s.b)); return b <= a ? '' : '<div class="catseg" style="left:' + a + '%;width:' + (b - a) + '%" data-tip="' + esc(s.n + ' · ' + clock(s.a) + '–' + clock(s.b)) + '"><span>' + esc(s.n) + '</span></div>'; }).join('') + '</div>'); }
+    const vw = ((S.cur.meta && S.cur.meta.viewers) || []).filter((x) => x && x.length > 1);
+    if (vw.length > 1) { const mxv = Math.max(1, ...vw.map((x) => x[1])), H = Math.round(30 * k), sp = ptsPath(vw.map((x) => [X(x[0]) * 10, 100 - (x[1] / mxv) * 92])); if (sp) lanes.push('<div class="lane" style="height:' + H + 'px" data-tip="' + esc('Live-Zuschauer · höchstens ' + mxv) + '"><label>Live-Zuschauer</label>' + sv('v', H, 0, '<path d="' + sp.area + '" fill="rgba(169,112,255,.28)"/><path d="' + sp.line + '" fill="none" stroke="#a970ff" stroke-width="1.3" vector-effect="non-scaling-stroke"/>') + '</div>'); }
+    if (A && A.umax > 0) { const H = Math.round(28 * k), sp = binPath(A, A.uniq, A.umax); if (sp) lanes.push('<div class="lane" style="height:' + H + 'px" data-tip="' + esc('Eindeutige Chatter pro Zeitabschnitt · höchstens ' + A.umax) + '"><label style="white-space:normal;line-height:11px;top:3px">Eindeutige<br>Chatter</label>' + sv('u', H, 0, '<path d="' + sp.area + '" fill="rgba(34,197,94,.16)"/><path d="' + sp.line + '" fill="none" stroke="#22c55e" stroke-width="1.2" vector-effect="non-scaling-stroke"/>') + '</div>'); }
   }
   // Sichtbarer Ausschnitt der Timeline (Zoom): S.v0..S.v1 als Anteil von R0..R1
   const V0 = () => S.R0 + (S.v0 || 0) * (S.R1 - S.R0);
@@ -510,14 +551,15 @@
     const k = K || 1; const RH = 7 * k; const lanes = [];
     const seg = (a, b, extra, title, vn) => { const x0 = Math.max(0, X(a)), x1 = Math.min(100, Math.max(X(a) + 0.3, X(b))); return x1 > x0 ? '<div class="src' + (vn ? ' vodseg' + (vn === S.selVod ? ' sel' : '') : '') + '"' + (vn ? ' data-vn="' + esc(vn) + '"' : '') + ' title="' + esc(title) + '" style="' + extra + 'left:' + x0 + '%;width:' + (x1 - x0) + '%">' + (vn && vn === S.selVod && !((S.vods.find((x) => x.id === vn) || {}).lock) ? '<i class="gl" title="Anfang ziehen"></i><i class="gr" title="Ende ziehen"></i>' : '') + '</div>' : ''; };
     { const rowsN = S.vods.reduce((m, v) => Math.max(m, (v.row || 0) + 1), 1); let vl = ''; for (let r = rowsN - 1; r >= 0; r--) { const cov = S.vods.filter((v) => v.t0 && (v.row || 0) === r).map((v) => seg(eA(v), eB(v) || eA(v), '', (v.part ? 'Ausschnitt: ' : 'Lokal: ') + v.name + ' – anklicken zum Markieren', v.id)).join('') ; vl += '<div class="lane vrow" data-row="' + r + '" style="height:' + 18 * k + 'px"><label>' + (r === 0 ? 'Video' : 'Video ' + (r + 1)) + '</label>' + cov + '</div>'; } if (S.tw && S.tw.t0) lanes.push('<div class="lane twl" style="height:' + 18 * k + 'px"><label>Twitch</label>' + seg(S.tw.t0, S.tw.t0 + (S.tw.dur || 0) * 1000, 'background:#4b2a8a;', 'Twitch-VOD') + '</div>'); lanes.push(vl); }
-    if (filtOn('chat') && S.items.length) {
+    actLanes(k, lanes);
+    if (S.adv && filtOn('chat') && S.items.length) {
       const a = V0(), span = V1() - a; const bw = ((NICE.find((x) => x * 1000 >= span / 160) || 21600) * 1000); const key = bw + ':' + S.items.length + ':' + (S.cur && S.cur.name) + ':' + S.chatSrc;
       if (!S.chatBin || S.chatBin.key !== key) { const mp = new Map(); let mx = 1; S.items.forEach((o) => { if (o.k !== 'msg') return; const q = Math.floor(o.t / bw); const n = (mp.get(q) || 0) + 1; mp.set(q, n); if (n > mx) mx = n; }); S.chatBin = { key: key, mp: mp, mx: mx }; }
       let bars = ''; for (let q = Math.floor(a / bw); q * bw <= a + span; q++) { const v = S.chatBin.mp.get(q); if (!v) continue; const x0 = ((q * bw - a) / span) * 100, w = (bw / span) * 100; bars += '<div class="bar2" style="left:' + x0 + '%;width:' + w + '%;height:' + Math.max(8, (v / S.chatBin.mx) * 100) + '%" data-tip="' + clock(q * bw) + ' · ' + v + ' Nachrichten"></div>'; }
       lanes.push('<div class="lane" style="height:' + 26 * k + 'px"><label>Chat</label>' + bars + '</div>');
     }
     CATS.forEach((c) => {
-      if (c.id === 'chat' || c.id === 'clip' || !filtOn(c.id)) return; const its = S.items.filter((o) => catOf(o) === c.id); if (!its.length) return;
+      if (c.id === 'chat' || c.id === 'clip' || !filtOn(c.id) || (!S.adv && !SIMPLE[c.id])) return; const its = S.items.filter((o) => catOf(o) === c.id); if (!its.length) return;
       const P = pack(its.map((o) => ({ a: o.t, b: o.t, o: o })), 7);
       lanes.push('<div class="lane" style="height:' + Math.max(15 * k, 4 + P.rows * RH) + 'px"><label>' + esc(c.name) + '</label>' + P.items.map((x) => { const o = x.it.o; return '<div class="pk" style="--c:' + c.c + ';left:' + x.a + '%;width:' + x.w + '%;top:' + (2 + x.r * RH) + 'px;height:' + Math.max(5, 5 * k) + 'px" data-t="' + o.t + '" data-tip="' + esc(clock(o.t, 1) + ' · ' + (o.k === 'ev' ? evText(o).replace(/<[^>]+>/g, '') : o.k === 'run' ? 'Button „' + (o.l || '') + '“' : o.k === 'cmd' ? 'Command ' + (o.tr || '') + (o.u ? ' von ' + o.u : '') : '')) + '"></div>'; }).join('') + '</div>');
     });
@@ -537,7 +579,7 @@
     { const s0 = S.cur.start, a = (V0() - s0) / 1000, b = (V1() - s0) / 1000, pps = laneW() / Math.max(1, b - a); const tk = rulerTicks(a, b, pps, (t) => { const ms = s0 + t * 1000; let el = (t < 0 ? '-' : '') + hms(Math.abs(t)); if (t % 60 === 0) el = el.replace(/:\d\d$/, ''); return '<b>' + el + '</b><i>' + clock(ms, t % 60 !== 0) + '</i>'; }, (t) => X(s0 + t * 1000)); lanes.unshift('<div class="lane ruler"><label>Zeit</label>' + tk + '</div>'); }
     $('lanes').innerHTML = lanes.join('') + '<div class="head" id="head"></div>'; $('lanes').style.setProperty('--mkh', Math.max(20, $('lanes').offsetHeight - 12) + 'px');
     if (!K) { const avail = $('tl').clientHeight - $('chips').offsetHeight - 52; const used = $('lanes').offsetHeight; const f = used > 0 ? Math.min(4, avail / used) : 1; if (f > 1.08) { drawTimeline(f); return; } }
-    updHead(); updZoom();
+    updHead(); updZoom(); renderAct();
   }
   function updHead() { const h = $('head'); if (!h) return; const lane = $('lanes').querySelector('.lane'); if (!lane) return; const x = X(nowMs()); h.style.display = x < 0 || x > 100 ? 'none' : ''; h.style.left = (lane.offsetLeft + (x / 100) * lane.offsetWidth) + 'px'; }
   const fracAt = (e) => { const lane = $('lanes').querySelector('.lane'); if (!lane) return -1; const r = lane.getBoundingClientRect(); return (e.clientX - r.left) / r.width; };
@@ -568,6 +610,7 @@
     const cl = e.target.closest('[data-clip]'); if (cl) { const c = S.clips[+cl.dataset.clip]; if (c) seekTo(clipT0(c), true); return; }
     const tc = e.target.closest('[data-twclip]'); if (tc) { const c = (S.twClips || [])[+tc.dataset.twclip]; if (c) seekTo(c.start, true); return; }
     const ex = e.target.closest('[data-ex]'); if (ex) { seekTo(+ex.dataset.ex, true); return; }
+    const pk = e.target.closest('[data-pk]'); if (pk) { S.actSel = +pk.dataset.n; S.actKey = ''; seekTo(+pk.dataset.pk - 20000, true); renderAct(); const it = $('actList') && $('actList').querySelector('.ai.sel'); if (it) it.scrollIntoView({ block: 'nearest' }); return; }
     const d = e.target.closest('[data-t]'); if (d) { seekTo(+d.dataset.t - 8000, true); return; }
     const f = fracAt(e); if (f < 0 || f > 1) return; seekTo(V0() + f * (V1() - V0()));
   });
@@ -809,10 +852,41 @@
   $('cpEd').onclick = () => { if (S.src && S.src.kind === 'twitch') { $('clipPop').classList.add('hidden'); tcOpen(S.P.cur(), +$('cpDur').value || 30, $('cpTitle').value); return; } if (!S.src || S.src.kind !== 'local') return; const dur = Math.max(1, +$('cpDur').value || 30); const t = S.P.cur(); $('clipPop').classList.add('hidden'); edOpen({ file: S.src.file, a: Math.max(0, t - dur), b: t, title: $('cpTitle').value || 'Clip', from: Math.round(nowMs() - dur * 1000) }); };
   $('cpLocal').onclick = async () => { const dur = Math.max(1, +$('cpDur').value || 30); const t = S.P.cur(); const at = Math.max(0, t - dur); const r = await api('localclip', { p: S.src.file, dir: S.cur.name, at: at, dur: Math.min(dur, t), title: $('cpTitle').value, to: Math.round(nowMs()) }); if (r && r.error) { toast(r.error); return; } $('clipPop').classList.add('hidden'); toast('Clip wird geschnitten …'); for (let i = 0; i < 300; i++) { await new Promise((ok) => setTimeout(ok, 1000)); const j = await api('job', { id: r.job }); if (j.done) { toast(j.error ? 'Ging nicht: ' + j.error : 'Clip gespeichert'); if (!j.error) { const ms = nowMs(); await select(S.cur, ms); } return; } } };
   $('cpTw').onclick = async () => { const dur = Math.min(60, Math.max(5, +$('cpDur').value || 30)); const off = Math.round(S.P.cur()); if (off < dur) { toast('So früh im VOD geht nur ein kürzerer Clip'); return; } const r = await api('twvodclip', { vod: S.tw.id, offset: off, dur: dur, title: $('cpTitle').value || 'Clip' }); if (r && r.error) { toast(r.error); return; } $('clipPop').classList.add('hidden'); S.twClips = null; twClipWait(r.id); };
-  const chatToggle = (on) => { $('chat').classList.toggle('off', !on); $('bChatT').textContent = on ? 'Chat EIN' : 'Chat AUS'; try { localStorage.setItem('bl0kz.ccChat', on ? '1' : '0'); } catch (e) {} if (on) renderChat(true); setTimeout(updHead, 50); };
+  const IC_CHAT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>';
+  const IC_ACT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>';
+  function panelUi() { const on = !$('chat').classList.contains('off'), ac = S.pan === 'act', nm = ac ? 'Aktivität' : 'Chat'; $('chat').classList.toggle('pact', ac); $('panSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.p === S.pan)); $('chatHead').textContent = nm; $('bChatI').innerHTML = ac ? IC_ACT : IC_CHAT; $('bChatT').textContent = nm + (on ? ' EIN' : ' AUS'); $('bChat').title = nm + ' ein-/ausklappen'; $('bChat').setAttribute('aria-label', nm + ' ein- oder ausklappen'); }
+  function advUi() { $('advSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b.dataset.a === '1') === !!S.adv)); }
+  const chatToggle = (on) => { $('chat').classList.toggle('off', !on); try { localStorage.setItem('bl0kz.ccChat', on ? '1' : '0'); } catch (e) {} panelUi(); if (on) { if (S.pan === 'act') renderAct(true); else renderChat(true); } setTimeout(updHead, 50); };
   $('bChat').onclick = () => chatToggle($('chat').classList.contains('off'));
   $('chatClose').onclick = () => chatToggle(false);
-  try { if (localStorage.getItem('bl0kz.ccChat') === '0') { $('chat').classList.add('off'); $('bChatT').textContent = 'Chat AUS'; } } catch (e) {}
+  try { if (localStorage.getItem('bl0kz.ccChat') === '0') $('chat').classList.add('off'); } catch (e) {}
+  panelUi(); advUi();
+  $('panSeg').onclick = (e) => { const b = e.target.closest('button[data-p]'); if (!b) return; S.pan = b.dataset.p; try { localStorage.setItem('bl0kz.ccPan', S.pan); } catch (x) {} panelUi(); if (S.pan === 'act') renderAct(true); else renderChat(true); };
+  $('advSeg').onclick = (e) => { const b = e.target.closest('button[data-a]'); if (!b) return; S.adv = b.dataset.a === '1'; try { localStorage.setItem('bl0kz.ccAdv', S.adv ? '1' : '0'); } catch (x) {} advUi(); buildChips(); drawTimeline(); };
+  // Aktivitäts-Liste (rechts): Anstiege und Clips, Klick springt an die Stelle
+  const hmAt = (ms) => { const s = Math.max(0, Math.floor((ms - S.cur.start) / 1000)), hh = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60; return (hh ? hh + ':' + pad(mm) : mm) + ':' + pad(s % 60); };
+  const clipLine = (x) => { const c = x.c; return x.tw ? 'Twitch-Clip von ' + esc(c.creator || '') + ' · ' + Math.round(c.dur || 0) + ' s' : 'Clip' + (c.by ? ' von ' + esc(c.by) : '') + ' · ' + Math.round(c.len || 0) + ' s'; };
+  function renderAct(force) {
+    const box = $('actList'); if (!box || S.pan !== 'act' || $('chat').classList.contains('off')) return;
+    const A = actData(); const key = (A ? A.key : '-') + '|' + S.actTab + '|' + S.actSel + '|' + JSON.stringify(S.actOpen) + '|' + clipList().length;
+    if (!force && S.actKey === key) return; S.actKey = key;
+    if (!S.cur) { box.innerHTML = ''; return; }
+    const cl = clipList().sort((x, y) => x.a - y.a), peaks = A ? A.peaks : [], inPk = new Set(); peaks.forEach((p) => p.clips.forEach((x) => inPk.add(x)));
+    const peakHtml = (p) => { const open = S.actOpen[p.n] !== false; return '<div class="ai' + (S.actSel === p.n ? ' sel' : '') + '" data-t="' + p.t + '" data-n="' + p.n + '"><b class="nb">' + p.n + '</b><div class="ab"><div class="at">Aktivität: ' + hmAt(p.t) + '</div><div class="am">Chat-Aktivität <span class="up">↑' + p.pct + ' %</span>' + (p.subs ? ' · Neue Subs <span class="up">+' + p.subs + '</span>' : '') + (p.fol ? ' · Follows <span class="up">+' + p.fol + '</span>' : '') + (p.clips.length ? '</div><div class="am">Erstellte Clips <span class="up">+' + p.clips.length + '</span>' : '') + '</div></div>' + (p.clips.length ? '<button class="btn tg2" data-tg="' + p.n + '">' + (open ? 'Clips ausblenden' : 'Clips anzeigen') + '</button>' : '') + '<button class="btn pri aclip" data-cp="' + p.t + '" title="Clip an dieser Stelle erstellen">Clip</button></div>' + (open ? p.clips.map((x) => '<div class="aci" data-t="' + x.a + '"><span>🎬</span><div><b>' + esc(x.c.title || 'Clip') + '</b>' + clipLine(x) + '</div></div>').join('') : ''); };
+    const clipHtml = (x) => '<div class="ai" data-t="' + x.a + '"><b class="nb c">🎬</b><div class="ab"><div class="at">' + esc(x.c.title || 'Clip') + '</div><div class="am">' + clipLine(x) + ' · ' + hmAt(x.a) + '</div></div></div>';
+    let h = '<div class="ah">Stream-Markierungen</div>';
+    if (S.actTab !== 'clip') h += peaks.map(peakHtml).join('');
+    if (S.actTab === 'all') h += cl.filter((x) => !inPk.has(x)).map(clipHtml).join('');
+    if (S.actTab === 'clip') h += cl.map(clipHtml).join('');
+    if (S.actTab === 'peak' && !peaks.length || S.actTab === 'all' && !peaks.length && !cl.length || S.actTab === 'clip' && !cl.length) h += '<div class="sys" style="margin:16px 8px;letter-spacing:0;text-transform:none">' + (S.actTab === 'clip' ? 'In diesem Stream gibt es noch keine Clips.' : A ? 'Keine auffälligen Anstiege in diesem Stream.' : 'Zu diesem Stream gibt es keine Aktivitätsdaten (der Chat wird nur live aufgezeichnet oder von Twitch nachgeladen).') + '</div>';
+    const st = box.scrollTop; box.innerHTML = h; box.scrollTop = st;
+  }
+  $('actTabs').onclick = (e) => { const b = e.target.closest('button[data-a]'); if (!b) return; S.actTab = b.dataset.a; $('actTabs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); renderAct(true); };
+  $('actList').addEventListener('click', (e) => {
+    const cp = e.target.closest('[data-cp]'); if (cp) { e.stopPropagation(); if (!S.cur) return; setTab('vod', true); seekTo(+cp.dataset.cp + 25000, true); setTimeout(() => $('bClip').click(), 450); return; }
+    const tg = e.target.closest('[data-tg]'); if (tg) { e.stopPropagation(); S.actOpen[tg.dataset.tg] = S.actOpen[tg.dataset.tg] === false; renderAct(true); return; }
+    const it = e.target.closest('[data-t]'); if (!it || !S.cur) return; if (it.dataset.n) S.actSel = +it.dataset.n; setTab('vod', true); seekTo(+it.dataset.t - 20000, true); renderAct(true);
+  });
   $('bFull').onclick = () => fullSet(!S.full);
   $('btnFolder').onclick = () => { if (S.cur) api('open', { p: S.cur.dir }); };
   if ($('btnPop')) $('btnPop').onclick = () => { const u = location.origin + '/player?k=' + K + '&pop=1' + (S.cur ? '&dir=' + encodeURIComponent(S.cur.name) + '&t=' + Math.round(nowMs()) + '&src=' + (S.src ? S.src.kind : '') : ''); if (S.P) S.P.pause(); api('popout', { url: u }).then((r) => { if (r && r.error) window.open(u, '_blank'); }); };

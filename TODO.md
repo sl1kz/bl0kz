@@ -246,3 +246,8 @@ Besprochen am 08./09.12.2026 am Beispiel Subs. Stand heute: Twitch-Ereignisse (S
 ## Home-Seite – nächste Schritte (ab Build 148)
 - Vorlagen im Designer: ein Vorlagen-Wechsel pro Woche automatisch (z. B. „Standard“ vorauswählen)
 - Streamplan-Video: Ton aus dem Video optional mitnehmen; schnellere Aufnahme als Echtzeit (z. B. per ffmpeg), falls gewünscht
+
+## Windows-Defender-Fehlalarm bei bl0kz.exe (Kevin, 17.12.2026 – nur notiert, noch nicht freigegeben)
+Defender meldete „Trojan:Win32/Bearfoos.A!ml“ für `bl0kz.exe` (samt Verknüpfungen); VirusTotal: nur SecureAge und Trapmine (reine Lernverfahren-Treffer). Ursache vermutlich Sound Link: bl0kz legt Kopien von sich als „bl0kz - Name.exe“ an und startet sie mit `--worker` (`src-tauri/src/link.rs`), und das Virtual-Cable-Setup startet ein verstecktes PowerShell mit „Als Administrator“ und hex-codierten Argumenten (`src-tauri/src/cable.rs`, `elevated()`).
+- Entschärfen: PowerShell-RunAs durch einen normalen Windows-Aufruf „runas“ (ShellExecute) ersetzen, ohne verstecktes Fenster und ohne hex-codierte Argumente. Die Kopien bleiben (Wave Link braucht sie als eigene Apps).
+- Optional: Code und Abhängigkeiten prüfen und bei Microsoft eine Fehlalarm-Meldung (False Positive) einreichen.

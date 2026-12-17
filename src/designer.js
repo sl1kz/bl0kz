@@ -25,7 +25,30 @@
     const L = Object.keys(set).map(Number).sort((x, y) => x - y); return found && L.length ? L : [100, 200, 300, 400, 500, 600, 700, 800, 900];
   }
   const FMT = { '9:16': { w: 360, h: 640, ex: 1080, ey: 1920, safe: 127 / 1456 }, '4:5': { w: 360, h: 450, ex: 1080, ey: 1350, safe: 0 }, '1:1': { w: 360, h: 360, ex: 1080, ey: 1080, safe: 0 } };
-  const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100, hz: 25, zz: 12, zb: true, zi: false, zx: false, hx: false, tu: false, tx: false, cu: false, cx: false, tsh: false, tsc: '#000000', tsd: 2, tsb: 3, csh: false, csc: '#000000', csd: 2, csb: 3, gl: false, glc: '#2f7bff', glo: 60, glx: 88, gly: 100, glw: 45, glh: 140, hk: 0, hkc: '#0c0720', hv: false, zk: 0, zkc: '#0c0720', zv: false, bk: 0, bkc: '#0c0720', bv: false, zc: '#ffffff', bgw: 60, bgf: 75, bgo: 100 };
+  const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100, hz: 25, zz: 12, zb: true, zi: false, zx: false, hx: false, tu: false, tx: false, cu: false, cx: false, tsh: false, tsc: '#000000', tsd: 2, tsb: 3, csh: false, csc: '#000000', csd: 2, csb: 3, gl: false, glc: '#2f7bff', glo: 60, glx: 88, gly: 100, glw: 45, glh: 140, hk: 0, hkc: '#0c0720', hv: false, zk: 0, zkc: '#0c0720', zv: false, bk: 0, bkc: '#0c0720', bv: false, zc: '#ffffff', bgw: 60, bgf: 75, bgo: 100,
+    zf: '', zal: '', zu: false, bu: false, bx: true, bz: 10.5,
+    hvc: '#0c0720', hva: 45, hsh: false, hsc: '#000000', hsd: 3, hsb: 4, hsa: 45,
+    zvc: '#0c0720', zva: 45, zsh: false, zsc: '#000000', zsd: 3, zsb: 4, zsa: 45,
+    bvc: '#0c0720', bva: 45, bsh: false, bsc: '#000000', bsd: 2, bsb: 3, bsa: 45,
+    tk: 0, tkc: '#0c0720', tvf: false, tvc: '#0c0720', tva: 45, tsa: 45,
+    ck: 0, ckc: '#0c0720', cvf: false, cvc: '#0c0720', cva: 45, csa: 45,
+    soa: 51, ksh: false, ksc: '#000000', ksd: 6, ksb: 10, ksa: 90, dtx: 0, dty: 0, cvx: 0, cvy: 0 };
+  /* Text-Effekte je Text: h Überschrift, z Zeitraum, b Datum, t Uhrzeit, c Kategorie (Kontur, Versatz, Schatten) */
+  const FX = {
+    h: { k: 'hk', kc: 'hkc', v: 'hv', vc: 'hvc', va: 'hva', sh: 'hsh', sc: 'hsc', sd: 'hsd', sb: 'hsb', sa: 'hsa' },
+    z: { k: 'zk', kc: 'zkc', v: 'zv', vc: 'zvc', va: 'zva', sh: 'zsh', sc: 'zsc', sd: 'zsd', sb: 'zsb', sa: 'zsa' },
+    b: { k: 'bk', kc: 'bkc', v: 'bv', vc: 'bvc', va: 'bva', sh: 'bsh', sc: 'bsc', sd: 'bsd', sb: 'bsb', sa: 'bsa' },
+    t: { k: 'tk', kc: 'tkc', v: 'tvf', vc: 'tvc', va: 'tva', sh: 'tsh', sc: 'tsc', sd: 'tsd', sb: 'tsb', sa: 'tsa' },
+    c: { k: 'ck', kc: 'ckc', v: 'cvf', vc: 'cvc', va: 'cva', sh: 'csh', sc: 'csc', sd: 'csd', sb: 'csb', sa: 'csa' } };
+  /* Ältere Designs/Vorlagen: neue Einstellungen so füllen, dass alles wie vorher aussieht */
+  function mig(cfg, src) {
+    src = src || {};
+    if (src.zc == null) cfg.zc = cfg.hc;
+    if (!cfg.zf) cfg.zf = cfg.hf; if (!cfg.zal) cfg.zal = cfg.hal;
+    Object.keys(FX).forEach((p) => { const F = FX[p]; if (src[F.vc] == null) cfg[F.vc] = cfg[F.kc]; });
+    ['t', 'c'].forEach((p) => { const F = FX[p]; if (src[F.sa] == null) { if (src[F.sd] != null) cfg[F.sd] = Math.round(src[F.sd] * 1.12); cfg[F.sa] = 63; } });
+  }
+  const fonts = (c) => [c.hf, c.zf, c.bf, c.tf, c.cf];
   const PAL = ['#ffffff', '#e9e3ff', '#ffd28a', '#ffb703', '#ff8c1a', '#ff3b30', '#ff0082', '#ff6fb5', '#b06bff', '#6a4cff', '#00b7ff', '#00e5ff', '#3ad17a', '#d7ff00', '#2a2447', '#3a0b2e', '#1b2a6b', '#0f3d2e', '#0c0720', '#000000'];
   const DK = ['d0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6'];
   const hidden = (S, k) => !!(S.cfg.hid && S.cfg.hid[k]) || (!!S.cfg.hfree && !(((S.o.days[+k.slice(1)] || {}).segs) || []).length);
@@ -59,17 +82,22 @@
   function fit(c, t, maxW) { if (c.measureText(t).width <= maxW) return t; let s = t; while (s.length > 1 && c.measureText(s + '…').width > maxW) s = s.slice(0, -1); return s + '…'; }
   const ff = (f) => "'" + f + "', Montserrat, Inter, sans-serif";
   /* Schrift: kd = h (Überschrift), b (Datum), t (Uhrzeit), c (Kategorie); Fett/Kursiv kommen aus den Stil-Knöpfen */
-  const FK2 = { h: ['hf', 900], z: ['hf', 700], b: ['bf', 900], t: ['tf', 800], c: ['cf', 700] };
+  const FK2 = { h: ['hf', 900], z: ['zf', 700], b: ['bf', 900], t: ['tf', 800], c: ['cf', 700] };
   const wOf = (S, kd) => { const c = S.cfg; return c['w' + kd] != null ? c['w' + kd] : (c[kd + 'b'] !== false ? FK2[kd][1] : 500); };
   const fnt = (S, kd, px) => { const c = S.cfg, f = FK2[kd]; return (c[kd + 'i'] ? 'italic ' : '') + wOf(S, kd) + ' ' + px + 'px ' + ff(c[f[0]]); };
-  /* Text mit Kontur und (optional) Versatz: eine Kopie der Kontur nach rechts unten, so weit wie die Kontur dick ist */
-  function txFx(c, t, x, y, fill, ow, oc, vs) {
+  /* Text mit Kontur, Versatz (Kopie der Kontur in eigener Farbe, so weit weg wie die Kontur dick ist, in frei wählbarer Richtung) und Schatten */
+  function txFx(c, t, x, y, fill, ow, oc, vs, vc, va, sh) {
+    const sdw = () => { if (sh) shd(c, true, sh.col, sh.dx, sh.dy, sh.bl); };
     if (ow > 0) {
-      c.save(); c.lineJoin = 'round'; c.miterLimit = 2; c.strokeStyle = oc; c.fillStyle = oc; c.lineWidth = ow * 2;
-      if (vs) { const n = Math.max(1, Math.ceil(ow / 0.7)); for (let i = n; i >= 1; i--) { const d = ow * i / n; c.save(); c.translate(d, d); c.strokeText(t, x, y); c.fillText(t, x, y); c.restore(); } }
-      c.strokeText(t, x, y); c.restore();
-    }
-    c.fillStyle = fill; c.fillText(t, x, y);
+      c.save(); c.lineJoin = 'round'; c.miterLimit = 2; c.lineWidth = ow * 2;
+      if (vs) { const a = (va == null ? 45 : va) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), n = Math.max(1, Math.ceil(ow / 0.7)); c.strokeStyle = vc || oc; c.fillStyle = vc || oc; for (let i = n; i >= 1; i--) { const d = ow * i / n; c.save(); c.translate(ca * d, sa * d); if (i === n) sdw(); c.strokeText(t, x, y); c.fillText(t, x, y); c.restore(); } }
+      c.strokeStyle = oc; c.fillStyle = oc; if (!vs) sdw(); c.strokeText(t, x, y); shd(c, false); c.restore();
+      c.fillStyle = fill; c.fillText(t, x, y);
+    } else { c.fillStyle = fill; sdw(); c.fillText(t, x, y); shd(c, false); }
+  }
+  function fx(S, c, p, t, x, y, fill) {
+    const g = S.cfg, F = FX[p], a = g[F.sa] * Math.PI / 180, d = g[F.sd];
+    txFx(c, t, x, y, fill, g[F.k], g[F.kc], g[F.v], g[F.vc], g[F.va], g[F.sh] ? { col: g[F.sc], dx: Math.cos(a) * d, dy: Math.sin(a) * d, bl: g[F.sb] } : null);
   }
 
   const txU = (S, kd, t) => (S.cfg[kd + 'x'] ? String(t).toUpperCase() : String(t));
@@ -91,8 +119,8 @@
   /* ---------- Zustand ---------- */
   function mk(o) {
     const D = o.design || {};
-    const S = { o: o, cfg: Object.assign({}, DEF, D.cfg || {}), B: JSON.parse(JSON.stringify(D.B || {})), sel: null, tab: 'img', imgs: Object.assign({}, o.imgs || {}), pics: {}, gifs: {}, clk: 0, t0: performance.now(), dp: JSON.parse(JSON.stringify(D.dp || {})), gp: JSON.parse(JSON.stringify(D.gp || {})), drag: null, guides: [], note: '', showSafe: false };
-    if (!(D.cfg && D.cfg.zc)) S.cfg.zc = S.cfg.hc;
+    const S = { o: o, cfg: Object.assign({}, DEF, D.cfg || {}), B: JSON.parse(JSON.stringify(D.B || {})), sel: null, tab: 'gen', imgs: Object.assign({}, o.imgs || {}), pics: {}, gifs: {}, clk: 0, t0: performance.now(), dp: JSON.parse(JSON.stringify(D.dp || {})), gp: JSON.parse(JSON.stringify(D.gp || {})), drag: null, guides: [], note: '', showSafe: false };
+    mig(S.cfg, D.cfg);
     return S;
   }
   const fm = (S) => FMT[S.cfg.fmt] || FMT['9:16'];
@@ -219,11 +247,11 @@
   }
   function layDay(S, k) {
     const cfg = S.cfg, W = Wk(S, k), di = dn(k), d = S.o.days[di], segs = d.segs || [];
-    const sig = [W, cfg.cs, cfg.cv, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di].join('|');
+    const sig = [W, cfg.cs, cfg.cv, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di].join('|');
     S._lay = S._lay || {}; const hv = S._lay[k]; if (hv && hv.sig === sig) return hv;
-    const c = mctx(S), RHh = RH(S); const lab = dayLabel(d); let bw, bh;
-    if (cfg.dl === 'stack') { c.font = fnt(S, 'b', cfg.dz1); const w1 = c.measureText(String(d.name).toUpperCase()).width; c.font = fnt(S, 'b', cfg.dz2); const w2 = c.measureText(d.d + '.' + d.m + '.').width; bw = Math.max(40, Math.max(w1, w2) + 20); bh = cfg.dz1 + cfg.dz2 + 12; }
-    else { c.font = fnt(S, 'b', 10.5); bw = Math.max(62, c.measureText(lab).width + 22); bh = 20; }
+    const c = mctx(S), RHh = RH(S); const lab = txU(S, 'b', d.name + ' ' + d.d + '.' + d.m + '.'); let bw, bh;
+    if (cfg.dl === 'stack') { c.font = fnt(S, 'b', cfg.dz1); const w1 = c.measureText(txU(S, 'b', d.name)).width; c.font = fnt(S, 'b', cfg.dz2); const w2 = c.measureText(d.d + '.' + d.m + '.').width; bw = Math.max(40, Math.max(w1, w2) + 20); bh = cfg.dz1 + cfg.dz2 + 12; }
+    else { c.font = fnt(S, 'b', cfg.bz); bw = Math.max(62, c.measureText(lab).width + 22); bh = Math.round(Math.max(20, cfg.bz * 1.9)); }
     bw += ({ slant: 14, arrow: 16, chamfer: 8, ticket: 10, rough: 4 })[cfg.bs] || 0; const LHh = Math.round(cfg.cz * 1.17 * 10) / 10;
     const bx = -TAGOV + bw / 2, x0 = -TAGOV + bw + 10;
     const cs = cfg.cs / 100, covW = 22 * cs; const nImg = (s) => (s.imgs && s.imgs.length ? s.imgs.length : 1);
@@ -239,35 +267,36 @@
   }
   function drawDay(S, c, k) {
     const cfg = S.cfg, L = layDay(S, k), W = L.W, H = L.H, di = dn(k), d = S.o.days[di]; const redraw = S.redraw;
-    const sh = cfg.sh || 'round';
-    if (cfg.so) { c.save(); c.beginPath(); c.rect(-40, -40, W + 80, H + 80); shapePath(c, W, H, sh, di); c.clip('evenodd'); c.translate(4, 5); c.beginPath(); shapePath(c, W, H, sh, di); c.fillStyle = cfg.sc; c.fill(); c.restore(); }
+    const sh = cfg.sh || 'round'; const dir = (a, dd) => [Math.cos(a * Math.PI / 180) * dd, Math.sin(a * Math.PI / 180) * dd];
+    if (cfg.ksh) { c.save(); c.beginPath(); c.rect(-140, -140, W + 280, H + 280); shapePath(c, W, H, sh, di); c.clip('evenodd'); const o = dir(cfg.ksa, cfg.ksd); shd(c, true, cfg.ksc, o[0], o[1], cfg.ksb); c.beginPath(); shapePath(c, W, H, sh, di); c.fillStyle = '#000'; c.fill(); shd(c, false); c.restore(); }
+    if (cfg.so) { c.save(); c.beginPath(); c.rect(-40, -40, W + 80, H + 80); shapePath(c, W, H, sh, di); c.clip('evenodd'); const o = dir(cfg.soa, 6.4); c.translate(o[0], o[1]); c.beginPath(); shapePath(c, W, H, sh, di); c.fillStyle = cfg.sc; c.fill(); c.restore(); }
     c.save(); c.beginPath(); shapePath(c, W, H, sh, di);
     if (cfg.kf === 'grad') { const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, cfg.kc); g.addColorStop(1, cfg.k2); c.fillStyle = g; } else c.fillStyle = cfg.kc;
     c.globalAlpha = cfg.ko / 100; c.fill(); if (cfg.bdw > 0) { c.globalAlpha = cfg.bdo / 100; c.lineWidth = cfg.bdw; c.lineJoin = 'round'; c.strokeStyle = cfg.bdc; c.stroke(); } c.restore();
     drawBannerBg(S, c, k, L); drawDayImg(S, c, k, L); drawGlow(S, c, k, L);
-    /* Datum-Kasten: immer mittig im Banner, links ein Stück überstehend */
-    const tilt = cfg.ts === 'tilt'; c.save(); c.translate(L.bx, H / 2); if (tilt) c.rotate(-0.05);
+    /* Datum-Kasten: mittig im Banner, links ein Stück überstehend (Lage frei verschiebbar) */
+    const tilt = cfg.ts === 'tilt'; c.save(); c.translate(L.bx + (cfg.dtx || 0), H / 2 + (cfg.dty || 0)); if (tilt) c.rotate(-0.05);
     c.save(); c.translate(-L.bw / 2, -L.bh / 2); c.beginPath(); shapePath(c, L.bw, L.bh, cfg.bs || 'pill', di + 3); c.globalAlpha = cfg.bo / 100; c.fillStyle = cfg.ac; c.fill(); c.restore();
     c.fillStyle = cfg.tt; c.textAlign = 'center'; c.textBaseline = 'middle';
-    if (cfg.dl === 'stack') { const tt = cfg.dz1 + cfg.dz2 + 2; c.font = fnt(S, 'b', cfg.dz1); txFx(c, String(d.name).toUpperCase(), 0, -tt / 2 + cfg.dz1 / 2, cfg.tt, cfg.bk, cfg.bkc, cfg.bv); c.font = fnt(S, 'b', cfg.dz2); txFx(c, d.d + '.' + d.m + '.', 0, tt / 2 - cfg.dz2 / 2, cfg.tt, cfg.bk, cfg.bkc, cfg.bv); }
-    else { c.font = fnt(S, 'b', 10.5); txFx(c, L.lab, 0, 0.5, cfg.tt, cfg.bk, cfg.bkc, cfg.bv); }
+    const ulc = (t, y, px) => { const w = c.measureText(t).width; c.fillRect(-w / 2, y + px * 0.42, w, Math.max(1, px / 13)); };
+    if (cfg.dl === 'stack') { const tt = cfg.dz1 + cfg.dz2 + 2, n1 = txU(S, 'b', d.name), n2 = d.d + '.' + d.m + '.', y1 = -tt / 2 + cfg.dz1 / 2, y2 = tt / 2 - cfg.dz2 / 2; c.font = fnt(S, 'b', cfg.dz1); fx(S, c, 'b', n1, 0, y1, cfg.tt); if (cfg.bu) ulc(n1, y1, cfg.dz1); c.font = fnt(S, 'b', cfg.dz2); fx(S, c, 'b', n2, 0, y2, cfg.tt); if (cfg.bu) ulc(n2, y2, cfg.dz2); }
+    else { c.font = fnt(S, 'b', cfg.bz); fx(S, c, 'b', L.lab, 0, 0.5, cfg.tt); if (cfg.bu) ulc(L.lab, 0.5, cfg.bz); }
     c.textAlign = 'left'; c.restore();
     c.textBaseline = 'middle'; const x0 = L.x0; const segs = d.segs || [];
     const ul = (t, x, y, px) => { c.fillRect(x, y + px * 0.42, c.measureText(t).width, Math.max(1, px / 13)); };
-    if (!segs.length) { c.globalAlpha = 0.85; c.fillStyle = cfg.cc; c.font = (cfg.ci ? 'italic ' : '') + '500 ' + cfg.cz + 'px ' + ff(cfg.cf); shd(c, cfg.csh, cfg.csc, cfg.csd * 0.5, cfg.csd, cfg.csb); const ft = txU(S, 'c', 'Frei'); c.fillText(ft, x0, L.rows[0].cy); if (cfg.cu) ul(ft, x0, L.rows[0].cy, cfg.cz); shd(c, false); c.globalAlpha = 1; return; }
+    if (!segs.length) { c.globalAlpha = 0.85; c.font = (cfg.ci ? 'italic ' : '') + '500 ' + cfg.cz + 'px ' + ff(cfg.cf); const ft = txU(S, 'c', 'Frei'); fx(S, c, 'c', ft, x0, L.rows[0].cy, cfg.cc); if (cfg.cu) ul(ft, x0, L.rows[0].cy, cfg.cz); c.globalAlpha = 1; return; }
     segs.forEach((s, i) => {
       const R = L.rows[i];
-      if (!s.cont) { const tt = txU(S, 't', s.time); c.fillStyle = cfg.tc; c.font = fnt(S, 't', cfg.tz); shd(c, cfg.tsh, cfg.tsc, cfg.tsd * 0.5, cfg.tsd, cfg.tsb); c.fillText(tt, x0, R.cy); if (cfg.tu) ul(tt, x0, R.cy, cfg.tz); shd(c, false); }
-      c.fillStyle = cfg.cc; c.font = fnt(S, 'c', cfg.cz); shd(c, cfg.csh, cfg.csc, cfg.csd * 0.5, cfg.csd, cfg.csb);
-      R.lines.forEach((ln, j) => { const ly = R.cy + (j - (R.lines.length - 1) / 2) * L.lh; c.fillText(ln, x0 + L.tw, ly); if (cfg.cu) ul(ln, x0 + L.tw, ly, cfg.cz); });
-      shd(c, false);
+      if (!s.cont) { const tt = txU(S, 't', s.time); c.font = fnt(S, 't', cfg.tz); fx(S, c, 't', tt, x0, R.cy, cfg.tc); if (cfg.tu) ul(tt, x0, R.cy, cfg.tz); }
+      c.font = fnt(S, 'c', cfg.cz);
+      R.lines.forEach((ln, j) => { const ly = R.cy + (j - (R.lines.length - 1) / 2) * L.lh; fx(S, c, 'c', ln, x0 + L.tw, ly, cfg.cc); if (cfg.cu) ul(ln, x0 + L.tw, ly, cfg.cz); });
     });
     const cs = cfg.cs / 100, covW = 22 * cs, covH = 30 * cs, over = 3;
     if (cfg.cv) segs.forEach((s, i) => {
       const cy = L.rows[i].cy; const ims = s.imgs && s.imgs.length ? s.imgs : [s.img || null];
       for (let j = ims.length - 1; j >= 0; j--) {
         const im = ims[j] ? pic(S, ims[j], redraw) : null;
-        c.save(); c.translate(W - covW / 2 + over - j * 15 * cs, cy); c.rotate(COVA[(di + i + j) % COVA.length] * Math.PI / 180);
+        c.save(); c.translate(W - covW / 2 + over - j * 15 * cs + (cfg.cvx || 0), cy + (cfg.cvy || 0)); c.rotate(COVA[(di + i + j) % COVA.length] * Math.PI / 180);
         shd(c, true, 'rgba(0,0,0,.5)', 0, 2, 6); rrect(c, -covW / 2, -covH / 2, covW, covH, 3); c.fillStyle = '#2a2447'; c.fill(); shd(c, false);
         if (im) { c.save(); c.clip(); drawCover(c, im, -covW / 2, -covH / 2, covW, covH); c.restore(); }
         rrect(c, -covW / 2, -covH / 2, covW, covH, 3); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke(); c.restore();
@@ -326,10 +355,11 @@
     return { corners: [loc2cv(S, dk, b.x, b.y), loc2cv(S, dk, b.x + b.w, b.y), loc2cv(S, dk, b.x + b.w, y2), loc2cv(S, dk, b.x, y2)], center: loc2cv(S, dk, b.cx, b.cy) };
   }
   function drawHead(S, c) {
-    const cfg = S.cfg, W = Wk(S, 'T'), al = cfg.hal; const x = al === 'center' ? W / 2 : al === 'right' ? W : 0, by = headBase(S);
-    c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillStyle = cfg.hc; c.font = fnt(S, 'h', cfg.hz); const txt = fit(c, txU(S, 'h', cfg.ht || ' '), W); txFx(c, txt, x, by, cfg.hc, cfg.hk, cfg.hkc, cfg.hv);
+    const cfg = S.cfg, W = Wk(S, 'T'), al = cfg.hal; const xf = (a2) => (a2 === 'center' ? W / 2 : a2 === 'right' ? W : 0); const x = xf(al), by = headBase(S);
+    c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillStyle = cfg.hc; c.font = fnt(S, 'h', cfg.hz); const txt = fit(c, txU(S, 'h', cfg.ht || ' '), W); fx(S, c, 'h', txt, x, by, cfg.hc);
     if (cfg.hu) { const w = Math.min(c.measureText(txt).width, W); c.fillRect(al === 'center' ? x - w / 2 : al === 'right' ? x - w : x, by + 4, w, Math.max(2, cfg.hz / 10)); }
-    const dt = weekText(S.o.week, cfg.ds); if (dt) { c.globalAlpha = cfg.zk > 0 ? 1 : 0.9; c.font = fnt(S, 'z', cfg.zz); txFx(c, txU(S, 'z', dt), x, by + 5 + cfg.zz, cfg.zc, cfg.zk, cfg.zkc, cfg.zv); c.globalAlpha = 1; }
+    const dt = weekText(S.o.week, cfg.ds);
+    if (dt) { const za = cfg.zal || al, zx = xf(za), zy = by + 5 + cfg.zz; c.textAlign = za; c.globalAlpha = cfg.zk > 0 ? 1 : 0.9; c.font = fnt(S, 'z', cfg.zz); const zt = txU(S, 'z', dt); fx(S, c, 'z', zt, zx, zy, cfg.zc); if (cfg.zu) { const w = Math.min(c.measureText(zt).width, W); c.fillRect(za === 'center' ? zx - w / 2 : za === 'right' ? zx - w : zx, zy + Math.max(1.5, cfg.zz / 8), w, Math.max(1, cfg.zz / 12)); } c.globalAlpha = 1; }
     c.textAlign = 'left';
   }
   function drawLogo(S, c) { const im = pic(S, S.imgs.logo, S.redraw); if (im) c.drawImage(im, 0, 0, lw(S), lh(S)); }
@@ -466,7 +496,7 @@
     const cv = q(root, '#dsCv'); S.cv = cv; S.c = cv.getContext('2d'); S.redraw = () => paint(S);
     root.addEventListener('mousedown', (e) => { if (e.target === root) close(); });
     wire(S); fit2(S); controls(S);
-    [S.cfg.hf, S.cfg.bf, S.cfg.tf, S.cfg.cf].forEach((f) => loadFont(f).then(() => refont(S)));
+    fonts(S.cfg).forEach((f) => loadFont(f).then(() => refont(S)));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => refont(S));
     paint(S);
     S._anim = setInterval(() => { if (cur !== S || S.rec || S.drag || !hasGif(S)) return; S.clk = (performance.now() - S.t0) / 1000; paint(S); }, 100);
@@ -502,7 +532,7 @@
         if (H.corners.some((c) => Math.hypot(p[0] - c[0], p[1] - c[1]) < 11)) { S.drag = { m: 'scl', k: S.sel, s0: B[S.sel].s, d0: Math.hypot(p[0] - g.cx, p[1] - g.cy) }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; } }
       const k = hit(S, p[0], p[1]);
       if (k && isI(k)) { const dk = dkOf(k), o = dpOf(S, k), l0 = cv2loc(S, dk, p[0], p[1]); S.sel = k; if (S.tab !== 'img') S.tab = 'img'; controls(S); const le = q(S.root, '#dsImgSec'); if (le) le.scrollIntoView({ block: 'nearest' }); S.drag = { m: 'imov', k: k, l0: l0, x0: o.x, y0: o.y }; cv.setPointerCapture(e.pointerId); paint(S); e.preventDefault(); return; }
-      if (k) { S.sel = k; const tg = k === 'T' ? 'head' : k === 'L' ? 'img' : 'day'; if (S.tab !== tg) { S.tab = tg; controls(S); if (k === 'L') { const le = q(S.root, '#dsLogoSec'); if (le) le.scrollIntoView({ block: 'start' }); } } const b = B[k]; S.drag = { m: 'mov', k: k, ox: p[0] - b.x, oy: p[1] - (b.y - shiftOf(S, k)) }; cv.setPointerCapture(e.pointerId); } else S.sel = null;
+      if (k) { S.sel = k; const tg = k === 'T' ? 'txt' : k === 'L' ? 'img' : 'card'; if (S.tab !== tg) { S.tab = tg; controls(S); if (k === 'L') { const le = q(S.root, '#dsLogoSec'); if (le) le.scrollIntoView({ block: 'start' }); } } const b = B[k]; S.drag = { m: 'mov', k: k, ox: p[0] - b.x, oy: p[1] - (b.y - shiftOf(S, k)) }; cv.setPointerCapture(e.pointerId); } else S.sel = null;
       if (isI(prevSel) && !isI(S.sel)) controls(S);
       paint(S); e.preventDefault();
     });
@@ -535,7 +565,7 @@
       const t = e.target.closest('[data-tab],[data-sw],[data-al],[data-fmt],[data-cv],[data-gr],[data-sh],[data-kf],[data-so],[data-ts],[data-dl],[data-st],[data-bsh],[data-fl],[data-tpl],[data-act]'); if (!t) return; const d = t.dataset;
       if (d.tab) { S.tab = d.tab; controls(S); return; }
       if (d.sw) { S.cfg[d.sw] = d.v; chg(S); return; }
-      if (d.al) { S.cfg.hal = d.al; chg(S); return; }
+      if (d.al) { S.cfg[d.ak || 'hal'] = d.al; chg(S); return; }
       if (d.gr) { S.cfg.grad = d.gr === 'c' ? 'c' : +d.gr; chg(S); return; }
       if (d.dl) { S.cfg.dl = d.dl; chg(S); return; }
       if (d.st) { S.cfg[d.st] = d.st.length === 2 && d.st[1] === 'b' ? S.cfg[d.st] === false : !S.cfg[d.st]; chg(S); return; }
@@ -578,13 +608,14 @@
       if (id === 'dsVl') { S.cfg.vl = clamp(+t.value, 10, 60); vInfo(); save(S); return; }
       if (id === 'dsVb') { S.cfg.vb = t.value; paint(S); save(S); return; }
       if (/^dsW_/.test(id)) { S.cfg['w' + id.slice(4)] = +t.value; if (S.cfg.auto) auto(S); S.ftick = (S.ftick || 0) + 1; paint(S); save(S); return; }
-      const N = NUM[id]; const FK = { dsHf: 'hf', dsBf: 'bf', dsTf: 'tf', dsCf: 'cf' };
+      if (/^dsN_/.test(id)) { const key = id.slice(4); S.cfg[key] = clamp(+t.value, +t.min, +t.max); if (key === 'kw') { S.cfg.auto = true; ensure(S); } if (S.cfg.auto) auto(S); if (key === 'ko') { const kp = q(r, '#dsKprev'); if (kp) kp.style.opacity = Math.max(8, S.cfg.ko) / 100; } paint(S); save(S); return; }
+      const N = NUM[id]; const FK = { dsHf: 'hf', dsZf: 'zf', dsBf: 'bf', dsTf: 'tf', dsCf: 'cf' };
       if (FK[id]) { S.cfg[FK[id]] = t.value; loadFont(t.value).then(() => refont(S)); }
       else if (N) { S.cfg[N[0]] = clamp(+t.value, N[1], N[2]); if (id === 'dsKw') { S.cfg.auto = true; ensure(S); } if (id === 'dsGa') { S.cfg.grad = 'c'; rings(); gcTile(); } }
       else if (id === 'dsHt') S.cfg.ht = t.value; else if (id === 'dsDs') S.cfg.ds = t.value;
       else if (id === 'dsSz') { if (isI(S.sel)) { dpRef(S, S.sel).s = clamp(+t.value, 10, 400) / 100; } else { if (!S.sel || !bset(S)[S.sel]) return; bset(S)[S.sel].s = clamp(+t.value, 30, 150) / 100; S.cfg.auto = false; } }
       else if (id === 'dsRt') { if (!S.sel || !bset(S)[S.sel]) return; bset(S)[S.sel].r = clamp(+t.value, -180, 180); S.cfg.auto = false; }
-      else if (/^dsCol_/.test(id)) { const key = id.slice(6); S.cfg[key] = t.value; const dot = t.parentNode && t.parentNode.firstElementChild; if (dot && dot.tagName === 'SPAN') dot.style.background = t.value; if (key === 'gc1' || key === 'gc2') { S.cfg.grad = 'c'; rings(); gcTile(); } }
+      else if (/^dsCol_/.test(id)) { const key = id.slice(6); S.cfg[key] = t.value; const dot = t.parentNode && t.parentNode.firstElementChild; if (dot && dot.tagName === 'SPAN') dot.style.background = t.value; if (t.parentNode) t.parentNode.title = t.value; const kp = q(r, '#dsKprev'); if (kp && (key === 'kc' || key === 'k2')) kp.style.background = kprev(S.cfg); if (key === 'gc1' || key === 'gc2') { S.cfg.grad = 'c'; rings(); gcTile(); } }
       else return;
       if (S.cfg.auto) auto(S);
       paint(S); save(S);
@@ -613,12 +644,12 @@
     if (a === 'del') { L.splice(L.indexOf(v), 1); push(); controls(S); toast(S, 'Vorlage gelöscht'); return; }
     if (a === 'upd') { snap(v); push(); controls(S); toast(S, 'Vorlage „' + v.name + '“ überschrieben'); return; }
     if (a === 'load') {
-      S.cfg = Object.assign({}, DEF, JSON.parse(JSON.stringify(v.cfg))); S.B = JSON.parse(JSON.stringify(v.B)); S.sel = null; if (!v.cfg.zc) S.cfg.zc = S.cfg.hc;
+      S.cfg = Object.assign({}, DEF, JSON.parse(JSON.stringify(v.cfg))); S.B = JSON.parse(JSON.stringify(v.B)); S.sel = null; mig(S.cfg, v.cfg);
       const im = { bg: v.bg || null, bgName: v.bgName || null, logo: v.logo || null, logoName: v.logoName || null, vid: v.vid || null, vidName: v.vidName || null };
       if (S.vid) { try { S.vid.el.pause(); URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } S.vid = null; }
       ['bg', 'logo', 'vid'].forEach((k) => { if (im[k]) { S.imgs[k] = im[k]; S.imgs[k + 'Name'] = im[k + 'Name']; } else { delete S.imgs[k]; delete S.imgs[k + 'Name']; } });
       S.o.onImg && S.o.onImg(im);
-      [S.cfg.hf, S.cfg.bf, S.cfg.tf, S.cfg.cf].forEach((f) => loadFont(f).then(() => refont(S)));
+      fonts(S.cfg).forEach((f) => loadFont(f).then(() => refont(S)));
       const fin = () => { ensure(S); fit2(S); chg(S); toast(S, 'Vorlage „' + v.name + '“ geladen'); };
       if (im.logo) logoAR(S, fin); else fin();
     }
@@ -664,7 +695,7 @@
     if (!mt) { toast(S, 'Video-Aufnahme geht hier leider nicht – bitte „Kopieren“ für das Standbild nutzen'); return; }
     const cfg = S.cfg, F = fm(S), v = V.el, dur = v.duration; const start = clamp(cfg.vs, 0, Math.max(0, dur - 0.2)); const want = clamp(cfg.vl, 10, 60);
     const len = cfg.vloop ? want : Math.min(want, dur - start);
-    Promise.all([cfg.hf, cfg.bf, cfg.tf, cfg.cf].map(loadFont)).then(() => {
+    Promise.all(fonts(cfg).map(loadFont)).then(() => {
       if (cur !== S) return; S.ftick = (S.ftick || 0) + 1;
       const out = mkc(F.ex, F.ey), oc = out.getContext('2d'), k = F.ex / F.w, kb = BM[cfg.vb] ? k : k / 2;
       const R = { base: bgBase(S, F, kb, false), cc: mkc(F.w * kb, F.h * kb), L: mkc(F.w * kb, F.h * kb) };
@@ -704,7 +735,7 @@
     if (!mt) { toast(S, 'Video-Aufnahme geht hier leider nicht – bitte „Kopieren“ für das Standbild nutzen'); return; }
     const gs = gifSrcs(S).map((x) => S.gifs[x]).filter((g) => g && g.ok); if (!gs.length) { toast(S, 'Das GIF wird noch geladen – bitte gleich noch einmal'); return; }
     const len = clamp(Math.max.apply(null, gs.map((g) => g.total)), 1, 60), cfg = S.cfg, F = fm(S);
-    Promise.all([cfg.hf, cfg.bf, cfg.tf, cfg.cf].map(loadFont)).then(() => {
+    Promise.all(fonts(cfg).map(loadFont)).then(() => {
       if (cur !== S) return; S.ftick = (S.ftick || 0) + 1;
       const out = mkc(F.ex, F.ey), oc = out.getContext('2d'), k = F.ex / F.w;
       const mr = new MediaRecorder(out.captureStream(30), { mimeType: mt, videoBitsPerSecond: 6000000 }); const chunks = []; const rec = S.rec = { mr: mr, cancel: false, t0: 0 };
@@ -747,7 +778,7 @@
     inp.click();
   }
   function render(S, mode) {
-    Promise.all([S.cfg.hf, S.cfg.bf, S.cfg.tf, S.cfg.cf].map(loadFont)).then(() => {
+    Promise.all(fonts(S.cfg).map(loadFont)).then(() => {
       const F = fm(S); const cv = document.createElement('canvas'); cv.width = F.ex; cv.height = F.ey; const c = cv.getContext('2d');
       draw(S, c, F.ex / F.w, false);
       cv.toBlob((bl) => {
@@ -764,39 +795,59 @@
   const inpCss = 'padding:6px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.28);color:#fff;font-size:12.5px;font-family:inherit;box-sizing:border-box';
   const btnCss = 'padding:6px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(132,112,255,.12);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit';
   const row = (l, c) => '<div style="display:flex;align-items:center;gap:12px;min-height:40px"><span style="width:92px;flex:none;font-size:12.5px;color:#cfcaf0">' + l + '</span><div style="flex:1;min-width:0;display:flex;align-items:center;gap:14px;flex-wrap:wrap">' + c + '</div></div>';
-  const sec = (t0, first) => '<span style="font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8d87c0;margin:' + (first ? '0 0 4px' : '18px 0 4px') + (first ? '' : ';padding-top:14px;border-top:1px solid rgba(255,255,255,.07)') + '">' + t0 + '</span>';
-  const note = (t0) => '<span style="font-size:11.5px;color:#8d87c0;line-height:1.5;padding:2px 0 2px 104px">' + t0 + '</span>';
+  const sec = (t0, first) => '<span style="font-size:14px;font-weight:800;color:#fff;margin:' + (first ? '0 0 4px' : '18px 0 4px') + (first ? '' : ';padding-top:14px;border-top:1px solid rgba(255,255,255,.1)') + '">' + t0 + '</span>';
+  const note = (t0) => '<span style="font-size:11.5px;color:#8d87c0;line-height:1.5;padding:2px 0 2px 0">' + t0 + '</span>';
   const sel = (id, opts, v) => '<select id="' + id + '" style="' + inpCss + ';min-width:150px">' + opts.map((o) => { const a = Array.isArray(o) ? o : [o, o]; return '<option value="' + a[0] + '"' + (a[0] === v ? ' selected' : '') + '>' + a[1] + '</option>'; }).join('') + '</select>';
   /* Zahlenfeld mit Pfeilen hoch/runter (statt Regler) */
-  const num = (id, mn, mx, v, u, st, dis) => '<span style="display:inline-flex;align-items:center;gap:6px"><input type="number" id="' + id + '" min="' + mn + '" max="' + mx + '" step="' + (st || 1) + '" value="' + v + '"' + (dis ? ' disabled' : '') + ' style="' + inpCss + ';width:80px"><span style="font-size:12px;color:#a49fcf">' + (u || '') + '</span></span>';
+  const num = (id, mn, mx, v, u, st, dis) => '<span style="display:inline-flex;align-items:center;gap:6px"><input type="number" id="' + id + '" min="' + mn + '" max="' + mx + '" step="' + (st || 1) + '" value="' + v + '"' + (dis ? ' disabled' : '') + ' style="' + inpCss + ';width:72px"><span style="font-size:12px;color:#a49fcf">' + (u || '') + '</span></span>';
   const inl = (l, c) => '<span style="display:inline-flex;align-items:center;gap:8px"><span style="font-size:12px;color:#a49fcf">' + l + '</span>' + c + '</span>';
   const chk = (attr, on, label) => '<label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;white-space:nowrap"><input type="checkbox" ' + attr + (on ? ' checked' : '') + ' style="width:16px;height:16px;accent-color:var(--hl,#ff0082);cursor:pointer">' + label + '</label>';
   const RING = '0 0 0 2px #17113a,0 0 0 4px #fff';
   /* Farbkachel mit eigenem Farbwähler (Hex-Code) */
-  const ctile = (S, key) => '<label title="Eigene Farbe (mit Hex-Code)" style="position:relative;width:22px;height:22px;border-radius:7px;flex:none;cursor:pointer;display:block;background:conic-gradient(#ff3b30,#ffd24a,#3ad17a,#00e5ff,#6a4cff,#ff00c8,#ff3b30)"><span style="position:absolute;inset:6px;border-radius:50%;background:' + S.cfg[key] + ';box-shadow:0 0 0 1.5px #17113a"></span><input type="color" id="dsCol_' + key + '" value="' + S.cfg[key] + '" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0"></label>';
-  function swatches(S, key) { const v = String(S.cfg[key]).toLowerCase(); return '<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">' + PAL.map((c) => '<span data-sw="' + key + '" data-v="' + c + '" style="width:22px;height:22px;border-radius:50%;background:' + c + ';cursor:pointer;box-shadow:' + (v === c ? RING : 'none') + '"></span>').join('') + ctile(S, key) + '</div>'; }
-  const seg = (items, cur0, attr) => '<div style="display:flex;gap:6px;flex-wrap:wrap">' + items.map((a) => '<span data-' + attr + '="' + a[0] + '" style="padding:6px 12px;border-radius:9px;cursor:pointer;font-size:12.5px;font-weight:700;border:1px solid ' + (cur0 === a[0] ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.14)') + ';background:' + (cur0 === a[0] ? 'color-mix(in srgb,var(--hl,#ff0082) 16%,transparent)' : 'rgba(0,0,0,.2)') + '">' + a[1] + '</span>').join('') + '</div>';
-  const stBtn = (key, label, on, extra, tip) => '<span data-st="' + key + '" title="' + tip + '" style="width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:14px;' + extra + ';border:1px solid ' + (on ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.14)') + ';background:' + (on ? 'color-mix(in srgb,var(--hl,#ff0082) 16%,transparent)' : 'rgba(0,0,0,.2)') + '">' + label + '</span>';
-  const styBtns = (S, kd, withU, withX) => '<span style="display:inline-flex;gap:4px">' + stBtn(kd + 'i', 'I', !!S.cfg[kd + 'i'], 'font-style:italic;font-family:Georgia,serif', 'Kursiv') + (withU ? stBtn(kd + 'u', 'U', !!S.cfg[kd + 'u'], 'text-decoration:underline', 'Unterstrichen') : '') + (withX ? stBtn(kd + 'x', 'AA', !!S.cfg[kd + 'x'], 'font-size:11px;font-weight:800;letter-spacing:-.02em', 'Alles GROSS schreiben') : '') + '</span>';
+  /* Farbwähler: eine Kachel in der aktuellen Farbe, Klick öffnet den Farbwähler (mit Hex-Code) */
+  const ctile = (S, key) => '<label title="' + S.cfg[key] + '" style="position:relative;width:32px;height:26px;border-radius:8px;flex:none;cursor:pointer;display:block;overflow:hidden;border:1px solid rgba(255,255,255,.34);box-sizing:border-box"><span style="position:absolute;inset:0;background:' + S.cfg[key] + '"></span><input type="color" id="dsCol_' + key + '" value="' + S.cfg[key] + '" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0"></label>';
+
+  /* Eingerahmte Schalter (wie Lokal/Twitch im Content Creator) */
+  const FR = 'display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);flex:none';
+  const fb = (on, extra) => 'display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:26px;box-sizing:border-box;padding:0 9px;border-radius:9px;cursor:pointer;font-size:12px;font-weight:800;user-select:none;' + (on ? 'background:var(--hl,#ff0082);color:var(--qi,#fff);box-shadow:0 0 10px color-mix(in srgb,var(--hl,#ff0082) 50%,transparent)' : 'color:#cfcaf0') + (extra ? ';' + extra : '');
+  const seg = (items, cur0, attr) => '<div style="' + FR + '">' + items.map((a) => '<span data-' + attr + '="' + a[0] + '" style="' + fb(cur0 === a[0]) + '">' + a[1] + '</span>').join('') + '</div>';
+  const stBtn = (key, label, on, extra, tip) => '<span data-st="' + key + '" title="' + tip + '" style="' + fb(on, 'padding:0;width:28px;font-size:14px;' + extra) + '">' + label + '</span>';
+  const styBtns = (S, kd, withU, withX) => '<div style="' + FR + '">' + stBtn(kd + 'i', 'I', !!S.cfg[kd + 'i'], 'font-style:italic;font-family:Georgia,serif', 'Kursiv') + (withU ? stBtn(kd + 'u', 'U', !!S.cfg[kd + 'u'], 'text-decoration:underline', 'Unterstrichen') : '') + (withX ? stBtn(kd + 'x', 'AA', !!S.cfg[kd + 'x'], 'font-size:11px;letter-spacing:-.02em', 'Alles GROSS schreiben') : '') + '</div>';
   const WL = [[100, 'Haarfein'], [200, 'Extradünn'], [300, 'Dünn'], [400, 'Normal'], [500, 'Mittel'], [600, 'Halbfett'], [700, 'Fett'], [800, 'Extrafett'], [900, 'Schwarz']];
-  const wSel = (S, kd) => { const av = weightsOf(S.cfg[FK2[kd][0]]), v0 = wOf(S, kd); let v = av[0]; av.forEach((w) => { if (Math.abs(w - v0) < Math.abs(v - v0)) v = w; }); return '<select id="dsW_' + kd + '" title="Schriftdicke – es gibt nur die Stufen, die die Schrift hat" style="' + inpCss + ';width:150px">' + WL.filter((w) => av.indexOf(w[0]) >= 0).map((w) => '<option value="' + w[0] + '"' + (w[0] === v ? ' selected' : '') + '>' + w[0] + ' · ' + w[1] + '</option>').join('') + '</select>'; };
-  const kontur = (S, p, ids) => row('Kontur', inl('Stärke', num(ids, 0, p === 'b' ? 6 : 12, S.cfg[p + 'k'], 'px'))) + row('Konturfarbe', swatches(S, p + 'kc')) + row('Versatz', segF(p + 'v', S.cfg[p + 'v']));
-  const segF = (key, on) => '<div style="display:flex;gap:6px">' + [['1', 'An'], ['0', 'Aus']].map((a) => { const o = (a[0] === '1') === !!on; return '<span data-fl="' + key + '" data-v="' + a[0] + '" style="padding:6px 12px;border-radius:9px;cursor:pointer;font-size:12.5px;font-weight:700;border:1px solid ' + (o ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.14)') + ';background:' + (o ? 'color-mix(in srgb,var(--hl,#ff0082) 16%,transparent)' : 'rgba(0,0,0,.2)') + '">' + a[1] + '</span>'; }).join('') + '</div>';
-  const shRows = (S, p, ids) => row('Schatten', segF(p + 'sh', S.cfg[p + 'sh']) + (S.cfg[p + 'sh'] ? inl('Abstand', num(ids[0], 0, 12, S.cfg[p + 'sd'], 'px')) + inl('Weichheit', num(ids[1], 0, 20, S.cfg[p + 'sb'], 'px')) : '')) + (S.cfg[p + 'sh'] ? row('Schattenfarbe', swatches(S, p + 'sc')) : '');
-  const alBtns = (cur0) => '<span style="display:inline-flex;gap:4px">' + [['left', 'M3 5h14M3 9h9M3 13h12', 'Linksbündig'], ['center', 'M3 5h14M6 9h8M4 13h12', 'Zentriert'], ['right', 'M3 5h14M8 9h9M5 13h12', 'Rechtsbündig']].map((a) => '<span data-al="' + a[0] + '" title="' + a[2] + '" style="width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;border:1px solid ' + (cur0 === a[0] ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.14)') + ';background:' + (cur0 === a[0] ? 'color-mix(in srgb,var(--hl,#ff0082) 16%,transparent)' : 'rgba(0,0,0,.2)') + '"><svg width="18" height="16" viewBox="0 0 20 18" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="' + a[1] + '"/></svg></span>').join('') + '</span>';
+  const wSel = (S, kd) => { const av = weightsOf(S.cfg[FK2[kd][0]]), v0 = wOf(S, kd); let v = av[0]; av.forEach((w) => { if (Math.abs(w - v0) < Math.abs(v - v0)) v = w; }); return '<select id="dsW_' + kd + '" title="Schriftdicke – es gibt nur die Stufen, die die Schrift hat" style="' + inpCss + ';width:114px">' + WL.filter((w) => av.indexOf(w[0]) >= 0).map((w) => '<option value="' + w[0] + '"' + (w[0] === v ? ' selected' : '') + '>' + w[0] + ' · ' + w[1] + '</option>').join('') + '</select>'; };
+
+  const segF = (key, on) => '<div style="' + FR + '">' + [['1', 'An'], ['0', 'Aus']].map((a) => '<span data-fl="' + key + '" data-v="' + a[0] + '" style="' + fb((a[0] === '1') === !!on) + '">' + a[1] + '</span>').join('') + '</div>';
+
+  const alBtns = (cur0, key) => '<div style="' + FR + '">' + [['left', 'M3 5h14M3 9h9M3 13h12', 'Linksbündig'], ['center', 'M3 5h14M6 9h8M4 13h12', 'Zentriert'], ['right', 'M3 5h14M8 9h9M5 13h12', 'Rechtsbündig']].map((a) => '<span data-al="' + a[0] + '" data-ak="' + (key || 'hal') + '" title="' + a[2] + '" style="' + fb(cur0 === a[0], 'padding:0;width:28px') + '"><svg width="16" height="14" viewBox="0 0 20 18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="' + a[1] + '"/></svg></span>').join('') + '</div>';
   const shapeTiles = (attr, cur0) => '<div style="display:flex;flex-wrap:wrap;gap:6px">' + SHAPES.map((x) => '<span data-' + attr + '="' + x[0] + '" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 5px;border-radius:9px;border:1px solid ' + (cur0 === x[0] ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.14)') + ';background:' + (cur0 === x[0] ? 'color-mix(in srgb,var(--hl,#ff0082) 16%,transparent)' : 'rgba(0,0,0,.2)') + '"><img src="' + shapeThumb(x[0]) + '" width="46" height="22" alt=""><span style="font-size:10.5px;font-weight:700">' + x[1] + '</span></span>').join('') + '</div>';
   const mn2 = (l, c) => '<span style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12.5px;color:#cfcaf0">' + l + '</span>' + c + '</span>';
   const btnS = btnCss.replace('padding:6px 11px', 'padding:6px 9px').replace('font-size:12.5px', 'font-size:12px');
   const mini = (l, c) => '<div style="display:flex;align-items:center;gap:8px;min-width:0"><span style="width:62px;flex:none;font-size:12.5px;color:#cfcaf0">' + l + '</span>' + c + '</div>';
   function selF(id, v) {
     const g = GF.slice().sort((a, b2) => a.localeCompare(b2)); const has = SYSF.indexOf(v) >= 0 || g.indexOf(v) >= 0; const o = (f) => '<option' + (f === v ? ' selected' : '') + '>' + f + '</option>';
-    return '<select id="' + id + '" style="' + inpCss + ';width:180px">' + (has ? '' : o(v)) + '<optgroup label="Auf dem PC">' + SYSF.map(o).join('') + '</optgroup><optgroup label="Google Fonts">' + g.map(o).join('') + '</optgroup></select>';
+    return '<select id="' + id + '" style="' + inpCss + ';width:136px">' + (has ? '' : o(v)) + '<optgroup label="Auf dem PC">' + SYSF.map(o).join('') + '</optgroup><optgroup label="Google Fonts">' + g.map(o).join('') + '</optgroup></select>';
   }
   function blendSel(id, v) {
     const G = [['Normal', [['normal', 'Normal']]], ['Abdunkeln', [['darken', 'Abdunkeln'], ['multiply', 'Multiplizieren'], ['color-burn', 'Farbig nachbelichten'], ['linear-burn', 'Linear nachbelichten'], ['darker-color', 'Dunklere Farbe']]], ['Aufhellen', [['lighten', 'Aufhellen'], ['screen', 'Negativ multiplizieren'], ['color-dodge', 'Farbig abwedeln'], ['linear-dodge', 'Linear abwedeln (Add.)'], ['lighter-color', 'Hellere Farbe']]], ['Kontrast', [['overlay', 'Ineinanderkopieren'], ['soft-light', 'Weiches Licht'], ['hard-light', 'Hartes Licht'], ['vivid-light', 'Strahlendes Licht'], ['linear-light', 'Lineares Licht'], ['pin-light', 'Lichtpunkt'], ['hard-mix', 'Hart mischen']]], ['Differenz', [['difference', 'Differenz'], ['exclusion', 'Ausschluss'], ['subtract', 'Subtrahieren'], ['divide', 'Dividieren']]], ['Farbe', [['hue', 'Farbton'], ['saturation', 'Sättigung'], ['color', 'Farbe'], ['luminosity', 'Luminanz']]]];
     return '<select id="' + id + '" style="' + inpCss + ';width:210px">' + G.map((g) => '<optgroup label="' + g[0] + '">' + g[1].map((o) => '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</optgroup>').join('') + '</select>';
   }
-  const thumb = (url, fb) => '<div style="width:30px;height:40px;border-radius:6px;flex:none;background:' + (url ? 'url(' + url + ') center/cover' : fb) + '"></div>';
+  /* Zeile mit kurzem Titel; alles darin bricht bei Platzmangel um */
+  const ln = (l, c) => '<div style="display:flex;align-items:flex-start;gap:10px"><span style="width:62px;flex:none;white-space:nowrap;font-size:12.5px;font-weight:700;color:#cfcaf0;line-height:38px">' + l + '</span><div style="flex:1;min-width:0;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;min-height:38px">' + c + '</div></div>';
+  const ni = (l, S, key, mn, mx, st, tip) => '<span title="' + (tip || '') + '" style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12px;color:#a49fcf">' + l + '</span><input type="number" id="dsN_' + key + '" min="' + mn + '" max="' + mx + '" step="' + (st || 1) + '" value="' + S.cfg[key] + '" style="' + inpCss + ';width:60px"></span>';
+  const ci = (l, S, key, tip) => '<span title="' + (tip || '') + '" style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12px;color:#a49fcf">' + l + '</span>' + ctile(S, key) + '</span>';
+  const FONTID = { h: 'dsHf', z: 'dsZf', b: 'dsBf', t: 'dsTf', c: 'dsCf' }, FONTK = { h: 'hf', z: 'zf', b: 'bf', t: 'tf', c: 'cf' }, COLK = { h: 'hc', z: 'zc', b: 'tt', t: 'tc', c: 'cc' }, SZK = { h: 'hz', z: 'zz', b: 'bz', t: 'tz', c: 'cz' };
+  /* Ein Text-Element: Zeile Schrift, Zeile Kontur, Zeile Schatten – bei allen gleich */
+  function txtBlock(S, p, title, o) {
+    o = o || {}; const c = S.cfg, F = FX[p];
+    let h = sec(title, o.first) + (o.extra || '');
+    if (o.hide) return h;
+    h += ln('Schrift', selF(FONTID[p], c[FONTK[p]]) + ci('Farbe', S, COLK[p]) + (o.size || ni('Größe', S, SZK[p], o.mn || 8, o.mx || 30)) + wSel(S, p) + styBtns(S, p, true, true) + (o.al ? alBtns(c[o.al], o.al) : ''));
+    h += ln('Kontur', ci('Farbe', S, F.kc) + ni('Stärke', S, F.k, 0, 12) + inl('Versatz', segF(F.v, c[F.v])) + (c[F.v] ? ci('Farbe', S, F.vc, 'Farbe des Versatzes') + ni('Winkel', S, F.va, 0, 360, 5, '0° = nach rechts, 90° = nach unten') : ''));
+    h += ln('Schatten', segF(F.sh, c[F.sh]) + (c[F.sh] ? ci('Farbe', S, F.sc) + ni('Abstand', S, F.sd, 0, 20) + ni('Weichheit', S, F.sb, 0, 30) + ni('Winkel', S, F.sa, 0, 360, 5, '0° = nach rechts, 90° = nach unten') : ''));
+    return h;
+  }
+  const kprev = (c) => (c.kf === 'grad' ? 'linear-gradient(90deg,' + c.kc + ',' + c.k2 + ')' : c.kc);
+  const thumb = (url, fb0) => '<div style="width:30px;height:40px;border-radius:6px;flex:none;background:' + (url ? 'url(' + url + ') center/cover' : fb0) + '"></div>';
   const nm = (t0) => '<span style="font-size:12px;color:#a49fcf;flex:1;min-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + t0 + '</span>';
   const gTile = (bg, on, attr) => '<span ' + attr + ' style="width:22px;height:22px;border-radius:7px;flex:none;cursor:pointer;background:' + bg + ';box-shadow:' + (on ? RING : 'none') + '"></span>';
 
@@ -813,19 +864,23 @@
     }).join('') + '</div>' : '<span style="font-size:12px;color:#8d87c0">Alle Tage sind ausgeblendet.</span>';
     const c = S.cfg;
     return sec('Banner-Bilder') + '<span id="dsImgSec"></span>'
+      + row('Über Banner', grid('i', 'dimg'))
+      + note('Liegt über dem Hintergrund, unter Text und Covern. Oben darf es herausragen. GIFs gehen auch (dann wird als Video gespeichert).')
       + row('Hintergrund', grid('g', 'dbg'))
       + row('Einstellung', inl('Breite', num('dsBgw', 20, 100, c.bgw, '%')) + inl('Verblassen', num('dsBgf', 10, 100, c.bgf, '%')) + inl('Deckkraft', num('dsBgo', 0, 100, c.bgo, '%')))
       + note('Füllt die rechte Banner-Seite und verblasst nach links. Kachel anklicken, dann in der Vorschau ziehen (Ecken = Zoom).')
-      + row('Über Banner', grid('i', 'dimg'))
-      + note('Liegt über dem Hintergrund, unter Text und Covern. Oben darf es herausragen. GIFs gehen auch (dann wird als Video gespeichert).')
       + row('Position', '<button type="button" data-act="dimgreset" style="' + btnCss + '">Ausgewähltes Bild zurücksetzen</button>');
   }
 
   function tabHtml(S) {
     const c = S.cfg;
-    if (S.tab === 'img') {
-      const dur = S.vid ? Math.floor(S.vid.el.duration * 10) / 10 : 0;
-      return sec('Hintergrund', true)
+    if (S.tab === 'gen') {
+      const dur = S.vid ? Math.floor(S.vid.el.duration * 10) / 10 : 0; const hd = c.hid || {};
+      return sec('Angezeigte Tage', true)
+        + row('Tage', S.o.days.map((d, i) => chk('data-hd="d' + i + '"', !hd['d' + i], d.name + ' ' + d.d + '.' + d.m + '.')).join(''))
+        + row('Streamfrei', chk('id="dsHfree"', c.hfree, 'Tage ohne Stream ausblenden'))
+        + note('Ausgeblendete Tage verschwinden aus dem Bild, die anderen rutschen mit ihren Abständen zusammen.')
+        + sec('Hintergrund')
         + row('Bild', thumb(S.imgs.bg, 'linear-gradient(' + (GRADS[c.grad] || GRADS[0])[1].join(',') + ')') + nm(S.imgs.bg ? (S.imgs.bgName || 'Eigenes Bild') : 'Kein eigenes Bild') + '<button type="button" data-act="bgup" style="' + btnCss + '">Bild hochladen …</button>' + (S.imgs.bg ? '<button type="button" data-act="bgdel" style="' + btnCss + '">Entfernen</button>' : ''))
         + (S.imgs.bg ? row('Lage', inl('Größe', num('dsBgz', 50, 300, c.bgz, '%')) + inl('Horizontal', num('dsBgx', -100, 100, c.bgx)) + inl('Vertikal', num('dsBgy', -100, 100, c.bgy))) : '')
         + row('Farbverlauf', '<div style="display:flex;flex-wrap:wrap;gap:4px">' + GRADS.map((g, i) => gTile('linear-gradient(' + (i % 2 ? '135deg' : '180deg') + ',' + g[1].join(',') + ')', c.grad === i, 'data-gr="' + i + '" title="' + (i + 1) + ' · ' + g[0] + '"')).join('') + '</div>')
@@ -836,50 +891,44 @@
         + (S.imgs.vid ? row('Ausschnitt', inl('Start', num('dsVs', 0, dur, Math.round(c.vs * 10) / 10, 's', 0.1, !S.vid)) + inl('Länge', num('dsVl', 10, 60, c.vl, 's')) + chk('id="dsVloop"', c.vloop, 'Wiederholen (Loop)'))
           + note('<span id="dsVinfo">' + vidInfo(S) + '</span> Es werden höchstens 60 Sekunden aufgenommen. Das Vorschaubild zeigt die Stelle „Start“.')
           + row('Mischmodus', blendSel('dsVb', c.vb)) + row('Deckkraft', num('dsVo', 0, 100, c.vo, '%'))
-          + row('Lage', inl('Größe', num('dsVz', 50, 300, c.vz, '%')) + inl('Horizontal', num('dsVx', -100, 100, c.vx)) + inl('Vertikal', num('dsVy', -100, 100, c.vy))) : '')
-        + dayImgsHtml(S) + '<span id="dsLogoSec"></span>' + sec('Logo')
-        + row('Logo', thumb(S.imgs.logo, 'rgba(0,0,0,.28)').replace('center/cover', 'center/contain no-repeat') + nm(S.imgs.logo ? 'Gespeichert – bleibt, bis du ein neues hochlädst.' : 'Ohne Logo wird nichts angezeigt.') + '<button type="button" data-act="lgup" style="' + btnCss + '">' + (S.imgs.logo ? 'Neues Logo …' : 'Logo hochladen …') + '</button>' + (S.imgs.logo ? '<button type="button" data-act="lgdel" style="' + btnCss + '">Entfernen</button>' : ''));
+          + row('Lage', inl('Größe', num('dsVz', 50, 300, c.vz, '%')) + inl('Horizontal', num('dsVx', -100, 100, c.vx)) + inl('Vertikal', num('dsVy', -100, 100, c.vy))) : '');
     }
-    if (S.tab === 'head') return sec('Überschrift', true) + row('Text', '<input id="dsHt" value="' + String(c.ht).replace(/"/g, '&quot;') + '" maxlength="40" style="' + inpCss + ';width:240px">')
-      + row('Schriftart', selF('dsHf', c.hf) + wSel(S, 'h') + styBtns(S, 'h', true, true) + alBtns(c.hal)) + row('Größe', num('dsHz', 10, 60, c.hz, 'px')) + row('Farbe', swatches(S, 'hc')) + kontur(S, 'h', 'dsHk')
-      + note('Der Versatz schiebt eine Kopie der Kontur nach rechts unten, so weit wie die Kontur dick ist (harter Schatten).')
-      + sec('Zeitraum')
-      + row('Anzeige', sel('dsDs', [['long', '14. – 20. Dezember'], ['short', '14.12. – 20.12.'], ['kw', 'KW 51'], ['kwlong', 'KW 51 · 14. – 20. Dezember'], ['none', 'Kein Zeitraum']], c.ds))
-      + (c.ds === 'none' ? '' : row('Größe', num('dsZz', 7, 30, c.zz, 'px')) + row('Stil', wSel(S, 'z') + styBtns(S, 'z', false, true)) + row('Farbe', swatches(S, 'zc')) + kontur(S, 'z', 'dsZk'))
-      + note('Der Zeitraum benutzt die Schriftart der Überschrift.');
-    if (S.tab === 'day') {
-      const hd = c.hid || {};
-      return sec('Angezeigte Tage', true)
-        + row('Tage', S.o.days.map((d, i) => chk('data-hd="d' + i + '"', !hd['d' + i], d.name + ' ' + d.d + '.' + d.m + '.')).join(''))
-        + row('Streamfrei', chk('id="dsHfree"', c.hfree, 'Tage ohne Stream ausblenden'))
-        + note('Ausgeblendete Tage verschwinden aus dem Bild, die anderen rutschen mit ihren Abständen zusammen.')
-        + sec('Datum')
-        + row('Schriftart', selF('dsBf', c.bf) + wSel(S, 'b') + styBtns(S, 'b')) + row('Textfarbe', swatches(S, 'tt')) + kontur(S, 'b', 'dsBk')
-        + row('Hintergrund', swatches(S, 'ac')) + row('Deckkraft', num('dsAo', 0, 100, c.bo, '%'))
-        + row('Form', shapeTiles('bsh', c.bs || 'pill')) + row('Neigung', seg([['pill', 'Gerade'], ['tilt', 'Schräg']], c.ts, 'ts'))
-        + row('Anordnung', seg([['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.dl, 'dl'))
-        + (c.dl === 'stack' ? row('Schriftgröße', inl('Tag', num('dsDz1', 8, 30, c.dz1, 'px')) + inl('Datum', num('dsDz2', 7, 24, c.dz2, 'px'))) : '')
-        + sec('Uhrzeit') + row('Schriftart', selF('dsTf', c.tf) + inl('Größe', num('dsTz', 8, 30, c.tz, 'px')) + wSel(S, 't') + styBtns(S, 't', true, true)) + row('Farbe', swatches(S, 'tc')) + shRows(S, 't', ['dsTsd', 'dsTsb'])
-        + sec('Kategorie') + row('Schriftart', selF('dsCf', c.cf) + inl('Größe', num('dsCz', 8, 30, c.cz, 'px')) + wSel(S, 'c') + styBtns(S, 'c', true, true)) + row('Farbe', swatches(S, 'cc')) + shRows(S, 'c', ['dsCsd', 'dsCsb'])
-        + row('Zeilenabstand', num('dsZh', 14, 60, c.zh, 'px'))
-        + note('Kleiner = Kategorien rücken näher zusammen; die Cover dürfen sich dann überlappen (das untere liegt immer oben). Lange Kategorien brechen nach höchstens 2 Zeilen um, die zweite Zeile endet dann mit „…“.')
-        + sec('Cover der Kategorien') + row('Anzeigen', seg([['1', 'An'], ['0', 'Aus']], c.cv ? '1' : '0', 'cv')) + row('Größe', num('dsCs', 60, 180, c.cs, '%'));
+    if (S.tab === 'img') {
+      return sec('Logo', true) + '<span id="dsLogoSec"></span>'
+        + row('Logo', thumb(S.imgs.logo, 'rgba(0,0,0,.28)').replace('center/cover', 'center/contain no-repeat') + nm(S.imgs.logo ? 'Gespeichert – bleibt, bis du ein neues hochlädst.' : 'Ohne Logo wird nichts angezeigt.') + '<button type="button" data-act="lgup" style="' + btnCss + '">' + (S.imgs.logo ? 'Neues Logo …' : 'Logo hochladen …') + '</button>' + (S.imgs.logo ? '<button type="button" data-act="lgdel" style="' + btnCss + '">Entfernen</button>' : ''))
+        + dayImgsHtml(S)
+        + sec('Kategorie-Cover')
+        + ln('Cover', inl('Anzeigen', seg([['1', 'An'], ['0', 'Aus']], c.cv ? '1' : '0', 'cv')) + ni('Größe %', S, 'cs', 60, 180) + ni('Position X', S, 'cvx', -60, 60) + ni('Y', S, 'cvy', -60, 60));
     }
-    if (S.tab === 'card') return sec('Form', true)
-      + '<div style="display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 6px">' + SHAPES.map((x) => '<span data-sh="' + x[0] + '" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 5px;border-radius:9px;border:1px solid ' + (c.sh === x[0] ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.14)') + ';background:' + (c.sh === x[0] ? 'color-mix(in srgb,var(--hl,#ff0082) 16%,transparent)' : 'rgba(0,0,0,.2)') + '"><img src="' + shapeThumb(x[0]) + '" width="46" height="22" alt=""><span style="font-size:10.5px;font-weight:700">' + x[1] + '</span></span>').join('') + '</div>'
-      + sec('Fläche') + row('Füllung', seg([['solid', 'Einfarbig'], ['grad', 'Verlauf']], c.kf, 'kf')) + row(c.kf === 'grad' ? 'Farbe links' : 'Farbe', swatches(S, 'kc')) + (c.kf === 'grad' ? row('Farbe rechts', swatches(S, 'k2')) : '') + row('Deckkraft', num('dsKo', 0, 100, c.ko, '%'))
-      + row('Versatz-Fläche', seg([['1', 'An'], ['0', 'Aus']], c.so ? '1' : '0', 'so')) + (c.so ? row('Versatz-Farbe', swatches(S, 'sc')) : '')
-      + sec('Innerer Glow') + row('Glow', segF('gl', c.gl))
-      + (c.gl ? row('Farbe', swatches(S, 'glc')) + row('Deckkraft', num('dsGlo', 0, 100, c.glo, '%')) + row('Lage', inl('Waagerecht', num('dsGlx', 0, 100, c.glx, '%')) + inl('Senkrecht', num('dsGly', 0, 100, c.gly, '%'))) + row('Größe', inl('Breite', num('dsGlw', 10, 200, c.glw, '%')) + inl('Höhe', num('dsGlh', 10, 300, c.glh, '%')))
+    if (S.tab === 'txt') {
+      const kn = 'Der Versatz schiebt eine Kopie der Kontur in die gewählte Richtung (0° = nach rechts, 90° = nach unten), so weit wie die Kontur dick ist. Ohne Kontur-Stärke ist er nicht zu sehen.';
+      return txtBlock(S, 'h', 'Überschrift', { first: 1, mn: 10, mx: 60, al: 'hal', extra: ln('Text', '<input id="dsHt" value="' + String(c.ht).replace(/"/g, '&quot;') + '" maxlength="40" style="' + inpCss + ';width:260px">') })
+        + txtBlock(S, 'z', 'Zeitraum', { mn: 7, mx: 30, al: 'zal', hide: c.ds === 'none', extra: ln('Anzeige', sel('dsDs', [['long', '14. – 20. Dezember'], ['short', '14.12. – 20.12.'], ['kw', 'KW 51'], ['kwlong', 'KW 51 · 14. – 20. Dezember'], ['none', 'Kein Zeitraum']], c.ds)) })
+        + txtBlock(S, 'b', 'Datum', { size: c.dl === 'stack' ? ni('Tag', S, 'dz1', 8, 30) + ni('Datum', S, 'dz2', 7, 24) : ni('Größe', S, 'bz', 7, 24, 0.5) })
+        + txtBlock(S, 't', 'Uhrzeit') + txtBlock(S, 'c', 'Kategorie')
+        + note(kn);
+    }
+    if (S.tab === 'card') return sec('Datum', true)
+      + ln('Form', shapeTiles('bsh', c.bs || 'pill') + ci('Farbe', S, 'ac', 'Farbe des Datum-Kastens') + ni('Deckkraft', S, 'bo', 0, 100))
+      + ln('Lage', inl('Neigung', seg([['pill', 'Gerade'], ['tilt', 'Schräg']], c.ts, 'ts')) + inl('Anordnung', seg([['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.dl, 'dl')) + ni('Position X', S, 'dtx', -200, 200) + ni('Y', S, 'dty', -100, 100))
+      + sec('Banner-Form') + shapeTiles('sh', c.sh)
+      + sec('Banner-Größe') + ln('Größe', ni('Breite', S, 'kw', 240, 360) + ni('Höhe', S, 'kp', -12, 30) + ni('Zeilenabstand', S, 'zh', 14, 60))
+      + note('Einzelne Banner ziehst du an den seitlichen Griffen breiter (bis zum Bildrand). Höhe = Abstand oben und unten: kleiner = niedrigerer Banner, auch unter 0 (dann ragen Datum und Cover etwas heraus). Zeilenabstand: kleiner = Kategorien rücken näher zusammen; die Cover dürfen sich dann überlappen. Lange Kategorien brechen nach höchstens 2 Zeilen um.')
+      + sec('Banner-Fläche')
+      + ln('Füllung', seg([['solid', 'Einfarbig'], ['grad', 'Verlauf']], c.kf, 'kf') + ci(c.kf === 'grad' ? 'Farbe links' : 'Farbe', S, 'kc') + (c.kf === 'grad' ? ci('Farbe rechts', S, 'k2') : '') + '<span title="Farb-Vorschau" id="dsKprev" style="width:70px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.3);box-sizing:border-box;background:' + kprev(c) + ';opacity:' + (Math.max(8, c.ko) / 100) + '"></span>' + ni('Deckkraft', S, 'ko', 0, 100))
+      + ln('Kontur', ci('Farbe', S, 'bdc') + ni('Stärke', S, 'bdw', 0, 6, 0.5) + ni('Deckkraft', S, 'bdo', 0, 100) + inl('Versatz', segF('so', c.so)) + (c.so ? ci('Farbe', S, 'sc', 'Farbe des Versatzes') + ni('Winkel', S, 'soa', 0, 360, 5, '0° = nach rechts, 90° = nach unten') : ''))
+      + sec('Innerer Glow')
+      + ln('Glow', segF('gl', c.gl) + (c.gl ? ci('Farbe', S, 'glc') + ni('Deckkraft', S, 'glo', 0, 100) : ''))
+      + (c.gl ? ln('Lage', ni('Waagerecht %', S, 'glx', 0, 100) + ni('Senkrecht %', S, 'gly', 0, 100) + ni('Breite %', S, 'glw', 10, 200) + ni('Höhe %', S, 'glh', 10, 300))
         + note('Der Glow strahlt von diesem Punkt (0 % = links/oben, 100 % = rechts/unten) nach außen und wird dabei durchsichtig. Er liegt über dem Tagesbild, unter Text und Covern und bleibt in der Banner-Form.') : '')
-      + sec('Rahmen') + row('Rahmen', inl('Stärke', num('dsBw', 0, 6, c.bdw, 'px')) + inl('Deckkraft', num('dsBo', 0, 100, c.bdo, '%')) + inl('Farbe', ctile(S, 'bdc')))
-      + sec('Größe') + row('Breite', num('dsKw', 240, 360, c.kw, 'px')) + note('Einzelne Banner ziehst du an den seitlichen Griffen breiter (bis zum Bildrand).') + row('Höhe', num('dsKp', -12, 30, c.kp, 'px')) + note('Abstand oben und unten: kleiner = niedrigerer Banner, auch unter 0 (dann ragen Datum und Cover etwas heraus). Für Banner mit nur einer Zeile zusammen mit „Zeilenabstand“ bei den Tagen verkleinern.');
+      + sec('Banner-Schatten')
+      + ln('Schatten', segF('ksh', c.ksh) + (c.ksh ? ci('Farbe', S, 'ksc') + ni('Abstand', S, 'ksd', 0, 30) + ni('Weichheit', S, 'ksb', 0, 40) + ni('Winkel', S, 'ksa', 0, 360, 5, '0° = nach rechts, 90° = nach unten') : ''));
     const L = S.tpls || [];
     return '<span style="font-size:12px;color:#a49fcf;line-height:1.5">Eine Vorlage merkt sich alle Einstellungen dieses Designers (Farben, Schriften, Positionen, Größen, Verlauf, Hintergrundbild, Video-Bild und Logo). So sieht jede Woche gleich aus.</span>'
       + row('Name', '<input id="dsTn" maxlength="40" placeholder="z. B. Standard" style="' + inpCss + ';width:190px"><button type="button" data-tpl="save" style="' + btnCss + '">Als Vorlage speichern</button>')
       + (L.length ? L.map((v) => '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)"><span style="width:26px;height:26px;border-radius:8px;flex:none;background:' + (v.cfg.grad === 'c' ? 'linear-gradient(' + v.cfg.ga + 'deg,' + v.cfg.gc1 + ',' + v.cfg.gc2 + ')' : 'linear-gradient(180deg,' + (GRADS[v.cfg.grad] || GRADS[0])[1].join(',') + ')') + '"></span><span style="flex:1;min-width:0;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + String(v.name).replace(/</g, '&lt;') + '</span><button type="button" data-tpl="load" data-id="' + v.id + '" style="' + btnCss + '">Laden</button><button type="button" data-tpl="upd" data-id="' + v.id + '" title="Mit den aktuellen Einstellungen überschreiben" style="' + btnCss + '">Überschreiben</button><button type="button" data-tpl="del" data-id="' + v.id + '" style="' + btnCss + '">Löschen</button></div>').join('') : '<span style="font-size:12px;color:#8d87c0">Noch keine Vorlage gespeichert.</span>');
   }
-  const TABS = [['img', 'Bilder'], ['head', 'Überschrift'], ['day', 'Tage'], ['card', 'Banner'], ['tpl', 'Vorlagen']];
+  const TABS = [['gen', 'Allgemein'], ['img', 'Bilder'], ['txt', 'Texte'], ['card', 'Banner'], ['tpl', 'Vorlagen']];
   function html(S) {
     const tabs = TABS;
     return '<style>#blDesigner #dsTab>*{flex:none}#blDesigner select{color-scheme:dark}#blDesigner input[type=number]{color-scheme:dark}</style><div style="margin:auto;width:min(1180px,100%);height:min(880px,calc(100vh - 32px));flex:none;border-radius:22px;background:#17113a;border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px rgba(0,0,0,.6);display:grid;grid-template-columns:minmax(0,1fr) 404px;overflow:hidden">'

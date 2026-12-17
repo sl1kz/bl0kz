@@ -3,6 +3,17 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 157 – 17.12.2026
+- Content Creator › Player: Neuer Schalter „Simpel | Advanced“ ganz rechts in der Zeile mit „Schnitt hier“, Link, Lock und „Element löschen“. Simpel zeigt die Aktivitätskurve, Buttons/Commands/Sounds, Clips und Exporte. Advanced zeigt zusätzlich Kategorie, Live-Zuschauer, eindeutige Chatter, Chat-Nachrichten, Subs/Bits und Follows
+- Content Creator › Player: Die Aktivitätskurve (wie bei Twitch) zeigt, wann im Chat und bei Ereignissen am meisten los war. Die stärksten Stellen sind nummeriert und per Klick anspringbar
+- Content Creator › Player: Neben dem Chat gibt es eine Aktivitäts-Ansicht (Alle | Aktivitätsanstieg | Clips) mit Uhrzeit, Chat-Anstieg in Prozent, neuen Subs/Follows und den dort erstellten Clips. Ein Klick springt im Video an die Stelle, „Clip“ erstellt dort einen Clip. Das Chat-Symbol blendet Chat und Aktivität ein/aus und zeigt das jeweils aktuelle Symbol
+- Content Creator › Player: Live-Zuschauerzahlen werden ab jetzt während des Streams mitgeschrieben. Bei älteren Streams bleibt die Spur „Live-Zuschauer“ leer
+- Streamplan › Designer: Neu geordnet mit den Reitern Allgemein (Tage, Hintergrund, Video-Ebene), Bilder (Logo, Banner-Bilder, Kategorie-Cover), Texte (Überschrift, Zeitraum, Datum, Uhrzeit, Kategorie) und Banner (Datum-Kasten, Form, Größe, Fläche, Innerer Glow, Schatten) und Vorlagen
+- Streamplan › Designer: Alle Texte haben jetzt denselben Aufbau – Zeile „Schrift“ (Schriftart, Farbe, Größe, Dicke, Kursiv/Unterstrichen/GROSS, Ausrichtung), Zeile „Kontur“ (Farbe, Stärke, Versatz mit eigener Farbe und eigenem Winkel) und Zeile „Schatten“ (Farbe, Abstand, Weichheit, Winkel). Der Zeitraum hat eine eigene Schriftart und Ausrichtung
+- Streamplan › Designer: Neu sind Kontur und Schatten bei allen Texten, die Größe des Datums, die Lage des Datum-Kastens (X/Y), die Lage der Cover (X/Y), der Winkel des Banner-Versatzes und ein Banner-Schatten
+- Streamplan › Designer: Farben wählst du nur noch über den Farbwähler (eine Kachel in der Farbe). Die 20 Verläufe für den Hintergrund bleiben. Alle Schalter (An/Aus, Einfarbig/Verlauf, Gerade/Schräg, Nebeneinander/Gestapelt, Ausrichtung usw.) sind eingerahmte Knöpfe wie im Content Creator. Die Überschriften der Bereiche sind weiß
+- Streamplan › Designer: Alte Designs und Vorlagen sehen unverändert aus (neue Einstellungen werden passend vorbelegt)
+
 ## Build 156 – 17.12.2026
 - Designer: Die Schriftdicke-Auswahl (100–900) hat bisher nichts bewirkt – das ist behoben. Außerdem zeigt die Auswahl nur noch die Stufen, die die gewählte Schrift wirklich hat.
 - Designer: Der Zeitraum unter der Überschrift hat jetzt eine eigene Textfarbe (Reiter „Überschrift“).
