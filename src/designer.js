@@ -331,7 +331,7 @@
     const g = t.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, rgba(cfg.glc, 1)); g.addColorStop(0.4, rgba(cfg.glc, 0.62)); g.addColorStop(0.75, rgba(cfg.glc, 0.18)); g.addColorStop(1, rgba(cfg.glc, 0));
     t.globalAlpha = cfg.glo / 100; t.fillStyle = g; t.fillRect(-rx * 3, -rx * 3, rx * 6, rx * 6); t.restore();
     t.globalCompositeOperation = 'destination-out'; t.beginPath(); shapePath(t, W, H, cfg.sh || 'round', dn(k)); t.fillStyle = '#000'; t.fill();
-    c.save(); c.beginPath(); maskRects(c, L); c.clip(); c.drawImage(tmp, X0, Y0, X1 - X0, Y1 - Y0); c.restore();
+    c.save(); c.beginPath(); maskRects(c, L, S, k); c.clip(); c.drawImage(tmp, X0, Y0, X1 - X0, Y1 - Y0); c.restore();
   }
   /* Hintergrundbild im Banner: rechts, verblasst nach links, bleibt in der Banner-Form */
   function bgBox(S, L, im, dk) {
@@ -346,11 +346,31 @@
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.35, 'rgba(0,0,0,.22)'); g.addColorStop(0.7, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,1)'); t.fillStyle = g; t.fillRect(0, 0, L.W, L.H);
     c.save(); c.beginPath(); shapePath(c, L.W, L.H, cfg.sh || 'round', dn(dk)); c.clip(); c.globalAlpha = cfg.bgo / 100; c.drawImage(tmp, 0, 0, L.W, L.H); c.restore();
   }
-  /* Wohin ein Bild über dem Banner ragen darf: oben frei, rechts frei (bis zur Unterkante), unten nur in der Banner-Form */
-  function maskRects(c, L) { c.rect(-3000, -3000, 6000, 3000 + L.H * 0.5); c.rect(L.W * 0.6, -3000, 6000, 3000 + L.H); }
+  /* Wohin ein Bild über dem Banner ragen darf: oben frei; rechts frei, aber nur bis zur Unterkante der Form an ihrem unteren rechten Ende
+     (von dort gerade nach rechts); unten begrenzt immer die Form. */
+  function maskInfo(S, L, k) {
+    const sh = S.cfg.sh || 'round', di = dn(k), key = sh + '|' + L.W + '|' + L.H + '|' + di; S._mk = S._mk || {}; if (S._mk[key]) return S._mk[key];
+    const w = Math.max(2, Math.ceil(L.W)), h = Math.max(2, Math.ceil(L.H)), cv = mkc(w, h), t = cv.getContext('2d'); t.beginPath(); shapePath(t, L.W, L.H, sh, di); t.fillStyle = '#000'; t.fill();
+    let d = null; try { d = t.getImageData(0, 0, w, h).data; } catch (e) { d = null; }
+    const xr = new Array(h).fill(w); let yBR = h;
+    if (d) {
+      const has = (x, y) => d[(y * w + x) * 4 + 3] > 40; let colBR = -1;
+      for (let y = 0; y < h; y++) { xr[y] = -1; for (let x = w - 1; x >= 0; x--) if (has(x, y)) { xr[y] = x + 1; break; } if (xr[y] < 0) xr[y] = (y > 0 ? xr[y - 1] : w); }
+      for (let y = Math.floor(h * 0.6); y < h; y++) if (xr[y] > colBR && has(xr[y] - 1, y)) colBR = xr[y] - 1;
+      yBR = 0; if (colBR >= 0) for (let y = h - 1; y >= 0; y--) if (has(colBR, y)) { yBR = y + 1; break; }
+      if (!yBR) yBR = h;
+    }
+    return (S._mk[key] = { xr: xr, yBR: Math.min(yBR, L.H) });
+  }
+  function maskRects(c, L, S, k) {
+    c.rect(-3000, -3000, 6000, 3000 + L.H * 0.5);
+    const M = S && maskInfo(S, L, k), ys = Math.ceil(L.H * 0.5); if (!M || M.yBR <= ys) return;
+    const far = L.W + 3000; c.moveTo(M.xr[ys], ys); c.lineTo(far, ys); c.lineTo(far, M.yBR); c.lineTo(M.xr[Math.min(M.xr.length - 1, M.yBR - 1)], M.yBR);
+    for (let y = Math.min(M.xr.length - 1, M.yBR - 1); y >= ys; y -= 2) c.lineTo(M.xr[y], y); c.closePath();
+  }
   function drawDayImg(S, c, dk, L) {
     const src = S.imgs.dimg && S.imgs.dimg[dk]; if (!src) return; const im = pic(S, src, S.redraw); if (!im) return;
-    const b = dimgBox(S, L, im, dk); c.save(); c.beginPath(); shapePath(c, L.W, L.H, S.cfg.sh || 'round', dn(dk)); maskRects(c, L); c.clip(); c.imageSmoothingQuality = 'high'; c.drawImage(im, b.x, b.y, b.w, b.h); c.restore();
+    const b = dimgBox(S, L, im, dk); c.save(); c.beginPath(); shapePath(c, L.W, L.H, S.cfg.sh || 'round', dn(dk)); maskRects(c, L, S, dk); c.clip(); c.imageSmoothingQuality = 'high'; c.drawImage(im, b.x, b.y, b.w, b.h); c.restore();
   }
   const cv2loc = (S, dk, px, py) => { const b = bset(S)[dk], g = geom(S, dk), r = -b.r * Math.PI / 180, dx = px - g.cx, dy = py - g.cy; return [(dx * Math.cos(r) - dy * Math.sin(r)) / b.s + Wk(S, dk) / 2, (dx * Math.sin(r) + dy * Math.cos(r)) / b.s + Hk(S, dk) / 2]; };
   const loc2cv = (S, dk, lx, ly) => { const b = bset(S)[dk], g = geom(S, dk), r = b.r * Math.PI / 180, rx = (lx - Wk(S, dk) / 2) * b.s, ry = (ly - Hk(S, dk) / 2) * b.s; return [g.cx + rx * Math.cos(r) - ry * Math.sin(r), g.cy + rx * Math.sin(r) + ry * Math.cos(r)]; };

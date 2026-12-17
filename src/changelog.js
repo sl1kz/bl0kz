@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 159,
+  "title": "Build 159",
+  "date": "17.12.2026",
+  "items": [
+   "Streamplan › Designer: Bilder über dem Banner ragen unten nicht mehr aus der Form. Die Form begrenzt das Bild nach unten; rechts darf es ab dem unteren rechten Ende der Form gerade nach rechts herausragen (bei jeder Form). Der Glow auf dem überstehenden Teil bleibt"
+  ]
+ },
+ {
   "build": 158,
   "title": "Build 158",
   "date": "17.12.2026",

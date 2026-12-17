@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 159 – 17.12.2026
+- Streamplan › Designer: Bilder über dem Banner ragen unten nicht mehr aus der Form. Die Form begrenzt das Bild nach unten; rechts darf es ab dem unteren rechten Ende der Form gerade nach rechts herausragen (bei jeder Form). Der Glow auf dem überstehenden Teil bleibt
+
 ## Build 158 – 17.12.2026
 - Streamplan: Der Knopf „Als Bild …“ heißt jetzt „Streamplan Designer“
 - Streamplan › Designer: Bilder über dem Banner werden rechts nicht mehr abgeschnitten – sie dürfen seitlich aus dem Banner ragen (oben ging das schon, nach unten bleibt die Banner-Form)
