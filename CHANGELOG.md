@@ -4,6 +4,8 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Build 159 – 17.12.2026
+- Updates: bl0kz sucht beim Start und danach alle 30 Minuten bei GitHub nach einer neuen Version. Gibt es eine, erscheint ein Fenster mit den Änderungen (Changelog) und der Frage, ob geladen und installiert werden soll – mit „Später“ und „Diese Version überspringen“. Mit dem Schalter Releases | Testbuilds unter Einstellungen › Updates wählst du, ob auch Testbuilds angeboten werden
+- Entwicklung: Neuer GitHub-Ablauf „Release freigeben“ – macht einen getesteten Testbuild zum Release, ohne neu zu bauen
 - Streamplan › Designer: Bilder über dem Banner ragen unten nicht mehr aus der Form. Die Form begrenzt das Bild nach unten; rechts darf es ab dem unteren rechten Ende der Form gerade nach rechts herausragen (bei jeder Form). Der Glow auf dem überstehenden Teil bleibt
 
 ## Build 158 – 17.12.2026
