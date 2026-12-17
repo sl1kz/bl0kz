@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Build 158 – 17.12.2026
+- Streamplan: Der Knopf „Als Bild …“ heißt jetzt „Streamplan Designer“
+
 ## Build 157 – 17.12.2026
 - Content Creator › Player: Neuer Schalter „Simpel | Advanced“ ganz rechts in der Zeile mit „Schnitt hier“, Link, Lock und „Element löschen“. Simpel zeigt die Aktivitätskurve, Buttons/Commands/Sounds, Clips und Exporte. Advanced zeigt zusätzlich Kategorie, Live-Zuschauer, eindeutige Chatter, Chat-Nachrichten, Subs/Bits und Follows
 - Content Creator › Player: Die Aktivitätskurve (wie bei Twitch) zeigt, wann im Chat und bei Ereignissen am meisten los war. Die stärksten Stellen sind nummeriert und per Klick anspringbar

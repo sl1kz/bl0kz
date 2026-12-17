@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 158,
+  "title": "Build 158",
+  "date": "17.12.2026",
+  "items": [
+   "Streamplan: Der Knopf „Als Bild …“ heißt jetzt „Streamplan Designer“"
+  ]
+ },
+ {
   "build": 157,
   "title": "Build 157",
   "date": "17.12.2026",
