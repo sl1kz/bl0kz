@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 162,
+  "title": "0.1.162",
+  "date": "17.12.2026",
+  "items": [
+   "Streamplan › Designer: Die Deckkraft sitzt jetzt direkt im Farbwähler (Balken mit Schachbrett unter dem Farbbalken, mit Prozentanzeige) – der kleine Regler neben den Farbfeldern ist weg. Andere Farbwähler der App bleiben unverändert",
+   "Streamplan › Designer › Texte: Der „Frei“-Text ist änderbar (unter Kategorie, „Frei“-Text); leer lassen blendet ihn aus",
+   "Streamplan › Designer › Texte: Neuer Schalter „Inhalt“ beim Datum – im Kasten steht dann statt des Datums die Uhrzeit, z. B. „MO 21:00“; die Uhrzeit neben dem Banner entfällt, die Kategorie rückt nach. Bei mehreren Streams am Tag zählt der erste; an freien Tagen steht nur der Wochentag"
+  ]
+ },
+ {
   "build": 161,
   "title": "0.1.161",
   "date": "17.12.2026",

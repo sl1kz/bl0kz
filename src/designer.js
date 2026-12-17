@@ -27,7 +27,7 @@
   const FMT = { '9:16': { w: 360, h: 640, ex: 1080, ey: 1920, safe: 127 / 1456 }, '4:5': { w: 360, h: 450, ex: 1080, ey: 1350, safe: 0 }, '1:1': { w: 360, h: 360, ex: 1080, ey: 1080, safe: 0 } };
   const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100, hz: 25, zz: 12, zb: true, zi: false, zx: false, hx: false, tu: false, tx: false, cu: false, cx: false, tsh: false, tsc: '#000000', tsd: 2, tsb: 3, csh: false, csc: '#000000', csd: 2, csb: 3, gl: false, glc: '#2f7bff', glo: 60, glx: 88, gly: 100, glw: 45, glh: 140, hk: 0, hkc: '#0c0720', hv: false, zk: 0, zkc: '#0c0720', zv: false, bk: 0, bkc: '#0c0720', bv: false, zc: '#ffffff', bgw: 60, bgf: 75, bgo: 100,
     zf: '', zal: '', zu: false, bu: false, bx: true, bz: 10.5,
-    tpx: 0, tpy: 0, cpx: 0, cpy: 0, dlh: 0, tpos: 'mid', tbx: false, tbsh: 'pill', tbc: '#ff0082', tbo: 100, tpre: '', tsuf: '', cw: 1080, ch: 1350,
+    tpx: 0, tpy: 0, cpx: 0, cpy: 0, dlh: 0, tpos: 'mid', dtm: false, frei: 'Frei', tbx: false, tbsh: 'pill', tbc: '#ff0082', tbo: 100, tpre: '', tsuf: '', cw: 1080, ch: 1350,
     hon: true, zon: true, bon: true, ton: true, con: true, hvl: 3, zvl: 3, bvl: 3, tvl: 3, cvl: 3, cvr: 0,
     hvc: '#0c0720', hva: 45, hsh: false, hsc: '#000000', hsd: 3, hsb: 4, hsa: 45,
     zvc: '#0c0720', zva: 45, zsh: false, zsc: '#000000', zsd: 3, zsb: 4, zsa: 45,
@@ -291,10 +291,11 @@
   }
   function layDay(S, k) {
     const cfg = S.cfg, W = Wk(S, k), di = dn(k), d = S.o.days[di], segs = d.segs || [];
-    const sig = [W, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.tpos, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di].join('|');
+    const sig = [W, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.tpos, cfg.dtm, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di].join('|');
     S._lay = S._lay || {}; const hv = S._lay[k]; if (hv && hv.sig === sig) return hv;
-    const c = mctx(S), RHh = RH(S); const lab = txU(S, 'b', d.name + ' ' + d.d + '.' + d.m + '.'); let bw, bh;
-    if (cfg.dl === 'stack') { c.font = fnt(S, 'b', cfg.dz1); const w1 = c.measureText(txU(S, 'b', d.name)).width; c.font = fnt(S, 'b', cfg.dz2); const w2 = c.measureText(d.d + '.' + d.m + '.').width; bw = Math.max(40, Math.max(w1, w2) + 20); bh = cfg.dz1 + cfg.dz2 + 12 + (cfg.dlh || 0); }
+    const c = mctx(S), RHh = RH(S); const dtm = !!cfg.dtm, p2 = dtm ? ((segs.find((s) => !s.cont) || {}).time || '') : d.d + '.' + d.m + '.'; /* im Kasten: Datum – oder (Schalter) die Uhrzeit */
+    const lab = txU(S, 'b', d.name + (p2 ? ' ' + p2 : '')); let bw, bh;
+    if (cfg.dl === 'stack') { c.font = fnt(S, 'b', cfg.dz1); const w1 = c.measureText(txU(S, 'b', d.name)).width; c.font = fnt(S, 'b', cfg.dz2); const w2 = c.measureText(p2).width; bw = Math.max(40, Math.max(w1, w2) + 20); bh = cfg.dz1 + cfg.dz2 + 12 + (cfg.dlh || 0); }
     else { c.font = fnt(S, 'b', cfg.bz); bw = Math.max(62, c.measureText(lab).width + 22); bh = Math.round(Math.max(20, cfg.bz * 1.9)) + (cfg.dlh || 0); }
     bw += BX[cfg.bs] || 0; const LHh = Math.round(cfg.cz * 1.17 * 10) / 10;
     const bx = -TAGOV + bw / 2, x0 = -TAGOV + bw + 10;
@@ -302,15 +303,15 @@
     const cov = cfg.cv && segs.length ? covW - 3 + 6 + (Math.max.apply(null, segs.map(nImg)) - 1) * 15 * cs : 0;
     const tMid = (cfg.tpos || 'mid') === 'mid', tStr = (s) => txU(S, 't', (cfg.tpre || '') + s.time + (cfg.tsuf || '')); c.font = fnt(S, 't', cfg.tz);
     const tbp = cfg.tbx ? 14 + (BX[cfg.tbsh] || 0) : 0; /* Platz für den Uhrzeit-Kasten links und rechts vom Text */
-    const tw = segs.length && cfg.ton !== false && tMid ? Math.max.apply(null, segs.filter((s) => !s.cont).map((s) => c.measureText(tStr(s)).width).concat([0])) + 10 + tbp : 0;
+    const tw = segs.length && cfg.ton !== false && tMid && !dtm ? Math.max.apply(null, segs.filter((s) => !s.cont).map((s) => c.measureText(tStr(s)).width).concat([0])) + 10 + tbp : 0;
     const tEdge = txU(S, 't', (cfg.tpre || '') + segs.filter((s) => !s.cont).map((s) => s.time).join(' · ') + (cfg.tsuf || ''));
     const avail = Math.max(30, W - 10 - cov - (x0 + tw)); c.font = fnt(S, 'c', cfg.cz);
     const rows = []; let tot = 0;
-    if (!segs.length) rows.push({ lines: [txU(S, 'c', 'Frei')], h: RHh });
+    if (!segs.length) rows.push({ lines: [txU(S, 'c', cfg.frei == null ? 'Frei' : String(cfg.frei))], h: RHh });
     else segs.forEach((s) => { const lines = wrapLines(c, txU(S, 'c', s.cat || s.title || 'Stream'), avail, 2); rows.push({ lines: lines, h: RHh + (lines.length - 1) * LHh }); });
     rows.forEach((r) => { tot += r.h; }); const H = Math.max(16, cfg.kp * 2 + tot); let y = (H - tot) / 2;
     rows.forEach((r) => { r.cy = y + r.h / 2; y += r.h; });
-    return (S._lay[k] = { sig: sig, tMid: tMid, tbp: tbp, tStr: tStr, tEdge: tEdge, W: W, H: H, bw: bw, bh: bh, bx: bx, x0: x0, tw: tw, avail: avail, cov: cov, rows: rows, lab: lab, lh: LHh });
+    return (S._lay[k] = { sig: sig, p2: p2, tMid: tMid, tbp: tbp, tStr: tStr, tEdge: tEdge, W: W, H: H, bw: bw, bh: bh, bx: bx, x0: x0, tw: tw, avail: avail, cov: cov, rows: rows, lab: lab, lh: LHh });
   }
   function drawDay(S, c, k) {
     const cfg = S.cfg, L = layDay(S, k), W = L.W, H = L.H, di = dn(k), d = S.o.days[di]; const redraw = S.redraw;
@@ -327,12 +328,12 @@
     c.fillStyle = cfg.tt; c.textAlign = 'center'; c.textBaseline = 'middle';
     const ulc = (t, y, px) => { const w = c.measureText(t).width; c.fillRect(-w / 2, y + px * 0.42, w, Math.max(1, px / 13)); };
     if (cfg.bon === false) { /* Datum-Text aus: nur der Kasten bleibt */ }
-    else if (cfg.dl === 'stack') { const tt = cfg.dz1 + cfg.dz2 + 2 + (cfg.dlh || 0), n1 = txU(S, 'b', d.name), n2 = d.d + '.' + d.m + '.', y1 = -tt / 2 + cfg.dz1 / 2, y2 = tt / 2 - cfg.dz2 / 2; c.font = fnt(S, 'b', cfg.dz1); fx(S, c, 'b', n1, 0, y1, cfg.tt); if (cfg.bu) ulc(n1, y1, cfg.dz1); c.font = fnt(S, 'b', cfg.dz2); fx(S, c, 'b', n2, 0, y2, cfg.tt); if (cfg.bu) ulc(n2, y2, cfg.dz2); }
+    else if (cfg.dl === 'stack') { const tt = cfg.dz1 + cfg.dz2 + 2 + (cfg.dlh || 0), n1 = txU(S, 'b', d.name), n2 = L.p2, y1 = n2 ? -tt / 2 + cfg.dz1 / 2 : 0, y2 = tt / 2 - cfg.dz2 / 2; c.font = fnt(S, 'b', cfg.dz1); fx(S, c, 'b', n1, 0, y1, cfg.tt); if (cfg.bu) ulc(n1, y1, cfg.dz1); if (n2) { c.font = fnt(S, 'b', cfg.dz2); fx(S, c, 'b', n2, 0, y2, cfg.tt); if (cfg.bu) ulc(n2, y2, cfg.dz2); } }
     else { c.font = fnt(S, 'b', cfg.bz); fx(S, c, 'b', L.lab, 0, 0.5, cfg.tt); if (cfg.bu) ulc(L.lab, 0.5, cfg.bz); }
     c.textAlign = 'left'; c.restore();
     c.textBaseline = 'middle'; const x0 = L.x0; const segs = d.segs || [];
     const ul = (t, x, y, px) => { c.fillRect(x, y + px * 0.42, c.measureText(t).width, Math.max(1, px / 13)); };
-    if (!segs.length) { if (cfg.con === false) return; c.globalAlpha = 0.85; c.font = (cfg.ci ? 'italic ' : '') + '500 ' + cfg.cz + 'px ' + ff(cfg.cf); const ft = txU(S, 'c', 'Frei'); fx(S, c, 'c', ft, x0 + (cfg.cpx || 0), L.rows[0].cy + (cfg.cpy || 0), cfg.cc); if (cfg.cu) ul(ft, x0 + (cfg.cpx || 0), L.rows[0].cy + (cfg.cpy || 0), cfg.cz); c.globalAlpha = 1; return; }
+    if (!segs.length) { if (cfg.con === false) return; c.globalAlpha = 0.85; c.font = (cfg.ci ? 'italic ' : '') + '500 ' + cfg.cz + 'px ' + ff(cfg.cf); const ft = txU(S, 'c', cfg.frei == null ? 'Frei' : String(cfg.frei)); if (ft) fx(S, c, 'c', ft, x0 + (cfg.cpx || 0), L.rows[0].cy + (cfg.cpy || 0), cfg.cc); if (ft && cfg.cu) ul(ft, x0 + (cfg.cpx || 0), L.rows[0].cy + (cfg.cpy || 0), cfg.cz); c.globalAlpha = 1; return; }
     /* Uhrzeit (mit Kasten, Davor/Danach-Text) */
     const drawTime = (str, x, y) => {
       c.font = fnt(S, 't', cfg.tz); c.textBaseline = 'middle'; c.textAlign = 'left'; const w = c.measureText(str).width, bwid = w + 14 + (BX[cfg.tbsh] || 0), bhei = Math.max(14, cfg.tz * 1.7);
@@ -340,10 +341,10 @@
       const tx = cfg.tbx ? x + (bwid - w) / 2 : x; c.font = fnt(S, 't', cfg.tz); fx(S, c, 't', str, tx, y, cfg.tc); if (cfg.tu) ul(str, tx, y, cfg.tz);
     };
     const cx0 = x0 + L.tw + (cfg.cpx || 0), cyo = cfg.cpy || 0;
-    if (cfg.ton !== false && !L.tMid && segs.some((s) => !s.cont)) drawTime(L.tEdge, x0 + (cfg.tpx || 0), (cfg.tpos === 'bot' ? H : 0) + (cfg.tpy || 0));
+    if (cfg.ton !== false && !cfg.dtm && !L.tMid && segs.some((s) => !s.cont)) drawTime(L.tEdge, x0 + (cfg.tpx || 0), (cfg.tpos === 'bot' ? H : 0) + (cfg.tpy || 0));
     segs.forEach((s, i) => {
       const R = L.rows[i];
-      if (!s.cont && cfg.ton !== false && L.tMid) drawTime(L.tStr(s), x0 + (cfg.tpx || 0), R.cy + (cfg.tpy || 0));
+      if (!s.cont && cfg.ton !== false && !cfg.dtm && L.tMid) drawTime(L.tStr(s), x0 + (cfg.tpx || 0), R.cy + (cfg.tpy || 0));
       c.font = fnt(S, 'c', cfg.cz);
       if (cfg.con !== false) R.lines.forEach((ln, j) => { const ly = R.cy + (j - (R.lines.length - 1) / 2) * L.lh + cyo; fx(S, c, 'c', ln, cx0, ly, cfg.cc); if (cfg.cu) ul(ln, cx0, ly, cfg.cz); });
     });
@@ -745,11 +746,11 @@
       const N = NUM[id]; const FK = { dsHf: 'hf', dsZf: 'zf', dsBf: 'bf', dsTf: 'tf', dsCf: 'cf' };
       if (FK[id]) { S.cfg[FK[id]] = t.value; loadFont(t.value).then(() => refont(S)); }
       else if (N) { S.cfg[N[0]] = clamp(+t.value, N[1], N[2]); if (id === 'dsKw') { S.cfg.auto = true; ensure(S); } if (id === 'dsGa') { S.cfg.grad = 'c'; rings(); gcTile(); } }
-      else if (id === 'dsTpre') S.cfg.tpre = t.value; else if (id === 'dsTsuf') S.cfg.tsuf = t.value;
+      else if (id === 'dsFrei') S.cfg.frei = t.value; else if (id === 'dsTpre') S.cfg.tpre = t.value; else if (id === 'dsTsuf') S.cfg.tsuf = t.value;
       else if (id === 'dsHt') S.cfg.ht = t.value; else if (id === 'dsDs') S.cfg.ds = t.value;
       else if (id === 'dsSz') { if (isI(S.sel)) { dpRef(S, S.sel).s = clamp(+t.value, 10, 400) / 100; } else { if (!S.sel || !bset(S)[S.sel]) return; bset(S)[S.sel].s = clamp(+t.value, 30, 150) / 100; S.cfg.auto = false; } }
       else if (id === 'dsRt') { if (!S.sel || !bset(S)[S.sel]) return; bset(S)[S.sel].r = clamp(+t.value, -180, 180); S.cfg.auto = false; }
-      else if (/^dsCol_|^dsOp_/.test(id)) { const op = /^dsOp_/.test(id), key = id.slice(op ? 5 : 6); S.cfg[key] = op ? withA(S.cfg[key], +t.value / 100) : withA(t.value, alphaOf(S.cfg[key])); const lab = op ? t.previousElementSibling : t.parentNode; const dot = lab && lab.firstElementChild; if (dot && dot.tagName === 'SPAN') dot.style.background = S.cfg[key]; if (lab) lab.title = S.cfg[key]; if (op) t.title = 'Deckkraft ' + t.value + ' %'; const kp = q(r, '#dsKprev'); if (kp && (key === 'kc' || key === 'k2')) kp.style.background = kprev(S.cfg); if (key === 'gc1' || key === 'gc2') { S.cfg.grad = 'c'; rings(); gcTile(); } }
+      else if (/^dsCol_/.test(id)) { const key = id.slice(6); S.cfg[key] = withA(t.value, t.dataset.a !== undefined ? (+t.dataset.a) / 100 : alphaOf(S.cfg[key])); const lab = t.parentNode; const dot = lab && lab.firstElementChild; if (dot && dot.tagName === 'SPAN') dot.style.background = S.cfg[key]; if (lab) lab.title = S.cfg[key] + ' · Deckkraft ' + Math.round(alphaOf(S.cfg[key]) * 100) + ' %'; const kp = q(r, '#dsKprev'); if (kp && (key === 'kc' || key === 'k2')) kp.style.background = kprev(S.cfg); if (key === 'gc1' || key === 'gc2') { S.cfg.grad = 'c'; rings(); gcTile(); } }
       else return;
       if (S.cfg.auto) auto(S);
       paint(S); save(S);
@@ -940,7 +941,7 @@
   /* Farbkachel mit eigenem Farbwähler (Hex-Code) */
   /* Farbwähler: eine Kachel in der aktuellen Farbe, Klick öffnet den Farbwähler (mit Hex-Code) */
   const CHK = 'repeating-conic-gradient(#8f8bad 0 25%,#f2f1fa 0 50%) 0 0/8px 8px';
-  const ctile = (S, key) => { const v = S.cfg[key], pc = Math.round(alphaOf(v) * 100); return '<span style="display:inline-flex;align-items:center;gap:5px"><label title="' + v + '" style="position:relative;width:32px;height:26px;border-radius:8px;flex:none;cursor:pointer;display:block;overflow:hidden;border:1px solid rgba(255,255,255,.34);box-sizing:border-box;background:' + CHK + '"><span style="position:absolute;inset:0;background:' + v + '"></span><input type="color" id="dsCol_' + key + '" value="' + hex6(v) + '" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0"></label><input type="range" id="dsOp_' + key + '" min="0" max="100" value="' + pc + '" title="Deckkraft ' + pc + ' %" style="width:44px;flex:none;accent-color:var(--hl,#ff0082);cursor:pointer"></span>'; };
+  const ctile = (S, key) => { const v = S.cfg[key], pc = Math.round(alphaOf(v) * 100); return '<label title="' + v + ' · Deckkraft ' + pc + ' %" style="position:relative;width:32px;height:26px;border-radius:8px;flex:none;cursor:pointer;display:block;overflow:hidden;border:1px solid rgba(255,255,255,.34);box-sizing:border-box;background:' + CHK + '"><span style="position:absolute;inset:0;background:' + v + '"></span><input type="color" id="dsCol_' + key + '" data-a="' + pc + '" value="' + hex6(v) + '" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0"></label>'; };
 
   /* Eingerahmte Schalter (wie Lokal/Twitch im Content Creator) */
   const FR = 'display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);flex:none';
@@ -1047,13 +1048,13 @@
       const kn = 'Der Versatz schiebt eine Kopie des Textes (mit Kontur) um die eingestellte Länge in die gewählte Richtung (0° = nach rechts, 90° = nach unten). Mit dem Schalter oben rechts blendest du einen Text ganz aus.';
       return txtBlock(S, 'h', 'Überschrift', { first: 1, mn: 10, mx: 60, al: 'hal', extra: ln('Text', '<input id="dsHt" value="' + String(c.ht).replace(/"/g, '&quot;') + '" maxlength="40" style="' + inpCss + ';width:260px">') })
         + txtBlock(S, 'z', 'Zeitraum', { mn: 7, mx: 30, al: 'zal', extra: ln('Anzeige', sel('dsDs', [['long', '14. – 20. Dezember'], ['short', '14.12. – 20.12.'], ['kw', 'KW 51'], ['kwlong', 'KW 51 · 14. – 20. Dezember'], ], c.ds)) })
-        + txtBlock(S, 'b', 'Datum', { size: c.dl === 'stack' ? ni('Tag', S, 'dz1', 8, 30) + ni('Datum', S, 'dz2', 7, 24) : ni('Größe', S, 'bz', 7, 24, 0.5), post: ln('Zeilenhöhe', ni('Höhe', S, 'dlh', -12, 30, 1, c.dl === 'stack' ? 'Mehr Abstand zwischen Tag und Datum (und höherer Kasten)' : 'Höhe des Datum-Kastens') ) })
+        + txtBlock(S, 'b', 'Datum', { size: c.dl === 'stack' ? ni('Tag', S, 'dz1', 8, 30) + ni('Datum', S, 'dz2', 7, 24) : ni('Größe', S, 'bz', 7, 24, 0.5), post: ln('Inhalt', segF('dtm', c.dtm) + '<span style="font-size:11.5px;color:#8d87c0;align-self:center">Uhrzeit statt Datum im Kasten, z. B. „MO 21:00“ – die Uhrzeit neben dem Banner entfällt</span>') + ln('Zeilenhöhe', ni('Höhe', S, 'dlh', -12, 30, 1, c.dl === 'stack' ? 'Mehr Abstand zwischen Tag und Datum (und höherer Kasten)' : 'Höhe des Datum-Kastens') ) })
         + txtBlock(S, 't', 'Uhrzeit', { post: ln('Platz', segV('tpos', [['top', 'Oben'], ['mid', 'Mitte'], ['bot', 'Unten']], c.tpos || 'mid') + '<span style="font-size:11.5px;color:#8d87c0;align-self:center">Oben/Unten = am Rand des Banners; die Kategorie rückt dann an die Stelle der Uhrzeit</span>')
           + ln('Position', ni('X', S, 'tpx', -200, 200) + ni('Y', S, 'tpy', -60, 60))
           + ln('Text', '<span style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12px;color:#a49fcf">Davor</span><input id="dsTpre" value="' + String(c.tpre || '').replace(/"/g, '&quot;') + '" maxlength="20" placeholder="z. B. Beginn:" style="' + inpCss + ';width:104px"></span><span style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12px;color:#a49fcf">Danach</span><input id="dsTsuf" value="' + String(c.tsuf || '').replace(/"/g, '&quot;') + '" maxlength="20" placeholder="z. B. Uhr" style="' + inpCss + ';width:84px"></span>')
           + ln('Kasten', segF('tbx', c.tbx) + (c.tbx ? ci('Farbe', S, 'tbc', 'Farbe des Uhrzeit-Kastens') + ni('Deckkraft', S, 'tbo', 0, 100) : ''))
           + (c.tbx ? ln('Form', shapeTiles('tbsh', c.tbsh || 'pill')) : '') })
-        + txtBlock(S, 'c', 'Kategorie', { post: ln('Position', ni('X', S, 'cpx', -200, 200) + ni('Y', S, 'cpy', -60, 60)) })
+        + txtBlock(S, 'c', 'Kategorie', { post: ln('„Frei“-Text', '<input id="dsFrei" value="' + String(c.frei == null ? 'Frei' : c.frei).replace(/"/g, '&quot;') + '" maxlength="30" placeholder="Frei" style="' + inpCss + ';width:190px"><span style="font-size:11.5px;color:#8d87c0;align-self:center">Steht an Tagen ohne Stream. Leer = nichts</span>') + ln('Position', ni('X', S, 'cpx', -200, 200) + ni('Y', S, 'cpy', -60, 60)) })
         + note(kn);
     }
     if (S.tab === 'card') return sec('Datum', true)

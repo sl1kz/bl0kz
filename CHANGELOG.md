@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.162 – 17.12.2026
+- Streamplan › Designer: Die Deckkraft sitzt jetzt direkt im Farbwähler (Balken mit Schachbrett unter dem Farbbalken, mit Prozentanzeige) – der kleine Regler neben den Farbfeldern ist weg. Andere Farbwähler der App bleiben unverändert
+- Streamplan › Designer › Texte: Der „Frei“-Text ist änderbar (unter Kategorie, „Frei“-Text); leer lassen blendet ihn aus
+- Streamplan › Designer › Texte: Neuer Schalter „Inhalt“ beim Datum – im Kasten steht dann statt des Datums die Uhrzeit, z. B. „MO 21:00“; die Uhrzeit neben dem Banner entfällt, die Kategorie rückt nach. Bei mehreren Streams am Tag zählt der erste; an freien Tagen steht nur der Wochentag
+
 ## Version 0.1.161 – 17.12.2026
 - Streamplan › Designer: Alle Farbfelder im Designer haben jetzt einen Deckkraft-Regler direkt daneben (Schrift, Kontur, Banner, Datum, Uhrzeit-Kasten usw.). Er wird in Vorlagen mitgespeichert
 - Streamplan › Designer › Texte: Das Datum hat „Zeilenhöhe“ – bei Tag/Datum untereinander mehr (oder weniger) Abstand, nebeneinander ein höherer Kasten

@@ -17,6 +17,9 @@ input[type=range]:focus-visible { box-shadow: 0 0 0 2px rgba(255, 255, 255, .35)
 #blColorPop { position: fixed; z-index: 100000; width: 232px; padding: 12px; border-radius: 14px; background: #1d1646; border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 18px 50px rgba(0, 0, 0, .6); color: #ecebff; font-family: Inter, sans-serif; display: flex; flex-direction: column; gap: 10px; user-select: none; }
 #blColorPop canvas { display: block; border-radius: 8px; touch-action: none; cursor: crosshair; }
 #blColorPop .cpRow { display: flex; align-items: center; gap: 8px; }
+#blColorPop .cpARow { margin-top: -2px; }
+#blColorPop .cpARow canvas { flex: 1; min-width: 0; }
+#blColorPop .cpAv { flex: none; width: 44px; text-align: right; font: 700 12px Inter, sans-serif; color: #c9c5f0; }
 #blColorPop .cpSw { width: 30px; height: 30px; border-radius: 8px; flex: none; border: 1px solid rgba(255, 255, 255, .25); }
 #blColorPop input[type=text] { flex: 1; min-width: 0; padding: 7px 9px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(0, 0, 0, .3); color: #fff; font: 700 13px Inter, monospace; text-transform: uppercase; box-sizing: border-box; }
 #blColorPop input[type=text].bad { border-color: #ff5a7a; }
