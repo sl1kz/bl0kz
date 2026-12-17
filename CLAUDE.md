@@ -23,3 +23,7 @@
 - Anzeigen, deren Daten woanders liegen (Popout-Deck im eigenen Fenster, Remote-Deck auf einem anderen PC): Änderungen werden **mitgeschickt**, nicht nur regelmäßig nachgefragt. Beispiel: Die Antwort auf `/api/rknob` enthält den ganzen neuen Deck-Stand, das Popout bekommt per Ereignis `deck-data` bei jeder Änderung den neuen Stand. Nachfragen (Polling) ist nur die Absicherung.
 - Was der Nutzer gerade anfasst (z. B. ein gezogener Regler), wird lokal sofort gezeichnet; die anderen Elemente kommen aus dem mitgeschickten Stand. Den Stand für die Antwort erst nach dem Verarbeiten der Änderung frisch aus `comp.state` lesen.
 - Der Content Creator ist eine eigene Fläche über dem Hauptfenster (`cc_view`). Alles, was im Hauptfenster als Popup oder obere Leiste erscheint, würde von ihr verdeckt – deshalb ist die obere Leiste im Content Creator ausgeblendet. Neue Popups im Hauptfenster dürfen nicht dort auftauchen, wo der Content Creator liegt.
+
+## Testbuilds und Releases
+- Jeder Push auf `main` baut einen **Testbuild** (Tag `build-N`, auf GitHub als Vorabversion markiert). Die App zeigt unter Einstellungen › Updates mit dem Schalter „Releases | Testbuilds“, was angeboten wird.
+- Ein **Release** ist ein getesteter Testbuild, der freigegeben wird: GitHub › Actions › „Release freigeben“ › Build-Nummer eintragen (oder `gh workflow run release.yml -f build=N`). Es wird nichts neu gebaut. Wieder zurück: Haken „zurueck“ setzen. Nur auf Kevins Wunsch freigeben.

@@ -1,0 +1,36 @@
+name: Release freigeben
+
+# Macht einen fertigen, getesteten Testbuild zum Release (oder zurück zum Testbuild).
+# Es wird nichts neu gebaut – die Dateien bleiben genau die, die getestet wurden.
+# Die App unterscheidet beides am Schalter unter Einstellungen › Updates (Releases | Testbuilds).
+
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "Build-Nummer (z. B. 158)"
+        required: true
+      zurueck:
+        description: "Wieder zum Testbuild machen (statt zum Release)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  umschalten:
+    name: Release umschalten
+    runs-on: ubuntu-latest
+    steps:
+      - name: Release-Status ändern
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-${{ inputs.build }}"
+          if [ "${{ inputs.zurueck }}" = "true" ]; then
+            gh release edit "$tag" --repo "${{ github.repository }}" --prerelease=true --latest=false --title "bl0kz Testbuild ${{ inputs.build }}"
+          else
+            gh release edit "$tag" --repo "${{ github.repository }}" --prerelease=false --latest --title "bl0kz Release ${{ inputs.build }}"
+          fi
+          gh release view "$tag" --repo "${{ github.repository }}" --json name,isPrerelease
