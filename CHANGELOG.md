@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.176 – 19.12.2026
+- Einstellungen: Die Überschrift „Einstellungen“ bleibt jetzt zusammen mit der Suche und dem Menü fest stehen, auch wenn du scrollst.
+- Einstellungen: Die Karten mit den Einstellungen sind jetzt dunkler als der Hintergrund, nicht mehr heller.
+- Oberfläche: Texte nutzen nur noch zwei Farben – Weiß für Überschriften und Haupttexte, ein gedämpftes Grau für Beschreibungen und Gruppennamen.
+- Oberfläche: Flächen nutzen nur noch drei feste Dunkeltöne (Grund, Seite/Eingabefelder, Popups und Menüs).
+- Popups und Menüs: Kein Glas-Effekt und keine Durchsicht mehr, alle haben jetzt dieselbe volle Farbe. Das spart auch Rechenleistung. Der Schalter „Glass-Effekt“ in den Einstellungen entfällt.
+- Menüs links und in den Einstellungen: Der aktive Punkt ist jetzt komplett in der Highlight-Farbe (Pink) gefüllt, beim Drüberfahren erscheint die dunkle Hover-Farbe.
+
 ## Version 0.1.175 – 19.12.2026
 - Oberfläche: Der Hintergrund der ganzen App ist jetzt einfarbig dunkel, ohne Farbverläufe.
 - Einstellungen: Neues, ruhigeres Aussehen. Der Inhalt steht in einer schmalen Spalte in der Mitte (Schalter und Text liegen nah beieinander), die Einstellungen sind in Karten gruppiert statt durch durchgehende Linien getrennt, die Überschriften sind weiß und größer, die Beschreibungen grau. Das Menü links hat keinen pinken Rahmen mehr (der aktive Punkt ist hell hinterlegt), bleibt beim Scrollen fest stehen und hat eine eigene Scrollleiste, die nur beim Drüberfahren erscheint. Die Menü-Überschriften („Konto & Verbindungen“ usw.) sind nicht mehr in Großbuchstaben. Alle Abstände sind größer. Knöpfe haben eine Akzentfarbe: wichtige Aktionen in Pink, alle anderen neutral grau. Eingabefelder haben einen dünnen Rand, der beim Anklicken pink wird.

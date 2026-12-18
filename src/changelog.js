@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 176,
+  "title": "0.1.176",
+  "date": "19.12.2026",
+  "items": [
+   "Einstellungen: Die Überschrift „Einstellungen“ bleibt jetzt zusammen mit der Suche und dem Menü fest stehen, auch wenn du scrollst.",
+   "Einstellungen: Die Karten mit den Einstellungen sind jetzt dunkler als der Hintergrund, nicht mehr heller.",
+   "Oberfläche: Texte nutzen nur noch zwei Farben – Weiß für Überschriften und Haupttexte, ein gedämpftes Grau für Beschreibungen und Gruppennamen.",
+   "Oberfläche: Flächen nutzen nur noch drei feste Dunkeltöne (Grund, Seite/Eingabefelder, Popups und Menüs).",
+   "Popups und Menüs: Kein Glas-Effekt und keine Durchsicht mehr, alle haben jetzt dieselbe volle Farbe. Das spart auch Rechenleistung. Der Schalter „Glass-Effekt“ in den Einstellungen entfällt.",
+   "Menüs links und in den Einstellungen: Der aktive Punkt ist jetzt komplett in der Highlight-Farbe (Pink) gefüllt, beim Drüberfahren erscheint die dunkle Hover-Farbe."
+  ]
+ },
+ {
   "build": 175,
   "title": "0.1.175",
   "date": "19.12.2026",
