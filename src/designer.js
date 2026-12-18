@@ -27,7 +27,7 @@
   const FMT = { '9:16': { w: 360, h: 640, ex: 1080, ey: 1920, safe: 127 / 1456 }, '4:5': { w: 360, h: 450, ex: 1080, ey: 1350, safe: 0 }, '1:1': { w: 360, h: 360, ex: 1080, ey: 1080, safe: 0 } };
   const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100, hz: 25, zz: 12, zb: true, zi: false, zx: false, hx: false, tu: false, tx: false, cu: false, cx: false, tsh: false, tsc: '#000000', tsd: 2, tsb: 3, csh: false, csc: '#000000', csd: 2, csb: 3, gl: false, glc: '#2f7bff', glo: 60, glx: 88, gly: 100, glw: 45, glh: 140, hk: 0, hkc: '#0c0720', hv: false, zk: 0, zkc: '#0c0720', zv: false, bk: 0, bkc: '#0c0720', bv: false, zc: '#ffffff', bgw: 60, bgf: 75, bgo: 100,
     zf: '', zal: '', zu: false, bu: false, bx: true, bz: 10.5,
-    xl: [], un: 0, ov: {}, tpx: 0, tpy: 0, cpx: 0, cpy: 0, dlh: 0, tpos: 'mid', dtm: false, frei: 'Frei', tbx: false, tbsh: 'pill', tbc: '#ff0082', tbo: 100, tpre: '', tsuf: '', cw: 1080, ch: 1350,
+    xl: [], un: 0, ov: {}, rg: 0, tpx: 0, tpy: 0, cpx: 0, cpy: 0, dlh: 0, tpos: 'mid', dtm: false, frei: 'Frei', tbx: false, tbsh: 'pill', tbc: '#ff0082', tbo: 100, tpre: '', tsuf: '', cw: 1080, ch: 1350,
     ibm: 'normal', iop: 100, ibl: 0, vbl: 0, zpos: 'under',
     fon: true, ff: 'Inter', fc: '#ffffffd9', fz: 12, fb: false, fi: false, fu: false, fx: false, fpx: 0, fpy: 0, fk: 0, fkc: '#0c0720', fvf: false, fvc: '#0c0720', fva: 45, fvl: 3, fsh: false, fsc: '#000000', fsd: 2, fsb: 3, fsa: 45, wf: 500,
     non: false, nf: 'Inter', nc: '#d9d5f5', nz: 9, nb: false, ni: false, nu: false, nx: false, nal: 'left', npos: 'over', npx: 0, npy: 0, nk: 0, nkc: '#0c0720', nvf: false, nvc: '#0c0720', nva: 45, nvl: 3, nsh: false, nsc: '#000000', nsd: 2, nsb: 3, nsa: 45,
@@ -312,7 +312,7 @@
   }
   function layDay(S, k) {
     const cfg = S.cfg, W = Wk(S, k), di = dn(k), d = S.o.days[di], segs = d.segs || [];
-    const sig = [W, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.tpos, cfg.dtm, cfg.non, cfg.nz, cfg.nf, cfg.nb, cfg.ni, cfg.nx, cfg.nal, cfg.npos, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di, S.o.days.map((dd, i) => (hidden(S, 'd' + i) ? '' : dd.name + dd.d + dd.m + ((dd.segs || []).find((x) => !x.cont) || {}).time + '~' + (dd.segs || []).map((x) => [x.time, x.title, x.cat, x.open ? 1 : 0, x.cont ? 1 : 0, x.img ? 1 : 0].join('\u0001')).join('\u0002'))).join(',')].join('|');
+    const sig = [W, cfg.rg, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.tpos, cfg.dtm, cfg.non, cfg.nz, cfg.nf, cfg.nb, cfg.ni, cfg.nx, cfg.nal, cfg.npos, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di, S.o.days.map((dd, i) => (hidden(S, 'd' + i) ? '' : dd.name + dd.d + dd.m + ((dd.segs || []).find((x) => !x.cont) || {}).time + '~' + (dd.segs || []).map((x) => [x.time, x.title, x.cat, x.open ? 1 : 0, x.cont ? 1 : 0, x.img ? 1 : 0].join('\u0001')).join('\u0002'))).join(',')].join('|');
     S._lay = S._lay || {}; const hv = S._lay[k]; if (hv && hv.sig === sig) return hv;
     const c = mctx(S), RHh = RH(S); const dtm = !!cfg.dtm, p2 = dtm ? ((segs.find((s) => !s.cont) || {}).time || '') : d.d + '.' + d.m + '.'; /* im Kasten: Datum – oder (Schalter) die Uhrzeit */
     const lab = txU(S, 'b', d.name + (p2 ? ' ' + p2 : '')); let bw, bh;
@@ -333,8 +333,8 @@
       /* Streamtitel (klein, über oder unter der Kategorie) – nur wenn es einen gibt und er nicht gleich der Kategorie ist */
       if (cfg.non === true && s.title && s.cat && s.title !== s.cat) { c.font = fnt(S, 'n', cfg.nz); r.tl = fit(c, txU(S, 'n', s.title), avail); r.nh = Math.round(cfg.nz * 1.25) + 2; r.h = Math.max(r.h, lines.length * LHh + r.nh + 14); c.font = fnt(S, 'c', cfg.cz); }
       rows.push(r); });
-    rows.forEach((r) => { tot += r.h; }); const H = Math.max(16, cfg.kp * 2 + tot); let y = (H - tot) / 2;
-    rows.forEach((r) => { r.cy = y + r.h / 2; y += r.h; });
+    const rg = +cfg.rg || 0; rows.forEach((r) => { tot += r.h; }); tot += Math.max(0, rows.length - 1) * rg; const H = Math.max(16, cfg.kp * 2 + tot); let y = (H - tot) / 2; /* rg = Abstand zwischen mehreren Streams eines Tages (minus = enger) */
+    rows.forEach((r) => { r.cy = y + r.h / 2; y += r.h + rg; });
     return (S._lay[k] = { sig: sig, p2: p2, tMid: tMid, tbp: tbp, tStr: tStr, tEdge: tEdge, W: W, H: H, bw: bw, bh: bh, bx: bx, x0: x0, tw: tw, avail: avail, cov: cov, rows: rows, lab: lab, lh: LHh });
   }
   function drawDay(S, c, k) {
@@ -1249,7 +1249,7 @@
       + ln('Form', shapeTiles('bsh', c.bs || 'pill') + ci('Farbe', S, 'ac', 'Farbe des Datum-Kastens') + ni('Deckkraft', S, 'bo', 0, 100))
       + ln('Lage', inl('Neigung', seg([['pill', 'Gerade'], ['tilt', 'Schräg']], c.ts, 'ts')) + inl('Anordnung', seg([['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.dl, 'dl')) + ni('Position X', S, 'dtx', -200, 200) + ni('Y', S, 'dty', -100, 100))
       + sec('Banner-Form') + ln('Form', shapeTiles('sh', c.sh))
-      + sec('Banner-Größe') + ln('Größe', ni('Breite', S, 'kw', 240, 360) + ni('Höhe', S, 'kp', -12, 30) + ni('Zeilenabstand', S, 'zh', 14, 60))
+      + sec('Banner-Größe') + ln('Größe', ni('Breite', S, 'kw', 240, 360) + ni('Höhe', S, 'kp', -12, 30) + ni('Zeilenabstand', S, 'zh', 14, 60) + ni('Abstand Streams', S, 'rg', -30, 40))
       + note('Einzelne Banner ziehst du an den seitlichen Griffen breiter (bis zum Bildrand). Höhe = Abstand oben und unten: kleiner = niedrigerer Banner, auch unter 0 (dann ragen Datum und Cover etwas heraus). Zeilenabstand: kleiner = Kategorien rücken näher zusammen; die Cover dürfen sich dann überlappen. Lange Kategorien brechen nach höchstens 2 Zeilen um.')
       + sec('Banner-Fläche')
       + ln('Füllung', seg([['solid', 'Einfarbig'], ['grad', 'Verlauf']], c.kf, 'kf') + ci(c.kf === 'grad' ? 'Farbe links' : 'Farbe', S, 'kc') + (c.kf === 'grad' ? ci('Farbe rechts', S, 'k2') : '') + '<span title="Farb-Vorschau" id="dsKprev" style="width:70px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.3);box-sizing:border-box;background:' + kprev(c) + ';opacity:' + (Math.max(8, c.ko) / 100) + '"></span>' + ni('Deckkraft', S, 'ko', 0, 100))

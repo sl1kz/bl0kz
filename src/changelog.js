@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 170,
+  "title": "0.1.170",
+  "date": "18.12.2026",
+  "items": [
+   "Streamplan Designer › Banner: Neuer Regler „Abstand Streams“ (Banner-Größe) – damit stellst du den Abstand zwischen mehreren Streams an einem Tag ein. Minus rückt sie näher zusammen, Plus weiter auseinander, 0 ist wie bisher."
+  ]
+ },
+ {
   "build": 169,
   "title": "0.1.169",
   "date": "18.12.2026",
