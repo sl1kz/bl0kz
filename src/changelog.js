@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 166,
+  "title": "0.1.166",
+  "date": "18.12.2026",
+  "items": [
+   "Streamplan-Designer › Texte: „Frei“ (Tage ohne Stream) ist jetzt ein eigener Textblock mit eigener Schrift, Dicke, Farbe, Größe, Kursiv/Unterstrichen/GROSS, Kontur, Versatz, Schatten und Position – unabhängig von der Kategorie, mit eigenem An/Aus-Schalter. Das Textfeld für „Frei“ steht jetzt dort. Bestehende Designs sehen unverändert aus."
+  ]
+ },
+ {
   "build": 165,
   "title": "0.1.165",
   "date": "18.12.2026",

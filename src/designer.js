@@ -29,6 +29,7 @@
     zf: '', zal: '', zu: false, bu: false, bx: true, bz: 10.5,
     tpx: 0, tpy: 0, cpx: 0, cpy: 0, dlh: 0, tpos: 'mid', dtm: false, frei: 'Frei', tbx: false, tbsh: 'pill', tbc: '#ff0082', tbo: 100, tpre: '', tsuf: '', cw: 1080, ch: 1350,
     ibm: 'normal', iop: 100, ibl: 0, vbl: 0, zpos: 'under',
+    fon: true, ff: 'Inter', fc: '#ffffffd9', fz: 12, fb: false, fi: false, fu: false, fx: false, fpx: 0, fpy: 0, fk: 0, fkc: '#0c0720', fvf: false, fvc: '#0c0720', fva: 45, fvl: 3, fsh: false, fsc: '#000000', fsd: 2, fsb: 3, fsa: 45, wf: 500,
     non: false, nf: 'Inter', nc: '#d9d5f5', nz: 9, nb: false, ni: false, nu: false, nx: false, nal: 'left', npos: 'over', npx: 0, npy: 0, nk: 0, nkc: '#0c0720', nvf: false, nvc: '#0c0720', nva: 45, nvl: 3, nsh: false, nsc: '#000000', nsd: 2, nsb: 3, nsa: 45,
     hon: true, zon: true, bon: true, ton: true, con: true, hvl: 3, zvl: 3, bvl: 3, tvl: 3, cvl: 3, cvr: 0,
     hvc: '#0c0720', hva: 45, hsh: false, hsc: '#000000', hsd: 3, hsb: 4, hsa: 45,
@@ -44,7 +45,8 @@
     b: { k: 'bk', kc: 'bkc', v: 'bv', vl: 'bvl', vc: 'bvc', va: 'bva', sh: 'bsh', sc: 'bsc', sd: 'bsd', sb: 'bsb', sa: 'bsa' },
     t: { k: 'tk', kc: 'tkc', v: 'tvf', vl: 'tvl', vc: 'tvc', va: 'tva', sh: 'tsh', sc: 'tsc', sd: 'tsd', sb: 'tsb', sa: 'tsa' },
     c: { k: 'ck', kc: 'ckc', v: 'cvf', vl: 'cvl', vc: 'cvc', va: 'cva', sh: 'csh', sc: 'csc', sd: 'csd', sb: 'csb', sa: 'csa' },
-    n: { k: 'nk', kc: 'nkc', v: 'nvf', vl: 'nvl', vc: 'nvc', va: 'nva', sh: 'nsh', sc: 'nsc', sd: 'nsd', sb: 'nsb', sa: 'nsa' } };
+    n: { k: 'nk', kc: 'nkc', v: 'nvf', vl: 'nvl', vc: 'nvc', va: 'nva', sh: 'nsh', sc: 'nsc', sd: 'nsd', sb: 'nsb', sa: 'nsa' },
+    f: { k: 'fk', kc: 'fkc', v: 'fvf', vl: 'fvl', vc: 'fvc', va: 'fva', sh: 'fsh', sc: 'fsc', sd: 'fsd', sb: 'fsb', sa: 'fsa' } };
   /* Ältere Designs/Vorlagen: neue Einstellungen so füllen, dass alles wie vorher aussieht */
   function mig(cfg, src) {
     src = src || {};
@@ -52,10 +54,14 @@
     if (!cfg.zf) cfg.zf = cfg.hf; if (!cfg.zal) cfg.zal = cfg.hal;
     Object.keys(FX).forEach((p) => { const F = FX[p]; if (src[F.vc] == null) cfg[F.vc] = cfg[F.kc];
       if (src[F.vl] == null && Object.keys(src).length) cfg[F.vl] = cfg[F.v] ? cfg[F.k] : Math.max(3, cfg[F.k]); }); /* früher war die Länge des Versatzes = Dicke der Kontur */
+    if (src.ff == null && src.fc == null) { /* früher übernahm „Frei“ die Kategorie-Einstellungen – alte Designs sehen gleich aus */
+      cfg.ff = cfg.cf; cfg.fc = withA(cfg.cc, 0.85 * alphaOf(cfg.cc)); cfg.fz = cfg.cz; cfg.fi = !!cfg.ci; cfg.fu = !!cfg.cu; cfg.fx = !!cfg.cx; cfg.wf = 500; cfg.fon = cfg.con !== false; cfg.fpx = cfg.cpx || 0; cfg.fpy = cfg.cpy || 0;
+      ['k', 'kc', 'v', 'vl', 'vc', 'va', 'sh', 'sc', 'sd', 'sb', 'sa'].forEach((x) => { cfg[FX.f[x]] = cfg[FX.c[x]]; });
+    }
     if (src.ds === 'none') { cfg.zon = false; cfg.ds = 'kw'; } /* „Kein Zeitraum“ ist jetzt der An/Aus-Schalter beim Zeitraum */
     ['t', 'c'].forEach((p) => { const F = FX[p]; if (src[F.sa] == null) { if (src[F.sd] != null) cfg[F.sd] = Math.round(src[F.sd] * 1.12); cfg[F.sa] = 63; } });
   }
-  const fonts = (c) => [c.hf, c.zf, c.bf, c.tf, c.cf, c.nf];
+  const fonts = (c) => [c.hf, c.zf, c.bf, c.tf, c.cf, c.nf, c.ff];
   const PAL = ['#ffffff', '#e9e3ff', '#ffd28a', '#ffb703', '#ff8c1a', '#ff3b30', '#ff0082', '#ff6fb5', '#b06bff', '#6a4cff', '#00b7ff', '#00e5ff', '#3ad17a', '#d7ff00', '#2a2447', '#3a0b2e', '#1b2a6b', '#0f3d2e', '#0c0720', '#000000'];
   const DK = ['d0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6'];
   const hidden = (S, k) => !!(S.cfg.hid && S.cfg.hid[k]) || (!!S.cfg.hfree && !(((S.o.days[+k.slice(1)] || {}).segs) || []).length);
@@ -89,7 +95,7 @@
   function fit(c, t, maxW) { if (c.measureText(t).width <= maxW) return t; let s = t; while (s.length > 1 && c.measureText(s + '…').width > maxW) s = s.slice(0, -1); return s + '…'; }
   const ff = (f) => "'" + f + "', Montserrat, Inter, sans-serif";
   /* Schrift: kd = h (Überschrift), b (Datum), t (Uhrzeit), c (Kategorie); Fett/Kursiv kommen aus den Stil-Knöpfen */
-  const FK2 = { h: ['hf', 900], z: ['zf', 700], b: ['bf', 900], t: ['tf', 800], c: ['cf', 700], n: ['nf', 500] };
+  const FK2 = { h: ['hf', 900], z: ['zf', 700], b: ['bf', 900], t: ['tf', 800], c: ['cf', 700], n: ['nf', 500], f: ['ff', 500] };
   const wOf = (S, kd) => { const c = S.cfg; return c['w' + kd] != null ? c['w' + kd] : (c[kd + 'b'] !== false ? FK2[kd][1] : 500); };
   const fnt = (S, kd, px) => { const c = S.cfg, f = FK2[kd]; return (c[kd + 'i'] ? 'italic ' : '') + wOf(S, kd) + ' ' + px + 'px ' + ff(c[f[0]]); };
   /* Text mit Kontur, Versatz (Kopie von Text + Kontur in eigener Farbe, frei wählbare Länge und Richtung) und Schatten */
@@ -349,7 +355,7 @@
     c.textAlign = 'left'; c.restore();
     c.textBaseline = 'middle'; const x0 = L.x0; const segs = d.segs || [];
     const ul = (t, x, y, px) => { c.fillRect(x, y + px * 0.42, c.measureText(t).width, Math.max(1, px / 13)); };
-    if (!segs.length) { if (cfg.con === false) return; c.globalAlpha = 0.85; c.font = (cfg.ci ? 'italic ' : '') + '500 ' + cfg.cz + 'px ' + ff(cfg.cf); const ft = txU(S, 'c', cfg.frei == null ? 'Frei' : String(cfg.frei)); if (ft) fx(S, c, 'c', ft, x0 + (cfg.cpx || 0), L.rows[0].cy + (cfg.cpy || 0), cfg.cc); if (ft && cfg.cu) ul(ft, x0 + (cfg.cpx || 0), L.rows[0].cy + (cfg.cpy || 0), cfg.cz); c.globalAlpha = 1; return; }
+    if (!segs.length) { if (cfg.fon === false) return; c.font = fnt(S, 'f', cfg.fz); const ft = txU(S, 'f', cfg.frei == null ? 'Frei' : String(cfg.frei)), fxp = x0 + (cfg.fpx || 0), fyp = L.rows[0].cy + (cfg.fpy || 0); if (ft) { fx(S, c, 'f', ft, fxp, fyp, cfg.fc); if (cfg.fu) ul(ft, fxp, fyp, cfg.fz); } return; }
     /* Uhrzeit (mit Kasten, Davor/Danach-Text) */
     const drawTime = (str, x, y) => {
       c.font = fnt(S, 't', cfg.tz); c.textBaseline = 'middle'; c.textAlign = 'left'; const w = c.measureText(str).width, bwid = w + 14 + (BX[cfg.tbsh] || 0), bhei = Math.max(14, cfg.tz * 1.7);
@@ -785,7 +791,7 @@
       if (id === 'dsIbm') { S.cfg.ibm = t.value; paint(S); save(S); return; }
       if (/^dsW_/.test(id)) { S.cfg['w' + id.slice(4)] = +t.value; if (S.cfg.auto) auto(S); S.ftick = (S.ftick || 0) + 1; paint(S); save(S); return; }
       if (/^dsN_/.test(id)) { const key = id.slice(4); S.cfg[key] = clamp(+t.value, +t.min, +t.max); if (key === 'kw') { S.cfg.auto = true; ensure(S); } if (key === 'cw' || key === 'ch') { S.cfg.auto = true; fit2(S); } if (S.cfg.auto) auto(S); if (key === 'ko') { const kp = q(r, '#dsKprev'); if (kp) kp.style.opacity = Math.max(8, S.cfg.ko) / 100; } paint(S); save(S); return; }
-      const N = NUM[id]; const FK = { dsHf: 'hf', dsZf: 'zf', dsBf: 'bf', dsTf: 'tf', dsCf: 'cf', dsNf: 'nf' };
+      const N = NUM[id]; const FK = { dsHf: 'hf', dsZf: 'zf', dsBf: 'bf', dsTf: 'tf', dsCf: 'cf', dsNf: 'nf', dsFf: 'ff' };
       if (FK[id]) { S.cfg[FK[id]] = t.value; loadFont(t.value).then(() => refont(S)); }
       else if (N) { S.cfg[N[0]] = clamp(+t.value, N[1], N[2]); if (id === 'dsKw') { S.cfg.auto = true; ensure(S); } if (id === 'dsGa') { S.cfg.grad = 'c'; rings(); gcTile(); } }
       else if (id === 'dsFrei') S.cfg.frei = t.value; else if (id === 'dsTpre') S.cfg.tpre = t.value; else if (id === 'dsTsuf') S.cfg.tsuf = t.value;
@@ -1058,9 +1064,9 @@
   const ln = (l, c) => '<div style="display:flex;align-items:flex-start;gap:10px"><span style="width:62px;flex:none;white-space:nowrap;font-size:12.5px;font-weight:700;color:#cfcaf0;line-height:38px">' + l + '</span><div style="flex:1;min-width:0;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;min-height:38px">' + c + '</div></div>';
   const ni = (l, S, key, mn, mx, st, tip) => '<span title="' + (tip || '') + '" style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12px;color:#a49fcf">' + l + '</span><input type="number" id="dsN_' + key + '" min="' + mn + '" max="' + mx + '" step="' + (st || 1) + '" value="' + S.cfg[key] + '" style="' + inpCss + ';width:60px"></span>';
   const ci = (l, S, key, tip) => '<span title="' + (tip || '') + '" style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12px;color:#a49fcf">' + l + '</span>' + ctile(S, key) + '</span>';
-  const FONTID = { h: 'dsHf', z: 'dsZf', b: 'dsBf', t: 'dsTf', c: 'dsCf', n: 'dsNf' }, FONTK = { h: 'hf', z: 'zf', b: 'bf', t: 'tf', c: 'cf', n: 'nf' }, COLK = { h: 'hc', z: 'zc', b: 'tt', t: 'tc', c: 'cc', n: 'nc' }, SZK = { h: 'hz', z: 'zz', b: 'bz', t: 'tz', c: 'cz', n: 'nz' };
+  const FONTID = { h: 'dsHf', z: 'dsZf', b: 'dsBf', t: 'dsTf', c: 'dsCf', n: 'dsNf', f: 'dsFf' }, FONTK = { h: 'hf', z: 'zf', b: 'bf', t: 'tf', c: 'cf', n: 'nf', f: 'ff' }, COLK = { h: 'hc', z: 'zc', b: 'tt', t: 'tc', c: 'cc', n: 'nc', f: 'fc' }, SZK = { h: 'hz', z: 'zz', b: 'bz', t: 'tz', c: 'cz', n: 'nz', f: 'fz' };
   /* Ein Text-Element: Kopfzeile mit An/Aus-Schalter, dann Schrift, Stil (Farbe, Größe), Format (kursiv/unterstrichen/GROSS + Ausrichtung), Kontur, Versatz, Schatten – bei allen gleich */
-  const ONK = { h: 'hon', z: 'zon', b: 'bon', t: 'ton', c: 'con', n: 'non' };
+  const ONK = { h: 'hon', z: 'zon', b: 'bon', t: 'ton', c: 'con', n: 'non', f: 'fon' };
   const secT = (t0, first, right) => '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:' + (first ? '0 0 4px' : '18px 0 4px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)') + '"><span style="font-size:14px;font-weight:800;color:#fff">' + t0 + '</span>' + right + '</div>';
   function txtBlock(S, p, title, o) {
     o = o || {}; const c = S.cfg, F = FX[p], on = c[ONK[p]] !== false && !(p === 'z' && c.ds === 'none');
@@ -1140,7 +1146,8 @@
           + ln('Text', '<span style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12px;color:#a49fcf">Davor</span><input id="dsTpre" value="' + String(c.tpre || '').replace(/"/g, '&quot;') + '" maxlength="20" placeholder="z. B. Beginn:" style="' + inpCss + ';width:104px"></span><span style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12px;color:#a49fcf">Danach</span><input id="dsTsuf" value="' + String(c.tsuf || '').replace(/"/g, '&quot;') + '" maxlength="20" placeholder="z. B. Uhr" style="' + inpCss + ';width:84px"></span>')
           + ln('Kasten', segF('tbx', c.tbx) + (c.tbx ? ci('Farbe', S, 'tbc', 'Farbe des Uhrzeit-Kastens') + ni('Deckkraft', S, 'tbo', 0, 100) : ''))
           + (c.tbx ? ln('Form', shapeTiles('tbsh', c.tbsh || 'pill')) : '') })
-        + txtBlock(S, 'c', 'Kategorie', { post: ln('„Frei“-Text', '<input id="dsFrei" value="' + String(c.frei == null ? 'Frei' : c.frei).replace(/"/g, '&quot;') + '" maxlength="30" placeholder="Frei" style="' + inpCss + ';width:190px"><span style="font-size:11.5px;color:#8d87c0;align-self:center">Steht an Tagen ohne Stream. Leer = nichts</span>') + ln('Position', ni('X', S, 'cpx', -200, 200) + ni('Y', S, 'cpy', -60, 60)) })
+        + txtBlock(S, 'c', 'Kategorie', { post: ln('Position', ni('X', S, 'cpx', -200, 200) + ni('Y', S, 'cpy', -60, 60)) })
+        + txtBlock(S, 'f', '„Frei“ (Tage ohne Stream)', { size: ni('Größe', S, 'fz', 6, 40, 0.5), extra: ln('Text', '<input id="dsFrei" value="' + String(c.frei == null ? 'Frei' : c.frei).replace(/"/g, '&quot;') + '" maxlength="30" placeholder="Frei" style="' + inpCss + ';width:190px"><span style="font-size:11.5px;color:#8d87c0;align-self:center">Steht an Tagen ohne Stream. Leer = nichts</span>'), post: ln('Position', ni('X', S, 'fpx', -200, 200) + ni('Y', S, 'fpy', -60, 60)) })
         + txtBlock(S, 'n', 'Streamtitel', { size: ni('Größe', S, 'nz', 6, 20, 0.5), al: 'nal', post: ln('Platz', segV('npos', [['over', 'Über der Kategorie'], ['under', 'Unter der Kategorie']], c.npos || 'over') + '<span style="font-size:11.5px;color:#8d87c0;align-self:center">Nur bei Streams mit eigenem Titel</span>') + ln('Position', ni('X', S, 'npx', -200, 200) + ni('Y', S, 'npy', -60, 60)) })
         + note(kn);
     }

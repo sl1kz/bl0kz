@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.166 – 18.12.2026
+- Streamplan-Designer › Texte: „Frei“ (Tage ohne Stream) ist jetzt ein eigener Textblock mit eigener Schrift, Dicke, Farbe, Größe, Kursiv/Unterstrichen/GROSS, Kontur, Versatz, Schatten und Position – unabhängig von der Kategorie, mit eigenem An/Aus-Schalter. Das Textfeld für „Frei“ steht jetzt dort. Bestehende Designs sehen unverändert aus.
+
 ## Version 0.1.165 – 18.12.2026
 - Content Creator › Clips: Die Clips liegen jetzt zwischen „Video“ und „Aktivität“ und sind in zwei Leisten getrennt: „Clip (Twitch)“ und „Clip (lokal)“. Anklicken und Doppelklick funktionieren wie bisher.
 - Content Creator › Subs: Die Subs sind jetzt in mehrere Leisten und Filter-Knöpfe getrennt: „Sub“ = von Twitch registrierte Subs (neu oder geschenkt, ohne Chat-Nachricht), „Sub T1“, „Sub T2“, „Sub T3“ = im Chat gepostete Subs (Resub mit Nachricht) nach Stufe. Eine Leiste erscheint nur, wenn es dafür Einträge gibt.
