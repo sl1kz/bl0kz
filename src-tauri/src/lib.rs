@@ -890,6 +890,24 @@ async fn tw_web_token(app: tauri::AppHandle) -> Result<HashMap<String, String>, 
     Ok(out)
 }
 
+/// Twitch-Webseite: Anmeldung löschen (die Twitch-Cookies in der App) und das Anmeldefenster schließen.
+#[tauri::command]
+async fn tw_web_logout(app: tauri::AppHandle) -> Result<(), String> {
+    if let Some(w) = app.get_webview_window("twlogin") {
+        let _ = w.close();
+    }
+    let url = tauri::Url::parse("https://www.twitch.tv").map_err(|e| e.to_string())?;
+    for (_, w) in app.webview_windows() {
+        if let Ok(cs) = w.cookies_for_url(url.clone()) {
+            for c in cs {
+                let _ = w.delete_cookie(c);
+            }
+            break;
+        }
+    }
+    Ok(())
+}
+
 /// Untertitel: whisper.cpp (CPU) und ein Sprachmodell einmalig laden – nach „Tools/whisper“. Fortschritt als „whisper-progress“.
 #[tauri::command]
 async fn whisper_get(app: tauri::AppHandle, model: String, vad: Option<bool>) -> Result<String, String> {
@@ -2935,6 +2953,7 @@ pub fn run() {
             ffmpeg_stop,
             tw_web_login,
             tw_web_token,
+            tw_web_logout,
             ccplay::cc_serve,
             ccplay::cc_view,
             ffmpeg_get,

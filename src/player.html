@@ -291,6 +291,13 @@
     .zoom .win i.r{right:-1px;border-radius:0 7px 7px 0}
     .pop{position:fixed;right:20px;bottom:120px;z-index:8;width:340px;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:14px;background:#1a1438;border:1px solid var(--line2);box-shadow:0 12px 40px rgba(0,0,0,.6)}
     .pop label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);font-weight:700}
+    .vlr{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:rgba(132,112,255,.09);border:1px solid rgba(255,255,255,.1);cursor:pointer}
+    .vlr.sel{border-color:#ff0082}
+    .vlr.off{opacity:.55}
+    .vlr.off .vln b{text-decoration:line-through}
+    .vln{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+    .vln b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .vln small{color:#a49fcf;font-size:11px}
     .in{padding:8px 10px;border-radius:9px;border:1px solid var(--line2);background:rgba(0,0,0,.28);color:#fff;font:inherit}
     .ed{position:fixed;inset:0;z-index:20;background:rgba(5,3,15,.78);display:flex;align-items:center;justify-content:center;padding:24px}
     .edbox{width:min(1200px,100%);height:min(860px,100%);display:flex;flex-direction:column;border-radius:16px;background:var(--panel);border:1px solid var(--line2);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
@@ -590,6 +597,7 @@
             <button class="btn ib" id="sNext" title="Zur nächsten Stelle" aria-label="Nächste Stelle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l10 8-10 8z" fill="currentColor"/><path d="M19 5v14"/></svg></button>
           </div>
           <div class="bg">
+            <button class="btn" id="bVids" title="Alle Videos dieses Streams auflisten – mit Auge in der Zeitleiste ein- und ausblenden"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Videos</button>
             <button class="btn" id="bImport" title="Eigene Video-Datei zu diesem Stream hinzufügen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>VOD</button>
             
             <button class="btn hidden" id="bSync" title="Video und Chat zeitlich abgleichen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Abgleichen</button>
@@ -609,6 +617,12 @@
       <div class="clips hidden" id="clips"></div>
     </section>
   </div>
+  <div class="pop hidden" id="vlPop" role="dialog" aria-label="Videos in diesem Stream">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:14px">Videos in diesem Stream</b><button class="btn sm" id="vlAll">Alle ausblenden</button></div>
+    <small style="color:#a49fcf;line-height:1.4">Das Auge blendet ein Video in der Zeitleiste aus oder ein. Anklicken markiert das Video und springt an seinen Anfang.</small>
+    <div id="vlList" style="display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto"></div>
+    <div style="display:flex;justify-content:flex-end"><button class="btn" id="vlClose">Schließen</button></div>
+  </div>
   <div class="pop hidden" id="vodPop" role="dialog" aria-label="VOD herunterladen">
     <b style="font-size:14px">Twitch-VOD herunterladen</b>
     <small id="vdInfo" style="color:#a49fcf;line-height:1.4">Speichert das komplette VOD im Stream-Ordner (Unterordner „VOD“). Lange VODs brauchen Zeit und Platz.</small>
@@ -616,8 +630,13 @@
     <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a49fcf">Video-Bitrate in kbit/s (optional, nur bei neu gerechnet)<input id="vdKb" class="btn" inputmode="numeric" placeholder="leer = automatisch"></label>
     <small id="vdEst" style="color:#a49fcf;line-height:1.4"></small>
     <div class="pgb hidden" id="vdBar"><i></i></div>
-    <small id="vdState" style="color:#e4ff00;line-height:1.4"></small>
-    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn hidden" id="vdAbort" title="Bricht den Download ab und löscht die angefangene Datei" style="border-color:#ff8fa6;color:#ff8fa6">✖ Abbrechen</button><button class="btn hidden" id="vdStop" title="Hört auf zu laden und behält, was schon da ist (als „… (unvollständig).mp4“)" style="border-color:#e4ff00;color:#e4ff00">💾 Beenden &amp; speichern</button><button class="btn" id="vdLogin" title="Öffnet ein Fenster mit der Twitch-Webseite. Dort einmal anmelden und das Fenster schließen – danach geht der Test-Knopf." style="border-color:#ffb347;color:#ffb347">🔑 Twitch-Webseite anmelden</button><button class="btn" id="vdTest" title="Versuch: bl0kz fragt Twitch wie der Video-Produzent nach der fertigen Datei – ohne stumme Stellen, falls Twitch es erlaubt" style="border-color:#ffb347;color:#ffb347">🧪 Test: wie Video-Produzent</button><button class="btn" id="vdCancel">Schließen</button><button class="btn pri" id="vdGo">Herunterladen</button></div>
+    <div id="vdWeb" style="display:flex;flex-direction:column;gap:6px;padding:9px 10px;border-radius:10px;background:rgba(255,179,71,.08);border:1px solid rgba(255,179,71,.35);font-size:12px;line-height:1.45;color:#ffd9b0">
+      <span id="vdWebTxt"></span>
+      <a href="#" id="vdWebLink" style="color:#ffb347;font-weight:700;text-decoration:underline">In den Einstellungen bei Twitch anmelden</a>
+      <label id="vdPubW" class="hidden" style="display:flex;gap:6px;align-items:center;color:#a49fcf"><input type="checkbox" id="vdPub"> Trotzdem ohne Anmeldung laden (startet sofort, kann stumme Stellen enthalten)</label>
+    </div>
+    <small id="vdState" style="color:#e4ff00;line-height:1.4;white-space:pre-line"></small>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn hidden" id="vdAbort" title="Bricht den Download ab und löscht die angefangene Datei" style="border-color:#ff8fa6;color:#ff8fa6">✖ Abbrechen</button><button class="btn hidden" id="vdStop" title="Hört auf zu laden und behält, was schon da ist (als „… (unvollständig).mp4“)" style="border-color:#e4ff00;color:#e4ff00">💾 Beenden &amp; speichern</button><button class="btn" id="vdCancel">Schließen</button><button class="btn pri" id="vdGo">Herunterladen</button></div>
   </div>
   <div class="pop hidden" id="impPop" role="dialog" aria-label="Video importieren">
     <b style="font-size:14px">Video zu diesem Stream hinzufügen</b>

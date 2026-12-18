@@ -6,7 +6,9 @@ window.BL0KZ_CHANGELOG = [
   "date": "18.12.2026",
   "items": [
    "Content Creator › Twitch-VOD herunterladen: Während ein Download läuft, gibt es jetzt „✖ Abbrechen“ (mit Rückfrage, löscht die angefangene Datei) und „💾 Beenden & speichern“ (hört auf zu laden und behält, was schon da ist, als „… (unvollständig).mp4“). Gilt für den normalen Download und den Test „wie Video-Produzent“. Während Twitch die Datei noch vorbereitet, bricht „Abbrechen“ das Warten ab.",
-   "Content Creator › Twitch-VOD herunterladen: Der Test „wie Video-Produzent“ beachtet jetzt auch die Auswahl „Qualität“ und die Video-Bitrate (Original wird nur kopiert, Hoch/Mittel/Klein werden neu gerechnet) – wie beim normalen Download."
+   "Content Creator › Twitch-VOD herunterladen: Der „Herunterladen“-Knopf wählt den Weg jetzt selbst. Ist man bei der Twitch-Webseite angemeldet, holt bl0kz das Video wie der Video-Produzent im Twitch-Dashboard (ohne stumme Stellen; Twitch bereitet die Datei erst vor, bei langen VODs etwa 10 Minuten). Ohne Anmeldung wird wie bisher das öffentliche Video geladen, das stumme Stellen enthalten kann. Dazu steht im Download-Fenster ein Hinweis mit Link in die Einstellungen und ein Haken „Trotzdem ohne Anmeldung laden“. Geht der Weg mit Anmeldung nicht, lädt bl0kz automatisch das öffentliche Video und schreibt dazu, warum. Qualität und Bitrate gelten für beide Wege. Die beiden Knöpfe „Twitch-Webseite anmelden“ und „Test: wie Video-Produzent“ gibt es nicht mehr.",
+   "Einstellungen › Content Creator: Neuer Abschnitt „Twitch-Webseite (Zusatz für volle Funktionalität)“ mit Status, „Anmelden“ und „Abmelden“. Die Anmeldung speichert bl0kz nicht selbst, sie liegt wie in einem Browser im Anmeldespeicher der App.",
+   "Content Creator › Player: Neuer Knopf „Videos“ neben „+ VOD“. Er listet alle Videos des Streams einzeln auf (Name, Zeit, Länge, Ebene). Ein Auge blendet das jeweilige Video in der Zeitleiste aus oder ein („Alle ausblenden/einblenden“ gibt es auch); Anklicken markiert das Video und springt an seinen Anfang. Was ausgeblendet ist, merkt sich bl0kz pro Stream."
   ]
  },
  {

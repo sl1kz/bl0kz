@@ -6641,47 +6641,22 @@ async ccApi(p, q, body) {
     if (g('force') !== '1') { let ex = null; try { ex = (await this.ufs.stat([out]))[0]; } catch (e) {} if (ex != null) return { exists: true, out: out, size: +ex || 0 }; }
     const jid = 'v' + Date.now(); this._ccJobs = this._ccJobs || {}; const job = this._ccJobs[jid] = { done: false, step: 'Zugang bei Twitch holen' }; const inv = (c, a2) => window.__TAURI__.core.invoke(c, a2);
     (async () => { try {
-      const gq = 'query PlaybackAccessToken_Template($login: String!, $isLive: Boolean!, $vodID: ID!, $isVod: Boolean!, $playerType: String!) { streamPlaybackAccessToken(channelName: $login, params: {platform: "web", playerBackend: "mediaplayer", playerType: $playerType}) @include(if: $isLive) { value signature } videoPlaybackAccessToken(id: $vodID, params: {platform: "web", playerBackend: "mediaplayer", playerType: $playerType}) @include(if: $isVod) { value signature } }';
-      const R = JSON.parse(await inv('tw_gql', { body: JSON.stringify({ operationName: 'PlaybackAccessToken_Template', query: gq, variables: { isLive: false, login: '', isVod: true, vodID: vid, playerType: 'site' } }) })); const T = R && R.data && R.data.videoPlaybackAccessToken; if (!T || !T.value) throw new Error('Twitch gibt dieses VOD nicht frei (vielleicht nur für Abonnenten oder schon abgelaufen)');
-      const url = 'https://usher.ttvnw.net/vod/' + vid + '.m3u8?allow_source=true&allow_audio_only=true&allow_spectre=true&player=twitchweb&playlist_include_framerate=true&nauth=' + encodeURIComponent(T.value) + '&nauthsig=' + T.signature;
+      let url = '', web = false; const dsec = Math.max(0, parseFloat(g('dur')) || 0);
+      if (g('web') === '1') { try { url = await this.ccTwProducer(vid, job); web = true; job.web = true; } catch (e) { if (job.cancel) throw e; const why = String(e && e.message || e).slice(0, 300); job.note = 'Mit Anmeldung ging es nicht (' + why + ') – es wird stattdessen das öffentliche Video geladen, das stumme Stellen enthalten kann.'; this.log('Content', 'Twitch-VOD: Weg mit Anmeldung nicht möglich: ' + why); } }
+      if (!url) {
+        job.step = 'Zugang bei Twitch holen';
+        const gq = 'query PlaybackAccessToken_Template($login: String!, $isLive: Boolean!, $vodID: ID!, $isVod: Boolean!, $playerType: String!) { streamPlaybackAccessToken(channelName: $login, params: {platform: "web", playerBackend: "mediaplayer", playerType: $playerType}) @include(if: $isLive) { value signature } videoPlaybackAccessToken(id: $vodID, params: {platform: "web", playerBackend: "mediaplayer", playerType: $playerType}) @include(if: $isVod) { value signature } }';
+        const R = JSON.parse(await inv('tw_gql', { body: JSON.stringify({ operationName: 'PlaybackAccessToken_Template', query: gq, variables: { isLive: false, login: '', isVod: true, vodID: vid, playerType: 'site' } }) })); const T = R && R.data && R.data.videoPlaybackAccessToken; if (!T || !T.value) throw new Error('Twitch gibt dieses VOD nicht frei (vielleicht nur für Abonnenten oder schon abgelaufen)');
+        url = 'https://usher.ttvnw.net/vod/' + vid + '.m3u8?allow_source=true&allow_audio_only=true&allow_spectre=true&player=twitchweb&playlist_include_framerate=true&nauth=' + encodeURIComponent(T.value) + '&nauthsig=' + T.signature; }
       job.step = enc ? 'Wird geladen und kleiner gerechnet – das kann lange dauern' : 'Wird geladen'; await this.ccFf();
-      const dsec = Math.max(0, parseFloat(g('dur')) || 0); let srcK = 0; try { const pj = JSON.parse(await this.ccFfInv('ffmpeg_run', { tool: 'ffprobe', args: ['-v', 'error', '-show_entries', 'program=program_id:program_tags=variant_bitrate', '-of', 'json', url] })); (pj.programs || []).forEach((q) => { const b = parseInt(q.tags && q.tags.variant_bitrate, 10) || 0; if (b / 1000 > srcK) srcK = b / 1000; }); } catch (e) {}
-      if (!srcK) srcK = 6000; if (dsec) { const aud = 160; const encK = kb ? kb + 128 : ({ high: srcK * 0.5, mid: 2800, low: 1200 }[g('q')] || srcK); job.orig = Math.round(dsec * srcK * 1000 / 8); job.total = Math.round(dsec * (enc ? Math.min(encK, srcK) : srcK) * 1000 / 8); job.out = out; job.srcK = Math.round(srcK); }
-      const args = ['-y', '-hide_banner', '-loglevel', 'error', '-i', url, '-map', '0:v:0', '-map', '0:a:0?'].concat(enc ? Q.concat(kb ? ['-b:v', kb + 'k', '-maxrate', Math.round(kb * 1.3) + 'k', '-bufsize', kb * 2 + 'k'] : []) : ['-c', 'copy', '-bsf:a', 'aac_adtstoasc']).concat(['-movflags', '+faststart', out]);
+      let srcK = 0; if (!web) { try { const pj = JSON.parse(await this.ccFfInv('ffmpeg_run', { tool: 'ffprobe', args: ['-v', 'error', '-show_entries', 'program=program_id:program_tags=variant_bitrate', '-of', 'json', url] })); (pj.programs || []).forEach((q) => { const b = parseInt(q.tags && q.tags.variant_bitrate, 10) || 0; if (b / 1000 > srcK) srcK = b / 1000; }); } catch (e) {} }
+      if (!srcK) srcK = 6000; if (dsec) { const encK = kb ? kb + 128 : ({ high: srcK * 0.5, mid: 2800, low: 1200 }[g('q')] || srcK); job.orig = Math.round(dsec * srcK * 1000 / 8); job.total = Math.round(dsec * (enc ? Math.min(encK, srcK) : srcK) * 1000 / 8); job.out = out; job.srcK = Math.round(srcK); }
+      const args = ['-y', '-hide_banner', '-loglevel', 'error', '-i', url, '-map', '0:v:0', '-map', '0:a:0?'].concat(enc ? Q.concat(kb ? ['-b:v', kb + 'k', '-maxrate', Math.round(kb * 1.3) + 'k', '-bufsize', kb * 2 + 'k'] : []) : (web ? ['-c', 'copy'] : ['-c', 'copy', '-bsf:a', 'aac_adtstoasc'])).concat(['-movflags', '+faststart', out]);
       if (job.cancel) throw new Error('Abgebrochen'); const rr = await this.ccFfRun(job, out, args); if (rr === 'cancelled') { job.cancelled = true; job.done = true; this.log('Content', 'Twitch-VOD: Download abgebrochen'); return; }
-      job.done = true; if (!job.file) job.file = out; this.log('Content', 'Twitch-VOD ' + (rr === 'saved' ? 'unvollständig gespeichert: ' : 'gespeichert: ') + job.file); } catch (e) { if (job.cancel) { job.cancelled = true; job.done = true; return; } job.done = true; job.error = String(e && e.message || e); this.log('Content', 'Twitch-VOD konnte nicht geladen werden: ' + job.error); } })();
+      job.done = true; if (!job.file) job.file = out; this.log('Content', 'Twitch-VOD ' + (rr === 'saved' ? 'unvollständig gespeichert: ' : 'gespeichert: ') + job.file + (web ? ' (über die Anmeldung, ohne stumme Stellen)' : '')); } catch (e) { if (job.cancel) { job.cancelled = true; job.done = true; return; } job.done = true; job.error = String(e && e.message || e); this.log('Content', 'Twitch-VOD konnte nicht geladen werden: ' + job.error); } })();
     return { job: jid, out: out }; }
-  if (p === 'twweblogin') { try { await window.__TAURI__.core.invoke('tw_web_login'); return { ok: true }; } catch (e) { return { error: String(e && e.message || e) }; } }
-  if (p === 'twvodtest') { /* TEST: Download wie im Twitch-Video-Produzenten (Abfrage „VideoManager_VideoDownload“) – Twitch baut die Datei selbst zusammen, bl0kz wartet und lädt sie dann */
-    if (!base) return { error: 'Bitte zuerst einen Content-Ordner festlegen' }; const vid = g('vod').replace(/\D/g, ''); if (!vid) return { error: 'Keine VOD-Nummer' };
-    let sdir = g('dir').replace(/[\\/]/g, '') ? this.ccJ(base, g('dir').replace(/[\\/]/g, '')) : ''; if (!sdir) { try { sdir = await this.ccTwDir(null, vid); } catch (e) { return { error: e.message }; } } if (!sdir) return { error: 'Kein Stream-Ordner' };
-    const dir = this.ccJ(sdir, 'VOD'); await this.ufs.mkdir(dir); const out = this.ccJ(dir, 'Twitch-VOD ' + vid + ' (Video-Produzent TEST).mp4');
-    const jid = 'v' + Date.now(); this._ccJobs = this._ccJobs || {}; const job = this._ccJobs[jid] = { done: false, step: 'Bei Twitch nachfragen' }; const inv = (c, a2) => window.__TAURI__.core.invoke(c, a2);
-    (async () => { try {
-      /* Anmeldung der Twitch-Webseite (Cookie „auth-token“): wird nur für diese Abfrage aus dem Anmeldefenster gelesen und nirgends gespeichert oder protokolliert */
-      const W = await inv('tw_web_token').catch(() => ({})); if (!W || !W.token) { try { await inv('tw_web_login'); } catch (e) {} throw new Error('Du bist auf der Twitch-Webseite noch nicht angemeldet. Das Anmeldefenster ist geöffnet: dort bei Twitch einloggen, das Fenster schließen und den Test-Knopf noch einmal drücken.'); }
-      const CID = 'kimne78kx3ncx6brgo4mv6wki5h1ko'; let ci = ''; const hdr = () => Object.assign({ 'Authorization': 'OAuth ' + W.token }, W.device ? { 'X-Device-Id': W.device } : {}, ci ? { 'Client-Integrity': ci } : {});
-      const ask = async () => { const body = JSON.stringify([{ operationName: 'VideoManager_VideoDownload', variables: { videoID: vid, rendition: 'LANDSCAPE' }, extensions: { persistedQuery: { version: 1, sha256Hash: '0fa84ced602089a58af17f30a36e91e3346700c70c86400421dc4af95b84c908' } } }]); const R = JSON.parse(await inv('tw_gql', { body: body, clientId: CID, headers: hdr() })); return Array.isArray(R) ? R[0] : R; };
-      let res = null; const why = [];
-      for (let k = 0; k < 2 && !res; k++) {
-        let o = null, msg = ''; try { o = await ask(); } catch (e) { msg = String(e && e.message || e); }
-        if (o && o.errors && o.errors.length) msg = o.errors.map((e) => e.message).join(' | ').slice(0, 220); const d = o && o.data && o.data.video && o.data.video.download; if (d) { res = { d: d }; break; }
-        if (!msg) msg = 'Antwort ohne Download-Angaben: ' + JSON.stringify(o).slice(0, 220); why.push((k ? 'mit Integritäts-Token: ' : '') + msg);
-        if (k === 0 && /integrity/i.test(msg)) { try { const I = JSON.parse(await inv('tw_gql', { body: '', url: 'https://gql.twitch.tv/integrity', clientId: CID, headers: hdr() })); ci = (I && I.token) || ''; if (!ci) why.push('Integritäts-Token: leere Antwort'); } catch (e) { why.push('Integritäts-Token: ' + String(e && e.message || e).slice(0, 200)); } if (ci) continue; }
-        break; }
-      if (!res) throw new Error('Twitch lehnt diesen Weg ab – ' + why.join('  ‖  '));
-      this.log('Content', 'Test Video-Produzent: Twitch hat die Abfrage angenommen'); const t0 = Date.now(); let d = res.d;
-      for (let i = 0; i < 2400 && !(d.status === 'COMPLETE' && d.url); i++) { if (job.cancel) throw new Error('Abgebrochen');
-        if (d.status && d.status !== 'DOWNLOADING' && d.status !== 'COMPLETE' && d.status !== 'PENDING' && d.status !== 'PREPARING') throw new Error('Twitch meldet den Status „' + d.status + '“');
-        job.step = 'Twitch bereitet die Datei vor – Status ' + (d.status || '?') + ' (' + Math.round((Date.now() - t0) / 1000) + ' s)'; await new Promise((ok) => setTimeout(ok, 5000));
-        const o = await ask(); if (o && o.errors && o.errors.length) throw new Error(o.errors.map((e) => e.message).join(' | ').slice(0, 220)); d = o && o.data && o.data.video && o.data.video.download || d; }
-      if (!(d.status === 'COMPLETE' && d.url)) throw new Error('Twitch hat die Datei nicht rechtzeitig fertig gemacht');
-      job.step = 'Datei ist bei Twitch fertig – wird geladen'; this.log('Content', 'Test Video-Produzent: Datei ist fertig, Download startet'); await this.ccFf(); const dsec = Math.max(0, parseFloat(g('dur')) || 0); if (dsec) { job.total = Math.round(dsec * 6000 * 1000 / 8); job.out = out; }
-      const Q = { orig: [], high: ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-c:a', 'aac', '-b:a', '160k'], mid: ['-vf', 'scale=-2:720', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '27', '-c:a', 'aac', '-b:a', '128k'], low: ['-vf', 'scale=-2:480', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '30', '-c:a', 'aac', '-b:a', '96k'] }[g('q') || 'orig'] || []; const kb = parseInt(g('kbps'), 10) || 0; const enc = Q.length > 0;
-      if (enc && dsec) { const encK = kb ? kb + 128 : ({ high: 3000, mid: 2800, low: 1200 }[g('q')] || 6000); job.total = Math.round(dsec * Math.min(encK, 6000) * 1000 / 8); }
-      if (job.cancel) throw new Error('Abgebrochen'); const rr = await this.ccFfRun(job, out, ['-y', '-hide_banner', '-loglevel', 'error', '-i', d.url, '-map', '0:v:0', '-map', '0:a:0?'].concat(enc ? Q.concat(kb ? ['-b:v', kb + 'k', '-maxrate', Math.round(kb * 1.3) + 'k', '-bufsize', kb * 2 + 'k'] : []) : ['-c', 'copy']).concat(['-movflags', '+faststart', out])); if (rr === 'cancelled') { job.cancelled = true; job.done = true; this.log('Content', 'Test Video-Produzent: abgebrochen'); return; }
-      job.done = true; if (!job.file) job.file = out; this.log('Content', 'Test Video-Produzent: ' + (rr === 'saved' ? 'unvollständig gespeichert: ' : 'gespeichert: ') + job.file); } catch (e) { if (job.cancel) { job.cancelled = true; job.done = true; return; } job.done = true; job.error = String(e && e.message || e); this.log('Content', 'Test Video-Produzent fehlgeschlagen: ' + job.error); } })();
-    return { job: jid, out: out }; }
+  if (p === 'twwebstatus') { await this.twWebCheck(); return { ok: !!this.state.twWeb }; }
+  if (p === 'opensettings') { if (this.state.ccFull) await this.ccFullSet(false); this.setState({ view: 'settings', setTab: 'content', editorOpen: false, logOpen: false }); return { ok: true }; }
   if (p === 'impfile') {
     const src = await new Promise((ok) => { try { const D = window.__TAURI__ && window.__TAURI__.dialog; if (!D || !D.open) { ok(''); return; } D.open({ directory: false, multiple: false, filters: [{ name: 'Video', extensions: ['mp4', 'mkv', 'mov', 'flv', 'webm', 'ts'] }] }).then((r) => ok(r ? String(r) : '')).catch(() => ok('')); } catch (e) { ok(''); } });
     if (!src) return { cancelled: true }; let size = 0; try { size = +((await this.ufs.stat([src]))[0]) || 0; } catch (e) {} return { src: src, name: src.split(/[\\/]/).pop(), size: size }; }
@@ -6960,6 +6935,37 @@ async ccFfRun(job, out, args) {
     const part = out.replace(/\.mp4$/i, ' (unvollständig).mp4'); try { await this.ufs.del(part).catch(() => {}); await this.ufs.move(out, part); job.file = part; } catch (e) { job.file = out; } job.partial = true; return 'saved';
   } catch (e) { job.ff = ''; if (/abgebrochen/i.test(String(e && e.message || e))) { try { await this.ufs.del(out); } catch (x) {} return 'cancelled'; } throw e; }
 }
+/* Twitch-VOD über den Weg des Video-Produzenten holen (nur mit Anmeldung der Twitch-Webseite): Twitch baut die Datei ohne stumme Stellen selbst zusammen. Gibt die Adresse der fertigen Datei zurück.
+   Die Anmeldung wird nur für die Abfrage gelesen und nirgends gespeichert oder protokolliert. */
+async ccTwProducer(vid, job) {
+  const inv = (c, a) => window.__TAURI__.core.invoke(c, a); job.step = 'Bei Twitch nachfragen (mit Anmeldung)';
+  const W = await inv('tw_web_token').catch(() => ({})); if (!W || !W.token) throw new Error('nicht bei der Twitch-Webseite angemeldet');
+  const CID = 'kimne78kx3ncx6brgo4mv6wki5h1ko'; let ci = ''; const hdr = () => Object.assign({ 'Authorization': 'OAuth ' + W.token }, W.device ? { 'X-Device-Id': W.device } : {}, ci ? { 'Client-Integrity': ci } : {});
+  const ask = async () => { const body = JSON.stringify([{ operationName: 'VideoManager_VideoDownload', variables: { videoID: vid, rendition: 'LANDSCAPE' }, extensions: { persistedQuery: { version: 1, sha256Hash: '0fa84ced602089a58af17f30a36e91e3346700c70c86400421dc4af95b84c908' } } }]); const R = JSON.parse(await inv('tw_gql', { body: body, clientId: CID, headers: hdr() })); return Array.isArray(R) ? R[0] : R; };
+  let d = null; const why = [];
+  for (let k = 0; k < 2 && !d; k++) {
+    let o = null, msg = ''; try { o = await ask(); } catch (e) { msg = String(e && e.message || e); }
+    if (o && o.errors && o.errors.length) msg = o.errors.map((e) => e.message).join(' | ').slice(0, 220); d = o && o.data && o.data.video && o.data.video.download; if (d) break;
+    if (!msg) msg = 'Antwort ohne Download-Angaben'; why.push((k ? 'mit Integritäts-Token: ' : '') + msg);
+    if (k === 0 && /integrity/i.test(msg)) { try { const I = JSON.parse(await inv('tw_gql', { body: '', url: 'https://gql.twitch.tv/integrity', clientId: CID, headers: hdr() })); ci = (I && I.token) || ''; if (!ci) why.push('Integritäts-Token: leere Antwort'); } catch (e) { why.push('Integritäts-Token: ' + String(e && e.message || e).slice(0, 200)); } if (ci) continue; }
+    break; }
+  if (!d) throw new Error('Twitch lehnt ab – ' + why.join('  ‖  '));
+  const t0 = Date.now(); let bad = 0;
+  for (let i = 0; i < 2400 && !(d.status === 'COMPLETE' && d.url); i++) {
+    if (job.cancel) throw new Error('Abgebrochen'); if (d.status && !/^(DOWNLOADING|COMPLETE|PENDING|PREPARING)$/.test(d.status)) throw new Error('Twitch meldet den Status „' + d.status + '“');
+    job.step = 'Twitch bereitet die Datei vor (mit Anmeldung) – das dauert bei langen VODs etwa 10 Minuten (' + Math.round((Date.now() - t0) / 1000) + ' s)'; await new Promise((ok) => setTimeout(ok, 5000)); if (job.cancel) throw new Error('Abgebrochen');
+    try { const o = await ask(); if (o && o.errors && o.errors.length) throw new Error(o.errors.map((e) => e.message).join(' | ').slice(0, 220)); d = (o && o.data && o.data.video && o.data.video.download) || d; bad = 0; } catch (e) { if (++bad >= 4) throw e; } }
+  if (!(d.status === 'COMPLETE' && d.url)) throw new Error('Twitch hat die Datei nicht rechtzeitig fertig gemacht');
+  this.log('Content', 'Twitch-VOD: Datei ist bei Twitch fertig (über die Anmeldung)'); job.step = 'Datei ist bei Twitch fertig – wird geladen'; return d.url;
+}
+/* Anmeldung der Twitch-Webseite (Zusatz für Downloads ohne stumme Stellen): Status prüfen, anmelden, abmelden */
+async twWebCheck() { try { const W = await window.__TAURI__.core.invoke('tw_web_token'); this.setState({ twWeb: !!(W && W.token) }); } catch (e) { this.setState({ twWeb: false }); } }
+async twWebLogin() {
+  try { await window.__TAURI__.core.invoke('tw_web_login'); } catch (e) { this.notify('Anmeldefenster ging nicht auf: ' + String(e && e.message || e)); return; }
+  this.notify('Bei Twitch anmelden und das Fenster danach schließen'); const my = this._twWebPoll = Date.now();
+  for (let i = 0; i < 100 && this._twWebPoll === my; i++) { await new Promise((ok) => setTimeout(ok, 3000)); await this.twWebCheck(); if (this.state.twWeb) { this.notify('Twitch-Webseite: angemeldet'); break; } }
+}
+async twWebLogout() { this._twWebPoll = 0; try { await window.__TAURI__.core.invoke('tw_web_logout'); } catch (e) { this.notify('Abmelden ging nicht: ' + String(e && e.message || e)); } await this.twWebCheck(); if (!this.state.twWeb) this.notify('Von der Twitch-Webseite abgemeldet'); }
 ccFfInv(cmd, a) { const TA = typeof window !== 'undefined' && window.__TAURI__; if (!TA || !TA.core) return Promise.reject(new Error('Geht nur in der App')); return TA.core.invoke(cmd, a || {}); }
 async ccFf(ask) {
   const p = await this.ccFfInv('ffmpeg_path').catch(() => ''); if (p) { if (this.state.ccFf !== p) this.setState({ ccFf: p }); return p; }
@@ -8146,12 +8152,16 @@ if (tab === 'content') { const L = this.ccL(); const act = this.ccActive(); cons
   if (app && !s.ccAit && !this._ccAitChk) { this._ccAitChk = 1; this.ccAitum().then((A) => this.setState({ ccAit: A })); }
   if (app && s.ccFf === undefined && !this._ccFfChk) { this._ccFfChk = 1; this.ccFfInv('ffmpeg_path').then((p) => this.setState({ ccFf: p || '' })).catch(() => this.setState({ ccFf: '' })); }
   const tm = (ms) => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  if (app && s.twWeb === undefined && !this._twWebChk) { this._twWebChk = 1; this.twWebCheck(); }
   const obsOpts = ['Erste Verbindung'].concat((s.obsConns || []).map((o) => o.name));
   const r = [H('Aufzeichnung'),
     T('ccOn', 'Content Creator aktiv', 'Wenn du live gehst (Twitch oder OBS), legt bl0kz im Content-Ordner einen Ordner für den Stream an. Dort landen VOD, Clips und die Aufzeichnung von Chat und Ereignissen.'),
     I('ccDir', 'Content-Ordner', 'Hier landen alle Stream-Ordner, z. B. D:\\Streams. Leer = Content Creator aus.', 'text', 'D:\\Streams', 'folder'),
     A('OBS-Aufnahmeordner übernehmen', 'Nimmt den Ordner, in den OBS gerade aufnimmt, als Content-Ordner', 'Übernehmen', '', 'secondary', () => { const h = this.ccObs(); if (!h) { this.notify('OBS ist nicht verbunden'); return; } h.c.req('GetRecordDirectory').then((x) => { const d = String(x.recordDirectory || ''); if (!d) return; this.setState((st) => ({ val: Object.assign({}, st.val, { ccDir: d, ccObsHome: d }) })); this.notify('Content-Ordner: ' + d); }).catch((e) => this.notify('OBS: ' + e.message)); }),
     S('ccObs', 'OBS für Aufnahme und Replay-Puffer', 'Von dieser OBS-Verbindung kommen Aufnahmen und Clips', obsOpts),
+    ...(app ? [H('Twitch-Webseite (Zusatz für volle Funktionalität)'),
+      A('Anmeldung bei Twitch', s.twWeb ? 'Angemeldet – der Download von Twitch-VODs holt das Video ohne stumme Stellen (so wie der Video-Produzent im Twitch-Dashboard). bl0kz speichert deine Anmeldung nicht selbst; sie liegt wie in einem Browser im Anmeldespeicher der App.' : s.twWeb === undefined ? 'Wird geprüft …' : 'Nicht angemeldet – der Download von Twitch-VODs lädt das Video, das für alle zugänglich ist. Es kann stumme Stellen enthalten. Mit der Anmeldung bekommst du das Video ohne stumme Stellen. Es öffnet sich ein Fenster mit twitch.tv: dort anmelden und das Fenster schließen.', s.twWeb ? 'Neu anmelden' : 'Anmelden', '', 'primary', () => this.twWebLogin()),
+      ...(s.twWeb ? [A('Abmelden', 'Löscht die Anmeldung der Twitch-Webseite aus der App. Danach lädt der Download wieder das öffentliche Video.', 'Abmelden', '', 'secondary', () => this.twWebLogout())] : [])] : []),
     H('Was aufgezeichnet wird'),
     T('ccRec', 'Stream mit OBS aufnehmen (lokales VOD)', 'Startet die Aufnahme in OBS automatisch, wenn du live gehst – direkt in den Stream-Ordner (…\\VOD) – und stoppt sie danach. So passt das VOD genau zu Chat und Ereignissen. Aus = bl0kz fasst die Aufnahme in OBS nicht an und spart Speicherplatz; im Player nutzt du dann das Twitch-VOD.'),
     T('ccChat', 'Chat und Ereignisse aufzeichnen', 'Jede Nachricht mit Uhrzeit, Farbe, Abzeichen und Emotes (gelöschte Nachrichten, Timeouts und Banns werden markiert), dazu Follows, Subs, Bits, Raids, Kanalpunkte, Hype Trains sowie ausgelöste Buttons und Commands. Bei Problemen hier ausschalten – Clips funktionieren trotzdem.'),

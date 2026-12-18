@@ -84,6 +84,10 @@
   const inCat = (o, id) => (id === 'cmd' ? (o.k === 'cmd' || (o.k === 'msg' && !!cmdWord(o))) : catOf(o) === id);
   let filt = {}; try { filt = JSON.parse(localStorage.getItem('bl0kz.ccFilt') || '{}'); } catch (e) {}
   const filtOn = (id) => filt[id] !== false;
+  /* Videos, die in der Zeitleiste ausgeblendet sind (pro Stream gemerkt) */
+  const hvKey = () => 'bl0kz.ccHideV.' + ((S.cur && S.cur.name) || '');
+  const hvSet = () => { const k = hvKey(); if (S._hvK !== k) { S._hvK = k; try { S._hv = new Set(JSON.parse(localStorage.getItem(k) || '[]')); } catch (e) { S._hv = new Set(); } } return S._hv; };
+  const hvSave = () => { try { localStorage.setItem(hvKey(), JSON.stringify(Array.from(hvSet()))); } catch (e) {} };
 
   let jump0 = true;
   const S = { jump: jump0, v0: 0, v1: 1, streams: [], cur: null, items: [], del: {}, em: {}, bd: {}, vods: [], tw: null, clips: [], twClips: null, src: null, P: null, tab: 'vod', R0: 0, R1: 1, shown: -1, hi: [], follow: true, itemsOwn: [], itemsTw: [], autoChat: {} };
@@ -594,7 +598,7 @@
     if (!K && laneSig() !== S.chipSig) buildChips(); /* Daten kommen teils später (Twitch-Clips, Marker …) */
     const k = K || 1; const RH = 7 * k; const lanes = [];
     const seg = (a, b, extra, title, vn) => { const x0 = Math.max(0, X(a)), x1 = Math.min(100, Math.max(X(a) + 0.3, X(b))); return x1 > x0 ? '<div class="src' + (vn ? ' vodseg' + (vn === S.selVod ? ' sel' : '') : '') + '"' + (vn ? ' data-vn="' + esc(vn) + '"' : '') + ' title="' + esc(title) + '" style="' + extra + 'left:' + x0 + '%;width:' + (x1 - x0) + '%">' + (vn && vn === S.selVod && !((S.vods.find((x) => x.id === vn) || {}).lock) ? '<i class="gl" title="Anfang ziehen"></i><i class="gr" title="Ende ziehen"></i>' : '') + '</div>' : ''; };
-    { const rowsN = S.vods.reduce((m, v) => Math.max(m, (v.row || 0) + 1), 1); let vl = ''; for (let r = rowsN - 1; r >= 0; r--) { const cov = S.vods.filter((v) => v.t0 && (v.row || 0) === r).map((v) => seg(eA(v), eB(v) || eA(v), '', (v.part ? 'Ausschnitt: ' : 'Lokal: ') + v.name + ' – anklicken zum Markieren', v.id)).join('') ; vl += '<div class="lane vrow" data-row="' + r + '" style="height:' + 18 * k + 'px"><label>' + (r === 0 ? 'Video' : 'Video ' + (r + 1)) + '</label>' + cov + '</div>'; } if (S.tw && S.tw.t0 && filtOn('l_tw')) lanes.push('<div class="lane twl" style="height:' + 18 * k + 'px"><label>Twitch</label>' + seg(S.tw.t0, S.tw.t0 + (S.tw.dur || 0) * 1000, 'background:#4b2a8a;', 'Twitch-VOD') + '</div>'); if (filtOn('l_vid')) lanes.push(vl); }
+    { const rowsN = S.vods.reduce((m, v) => Math.max(m, (v.row || 0) + 1), 1); let vl = ''; for (let r = rowsN - 1; r >= 0; r--) { const cov = S.vods.filter((v) => v.t0 && (v.row || 0) === r && !hvSet().has(v.id)).map((v) => seg(eA(v), eB(v) || eA(v), '', (v.part ? 'Ausschnitt: ' : 'Lokal: ') + v.name + ' – anklicken zum Markieren', v.id)).join('') ; if (!cov) continue; vl += '<div class="lane vrow" data-row="' + r + '" style="height:' + 18 * k + 'px"><label>' + (r === 0 ? 'Video' : 'Video ' + (r + 1)) + '</label>' + cov + '</div>'; } if (S.tw && S.tw.t0 && filtOn('l_tw')) lanes.push('<div class="lane twl" style="height:' + 18 * k + 'px"><label>Twitch</label>' + seg(S.tw.t0, S.tw.t0 + (S.tw.dur || 0) * 1000, 'background:#4b2a8a;', 'Twitch-VOD') + '</div>'); if (filtOn('l_vid')) lanes.push(vl); }
     const clipL = []; /* Clip-Leisten werden unten befüllt, hier aber zwischen Video und Aktivität eingesetzt */
     const clipAt = lanes.length;
     actLanes(k, lanes);
@@ -843,6 +847,21 @@
   $('syEnd').onclick = () => { const v = S.vods.find((x) => x.id === S.syncFile); const dur = syDur(); if (!S.cur || !dur) { $('syState').textContent = 'Die Länge des Videos ist noch nicht bekannt – erst abspielen.'; return; } const en = S.cur.end || Date.now(); syncSave(en - dur * 1000, en); };
   $('syHere').onclick = () => { const t = +$('syEv').value; if (!t || !S.P) { $('syState').textContent = 'Wähle erst ein Ereignis.'; return; } syncSave(t - S.P.cur() * 1000, t); };
   $('syClockGo').onclick = () => { const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec($('syClock').value.trim()); if (!m || !S.cur) { $('syState').textContent = 'Bitte so schreiben: 20:15:30'; return; } const d = new Date(S.cur.start); d.setHours(+m[1], +m[2], +(m[3] || 0), 0); let t = d.getTime(); if (t < S.cur.start - 6 * 3600e3) t += 864e5; syncSave(t, t); };
+  // Liste der Videos des Streams mit Auge zum Ein- und Ausblenden in der Zeitleiste
+  const EYE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>';
+  function vlRender() {
+    const L = S.vods.slice().sort((a, b) => a.t0 - b.t0), H = hvSet();
+    $('vlList').innerHTML = L.length ? L.map((v) => { const off = H.has(v.id), a = eA(v), b = eB(v); return '<div class="vlr' + (off ? ' off' : '') + (v.id === S.selVod ? ' sel' : '') + '" data-id="' + esc(v.id) + '"><button class="btn ib" data-eye="' + esc(v.id) + '" title="' + (off ? 'In der Zeitleiste einblenden' : 'In der Zeitleiste ausblenden') + '" aria-label="' + (off ? 'Einblenden' : 'Ausblenden') + '">' + (off ? EYE_OFF : EYE) + '</button><div class="vln"><b title="' + esc(v.name) + '">' + esc(v.name) + '</b><small>' + (v.t0 ? clock(a) + (b ? '–' + clock(b) : '') : 'Zeit unbekannt') + (eHi(v) ? ' · ' + hms(eHi(v) - eLo(v)) : '') + (v.row ? ' · Ebene ' + (v.row + 1) : '') + (v.part ? ' · Ausschnitt' : '') + '</small></div></div>'; }).join('') : '<div class="sys" style="margin:8px 0">Zu diesem Stream gibt es keine Video-Dateien.</div>';
+    $('vlAll').textContent = L.length && L.every((v) => H.has(v.id)) ? 'Alle einblenden' : 'Alle ausblenden'; $('vlAll').disabled = !L.length;
+  }
+  $('bVids').onclick = () => { vlRender(); $('vlPop').classList.toggle('hidden'); };
+  $('vlClose').onclick = () => $('vlPop').classList.add('hidden');
+  $('vlList').onclick = (e) => {
+    const eye = e.target.closest('[data-eye]'); if (eye) { const id = eye.dataset.eye, H = hvSet(); if (H.has(id)) H.delete(id); else { H.add(id); if (S.selVod === id) { S.selVod = null; updSel(); } } hvSave(); vlRender(); drawTimeline(); return; }
+    const r = e.target.closest('.vlr'); if (!r || hvSet().has(r.dataset.id)) return; const v = S.vods.find((x) => x.id === r.dataset.id); if (v && v.t0) { S.selVod = v.id; updSel(); drawTimeline(); seekTo(eA(v), true); vlRender(); }
+  };
+  $('vlAll').onclick = () => { const H = hvSet(), all = S.vods.length && S.vods.every((v) => H.has(v.id)); if (all) H.clear(); else S.vods.forEach((v) => H.add(v.id)); if (S.selVod && H.has(S.selVod)) { S.selVod = null; updSel(); } hvSave(); vlRender(); drawTimeline(); };
   // Twitch-VOD auf diesen PC herunterladen
   $('vdCancel').onclick = () => $('vodPop').classList.add('hidden');
   let vdAbortSure = false;
@@ -863,44 +882,39 @@
   let vdSure = false;
   function vdHaveUpd() { vdSure = false; const h = vdHave(), go = $('vdGo'), st = $('vdState'); go.classList.remove('warn'); if (h) { st.style.color = '#ffb347'; st.textContent = 'Achtung: Dieses VOD ist schon heruntergeladen („' + h.name + '“' + (h.size ? ', ' + fmtB(h.size) : '') + '). Wenn du erneut lädst, wird die Datei ersetzt.'; go.textContent = 'Neu laden und ersetzen'; go.classList.add('warn'); } else { st.textContent = ''; go.textContent = 'Herunterladen'; } }
   $('vdQ').onchange = () => { vdEstUpd(0); if (!$('vdGo').disabled) vdHaveUpd(); }; $('vdKb').oninput = () => vdEstUpd(0);
-  $('bVodDl').onclick = () => { if (!S.tw || !S.tw.id) { toast('Zu diesem Stream gibt es kein Twitch-VOD'); return; } $('vdState').textContent = ''; $('vdBar').classList.add('hidden'); vdEstUpd(0); $('vdGo').disabled = false; $('vdTest').disabled = false; vdHaveUpd(); $('vodPop').classList.remove('hidden'); };
+  /* Hinweis zur Twitch-Anmeldung im Download-Fenster: mit Anmeldung holt bl0kz das Video wie der Video-Produzent (ohne stumme Stellen) */
+  function vdWebUpd() { const on = !!S.twWeb; $('vdWebTxt').textContent = on ? 'Angemeldet: Du bekommst das Video ohne stumme Stellen. Twitch bereitet die Datei erst vor – bei langen VODs dauert das etwa 10 Minuten, dann startet das Laden.' : 'Ohne Twitch-Anmeldung wird das Video geladen, das für alle zugänglich ist. Es kann stumme Stellen enthalten. Mit Anmeldung bekommst du das Video ohne stumme Stellen.'; $('vdWebLink').classList.toggle('hidden', on); $('vdPubW').classList.toggle('hidden', !on); }
+  $('vdWebLink').onclick = (e) => { e.preventDefault(); api('opensettings'); };
+  async function vdWebCheck() { const r = await api('twwebstatus'); S.twWeb = !!(r && r.ok); vdWebUpd(); }
+  $('bVodDl').onclick = () => { if (!S.tw || !S.tw.id) { toast('Zu diesem Stream gibt es kein Twitch-VOD'); return; } $('vdState').textContent = ''; $('vdBar').classList.add('hidden'); vdEstUpd(0); $('vdGo').disabled = false; vdHaveUpd(); vdWebUpd(); vdWebCheck(); $('vodPop').classList.remove('hidden'); };
   $('vdGo').onclick = async () => {
     if (!S.tw || !S.tw.id) return; const st = $('vdState'), bar = $('vdBar');
     const had = vdHave(); if (had && !vdSure) { vdSure = true; $('vdGo').textContent = 'Ja, Datei wirklich ersetzen'; st.style.color = '#ff8fa6'; st.textContent = 'Die vorhandene Datei „' + had.name + '“ wird gelöscht und ersetzt – das Laden dauert dann wieder von vorn. Zum Bestätigen noch einmal klicken, sonst „Schließen“.'; return; }
     $('vdGo').disabled = true; st.style.color = '#e4ff00'; st.textContent = 'Wird gestartet …';
-    const r = await api('twvoddl', { vod: S.tw.id, dir: S.cur && S.cur.kind === 'local' ? S.cur.name : '', q: $('vdQ').value, kbps: ($('vdKb').value || '').replace(/\D/g, ''), dur: S.tw.dur || 0, force: had || vdSure ? '1' : '' });
+    const r = await api('twvoddl', { vod: S.tw.id, dir: S.cur && S.cur.kind === 'local' ? S.cur.name : '', q: $('vdQ').value, kbps: ($('vdKb').value || '').replace(/\D/g, ''), dur: S.tw.dur || 0, web: S.twWeb && !$('vdPub').checked ? '1' : '', force: had || vdSure ? '1' : '' });
     if (r && r.exists) { vdSure = true; st.style.color = '#ff8fa6'; st.textContent = 'Die Datei „' + String(r.out || '').split(/[\\/]/).pop() + '“ gibt es schon. Zum Ersetzen noch einmal klicken.'; $('vdGo').textContent = 'Ja, Datei wirklich ersetzen'; $('vdGo').classList.add('warn'); $('vdGo').disabled = false; return; }
     if (!r || r.error || !r.job) { st.textContent = (r && r.error) || 'Das hat nicht geklappt'; st.style.color = '#ff8fa6'; $('vdGo').disabled = false; return; }
-    await vdWait(r, st, bar, false);
+    await vdWait(r, st, bar);
   };
-  // Gemeinsam für den normalen Download und den Test: wartet auf den Auftrag und zeigt den Fortschritt
-  async function vdWait(r, st, bar, test) {
+  // Wartet auf den Auftrag und zeigt den Fortschritt auf den Auftrag und zeigt den Fortschritt
+  async function vdWait(r, st, bar) {
     let j = null; const t0 = Date.now(); bar.classList.remove('hidden'); bar.firstChild.style.width = '0';
     S.vdJob = r.job; vdAbortSure = false; $('vdAbort').textContent = '✖ Abbrechen'; $('vdAbort').classList.remove('hidden'); $('vdStop').classList.add('hidden');
     for (let i = 0; i < 100000; i++) {
       await new Promise((ok) => setTimeout(ok, 1500)); j = await api('job', { id: r.job }); if (!j) continue;
       if (j.srcK) vdEstUpd(j.srcK, true);
       $('vdStop').classList.toggle('hidden', !(j.out && j.total) || !!j.done);
-      if (j.total && j.cur != null) { const p = Math.min(99, Math.round((j.cur / j.total) * 100)); bar.firstChild.style.width = p + '%'; st.textContent = (j.step || 'Läuft') + ' – ' + fmtB(j.cur) + ' von ca. ' + fmtB(j.total) + ' (' + p + ' %)'; }
-      else st.textContent = (j.step || 'Läuft') + ' … ' + Math.round((Date.now() - t0) / 1000) + ' s';
+      if (j.total && j.cur != null) { const p = Math.min(99, Math.round((j.cur / j.total) * 100)); bar.firstChild.style.width = p + '%'; st.textContent = (j.step || 'Läuft') + ' – ' + fmtB(j.cur) + ' von ca. ' + fmtB(j.total) + ' (' + p + ' %)' + (j.note ? '\n⚠ ' + j.note : ''); }
+      else st.textContent = (j.step || 'Läuft') + ' … ' + Math.round((Date.now() - t0) / 1000) + ' s' + (j.note ? '\n⚠ ' + j.note : '');
       if (j.done) break;
     }
     S.vdJob = ''; $('vdAbort').classList.add('hidden'); $('vdStop').classList.add('hidden');
-    if (j && j.cancelled) { st.textContent = 'Abgebrochen – die angefangene Datei wurde gelöscht.'; st.style.color = '#ff8fa6'; bar.classList.add('hidden'); $('vdGo').disabled = false; $('vdTest').disabled = false; return; }
-    if (j && j.partial) { st.textContent = 'Beendet und gespeichert – aber unvollständig: Das Video geht nur so weit, wie es geladen war. Es liegt im Stream-Ordner unter „VOD“ als „' + String(j.file || '').split(/[\\/]/).pop() + '“.'; st.style.color = '#e4ff00'; bar.classList.add('hidden'); $('vdGo').disabled = false; $('vdTest').disabled = false; vdSure = false; toast('Teil-Download gespeichert'); return; }
-    if (j && j.error) { st.textContent = j.error; st.style.color = '#ff8fa6'; bar.classList.add('hidden'); $('vdGo').disabled = false; $('vdTest').disabled = false; return; }
-    bar.firstChild.style.width = '100%'; st.textContent = test ? 'Fertig (Test) – gespeichert im Stream-Ordner unter „VOD“ als „… (Video-Produzent TEST).mp4“. Bitte prüfen, ob die stummen Stellen Ton haben.' : 'Fertig – gespeichert im Stream-Ordner unter „VOD“.'; toast('VOD gespeichert');
-    if (test) { $('vdGo').disabled = false; $('vdTest').disabled = false; vdSure = false; return; }
+    if (j && j.cancelled) { st.textContent = 'Abgebrochen – die angefangene Datei wurde gelöscht.'; st.style.color = '#ff8fa6'; bar.classList.add('hidden'); $('vdGo').disabled = false; return; }
+    if (j && j.partial) { st.textContent = 'Beendet und gespeichert – aber unvollständig: Das Video geht nur so weit, wie es geladen war. Es liegt im Stream-Ordner unter „VOD“ als „' + String(j.file || '').split(/[\\/]/).pop() + '“.'; st.style.color = '#e4ff00'; bar.classList.add('hidden'); $('vdGo').disabled = false; vdSure = false; toast('Teil-Download gespeichert'); return; }
+    if (j && j.error) { st.textContent = j.error; st.style.color = '#ff8fa6'; bar.classList.add('hidden'); $('vdGo').disabled = false; return; }
+    bar.firstChild.style.width = '100%'; st.textContent = 'Fertig – gespeichert im Stream-Ordner unter „VOD“' + (j && j.web ? ' (ohne stumme Stellen).' : '.') + (j && j.note ? '\n⚠ ' + j.note : ''); toast('VOD gespeichert');
     S.vdDone = S.vdDone || {}; S.vdDone[vdWant().toLowerCase()] = (j && j.total) || true; $('vdGo').disabled = false; $('vdGo').textContent = 'Neu laden und ersetzen'; $('vdGo').classList.add('warn'); vdSure = false;
   }
-  // TEST: Download wie im Twitch-Video-Produzenten (Twitch baut die Datei selbst zusammen – dauert etwas, bei langen VODs rund 10 Minuten)
-  $('vdLogin').onclick = async () => { const st = $('vdState'); const r = await api('twweblogin'); st.style.color = r && r.error ? '#ff8fa6' : '#ffb347'; st.textContent = r && r.error ? r.error : 'Das Anmeldefenster ist offen: bei Twitch anmelden, Fenster schließen, dann „Test“ drücken.'; };
-  $('vdTest').onclick = async () => {
-    if (!S.tw || !S.tw.id) return; const st = $('vdState'), bar = $('vdBar'); $('vdTest').disabled = true; $('vdGo').disabled = true; st.style.color = '#ffb347'; st.textContent = 'Test wird gestartet …';
-    const r = await api('twvodtest', { vod: S.tw.id, dir: S.cur && S.cur.kind === 'local' ? S.cur.name : '', q: $('vdQ').value, kbps: ($('vdKb').value || '').replace(/\D/g, ''), dur: S.tw.dur || 0 });
-    if (!r || r.error || !r.job) { st.textContent = (r && r.error) || 'Das hat nicht geklappt'; st.style.color = '#ff8fa6'; $('vdTest').disabled = false; $('vdGo').disabled = false; return; }
-    await vdWait(r, st, bar, true);
-  };
   // Clip aus dem lokalen VOD: ±2 Minuten um den Cursor; geht der Bereich in eine andere Datei über, wird ein Fenster daraus zusammengesetzt
   async function clipLocal(t) {
     const ms = nowMs(), WB = 240000, WF = 60000, step = 1000;
