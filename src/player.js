@@ -887,6 +887,7 @@
     S.vdDone = S.vdDone || {}; S.vdDone[vdWant().toLowerCase()] = (j && j.total) || true; $('vdGo').disabled = false; $('vdGo').textContent = 'Neu laden und ersetzen'; $('vdGo').classList.add('warn'); vdSure = false;
   }
   // TEST: Download wie im Twitch-Video-Produzenten (Twitch baut die Datei selbst zusammen – dauert etwas, bei langen VODs rund 10 Minuten)
+  $('vdLogin').onclick = async () => { const st = $('vdState'); const r = await api('twweblogin'); st.style.color = r && r.error ? '#ff8fa6' : '#ffb347'; st.textContent = r && r.error ? r.error : 'Das Anmeldefenster ist offen: bei Twitch anmelden, Fenster schließen, dann „Test“ drücken.'; };
   $('vdTest').onclick = async () => {
     if (!S.tw || !S.tw.id) return; const st = $('vdState'), bar = $('vdBar'); $('vdTest').disabled = true; $('vdGo').disabled = true; st.style.color = '#ffb347'; st.textContent = 'Test wird gestartet …';
     const r = await api('twvodtest', { vod: S.tw.id, dir: S.cur && S.cur.kind === 'local' ? S.cur.name : '', dur: S.tw.dur || 0 });

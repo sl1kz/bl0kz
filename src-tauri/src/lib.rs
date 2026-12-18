@@ -726,7 +726,9 @@ async fn ffmpeg_run(app: tauri::AppHandle, tool: String, args: Vec<String>) -> R
 /// Optional: eigene Client-ID und zusätzliche Kopfzeilen (z. B. „Authorization“). Der Inhalt der Antwort wird auch bei Fehler-Status zurückgegeben,
 /// damit die Oberfläche Twitchs Fehlertext anzeigen kann.
 #[tauri::command]
-async fn tw_gql(body: String, client_id: Option<String>, headers: Option<HashMap<String, String>>) -> Result<String, String> {
+async fn tw_gql(body: String, client_id: Option<String>, headers: Option<HashMap<String, String>>, url: Option<String>) -> Result<String, String> {
+    let url = url.unwrap_or_else(|| "https://gql.twitch.tv/gql".to_string());
+    if !url.starts_with("https://gql.twitch.tv/") { return Err("Ungültige Adresse".to_string()); }
     tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
         let client = reqwest::blocking::Client::builder()
             .user_agent("Mozilla/5.0")
@@ -735,7 +737,7 @@ async fn tw_gql(body: String, client_id: Option<String>, headers: Option<HashMap
             .map_err(|e| e.to_string())?;
         let cid = client_id.unwrap_or_else(|| "kimne78kx3ncx6brgo4mv6wki5h1ko".to_string());
         let mut req = client
-            .post("https://gql.twitch.tv/gql")
+            .post(url)
             .header("Client-ID", cid)
             .header("Content-Type", "text/plain;charset=UTF-8")
             .body(body);
@@ -753,6 +755,43 @@ async fn tw_gql(body: String, client_id: Option<String>, headers: Option<HashMap
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+/// Twitch-Webseite: Anmeldefenster öffnen (eigenes Fenster mit der echten Twitch-Seite). Nur für den Test „wie Video-Produzent“.
+#[tauri::command]
+async fn tw_web_login(app: tauri::AppHandle) -> Result<(), String> {
+    if let Some(w) = app.get_webview_window("twlogin") {
+        let _ = w.show();
+        let _ = w.set_focus();
+        return Ok(());
+    }
+    let url = tauri::Url::parse("https://www.twitch.tv/login").map_err(|e| e.to_string())?;
+    tauri::WebviewWindowBuilder::new(&app, "twlogin", tauri::WebviewUrl::External(url))
+        .title("Twitch-Anmeldung (Webseite) – danach dieses Fenster schließen")
+        .inner_size(520.0, 780.0)
+        .build()
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+/// Liest die Anmeldung der Twitch-Webseite (Cookies „auth-token“ und „unique_id“) aus dem Cookie-Speicher der App. Wird nirgends gespeichert.
+#[tauri::command]
+async fn tw_web_token(app: tauri::AppHandle) -> Result<HashMap<String, String>, String> {
+    let url = tauri::Url::parse("https://www.twitch.tv").map_err(|e| e.to_string())?;
+    let mut out: HashMap<String, String> = HashMap::new();
+    for (_, wv) in app.webviews() {
+        if let Ok(cs) = wv.cookies_for_url(url.clone()) {
+            for c in cs {
+                if c.name() == "auth-token" {
+                    out.insert("token".to_string(), c.value().to_string());
+                } else if c.name() == "unique_id" {
+                    out.insert("device".to_string(), c.value().to_string());
+                }
+            }
+        }
+        if out.contains_key("token") { break; }
+    }
+    Ok(out)
 }
 
 /// Untertitel: whisper.cpp (CPU) und ein Sprachmodell einmalig laden – nach „Tools/whisper“. Fortschritt als „whisper-progress“.
@@ -2796,6 +2835,8 @@ pub fn run() {
             whisper_get,
             reveal_file,
             tw_gql,
+            tw_web_login,
+            tw_web_token,
             ccplay::cc_serve,
             ccplay::cc_view,
             ffmpeg_get,

@@ -3799,22 +3799,30 @@ async ccApi(p, q, body) {
       await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: args });
       job.done = true; job.file = out; this.log('Content', 'Twitch-VOD gespeichert: ' + out); } catch (e) { job.done = true; job.error = String(e && e.message || e); this.log('Content', 'Twitch-VOD konnte nicht geladen werden: ' + job.error); } })();
     return { job: jid, out: out }; }
+  if (p === 'twweblogin') { try { await window.__TAURI__.core.invoke('tw_web_login'); return { ok: true }; } catch (e) { return { error: String(e && e.message || e) }; } }
   if (p === 'twvodtest') { /* TEST: Download wie im Twitch-Video-Produzenten (Abfrage „VideoManager_VideoDownload“) – Twitch baut die Datei selbst zusammen, bl0kz wartet und lädt sie dann */
     if (!base) return { error: 'Bitte zuerst einen Content-Ordner festlegen' }; const vid = g('vod').replace(/\D/g, ''); if (!vid) return { error: 'Keine VOD-Nummer' };
-    const T = (this.tw || {})[this.state.activePid]; if (!T || !T.token) return { error: 'Twitch ist nicht verbunden' };
     let sdir = g('dir').replace(/[\\/]/g, '') ? this.ccJ(base, g('dir').replace(/[\\/]/g, '')) : ''; if (!sdir) { try { sdir = await this.ccTwDir(null, vid); } catch (e) { return { error: e.message }; } } if (!sdir) return { error: 'Kein Stream-Ordner' };
     const dir = this.ccJ(sdir, 'VOD'); await this.ufs.mkdir(dir); const out = this.ccJ(dir, 'Twitch-VOD ' + vid + ' (Video-Produzent TEST).mp4');
     const jid = 'v' + Date.now(); this._ccJobs = this._ccJobs || {}; const job = this._ccJobs[jid] = { done: false, step: 'Bei Twitch nachfragen' }; const inv = (c, a2) => window.__TAURI__.core.invoke(c, a2);
     (async () => { try {
-      const ask = async (cid) => { const body = JSON.stringify([{ operationName: 'VideoManager_VideoDownload', variables: { videoID: vid, rendition: 'LANDSCAPE' }, extensions: { persistedQuery: { version: 1, sha256Hash: '0fa84ced602089a58af17f30a36e91e3346700c70c86400421dc4af95b84c908' } } }]); const R = JSON.parse(await inv('tw_gql', { body: body, clientId: cid, headers: { 'Authorization': 'OAuth ' + T.token } })); return Array.isArray(R) ? R[0] : R; };
-      const tries = [['Client-ID von bl0kz', T.clientId], ['Client-ID der Twitch-Webseite', 'kimne78kx3ncx6brgo4mv6wki5h1ko']]; let res = null; const why = [];
-      for (const tr of tries) { try { const o = await ask(tr[1]); if (o && o.errors && o.errors.length) { why.push(tr[0] + ': ' + o.errors.map((e) => e.message).join(' | ').slice(0, 220)); continue; } const d = o && o.data && o.data.video && o.data.video.download; if (d) { res = { nm: tr[0], cid: tr[1], d: d }; break; } why.push(tr[0] + ': keine Download-Angaben in der Antwort (' + JSON.stringify(o).slice(0, 200) + ')'); } catch (e) { why.push(tr[0] + ': ' + String(e && e.message || e).slice(0, 260)); } }
+      /* Anmeldung der Twitch-Webseite (Cookie „auth-token“): wird nur für diese Abfrage aus dem Anmeldefenster gelesen und nirgends gespeichert oder protokolliert */
+      const W = await inv('tw_web_token').catch(() => ({})); if (!W || !W.token) { try { await inv('tw_web_login'); } catch (e) {} throw new Error('Du bist auf der Twitch-Webseite noch nicht angemeldet. Das Anmeldefenster ist geöffnet: dort bei Twitch einloggen, das Fenster schließen und den Test-Knopf noch einmal drücken.'); }
+      const CID = 'kimne78kx3ncx6brgo4mv6wki5h1ko'; let ci = ''; const hdr = () => Object.assign({ 'Authorization': 'OAuth ' + W.token }, W.device ? { 'X-Device-Id': W.device } : {}, ci ? { 'Client-Integrity': ci } : {});
+      const ask = async () => { const body = JSON.stringify([{ operationName: 'VideoManager_VideoDownload', variables: { videoID: vid, rendition: 'LANDSCAPE' }, extensions: { persistedQuery: { version: 1, sha256Hash: '0fa84ced602089a58af17f30a36e91e3346700c70c86400421dc4af95b84c908' } } }]); const R = JSON.parse(await inv('tw_gql', { body: body, clientId: CID, headers: hdr() })); return Array.isArray(R) ? R[0] : R; };
+      let res = null; const why = [];
+      for (let k = 0; k < 2 && !res; k++) {
+        let o = null, msg = ''; try { o = await ask(); } catch (e) { msg = String(e && e.message || e); }
+        if (o && o.errors && o.errors.length) msg = o.errors.map((e) => e.message).join(' | ').slice(0, 220); const d = o && o.data && o.data.video && o.data.video.download; if (d) { res = { d: d }; break; }
+        if (!msg) msg = 'Antwort ohne Download-Angaben: ' + JSON.stringify(o).slice(0, 220); why.push((k ? 'mit Integritäts-Token: ' : '') + msg);
+        if (k === 0 && /integrity/i.test(msg)) { try { const I = JSON.parse(await inv('tw_gql', { body: '', url: 'https://gql.twitch.tv/integrity', clientId: CID, headers: hdr() })); ci = (I && I.token) || ''; if (!ci) why.push('Integritäts-Token: leere Antwort'); } catch (e) { why.push('Integritäts-Token: ' + String(e && e.message || e).slice(0, 200)); } if (ci) continue; }
+        break; }
       if (!res) throw new Error('Twitch lehnt diesen Weg ab – ' + why.join('  ‖  '));
-      this.log('Content', 'Test Video-Produzent: Twitch hat die Abfrage angenommen (' + res.nm + ')'); const t0 = Date.now(); let d = res.d;
+      this.log('Content', 'Test Video-Produzent: Twitch hat die Abfrage angenommen'); const t0 = Date.now(); let d = res.d;
       for (let i = 0; i < 2400 && !(d.status === 'COMPLETE' && d.url); i++) {
         if (d.status && d.status !== 'DOWNLOADING' && d.status !== 'COMPLETE' && d.status !== 'PENDING' && d.status !== 'PREPARING') throw new Error('Twitch meldet den Status „' + d.status + '“');
-        job.step = 'Twitch bereitet die Datei vor – angenommen mit ' + res.nm + ', Status ' + (d.status || '?') + ' (' + Math.round((Date.now() - t0) / 1000) + ' s)'; await new Promise((ok) => setTimeout(ok, 5000));
-        const o = await ask(res.cid); if (o && o.errors && o.errors.length) throw new Error(o.errors.map((e) => e.message).join(' | ').slice(0, 220)); d = o && o.data && o.data.video && o.data.video.download || d; }
+        job.step = 'Twitch bereitet die Datei vor – Status ' + (d.status || '?') + ' (' + Math.round((Date.now() - t0) / 1000) + ' s)'; await new Promise((ok) => setTimeout(ok, 5000));
+        const o = await ask(); if (o && o.errors && o.errors.length) throw new Error(o.errors.map((e) => e.message).join(' | ').slice(0, 220)); d = o && o.data && o.data.video && o.data.video.download || d; }
       if (!(d.status === 'COMPLETE' && d.url)) throw new Error('Twitch hat die Datei nicht rechtzeitig fertig gemacht');
       job.step = 'Datei ist bei Twitch fertig – wird geladen'; this.log('Content', 'Test Video-Produzent: Datei ist fertig, Download startet'); await this.ccFf(); const dsec = Math.max(0, parseFloat(g('dur')) || 0); if (dsec) { job.total = Math.round(dsec * 6000 * 1000 / 8); job.out = out; }
       await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-y', '-hide_banner', '-loglevel', 'error', '-i', d.url, '-c', 'copy', '-movflags', '+faststart', out] });

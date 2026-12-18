@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 172,
+  "title": "0.1.172",
+  "date": "18.12.2026",
+  "items": [
+   "Content Creator › Twitch-VOD herunterladen: Der Test „wie Video-Produzent“ nutzt jetzt die Anmeldung der Twitch-Webseite statt des bl0kz-Logins (den lehnt Twitch an dieser Stelle ab). Dafür gibt es den neuen Knopf „🔑 Twitch-Webseite anmelden“: Er öffnet ein Fenster mit twitch.tv, dort einmal anmelden und das Fenster schließen. bl0kz liest die Anmeldung nur für die Abfrage aus und speichert sie nirgends. Ist man noch nicht angemeldet, öffnet der Test-Knopf das Fenster selbst."
+  ]
+ },
+ {
   "build": 171,
   "title": "0.1.171",
   "date": "18.12.2026",

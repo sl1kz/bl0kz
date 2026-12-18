@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.172 – 18.12.2026
+- Content Creator › Twitch-VOD herunterladen: Der Test „wie Video-Produzent“ nutzt jetzt die Anmeldung der Twitch-Webseite statt des bl0kz-Logins (den lehnt Twitch an dieser Stelle ab). Dafür gibt es den neuen Knopf „🔑 Twitch-Webseite anmelden“: Er öffnet ein Fenster mit twitch.tv, dort einmal anmelden und das Fenster schließen. bl0kz liest die Anmeldung nur für die Abfrage aus und speichert sie nirgends. Ist man noch nicht angemeldet, öffnet der Test-Knopf das Fenster selbst.
+
 ## Version 0.1.171 – 18.12.2026
 - Content Creator › Zeitleiste: Für jede Spur gibt es jetzt oben einen Ein/Aus-Knopf – Twitch, Video, Clip (Twitch), Clip (lokal), Aktivität, Kategorie, Live-Zuschauer, Eindeutige Chatter, Marker und Exporte (zusätzlich zu Chat, Sub, Bits usw.). Die Knöpfe erscheinen nur, wenn es für den Stream Daten zu der Spur gibt, und merken sich ihren Zustand.
 - Content Creator › Zeitleiste: In jedem Knopf steht jetzt die Anzahl der Einträge (bei Live-Zuschauer der Höchstwert, bei Eindeutige Chatter die Zahl verschiedener Chatter). Ein eingeschalteter Knopf ist komplett in seiner Farbe gefüllt.
