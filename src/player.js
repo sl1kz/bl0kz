@@ -63,6 +63,14 @@
     { id: 'clip', name: 'Clips', c: '#ff0082', k: ['clip', 'twclip'] },
     { id: 'other', name: 'Sonstiges', c: '#a49fcf' },
   ];
+  /* Spuren der Zeitleiste, die keine Ereignis-Art sind: eigene Ein/Aus-Knöpfe (Reihenfolge wie in der Zeitleiste) */
+  const LANEC = [
+    { id: 'l_tw', name: 'Twitch', c: '#9146ff' }, { id: 'l_vid', name: 'Video', c: '#ff2d95' },
+    { id: 'l_ctw', name: 'Clip (Twitch)', c: '#9146ff' }, { id: 'l_clo', name: 'Clip (lokal)', c: '#ff0082' },
+    { id: 'l_act', name: 'Aktivität', c: '#8b5cf6' }, { id: 'l_game', name: 'Kategorie', c: '#6c8cff' },
+    { id: 'l_view', name: 'Live-Zuschauer', c: '#a98bff' }, { id: 'l_uniq', name: 'Eindeutige Chatter', c: '#35d07f' },
+    { id: 'l_mark', name: 'Marker', c: '#e4ff00' }, { id: 'l_exp', name: 'Exporte', c: '#4dd0e1' },
+  ];
   const catOf = (it) => { if (it.k === 'msg') return 'chat'; if (it.k === 'ev' && it.tt === 'tw.sub' && it.d && it.d.kind === 'Resub') return 'subt' + Math.min(3, Math.max(1, parseInt(it.d.tier, 10) || 1)); for (const c of CATS) { if (c.k && c.k.indexOf(it.k) >= 0) return c.id; if (c.tt && it.k === 'ev' && c.tt.indexOf(it.tt) >= 0) return c.id; } return it.k === 'ev' ? 'other' : ''; };
   const CC = {}; CATS.forEach((c) => { CC[c.id] = c; });
   /* Commands: jede Chat-Nachricht, die mit ! beginnt (auch fremde wie !followage oder !hug), plus bl0kz-Commands, die zu keiner solchen Nachricht gehören */
@@ -501,10 +509,19 @@
   }
 
   // ---------------------------------------------------------------- Timeline
+  /* Welche Spuren-Knöpfe es gibt: nur für Spuren, zu denen Daten da sind */
+  function laneHave() {
+    const A = actData(), mt = (S.cur && S.cur.meta) || {}, h = {};
+    if (S.tw && S.tw.t0) h.l_tw = 1; if ((S.vods || []).length) h.l_vid = 1; if ((S.twClips || []).length) h.l_ctw = 1; if ((S.clips || []).length) h.l_clo = 1;
+    if (A && A.max > 0) h.l_act = 1; if ((mt.games || []).some((x) => x && x.name)) h.l_game = 1; if ((mt.viewers || []).filter((x) => x && x.length > 1).length > 1) h.l_view = 1; if (A && A.umax > 0) h.l_uniq = 1;
+    if ((S.markers || []).length) h.l_mark = 1; if ((S.expMarks || []).length) h.l_exp = 1; return h;
+  }
   function buildChips() {
+    S.chipSig = Object.keys(laneHave()).join(',');
     $('chips').style.display = S.adv ? '' : 'none';
     const have = {}, cnt = {}; S.items.forEach((o) => { const c = catOf(o); if (c) { have[c] = 1; cnt[c] = (cnt[c] || 0) + 1; } }); const cm = cmdItems(); if (cm.length) { have.cmd = 1; cnt.cmd = cm.length; } if (S.clips.length) have.clip = 1;
-    $('chips').innerHTML = CATS.filter((c) => have[c.id]).map((c) => '<button class="chip' + (filtOn(c.id) ? ' on' : '') + '" data-c="' + c.id + '" style="--c:' + c.c + '"' + (cnt[c.id] ? ' title="' + cnt[c.id] + (c.id === 'chat' ? ' Nachrichten' : ' Einträge') + '"' : '') + '><i></i>' + esc(c.name) + '</button>').join('') + (S.items.length ? '' : '<span style="color:#6f6a9c;font-size:12px">Für diesen Stream wurden keine Chat-Daten aufgezeichnet</span>');
+    Object.assign(have, laneHave());
+    $('chips').innerHTML = LANEC.concat(CATS).filter((c) => have[c.id]).map((c) => '<button class="chip' + (filtOn(c.id) ? ' on' : '') + '" data-c="' + c.id + '" style="--c:' + c.c + '"' + (cnt[c.id] ? ' title="' + cnt[c.id] + (c.id === 'chat' ? ' Nachrichten' : ' Einträge') + '"' : '') + '><i></i>' + esc(c.name) + '</button>').join('') + (S.items.length ? '' : '<span style="color:#6f6a9c;font-size:12px">Für diesen Stream wurden keine Chat-Daten aufgezeichnet</span>');
     $('chips').querySelectorAll('.chip').forEach((b) => { b.onclick = () => { filt[b.dataset.c] = !filtOn(b.dataset.c); try { localStorage.setItem('bl0kz.ccFilt', JSON.stringify(filt)); } catch (e) {} buildChips(); drawTimeline(); renderChat(true); }; });
   }
   // ---------------------------------------------------------------- Aktivität (Anstiege wie bei Twitch)
@@ -531,17 +548,17 @@
   function binPath(A, arr, mx) { const i0 = Math.max(0, Math.floor((V0() - A.t0) / A.bw) - 1), i1 = Math.min(A.n - 1, Math.ceil((V1() - A.t0) / A.bw) + 1), pts = []; for (let i = i0; i <= i1; i++) pts.push([X(A.t0 + (i + 0.5) * A.bw) * 10, 100 - (arr[i] / (mx || 1)) * 95]); return ptsPath(pts); }
   function actLanes(k, lanes) {
     const A = actData(); const sv = (id, h, top, body) => '<svg class="cv" viewBox="0 0 1000 100" preserveAspectRatio="none" style="top:' + top + 'px;height:' + (h - top) + 'px">' + body + '</svg>';
-    if (A && A.max > 0) {
+    if (A && A.max > 0 && filtOn('l_act')) {
       const H = Math.round(50 * k), top = 16, sp = binPath(A, A.sm, A.max), thY = 100 - (A.thr / A.max) * 95;
       const badges = A.peaks.map((p) => { const x = X(p.t + A.bw / 2); return x < 0 || x > 100 ? '' : '<div class="apk" data-pk="' + p.t + '" data-n="' + p.n + '" style="left:' + x + '%" data-tip="' + esc('Aktivitätsanstieg ' + p.n + ' · ' + clock(p.t, 1) + ' Uhr · Chat-Aktivität ↑' + p.pct + ' %') + '">' + p.n + '</div>'; }).join('');
       if (sp) lanes.push('<div class="lane" style="height:' + H + 'px"><label>Aktivität</label>' + sv('a', H, top, '<defs><clipPath id="actClip"><rect x="0" y="0" width="1000" height="' + thY + '"/></clipPath></defs><path d="' + sp.area + '" fill="rgba(255,255,255,.09)"/><path d="' + sp.area + '" fill="#8b5cf6" clip-path="url(#actClip)"/><line x1="0" x2="1000" y1="' + thY + '" y2="' + thY + '" stroke="#b79cff" stroke-width="1" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/><path d="' + sp.line + '" fill="none" stroke="#e8e6ff" stroke-width="1.3" vector-effect="non-scaling-stroke"/>') + badges + '</div>');
     }
     if (!S.adv) return;
     const g = ((S.cur.meta && S.cur.meta.games) || []).filter((x) => x && x.name);
-    if (g.length) { const end = S.cur.end || S.R1; const segs = g.map((x, i) => ({ n: x.name, a: i === 0 ? S.cur.start : (Date.parse(x.at) || S.cur.start), b: i < g.length - 1 ? (Date.parse(g[i + 1].at) || end) : end })); lanes.push('<div class="lane" style="height:' + Math.round(20 * k) + 'px"><label>Kategorie</label>' + segs.map((s) => { const a = Math.max(0, X(s.a)), b = Math.min(100, X(s.b)); return b <= a ? '' : '<div class="catseg" style="left:' + a + '%;width:' + (b - a) + '%" data-tip="' + esc(s.n + ' · ' + clock(s.a) + '–' + clock(s.b)) + '"><span>' + esc(s.n) + '</span></div>'; }).join('') + '</div>'); }
+    if (g.length && filtOn('l_game')) { const end = S.cur.end || S.R1; const segs = g.map((x, i) => ({ n: x.name, a: i === 0 ? S.cur.start : (Date.parse(x.at) || S.cur.start), b: i < g.length - 1 ? (Date.parse(g[i + 1].at) || end) : end })); lanes.push('<div class="lane" style="height:' + Math.round(20 * k) + 'px"><label>Kategorie</label>' + segs.map((s) => { const a = Math.max(0, X(s.a)), b = Math.min(100, X(s.b)); return b <= a ? '' : '<div class="catseg" style="left:' + a + '%;width:' + (b - a) + '%" data-tip="' + esc(s.n + ' · ' + clock(s.a) + '–' + clock(s.b)) + '"><span>' + esc(s.n) + '</span></div>'; }).join('') + '</div>'); }
     const vw = ((S.cur.meta && S.cur.meta.viewers) || []).filter((x) => x && x.length > 1);
-    if (vw.length > 1) { const mxv = Math.max(1, ...vw.map((x) => x[1])), H = Math.round(30 * k), sp = ptsPath(vw.map((x) => [X(x[0]) * 10, 100 - (x[1] / mxv) * 92])); if (sp) lanes.push('<div class="lane" style="height:' + H + 'px" data-tip="' + esc('Live-Zuschauer · höchstens ' + mxv) + '"><label>Live-Zuschauer</label>' + sv('v', H, 0, '<path d="' + sp.area + '" fill="rgba(169,112,255,.28)"/><path d="' + sp.line + '" fill="none" stroke="#a970ff" stroke-width="1.3" vector-effect="non-scaling-stroke"/>') + '</div>'); }
-    if (A && A.umax > 0) { const H = Math.round(28 * k), sp = binPath(A, A.uniq, A.umax); if (sp) lanes.push('<div class="lane" style="height:' + H + 'px" data-tip="' + esc('Eindeutige Chatter pro Zeitabschnitt · höchstens ' + A.umax) + '"><label style="white-space:normal;line-height:11px;top:3px">Eindeutige<br>Chatter</label>' + sv('u', H, 0, '<path d="' + sp.area + '" fill="rgba(34,197,94,.16)"/><path d="' + sp.line + '" fill="none" stroke="#22c55e" stroke-width="1.2" vector-effect="non-scaling-stroke"/>') + '</div>'); }
+    if (vw.length > 1 && filtOn('l_view')) { const mxv = Math.max(1, ...vw.map((x) => x[1])), H = Math.round(30 * k), sp = ptsPath(vw.map((x) => [X(x[0]) * 10, 100 - (x[1] / mxv) * 92])); if (sp) lanes.push('<div class="lane" style="height:' + H + 'px" data-tip="' + esc('Live-Zuschauer · höchstens ' + mxv) + '"><label>Live-Zuschauer</label>' + sv('v', H, 0, '<path d="' + sp.area + '" fill="rgba(169,112,255,.28)"/><path d="' + sp.line + '" fill="none" stroke="#a970ff" stroke-width="1.3" vector-effect="non-scaling-stroke"/>') + '</div>'); }
+    if (A && A.umax > 0 && filtOn('l_uniq')) { const H = Math.round(28 * k), sp = binPath(A, A.uniq, A.umax); if (sp) lanes.push('<div class="lane" style="height:' + H + 'px" data-tip="' + esc('Eindeutige Chatter pro Zeitabschnitt · höchstens ' + A.umax) + '"><label style="white-space:normal;line-height:11px;top:3px">Eindeutige<br>Chatter</label>' + sv('u', H, 0, '<path d="' + sp.area + '" fill="rgba(34,197,94,.16)"/><path d="' + sp.line + '" fill="none" stroke="#22c55e" stroke-width="1.2" vector-effect="non-scaling-stroke"/>') + '</div>'); }
   }
   // Sichtbarer Ausschnitt der Timeline (Zoom): S.v0..S.v1 als Anteil von R0..R1
   const V0 = () => S.R0 + (S.v0 || 0) * (S.R1 - S.R0);
@@ -566,9 +583,10 @@
   }
   function drawTimeline(K) {
     if (!S.cur) { $('lanes').innerHTML = ''; return; }
+    if (!K && Object.keys(laneHave()).join(',') !== S.chipSig) buildChips(); /* Daten kommen teils später (Twitch-Clips, Marker …) */
     const k = K || 1; const RH = 7 * k; const lanes = [];
     const seg = (a, b, extra, title, vn) => { const x0 = Math.max(0, X(a)), x1 = Math.min(100, Math.max(X(a) + 0.3, X(b))); return x1 > x0 ? '<div class="src' + (vn ? ' vodseg' + (vn === S.selVod ? ' sel' : '') : '') + '"' + (vn ? ' data-vn="' + esc(vn) + '"' : '') + ' title="' + esc(title) + '" style="' + extra + 'left:' + x0 + '%;width:' + (x1 - x0) + '%">' + (vn && vn === S.selVod && !((S.vods.find((x) => x.id === vn) || {}).lock) ? '<i class="gl" title="Anfang ziehen"></i><i class="gr" title="Ende ziehen"></i>' : '') + '</div>' : ''; };
-    { const rowsN = S.vods.reduce((m, v) => Math.max(m, (v.row || 0) + 1), 1); let vl = ''; for (let r = rowsN - 1; r >= 0; r--) { const cov = S.vods.filter((v) => v.t0 && (v.row || 0) === r).map((v) => seg(eA(v), eB(v) || eA(v), '', (v.part ? 'Ausschnitt: ' : 'Lokal: ') + v.name + ' – anklicken zum Markieren', v.id)).join('') ; vl += '<div class="lane vrow" data-row="' + r + '" style="height:' + 18 * k + 'px"><label>' + (r === 0 ? 'Video' : 'Video ' + (r + 1)) + '</label>' + cov + '</div>'; } if (S.tw && S.tw.t0) lanes.push('<div class="lane twl" style="height:' + 18 * k + 'px"><label>Twitch</label>' + seg(S.tw.t0, S.tw.t0 + (S.tw.dur || 0) * 1000, 'background:#4b2a8a;', 'Twitch-VOD') + '</div>'); lanes.push(vl); }
+    { const rowsN = S.vods.reduce((m, v) => Math.max(m, (v.row || 0) + 1), 1); let vl = ''; for (let r = rowsN - 1; r >= 0; r--) { const cov = S.vods.filter((v) => v.t0 && (v.row || 0) === r).map((v) => seg(eA(v), eB(v) || eA(v), '', (v.part ? 'Ausschnitt: ' : 'Lokal: ') + v.name + ' – anklicken zum Markieren', v.id)).join('') ; vl += '<div class="lane vrow" data-row="' + r + '" style="height:' + 18 * k + 'px"><label>' + (r === 0 ? 'Video' : 'Video ' + (r + 1)) + '</label>' + cov + '</div>'; } if (S.tw && S.tw.t0 && filtOn('l_tw')) lanes.push('<div class="lane twl" style="height:' + 18 * k + 'px"><label>Twitch</label>' + seg(S.tw.t0, S.tw.t0 + (S.tw.dur || 0) * 1000, 'background:#4b2a8a;', 'Twitch-VOD') + '</div>'); if (filtOn('l_vid')) lanes.push(vl); }
     const clipL = []; /* Clip-Leisten werden unten befüllt, hier aber zwischen Video und Aktivität eingesetzt */
     const clipAt = lanes.length;
     actLanes(k, lanes);
@@ -583,7 +601,7 @@
       const P = pack(its.map((o) => ({ a: o.t, b: o.t, o: o })), 7);
       lanes.push('<div class="lane" style="height:' + Math.max(15 * k, 4 + P.rows * RH) + 'px"><label>' + esc(c.name) + '</label>' + P.items.map((x) => { const o = x.it.o; return '<div class="pk" style="--c:' + c.c + ';left:' + x.a + '%;width:' + x.w + '%;top:' + (2 + x.r * RH) + 'px;height:' + Math.max(5, 5 * k) + 'px" data-t="' + o.t + '" data-tip="' + esc(clock(o.t, 1) + ' · ' + (o.k === 'ev' ? evText(o).replace(/<[^>]+>/g, '') : o.k === 'run' ? 'Button „' + (o.l || '') + '“' : o.k === 'cmd' ? 'Command ' + (o.tr || '') + (o.u ? ' von ' + o.u : '') : o.k === 'msg' ? 'Command ' + String(o.m || '').trim().split(/\s+/)[0] + ' von ' + (o.n || o.u || '') + (/\s/.test(String(o.m || '').trim()) ? ' · ' + String(o.m).trim().replace(/^\S+\s+/, '').slice(0, 60) : '') : '')) + '"></div>'; }).join('') + '</div>');
     });
-    if (filtOn('clip') && (S.expMarks || []).length) {
+    if (filtOn('l_exp') && (S.expMarks || []).length) {
       const xs = S.expMarks.map((m) => ({ a: m.a, b: m.b, m: m }));
       lanes.push('<div class="lane" style="height:' + Math.max(12 * k, 5 + 6 * k) + 'px"><label>Exporte</label>' + xs.map((x) => { const a = X(x.a), b = Math.max(a + 0.25, X(x.b)); if (b < 0 || a > 100) return ''; const a2 = Math.max(0, a), b2 = Math.min(100, b); return '<div class="expm" data-ex="' + x.a + '" style="left:' + a2 + '%;width:' + (b2 - a2) + '%;height:' + Math.round(5 * k) + 'px" data-tip="' + esc('⬇ Exportiert: ' + x.m.title + ' · ' + clock(x.a) + '–' + clock(x.b)) + '"></div>'; }).join('') + '</div>');
     }
@@ -592,11 +610,11 @@
       const CH = Math.round(14 * k);
       const bar = (x, attr, col, title, tip) => '<div class="pk cl" ' + attr + ' style="--c:' + col + ';left:' + x.a + '%;width:' + x.w + '%;top:' + (2 + x.r * (CH + 2)) + 'px;height:' + CH + 'px" data-tip="' + esc(tip) + '"><span>' + esc(title) + '</span></div>';
       const clipLane = (name, list, mk) => { if (!list.length) return; const P = pack(list.sort((x, y) => x.a - y.a), 16); clipL.push('<div class="lane" style="height:' + Math.max(15 * k, 4 + P.rows * (CH + 2)) + 'px"><label>' + name + '</label>' + P.items.map((x) => mk(x)).join('') + '</div>'); };
-      clipLane('Clip (Twitch)', (S.twClips || []).map((c, i) => ({ a: c.start, b: c.start + c.dur * 1000, tw: i })), (x) => { const c = S.twClips[x.it.tw]; return bar(x, 'data-twclip="' + x.it.tw + '"', '#9146ff', c.title, '🟣 ' + c.title + ' · ' + c.creator + ' · Doppelklick: laden und bearbeiten'); });
-      clipLane('Clip (lokal)', S.clips.map((c, i) => ({ a: clipT0(c), b: clipT1(c), loc: i })), (x) => { const c = S.clips[x.it.loc]; return bar(x, 'data-clip="' + x.it.loc + '"', '#ff0082', c.title, '🎬 ' + c.title + (c.by ? ' · von ' + c.by : '') + ' · ' + clock(clipT0(c)) + '–' + clock(clipT1(c)) + ' · Doppelklick: bearbeiten'); });
+      if (filtOn('l_ctw')) clipLane('Clip (Twitch)', (S.twClips || []).map((c, i) => ({ a: c.start, b: c.start + c.dur * 1000, tw: i })), (x) => { const c = S.twClips[x.it.tw]; return bar(x, 'data-twclip="' + x.it.tw + '"', '#9146ff', c.title, '🟣 ' + c.title + ' · ' + c.creator + ' · Doppelklick: laden und bearbeiten'); });
+      if (filtOn('l_clo')) clipLane('Clip (lokal)', S.clips.map((c, i) => ({ a: clipT0(c), b: clipT1(c), loc: i })), (x) => { const c = S.clips[x.it.loc]; return bar(x, 'data-clip="' + x.it.loc + '"', '#ff0082', c.title, '🎬 ' + c.title + (c.by ? ' · von ' + c.by : '') + ' · ' + clock(clipT0(c)) + '–' + clock(clipT1(c)) + ' · Doppelklick: bearbeiten'); });
     }
     lanes.splice(clipAt, 0, ...clipL);
-    if ((S.markers || []).length) lanes.unshift('<div class="lane mkl"><label>Marker</label>' + S.markers.map((m, i) => { const x = X(m.t); return x < -1 || x > 101 ? '' : '<div class="mk" data-mk="' + i + '" style="left:' + x + '%" data-tip="' + esc('📍 ' + (m.desc || 'Marker') + ' · ' + clock(m.t, 1)) + '"><i></i></div>'; }).join('') + '</div>');
+    if ((S.markers || []).length && filtOn('l_mark')) lanes.unshift('<div class="lane mkl"><label>Marker</label>' + S.markers.map((m, i) => { const x = X(m.t); return x < -1 || x > 101 ? '' : '<div class="mk" data-mk="' + i + '" style="left:' + x + '%" data-tip="' + esc('📍 ' + (m.desc || 'Marker') + ' · ' + clock(m.t, 1)) + '"><i></i></div>'; }).join('') + '</div>');
     { const s0 = S.cur.start, a = (V0() - s0) / 1000, b = (V1() - s0) / 1000, pps = laneW() / Math.max(1, b - a); const tk = rulerTicks(a, b, pps, (t) => { const ms = s0 + t * 1000; let el = (t < 0 ? '-' : '') + hms(Math.abs(t)); if (t % 60 === 0) el = el.replace(/:\d\d$/, ''); return '<b>' + el + '</b><i>' + clock(ms, t % 60 !== 0) + '</i>'; }, (t) => X(s0 + t * 1000)); lanes.unshift('<div class="lane ruler"><label>Zeit</label>' + tk + '</div>'); }
     $('lanes').innerHTML = lanes.join('') + '<div class="head" id="head"></div>'; $('lanes').style.setProperty('--mkh', Math.max(20, $('lanes').offsetHeight - 12) + 'px');
     if (!K) { const avail = $('lanesw').clientHeight - 6; const used = $('lanes').offsetHeight; const f = used > 0 ? Math.min(4, avail / used) : 1; if (f > 1.08) { drawTimeline(f); return; } }

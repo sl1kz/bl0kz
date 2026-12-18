@@ -4,6 +4,7 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.171 – 18.12.2026
+- Content Creator › Zeitleiste: Für jede Spur gibt es jetzt oben einen Ein/Aus-Knopf – Twitch, Video, Clip (Twitch), Clip (lokal), Aktivität, Kategorie, Live-Zuschauer, Eindeutige Chatter, Marker und Exporte (zusätzlich zu Chat, Sub, Bits usw.). Die Knöpfe erscheinen nur, wenn es für den Stream Daten zu der Spur gibt, und merken sich ihren Zustand.
 - Content Creator › Twitch-VOD herunterladen: Neuer orangefarbener Test-Knopf „🧪 Test: wie Video-Produzent“. Er fragt bei Twitch so nach der Datei wie der Download-Knopf im Twitch-Video-Produzenten (Twitch baut die fertige Datei selbst zusammen, bei langen VODs dauert das rund 10 Minuten) und lädt sie dann als „Twitch-VOD … (Video-Produzent TEST).mp4“ in den VOD-Ordner. Ziel: ein VOD ohne stumme Stellen. Ob Twitch das mit dem bl0kz-Login erlaubt, ist offen – wenn nicht, steht im Fenster und im Protokoll Twitchs Fehlertext. Der normale Download bleibt unverändert.
 
 ## Version 0.1.170 – 18.12.2026
