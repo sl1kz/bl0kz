@@ -28,7 +28,7 @@
   const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100, hz: 25, zz: 12, zb: true, zi: false, zx: false, hx: false, tu: false, tx: false, cu: false, cx: false, tsh: false, tsc: '#000000', tsd: 2, tsb: 3, csh: false, csc: '#000000', csd: 2, csb: 3, gl: false, glc: '#2f7bff', glo: 60, glx: 88, gly: 100, glw: 45, glh: 140, hk: 0, hkc: '#0c0720', hv: false, zk: 0, zkc: '#0c0720', zv: false, bk: 0, bkc: '#0c0720', bv: false, zc: '#ffffff', bgw: 60, bgf: 75, bgo: 100,
     zf: '', zal: '', zu: false, bu: false, bx: true, bz: 10.5,
     tpx: 0, tpy: 0, cpx: 0, cpy: 0, dlh: 0, tpos: 'mid', dtm: false, frei: 'Frei', tbx: false, tbsh: 'pill', tbc: '#ff0082', tbo: 100, tpre: '', tsuf: '', cw: 1080, ch: 1350,
-    ibm: 'normal', iop: 100, zpos: 'under',
+    ibm: 'normal', iop: 100, ibl: 0, vbl: 0, zpos: 'under',
     non: false, nf: 'Inter', nc: '#d9d5f5', nz: 9, nb: false, ni: false, nu: false, nx: false, nal: 'left', npos: 'over', npx: 0, npy: 0, nk: 0, nkc: '#0c0720', nvf: false, nvc: '#0c0720', nva: 45, nvl: 3, nsh: false, nsc: '#000000', nsd: 2, nsb: 3, nsa: 45,
     hon: true, zon: true, bon: true, ton: true, con: true, hvl: 3, zvl: 3, bvl: 3, tvl: 3, cvl: 3, cvr: 0,
     hvc: '#0c0720', hva: 45, hsh: false, hsc: '#000000', hsd: 3, hsb: 4, hsa: 45,
@@ -495,6 +495,11 @@
     }
     bc.putImageData(B, 0, 0);
   }
+  /* Bild/Video als Ebene zeichnen, optional weichgezeichnet (Unschärfe in Bildpunkten des Formats); der Rand wird etwas größer gezogen, damit er nicht ausfranst */
+  function drawLayer(c, im, F, k, z, px, py, blur) {
+    if (!(blur > 0)) { coverZoom(c, im, F, z, px, py); return; }
+    const pad = Math.ceil(blur * 1.5); c.save(); c.filter = 'blur(' + (blur * k) + 'px)'; c.translate(-pad, -pad); coverZoom(c, im, { w: F.w + 2 * pad, h: F.h + 2 * pad }, z, px, py); c.restore();
+  }
   function coverZoom(c, im, F, z, px, py) { const w0 = im.videoWidth || im.width, h0 = im.videoHeight || im.height; const r = Math.max(F.w / w0, F.h / h0) * (z / 100); const iw = w0 * r, ih = h0 * r; const ox = Math.abs(iw - F.w) / 2, oy = Math.abs(ih - F.h) / 2; c.drawImage(im, (F.w - iw) / 2 + ox * px / 100, (F.h - ih) / 2 + oy * py / 100, iw, ih); }
   function mkc(w, h) { const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w)); cv.height = Math.max(1, Math.round(h)); return cv; }
   function gradFor(c, cfg, F) {
@@ -504,23 +509,23 @@
   /* Verlauf + eigenes Hintergrundbild (ohne Video) */
   function bgBase(S, F, k, keep) {
     const cfg = S.cfg; const bgI = pic(S, S.imgs.bg, S.redraw);
-    const sig = [F.w, F.h, k, cfg.grad, cfg.gc1, cfg.gc2, cfg.ga, cfg.bgz, cfg.bgx, cfg.bgy, cfg.ibm, cfg.iop, bgI ? S.imgs.bg.length : 0].join('|');
+    const sig = [F.w, F.h, k, cfg.grad, cfg.gc1, cfg.gc2, cfg.ga, cfg.bgz, cfg.bgx, cfg.bgy, cfg.ibm, cfg.iop, cfg.ibl, bgI ? S.imgs.bg.length : 0].join('|');
     if (keep && S._bb && S._bb.sig === sig) return S._bb.cv;
     const cv = mkc(F.w * k, F.h * k), c = cv.getContext('2d'); c.scale(k, k); c.fillStyle = gradFor(c, cfg, F); c.fillRect(0, 0, F.w, F.h);
     if (bgI) { /* Reihenfolge der Ebenen: Verlauf → Bild (mit Mischmodus und Deckkraft) → Video */
       const bm = cfg.ibm || 'normal', ip = cfg.iop == null ? 100 : cfg.iop;
-      if (bm === 'normal' && ip >= 100) coverZoom(c, bgI, F, cfg.bgz, cfg.bgx, cfg.bgy);
-      else { const L = mkc(cv.width, cv.height), lc = L.getContext('2d'); lc.scale(k, k); coverZoom(lc, bgI, F, cfg.bgz, cfg.bgx, cfg.bgy); c.setTransform(1, 0, 0, 1, 0, 0); blendOnto(cv, L, bm, ip / 100); }
+      if (bm === 'normal' && ip >= 100) drawLayer(c, bgI, F, k, cfg.bgz, cfg.bgx, cfg.bgy, cfg.ibl);
+      else { const L = mkc(cv.width, cv.height), lc = L.getContext('2d'); lc.scale(k, k); drawLayer(lc, bgI, F, k, cfg.bgz, cfg.bgx, cfg.bgy, cfg.ibl); c.setTransform(1, 0, 0, 1, 0, 0); blendOnto(cv, L, bm, ip / 100); }
     }
     if (keep) S._bb = { sig: sig, cv: cv }; return cv;
   }
   /* Hintergrund (Verlauf, Bild, Video-Bild mit Mischmodus, Abdunkeln) – wird zwischengespeichert, damit das Ziehen flüssig bleibt */
   function bgLayer(S, F, k, keep) {
     const cfg = S.cfg; const vI = pic(S, S.imgs.vid, S.redraw); const base = bgBase(S, F, k, keep);
-    const sig = [F.w, F.h, k, cfg.dim, cfg.vb, cfg.vo, cfg.vz, cfg.vx, cfg.vy, vI ? S.imgs.vid.length + S.imgs.vid.slice(-20) : 0, S._bb && S._bb.sig].join('|');
+    const sig = [F.w, F.h, k, cfg.dim, cfg.vb, cfg.vo, cfg.vbl, cfg.vz, cfg.vx, cfg.vy, vI ? S.imgs.vid.length + S.imgs.vid.slice(-20) : 0, S._bb && S._bb.sig].join('|');
     if (keep && S._bg && S._bg.sig === sig) return S._bg.cv;
     const cv = mkc(F.w * k, F.h * k), c = cv.getContext('2d'); c.drawImage(base, 0, 0);
-    if (vI) { const L = mkc(cv.width, cv.height), lc = L.getContext('2d'); lc.scale(k, k); coverZoom(lc, vI, F, cfg.vz, cfg.vx, cfg.vy); blendOnto(cv, L, cfg.vb, cfg.vo / 100); }
+    if (vI) { const L = mkc(cv.width, cv.height), lc = L.getContext('2d'); lc.scale(k, k); drawLayer(lc, vI, F, k, cfg.vz, cfg.vx, cfg.vy, cfg.vbl); blendOnto(cv, L, cfg.vb, cfg.vo / 100); }
     c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = 'rgba(8,4,24,' + (cfg.dim / 100) + ')'; c.fillRect(0, 0, F.w, F.h);
     if (keep) S._bg = { sig: sig, cv: cv }; return cv;
   }
@@ -740,14 +745,14 @@
       else if (a === 'same') { const k = S.sel; if (k && isD(k)) { const b0 = bset(S)[k]; DK.forEach((x) => { if (x !== k) { const o = bset(S)[x]; o.s = b0.s; o.w = b0.w; o.r = b0.r; o.x = b0.x; } }); S.cfg.auto = false; chg(S); toast(S, 'Auf alle Tage übernommen: Größe, Breite, Drehung und Lage'); } }
       else if (a === 'auto') { autoKeep(S); chg(S); toast(S, S.note); S.note = ''; }
       else if (a === 'vdup') uploadVid(S);
-      else if (a === 'vddel') { delete S.imgs.vid; delete S.imgs.vidName; if (S.vid) { try { S.vid.el.pause(); URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } } S.vid = null; S.o.onImg && S.o.onImg({ vid: null, vidName: null }); chg(S); }
+      else if (a === 'vddel') { S.cfg.vbl = 0; delete S.imgs.vid; delete S.imgs.vidName; if (S.vid) { try { S.vid.el.pause(); URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } } S.vid = null; S.o.onImg && S.o.onImg({ vid: null, vidName: null }); chg(S); }
       else if (a === 'bgup' || a === 'lgup') upload(S, a === 'bgup' ? 'bg' : 'logo');
-      else if (a === 'bgdel') { delete S.imgs.bg; S.cfg.bgz = 100; S.cfg.bgx = 0; S.cfg.bgy = 0; S.cfg.ibm = 'normal'; S.cfg.iop = 100; S.o.onImg && S.o.onImg({ bg: null }); chg(S); controls(S); }
+      else if (a === 'bgdel') { delete S.imgs.bg; S.cfg.bgz = 100; S.cfg.bgx = 0; S.cfg.bgy = 0; S.cfg.ibm = 'normal'; S.cfg.iop = 100; S.cfg.ibl = 0; S.o.onImg && S.o.onImg({ bg: null }); chg(S); controls(S); }
       else if (a === 'lgdel') { delete S.imgs.logo; if (S.sel === 'L') S.sel = null; S.o.onImg && S.o.onImg({ logo: null }); chg(S); controls(S); }
       else if (a === 'png') { if (S.vid) recordVid(S); else if (hasGif(S)) recordGif(S); else render(S, 'save'); } else if (a === 'copy') render(S, 'copy');
       else if (a === 'reccancel') { if (S.rec) S.rec.cancel = true; }
     });
-    const NUM = { dsKo: ['ko', 0, 100], dsBw: ['bdw', 0, 6], dsBo: ['bdo', 0, 100], dsCs: ['cs', 60, 180], dsVo: ['vo', 0, 100], dsVz: ['vz', 50, 300], dsVx: ['vx', -100, 100], dsVy: ['vy', -100, 100], dsIop: ['iop', 0, 100], dsBgz: ['bgz', 50, 300], dsBgx: ['bgx', -100, 100], dsBgy: ['bgy', -100, 100], dsDim: ['dim', 0, 70], dsKw: ['kw', 240, 360], dsGa: ['ga', 0, 360], dsDz1: ['dz1', 8, 30], dsDz2: ['dz2', 7, 24], dsTz: ['tz', 8, 30], dsCz: ['cz', 8, 30], dsKp: ['kp', -12, 30], dsZh: ['zh', 14, 60], dsAo: ['bo', 0, 100], dsHz: ['hz', 10, 60], dsZz: ['zz', 7, 30], dsTsd: ['tsd', 0, 12], dsTsb: ['tsb', 0, 20], dsCsd: ['csd', 0, 12], dsCsb: ['csb', 0, 20], dsGlo: ['glo', 0, 100], dsGlx: ['glx', 0, 100], dsGly: ['gly', 0, 100], dsGlw: ['glw', 10, 200], dsGlh: ['glh', 10, 300], dsHk: ['hk', 0, 12], dsZk: ['zk', 0, 12], dsBk: ['bk', 0, 6], dsBgw: ['bgw', 20, 100], dsBgf: ['bgf', 10, 100], dsBgo: ['bgo', 0, 100] };
+    const NUM = { dsKo: ['ko', 0, 100], dsBw: ['bdw', 0, 6], dsBo: ['bdo', 0, 100], dsCs: ['cs', 60, 180], dsVo: ['vo', 0, 100], dsVz: ['vz', 50, 300], dsVx: ['vx', -100, 100], dsVy: ['vy', -100, 100], dsIop: ['iop', 0, 100], dsIbl: ['ibl', 0, 40], dsVbl: ['vbl', 0, 40], dsBgz: ['bgz', 50, 300], dsBgx: ['bgx', -100, 100], dsBgy: ['bgy', -100, 100], dsDim: ['dim', 0, 70], dsKw: ['kw', 240, 360], dsGa: ['ga', 0, 360], dsDz1: ['dz1', 8, 30], dsDz2: ['dz2', 7, 24], dsTz: ['tz', 8, 30], dsCz: ['cz', 8, 30], dsKp: ['kp', -12, 30], dsZh: ['zh', 14, 60], dsAo: ['bo', 0, 100], dsHz: ['hz', 10, 60], dsZz: ['zz', 7, 30], dsTsd: ['tsd', 0, 12], dsTsb: ['tsb', 0, 20], dsCsd: ['csd', 0, 12], dsCsb: ['csb', 0, 20], dsGlo: ['glo', 0, 100], dsGlx: ['glx', 0, 100], dsGly: ['gly', 0, 100], dsGlw: ['glw', 10, 200], dsGlh: ['glh', 10, 300], dsHk: ['hk', 0, 12], dsZk: ['zk', 0, 12], dsBk: ['bk', 0, 6], dsBgw: ['bgw', 20, 100], dsBgf: ['bgf', 10, 100], dsBgo: ['bgo', 0, 100] };
     const rings = () => { r.querySelectorAll('[data-gr]').forEach((el) => { el.style.boxShadow = String(S.cfg.grad) === el.dataset.gr ? '0 0 0 2px #17113a,0 0 0 4px #fff' : 'none'; }); };
     const gcTile = () => { const el = q(r, '#dsGcT'); if (el) el.style.background = 'linear-gradient(' + S.cfg.ga + 'deg,' + S.cfg.gc1 + ',' + S.cfg.gc2 + ')'; };
     const vInfo = () => { const el = q(r, '#dsVinfo'); if (el) el.textContent = vidInfo(S); };
@@ -861,7 +866,7 @@
       };
       const frame = () => {
         const cc = R.cc.getContext('2d'); cc.setTransform(1, 0, 0, 1, 0, 0); cc.globalCompositeOperation = 'source-over'; cc.globalAlpha = 1; cc.drawImage(R.base, 0, 0);
-        const lc = R.L.getContext('2d'); lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, R.L.width, R.L.height); lc.scale(kb, kb); coverZoom(lc, v, F, cfg.vz, cfg.vx, cfg.vy);
+        const lc = R.L.getContext('2d'); lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, R.L.width, R.L.height); lc.scale(kb, kb); drawLayer(lc, v, F, kb, cfg.vz, cfg.vx, cfg.vy, cfg.vbl);
         blendOnto(R.cc, R.L, cfg.vb, cfg.vo / 100);
         cc.setTransform(kb, 0, 0, kb, 0, 0); cc.fillStyle = 'rgba(8,4,24,' + (cfg.dim / 100) + ')'; cc.fillRect(0, 0, F.w, F.h);
         oc.setTransform(1, 0, 0, 1, 0, 0); oc.drawImage(R.cc, 0, 0, out.width, out.height); oc.save(); oc.scale(k, k); drawItems(S, oc, false); oc.restore();
@@ -1044,12 +1049,12 @@
         + row('Farbverlauf', '<div style="display:flex;flex-wrap:wrap;gap:4px">' + GRADS.map((g, i) => gTile('linear-gradient(' + (i % 2 ? '135deg' : '180deg') + ',' + g[1].join(',') + ')', c.grad === i, 'data-gr="' + i + '" title="' + (i + 1) + ' · ' + g[0] + '"')).join('') + '</div>')
         + row('Eigener Verlauf', gTile('linear-gradient(' + c.ga + 'deg,' + c.gc1 + ',' + c.gc2 + ')', c.grad === 'c', 'data-gr="c" id="dsGcT" title="Eigener Verlauf"') + inl('Farbe 1', ctile(S, 'gc1')) + inl('Farbe 2', ctile(S, 'gc2')) + inl('Drehung', num('dsGa', 0, 360, c.ga, '°')))
         + row('Bild', thumb(S.imgs.bg, 'linear-gradient(' + (GRADS[c.grad] || GRADS[0])[1].join(',') + ')') + nm(S.imgs.bg ? (S.imgs.bgName || 'Eigenes Bild') : 'Kein eigenes Bild') + '<button type="button" data-act="bgup" style="' + btnCss + '">Bild hochladen …</button>' + (S.imgs.bg ? '<button type="button" data-act="bgdel" style="' + btnCss + '">Entfernen</button>' : ''))
-        + (S.imgs.bg ? row('Mischmodus', blendSel('dsIbm', c.ibm || 'normal')) + row('Deckkraft', num('dsIop', 0, 100, c.iop == null ? 100 : c.iop, '%')) + row('Lage', inl('Größe', num('dsBgz', 50, 300, c.bgz, '%')) + inl('Horizontal', num('dsBgx', -100, 100, c.bgx)) + inl('Vertikal', num('dsBgy', -100, 100, c.bgy))) : '')
+        + (S.imgs.bg ? row('Mischmodus', blendSel('dsIbm', c.ibm || 'normal')) + row('Deckkraft', num('dsIop', 0, 100, c.iop == null ? 100 : c.iop, '%')) + row('Unschärfe', num('dsIbl', 0, 40, c.ibl || 0, 'px')) + row('Lage', inl('Größe', num('dsBgz', 50, 300, c.bgz, '%')) + inl('Horizontal', num('dsBgx', -100, 100, c.bgx)) + inl('Vertikal', num('dsBgy', -100, 100, c.bgy))) : '')
         + sec('Video-Ebene')
         + row('Video', thumb(S.imgs.vid, 'rgba(0,0,0,.28)') + nm(S.imgs.vid ? (S.imgs.vidName || 'Video') : 'Kein Video') + '<button type="button" data-act="vdup" style="' + btnCss + '">Video hochladen …</button>' + (S.imgs.vid ? '<button type="button" data-act="vddel" style="' + btnCss + '">Entfernen</button>' : ''))
         + (S.imgs.vid ? row('Ausschnitt', inl('Start', num('dsVs', 0, dur, Math.round(c.vs * 10) / 10, 's', 0.1, !S.vid)) + inl('Länge', num('dsVl', 10, 60, c.vl, 's')) + chk('id="dsVloop"', c.vloop, 'Wiederholen (Loop)'))
           + note('<span id="dsVinfo">' + vidInfo(S) + '</span> Es werden höchstens 60 Sekunden aufgenommen. Das Vorschaubild zeigt die Stelle „Start“.')
-          + row('Mischmodus', blendSel('dsVb', c.vb)) + row('Deckkraft', num('dsVo', 0, 100, c.vo, '%'))
+          + row('Mischmodus', blendSel('dsVb', c.vb)) + row('Deckkraft', num('dsVo', 0, 100, c.vo, '%')) + row('Unschärfe', num('dsVbl', 0, 40, c.vbl || 0, 'px'))
           + row('Lage', inl('Größe', num('dsVz', 50, 300, c.vz, '%')) + inl('Horizontal', num('dsVx', -100, 100, c.vx)) + inl('Vertikal', num('dsVy', -100, 100, c.vy))) : '')
         + sec('Abdunkeln (über allen Ebenen)') + row('Abdunkeln', num('dsDim', 0, 70, c.dim, '%'));
     }
