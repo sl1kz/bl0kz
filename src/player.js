@@ -206,12 +206,24 @@
   $('lvHist').onchange = () => { const h = S.hist[+$('lvHist').value]; $('lvHist').value = ''; if (!h) return; const s = streamOf(h.name); if (!s) return; if (h.rk) S.rk = h.rk; S.q = h.q || ''; S.page = h.page || 0; openStream(s, h.src || '', h.tab || 'vod'); };
   // ---------------------------------------------------------------- Stream im Player öffnen / zurück zur Liste
   function tabUi(t) { S.tab = t; $('tabs').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); $('stagewrap').classList.toggle('hidden', t !== 'vod'); $('clips').classList.toggle('hidden', t !== 'clips'); }
+  /* Merkt sich pro Stream, wo man zuletzt im VOD war (Zeit + ob Twitch- oder lokales Video), damit man dort weitermachen kann */
+  const POSK = 'bl0kz.ccPos';
+  const posAll = () => { try { return JSON.parse(localStorage.getItem(POSK) || '{}') || {}; } catch (e) { return {}; } };
+  const posGet = (name) => posAll()[name] || null;
+  function posPut(name, rec) { const m = posAll(); if (rec) m[name] = rec; else delete m[name]; const ks = Object.keys(m); if (ks.length > 80) ks.sort((x, y) => (m[x].w || 0) - (m[y].w || 0)).slice(0, ks.length - 80).forEach((k) => { delete m[k]; }); try { localStorage.setItem(POSK, JSON.stringify(m)); } catch (e) {} }
+  function posSave() {
+    if (!S.cur || !S.src || !S.P || S.aligning) return; const ms = nowMs(), c = S.P.cur(), d = S.P.dur ? S.P.dur() : 0; if (!(ms > 0) || !(c > 3)) return;
+    if (d > 0 && c > d - 20) { posPut(S.cur.name, null); return; } /* bis zum Ende geschaut: nächstes Mal wieder von vorn */
+    posPut(S.cur.name, { t: Math.round(ms), k: S.src.kind === 'twitch' ? 'twitch' : 'local', w: Date.now() });
+  }
   async function openStream(s, src, tab, at) {
+    if (!at && (tab || 'vod') === 'vod') { const sp = posGet(s.name); if (sp && sp.t > s.start && sp.t < (s.end || Date.now()) - 20000) { at = sp.t; if (!src && sp.k === 'twitch') src = 'twitch'; setTimeout(() => toast('Weiter bei ' + hms((sp.t - s.start) / 1000)), 900); } }
     S.hist = [{ name: s.name, src: src || '', tab: tab || 'vod', rk: S.rk, q: S.q, page: S.page }].concat(S.hist.filter((h) => h.name !== s.name)).slice(0, 10); saveUi();
     viewMode('play'); tabUi(tab || 'vod'); S.srcWant = src || '';
     await select(s, at || 0, src || '');
   }
-  function backToList() { if (E.open) edClose(); if (T.open && !T.busy) tcClose(); stopPlayer(); S.src = null; S.cur = null; fullSet(false); viewMode('list'); renderList(); }
+  addEventListener('pagehide', () => { posSave(); });
+  function backToList() { posSave(); if (E.open) edClose(); if (T.open && !T.busy) tcClose(); stopPlayer(); S.src = null; S.cur = null; fullSet(false); viewMode('list'); renderList(); }
   $('btnBack').onclick = backToList;
   // ---------------------------------------------------------------- Vollbild (ganzes Fenster, auch über das Hauptmenü)
   S.full = false;
@@ -1520,7 +1532,7 @@
 
   // Takt: Zeit, Abspielkopf, Chat
   setInterval(() => {
-    if (!S.cur) return;
+    if (!S.cur) return; if (Date.now() - (S._posT || 0) > 4000) { S._posT = Date.now(); posSave(); }
     if (S.selVod && !S.vods.some((x) => x.id === S.selVod)) { S.selVod = null; updSel(); }
     if (S.src && S.src.kind === 'local' && S.P && !S.aligning && S.P.dur && S.P.dur() > 0) { const hi = eHi(S.src); if (hi && S.P.cur() >= hi - 0.03) { const ms = S.src.t0 + hi * 1000; const cand = S.vods.filter((x) => x !== S.src && x.t0 && ms + 50 >= eA(x) && (!eHi(x) || ms + 50 < eB(x))).sort(byRow)[0]; const was = !S.P.paused() || !!(S.P.el && S.P.el.ended); if (cand && cand.file === S.src.file) { S.src = cand; S.shown = -1; S.P.seek((ms + 1 - cand.t0) / 1000); if (was) S.P.play(); updSrcSeg(); renderChat(true); } else if (cand) play(cand, Math.max(0, (ms + 1 - cand.t0) / 1000), was); else if (!S.P.paused()) S.P.pause(); } }
     const n = nowMs(); const t = S.P ? S.P.cur() : 0; const d = S.P ? S.P.dur() : 0;
