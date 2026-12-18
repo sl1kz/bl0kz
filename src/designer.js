@@ -27,7 +27,7 @@
   const FMT = { '9:16': { w: 360, h: 640, ex: 1080, ey: 1920, safe: 127 / 1456 }, '4:5': { w: 360, h: 450, ex: 1080, ey: 1350, safe: 0 }, '1:1': { w: 360, h: 360, ex: 1080, ey: 1080, safe: 0 } };
   const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100, hz: 25, zz: 12, zb: true, zi: false, zx: false, hx: false, tu: false, tx: false, cu: false, cx: false, tsh: false, tsc: '#000000', tsd: 2, tsb: 3, csh: false, csc: '#000000', csd: 2, csb: 3, gl: false, glc: '#2f7bff', glo: 60, glx: 88, gly: 100, glw: 45, glh: 140, hk: 0, hkc: '#0c0720', hv: false, zk: 0, zkc: '#0c0720', zv: false, bk: 0, bkc: '#0c0720', bv: false, zc: '#ffffff', bgw: 60, bgf: 75, bgo: 100,
     zf: '', zal: '', zu: false, bu: false, bx: true, bz: 10.5,
-    xl: [], un: 0, ov: {}, rg: 0, kt: 0, kb: 0, tpx: 0, tpy: 0, cpx: 0, cpy: 0, dlh: 0, tpos: 'mid', dtm: false, frei: 'Frei', tbx: false, tbsh: 'pill', tbc: '#ff0082', tbo: 100, tpre: '', tsuf: '', cw: 1080, ch: 1350,
+    xl: [], un: 0, lb: [], lbn: 0, ov: {}, rg: 0, kt: 0, kb: 0, tpx: 0, tpy: 0, cpx: 0, cpy: 0, dlh: 0, tpos: 'mid', dtm: false, frei: 'Frei', tbx: false, tbsh: 'pill', tbc: '#ff0082', tbo: 100, tpre: '', tsuf: '', cw: 1080, ch: 1350,
     ibm: 'normal', iop: 100, ibl: 0, vbl: 0, zpos: 'under',
     fon: true, ff: 'Inter', fc: '#ffffffd9', fz: 12, fb: false, fi: false, fu: false, fx: false, fpx: 0, fpy: 0, fk: 0, fkc: '#0c0720', fvf: false, fvc: '#0c0720', fva: 45, fvl: 3, fsh: false, fsc: '#000000', fsd: 2, fsb: 3, fsa: 45, wf: 500,
     non: false, nf: 'Inter', nc: '#d9d5f5', nz: 9, nb: false, ni: false, nu: false, nx: false, nal: 'left', npos: 'over', npx: 0, npy: 0, nk: 0, nkc: '#0c0720', nvf: false, nvc: '#0c0720', nva: 45, nvl: 3, nsh: false, nsc: '#000000', nsd: 2, nsb: 3, nsa: 45,
@@ -243,7 +243,7 @@
   /* Drehung der Cover: Standard ist eine feste Reihenfolge; „Neu würfeln“ setzt eine Zufallszahl (cvr), aus der jedes Cover seinen eigenen Winkel (−8° bis 8°) bekommt */
   const covAng = (cfg, di, i, j) => { const sd = cfg.cvr | 0; if (!sd) return COVA[(di + i + j) % COVA.length]; const v = Math.sin(sd * 12.9898 + (di * 7 + i * 3 + j) * 78.233) * 43758.5453; return Math.round(((v - Math.floor(v)) * 2 - 1) * 80) / 10; };
   const SHAPES = [['round', 'Rund'], ['pill', 'Kapsel'], ['slant', 'Schräg'], ['rough', 'Unruhig'], ['chamfer', 'Ecken ab'], ['ticket', 'Ticket'], ['arrow', 'Pfeil'],
-    ['brush', 'Pinselstrich'], ['dry', 'Trockenpinsel'], ['torn', 'Zerrissen'], ['wave', 'Welle'], ['burst', 'Zackig'], ['stamp', 'Briefmarke'], ['hex', 'Sechseck'], ['ribbon', 'Banderole'], ['trap', 'Trapez'], ['slantr', 'Schräg links'], ['notch', 'Ecken innen'], ['bubble', 'Sprechblase'], ['blob', 'Blob'], ['drip', 'Tropfen']];
+    ['brush', 'Pinselstrich'], ['dry', 'Trockenpinsel'], ['torn', 'Zerrissen'], ['wave', 'Welle'], ['burst', 'Zackig'], ['stamp', 'Briefmarke'], ['hex', 'Sechseck'], ['ribbon', 'Banderole'], ['trap', 'Trapez'], ['slantr', 'Schräg links'], ['notch', 'Ecken innen'], ['bubble', 'Sprechblase'], ['blob', 'Blob'], ['drip', 'Tropfen'], ['cyber', 'Cyber'], ['tech', 'Tech'], ['hud', 'HUD'], ['stairs', 'Stufen']];
   function shapePath(c, W, H, sh, sd) {
     const poly = (p) => { p.forEach((a, i) => (i ? c.lineTo(a[0], a[1]) : c.moveTo(a[0], a[1]))); c.closePath(); };
     const nz = (i, k) => { const v = Math.sin(((sd || 0) + 1) * 12.9898 + i * 78.233 + (k || 0) * 37.719) * 43758.5453; return v - Math.floor(v); }; /* 0..1, bei gleichem Seed immer gleich */
@@ -278,6 +278,13 @@
       const m = (a2, b2) => [(a2[0] + b2[0]) / 2, (a2[1] + b2[1]) / 2]; let st = m(q[q.length - 1], q[0]); c.moveTo(st[0], st[1]); for (let i = 0; i < q.length; i++) { const e = m(q[i], q[(i + 1) % q.length]); c.quadraticCurveTo(q[i][0], q[i][1], e[0], e[1]); } c.closePath(); return; }
     if (sh === 'drip') { const base = H * 0.72, p = [[0, 0], [W, 0]]; const n = Math.max(3, Math.round(W / 34)); const xs = []; for (let i = 0; i < n; i++) xs.push(W * (i + 0.2 + 0.6 * nz(i, 5)) / n);
       p.push([W, base]); for (let i = n - 1; i >= 0; i--) { const x = xs[i], w = 3 + 2 * nz(i, 6), l = base + (H - base) * (0.35 + 0.65 * nz(i, 7)); p.push([x + w + 4, base], [x + w, l - 2], [x - w, l - 2], [x - w - 4, base]); } p.push([0, base]); poly(p); return; }
+    if (sh === 'cyber') { /* Futuristisch: Ecken abgeschrägt, Ober- und Unterkante mit kleiner Stufe */
+      const e = Math.min(24, H * 0.5), s2 = Math.min(7, H * 0.15); poly([[e, 0], [W * 0.62, 0], [W * 0.62 + s2 * 1.6, s2], [W, s2], [W, H - e], [W - e, H], [W * 0.38, H], [W * 0.38 - s2 * 1.6, H - s2], [0, H - s2], [0, e]]); return; }
+    if (sh === 'tech') { const e = Math.min(22, H * 0.45); poly([[0, 0], [W - e, 0], [W, e], [W, H], [e, H], [0, H - e]]); return; }
+    if (sh === 'hud') { /* Anzeige-Rahmen: je ein Reiter oben links und unten rechts, abgeschrägte Ecken rechts oben und links unten */
+      const s2 = Math.min(7, H * 0.15), e = Math.min(12, H * 0.25); poly([[0, s2], [W * 0.08, s2], [W * 0.08 + s2 * 1.5, 0], [W * 0.3, 0], [W * 0.3 + s2 * 1.5, s2], [W - e, s2], [W, s2 + e], [W, H - s2], [W * 0.92, H - s2], [W * 0.92 - s2 * 1.5, H], [W * 0.7, H], [W * 0.7 - s2 * 1.5, H - s2], [e, H - s2], [0, H - s2 - e]]); return; }
+    if (sh === 'stairs') { /* Pixel-Treppe an den Ecken links oben und rechts unten */
+      const c0 = Math.min(5, H * 0.12); poly([[c0 * 2, 0], [W, 0], [W, H - c0 * 2], [W - c0, H - c0 * 2], [W - c0, H - c0], [W - c0 * 2, H - c0], [W - c0 * 2, H], [0, H], [0, c0 * 2], [c0, c0 * 2], [c0, c0], [c0 * 2, c0]]); return; }
     if (sh === 'slant') { poly([[12, 0], [W, 0], [W - 12, H], [0, H]]); return; }
     if (sh === 'chamfer') { const e = Math.min(16, H / 3); poly([[e, 0], [W, 0], [W, H - e], [W - e, H], [0, H], [0, e]]); return; }
     if (sh === 'arrow') { const e = Math.min(18, H / 2); poly([[0, 0], [W - e, 0], [W, H / 2], [W - e, H], [0, H]]); return; }
@@ -345,7 +352,7 @@
     c.save(); c.beginPath(); shapePath(c, W, H, sh, di);
     if (cfg.kf === 'grad') { const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, cfg.kc); g.addColorStop(1, cfg.k2); c.fillStyle = g; } else c.fillStyle = cfg.kc;
     c.globalAlpha = cfg.ko / 100; c.fill(); if (cfg.bdw > 0) { c.globalAlpha = cfg.bdo / 100; c.lineWidth = cfg.bdw; c.lineJoin = 'round'; c.strokeStyle = cfg.bdc; c.stroke(); } c.restore();
-    drawBannerBg(S, c, k, L); drawDayImg(S, c, k, L); drawGlow(S, c, k, L);
+    drawBannerBg(S, c, k, L); drawDayImg(S, c, k, L); drawGlow(S, c, k, L); drawLights(S, c, k, L);
     /* Datum-Kasten: mittig im Banner, links ein Stück überstehend (Lage frei verschiebbar) */
     const tilt = cfg.ts === 'tilt'; c.save(); c.translate(L.bx + (cfg.dtx || 0), H / 2 + (cfg.dty || 0)); if (tilt) c.rotate(-0.05);
     c.save(); c.translate(-L.bw / 2, -L.bh / 2); c.beginPath(); shapePath(c, L.bw, L.bh, cfg.bs || 'pill', di + 3); c.globalAlpha = cfg.bo / 100; c.fillStyle = cfg.ac; c.fill(); c.restore();
@@ -419,6 +426,26 @@
     t.globalCompositeOperation = 'source-in'; t.save(); t.translate(W * cfg.glx / 100, H * cfg.gly / 100); t.scale(1, ry / rx);
     t.fillStyle = grad(t.createRadialGradient(0, 0, 0, 0, 0, rx)); t.fillRect(-rx * 3, -rx * 3, rx * 6, rx * 6); t.restore();
     c.save(); c.globalAlpha = cfg.glo / 100; c.drawImage(tmp, X0, Y0, tmp.width / sc, tmp.height / sc); c.restore();
+  }
+  /* Highlights: Lichtstrahl (weiches, schräges Band), Neon-Linie (schmal, mit Leuchten) und Kantenleuchten – alle bleiben in der Banner-Form */
+  const LTYPES = [['beam', 'Lichtstrahl'], ['line', 'Neon-Linie'], ['edge', 'Kantenleuchten']], LSIDES = [['o', 'Oben'], ['u', 'Unten'], ['l', 'Links'], ['r', 'Rechts']];
+  function drawLights(S, c, k, L) {
+    const cfg = S.cfg, list = cfg.lb || []; if (!list.length) return; const W = L.W, H = L.H, sh = cfg.sh || 'round';
+    list.forEach((n) => {
+      const p = 'lb' + n, col = cfg[p + 'c'] || '#ffffff', t = cfg[p + 't'] || 'beam', w = Math.max(1, +cfg[p + 'w'] || 20), sf = Math.max(0, Math.min(100, +cfg[p + 's'] || 0)) / 100;
+      c.save(); c.beginPath(); shapePath(c, W, H, sh, dn(k)); c.clip(); c.globalAlpha = Math.max(0, Math.min(1, (cfg[p + 'o'] == null ? 70 : +cfg[p + 'o']) / 100));
+      if (t === 'edge') {
+        const sd = cfg[p + 'e'] || 'o', hz = sd === 'o' || sd === 'u', len = hz ? H : W, a0 = sd === 'o' || sd === 'l' ? 0 : len, a1 = sd === 'o' || sd === 'l' ? Math.min(len, w) : Math.max(0, len - w);
+        const g = hz ? c.createLinearGradient(0, a0, 0, a1) : c.createLinearGradient(a0, 0, a1, 0);
+        g.addColorStop(0, rgba(col, 1)); g.addColorStop(0.35 * (1 - sf) + 0.05, rgba(col, 0.55)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g; c.fillRect(0, 0, W, H);
+        c.fillStyle = rgba(col, 1); if (hz) c.fillRect(0, sd === 'o' ? 0 : H - 1.5, W, 1.5); else c.fillRect(sd === 'l' ? 0 : W - 1.5, 0, 1.5, H);
+      } else {
+        c.translate(W * (+cfg[p + 'x'] || 0) / 100, H / 2); c.rotate((+cfg[p + 'a'] || 0) * Math.PI / 180);
+        if (t === 'line') { c.shadowColor = rgba(col, 1); c.shadowBlur = sf * 30; c.fillStyle = rgba(col, 1); c.fillRect(-w / 2, -H * 3, w, H * 6); }
+        else { const f = 0.5 * sf, g = c.createLinearGradient(-w / 2, 0, w / 2, 0); g.addColorStop(0, rgba(col, 0)); g.addColorStop(Math.max(0.001, f), rgba(col, 1)); g.addColorStop(Math.min(0.999, 1 - f), rgba(col, 1)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g; c.fillRect(-w / 2, -H * 3, w, H * 6); }
+      }
+      c.restore();
+    });
   }
   /* Hintergrundbild im Banner: rechts, verblasst nach links, bleibt in der Banner-Form */
   function bgBox(S, L, im, dk) {
@@ -760,6 +787,9 @@
       if (d.fmt) { S.cfg.fmt = d.fmt; if (!bset(S).T) S.cfg.auto = true; ensure(S); fit2(S); chg(S); return; }
       const a = d.act;
       if (a === 'oxadd' || a === 'oxdel' || a === 'ovrst') { ovAct(S, a, +d.n, +d.i); return; }
+      if (a === 'lbadd') { lbAdd(S); return; }
+      if (a === 'lbdel') { lbDel(S, +d.n); return; }
+      if (a === 'lbt') { const p = 'lb' + d.n; if (d.v) { S.cfg[p + 't'] = d.v; if (d.v === 'line' && S.cfg[p + 'w'] > 12) { S.cfg[p + 'w'] = 3; S.cfg[p + 's'] = 60; } else if (d.v === 'beam' && S.cfg[p + 'w'] < 12) { S.cfg[p + 'w'] = 50; S.cfg[p + 's'] = 100; } else if (d.v === 'edge') S.cfg[p + 'w'] = Math.max(4, S.cfg[p + 'w'] < 12 ? 40 : S.cfg[p + 'w']); } if (d.e) S.cfg[p + 'e'] = d.e; chg(S); return; }
       if (a === 'xadd') { xAdd(S); return; }
       if (a === 'xdel') { xDel(S, +d.n); return; }
       if (a === 'xsel') { S.sel = 'x' + d.n; paint(S); controls(S); return; }
@@ -1173,6 +1203,24 @@
     });
     return h + '<div data-act="xadd" title="Neuen Text hinzufügen" style="margin-top:' + (L.length ? 16 : 10) + 'px;border:1.5px dashed rgba(255,255,255,.3);border-radius:12px;padding:15px;text-align:center;cursor:pointer;font-size:13.5px;font-weight:800;color:#cfcaf0;background:rgba(132,112,255,.06)">＋ Text hinzufügen</div>';
   }
+  function lbAdd(S) {
+    const c = S.cfg, n = (c.lbn || 0) + 1, p = 'lb' + n;
+    Object.assign(c, { lbn: n, [p + 't']: 'beam', [p + 'c']: '#ffffff', [p + 'o']: 35, [p + 'x']: 85, [p + 'a']: 20, [p + 'w']: 50, [p + 's']: 100, [p + 'e']: 'o' }); c.lb = (c.lb || []).concat([n]); chg(S);
+  }
+  function lbDel(S, n) { const re = new RegExp('^lb' + n + '[a-z]$'); Object.keys(S.cfg).forEach((k) => { if (re.test(k)) delete S.cfg[k]; }); S.cfg.lb = (S.cfg.lb || []).filter((m) => m !== n); chg(S); }
+  function lbSection(S) {
+    const L = S.cfg.lb || [], c = S.cfg; let h = sec('Highlights') + '<span style="font-size:11.5px;color:#8d87c0;line-height:1.5">Leuchtende Akzente in der Banner-Fläche: ein schräger Lichtstrahl, eine Neon-Linie oder ein Leuchten an einer Kante. So viele du willst, alle bleiben in der Banner-Form.</span>';
+    L.forEach((n, i) => {
+      const p = 'lb' + n, t = c[p + 't'] || 'beam';
+      h += '<div style="margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:6px"><span style="font-size:12.5px;font-weight:800;color:#fff">Highlight ' + (i + 1) + '</span>'
+        + ln('Typ', '<div style="' + FR + '">' + LTYPES.map((a) => '<span data-act="lbt" data-n="' + n + '" data-v="' + a[0] + '" style="' + fb(t === a[0]) + '">' + a[1] + '</span>').join('') + '</div>' + ci('Farbe', S, p + 'c') + ni('Deckkraft', S, p + 'o', 0, 100))
+        + (t === 'edge'
+          ? ln('Kante', '<div style="' + FR + '">' + LSIDES.map((a) => '<span data-act="lbt" data-n="' + n + '" data-e="' + a[0] + '" style="' + fb((c[p + 'e'] || 'o') === a[0]) + '">' + a[1] + '</span>').join('') + '</div>' + ni('Tiefe', S, p + 'w', 4, 200) + ni('Weichheit', S, p + 's', 0, 100))
+          : ln('Lage', ni('Waagerecht %', S, p + 'x', -20, 120) + ni('Winkel', S, p + 'a', -80, 80, 1, '0° = senkrecht, positiv = oben nach rechts geneigt') + ni('Breite', S, p + 'w', 1, 400) + ni('Weichheit', S, p + 's', 0, 100)))
+        + ln('', '<button type="button" data-act="lbdel" data-n="' + n + '" style="' + btnCss + ';color:#ffc2cd">Highlight löschen</button>') + '</div>';
+    });
+    return h + '<div data-act="lbadd" title="Neues Highlight hinzufügen" style="margin-top:' + (L.length ? 12 : 8) + 'px;border:1.5px dashed rgba(255,255,255,.3);border-radius:12px;padding:13px;text-align:center;cursor:pointer;font-size:13.5px;font-weight:800;color:#cfcaf0;background:rgba(132,112,255,.06)">＋ Highlight hinzufügen</div>';
+  }
   const kprev = (c) => (c.kf === 'grad' ? 'linear-gradient(90deg,' + c.kc + ',' + c.k2 + ')' : c.kc);
   const thumb = (url, fb0) => '<div style="width:30px;height:40px;border-radius:6px;flex:none;background:' + (url ? 'url(' + url + ') center/cover' : fb0) + '"></div>';
   const nm = (t0) => '<span style="font-size:12px;color:#a49fcf;flex:1;min-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + t0 + '</span>';
@@ -1258,6 +1306,7 @@
       + ln('Glow', segF('gl', c.gl) + (c.gl ? ci('Farbe', S, 'glc') + ni('Deckkraft', S, 'glo', 0, 100) : ''))
       + (c.gl ? ln('Lage', ni('Waagerecht %', S, 'glx', 0, 100) + ni('Senkrecht %', S, 'gly', 0, 100) + ni('Breite %', S, 'glw', 10, 200) + ni('Höhe %', S, 'glh', 10, 300))
         + note('Der Glow strahlt von diesem Punkt (0 % = links/oben, 100 % = rechts/unten) nach außen und wird dabei durchsichtig. Er liegt über dem Tagesbild, unter Text und Covern und bleibt in der Banner-Form.') : '')
+      + lbSection(S)
       + sec('Banner-Schatten')
       + ln('Schatten', segF('ksh', c.ksh) + (c.ksh ? ci('Farbe', S, 'ksc') + ni('Abstand', S, 'ksd', 0, 30) + ni('Weichheit', S, 'ksb', 0, 40) + ni('Winkel', S, 'ksa', 0, 360, 5, '0° = nach rechts, 90° = nach unten') : ''));
     const L = S.tpls || [];

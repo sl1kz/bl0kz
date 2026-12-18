@@ -5,6 +5,8 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.170",
   "date": "18.12.2026",
   "items": [
+   "Streamplan Designer › Banner: Vier neue futuristische Banner-Formen – „Cyber“ (abgeschrägte Ecken mit kleinen Stufen), „Tech“, „HUD“ (mit kleinen Reitern oben und unten) und „Stufen“ (Pixel-Treppe an den Ecken).",
+   "Streamplan Designer › Banner: Neuer Bereich „Highlights“ – leuchtende Akzente in der Banner-Fläche, so viele du willst (gestrichelte „＋ Highlight hinzufügen“-Fläche): „Lichtstrahl“ (schräges, weiches Lichtband), „Neon-Linie“ (schmale leuchtende Linie) oder „Kantenleuchten“ (Leuchten an Oben/Unten/Links/Rechts). Je Highlight einstellbar: Farbe, Deckkraft, Lage, Winkel, Breite und Weichheit. Sie bleiben in der Banner-Form und liegen unter Text und Covern.",
    "Streamplan Designer › Banner: Neuer Regler „Abstand Streams“ (Banner-Größe) – damit stellst du den Abstand zwischen mehreren Streams an einem Tag ein. Minus rückt sie näher zusammen, Plus weiter auseinander, 0 ist wie bisher.",
    "Streamplan Designer › Banner: Neu „Innenabstand“ (Oben / Unten) bei der Banner-Größe – der Abstand zwischen Kategorie/Titel und dem Rand des Tages-Banners oben und unten lässt sich getrennt einstellen (Minus = enger, Plus = mehr Platz, 0 = wie bisher). Das Datum-Kästchen bleibt dabei mittig am Banner."
   ]
