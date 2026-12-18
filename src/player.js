@@ -845,6 +845,9 @@
   $('syClockGo').onclick = () => { const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec($('syClock').value.trim()); if (!m || !S.cur) { $('syState').textContent = 'Bitte so schreiben: 20:15:30'; return; } const d = new Date(S.cur.start); d.setHours(+m[1], +m[2], +(m[3] || 0), 0); let t = d.getTime(); if (t < S.cur.start - 6 * 3600e3) t += 864e5; syncSave(t, t); };
   // Twitch-VOD auf diesen PC herunterladen
   $('vdCancel').onclick = () => $('vodPop').classList.add('hidden');
+  let vdAbortSure = false;
+  $('vdStop').onclick = async () => { if (!S.vdJob) return; const r = await api('jobstop', { id: S.vdJob, mode: 'save' }); $('vdStop').classList.add('hidden'); $('vdState').style.color = r && r.error ? '#ff8fa6' : '#e4ff00'; if (r && r.error) $('vdState').textContent = r.error; };
+  $('vdAbort').onclick = async () => { if (!S.vdJob) return; if (!vdAbortSure) { vdAbortSure = true; $('vdAbort').textContent = 'Wirklich abbrechen?'; setTimeout(() => { vdAbortSure = false; $('vdAbort').textContent = '✖ Abbrechen'; }, 5000); return; } vdAbortSure = false; $('vdAbort').textContent = '✖ Abbrechen'; const r = await api('jobstop', { id: S.vdJob, mode: 'cancel' }); if (r && r.error) { $('vdState').style.color = '#ff8fa6'; $('vdState').textContent = r.error; } };
   const fmtB = (n) => n >= 1073741824 ? (n / 1073741824).toFixed(1).replace('.', ',') + ' GB' : Math.max(1, Math.round(n / 1048576)) + ' MB';
   function vdEstUpd(srcK, real) {
     const d = (S.tw && S.tw.dur) || 0, el = $('vdEst'); if (!d) { el.textContent = 'Größe: unbekannt (Länge des VODs nicht bekannt)'; return; }
@@ -873,14 +876,18 @@
   // Gemeinsam für den normalen Download und den Test: wartet auf den Auftrag und zeigt den Fortschritt
   async function vdWait(r, st, bar, test) {
     let j = null; const t0 = Date.now(); bar.classList.remove('hidden'); bar.firstChild.style.width = '0';
+    S.vdJob = r.job; vdAbortSure = false; $('vdAbort').textContent = '✖ Abbrechen'; $('vdAbort').classList.remove('hidden'); $('vdStop').classList.add('hidden');
     for (let i = 0; i < 100000; i++) {
       await new Promise((ok) => setTimeout(ok, 1500)); j = await api('job', { id: r.job }); if (!j) continue;
       if (j.srcK) vdEstUpd(j.srcK, true);
+      $('vdStop').classList.toggle('hidden', !(j.out && j.total) || !!j.done);
       if (j.total && j.cur != null) { const p = Math.min(99, Math.round((j.cur / j.total) * 100)); bar.firstChild.style.width = p + '%'; st.textContent = (j.step || 'Läuft') + ' – ' + fmtB(j.cur) + ' von ca. ' + fmtB(j.total) + ' (' + p + ' %)'; }
       else st.textContent = (j.step || 'Läuft') + ' … ' + Math.round((Date.now() - t0) / 1000) + ' s';
       if (j.done) break;
     }
-    const go = test ? $('vdTest') : $('vdGo');
+    S.vdJob = ''; $('vdAbort').classList.add('hidden'); $('vdStop').classList.add('hidden');
+    if (j && j.cancelled) { st.textContent = 'Abgebrochen – die angefangene Datei wurde gelöscht.'; st.style.color = '#ff8fa6'; bar.classList.add('hidden'); $('vdGo').disabled = false; $('vdTest').disabled = false; return; }
+    if (j && j.partial) { st.textContent = 'Beendet und gespeichert – aber unvollständig: Das Video geht nur so weit, wie es geladen war. Es liegt im Stream-Ordner unter „VOD“ als „' + String(j.file || '').split(/[\\/]/).pop() + '“.'; st.style.color = '#e4ff00'; bar.classList.add('hidden'); $('vdGo').disabled = false; $('vdTest').disabled = false; vdSure = false; toast('Teil-Download gespeichert'); return; }
     if (j && j.error) { st.textContent = j.error; st.style.color = '#ff8fa6'; bar.classList.add('hidden'); $('vdGo').disabled = false; $('vdTest').disabled = false; return; }
     bar.firstChild.style.width = '100%'; st.textContent = test ? 'Fertig (Test) – gespeichert im Stream-Ordner unter „VOD“ als „… (Video-Produzent TEST).mp4“. Bitte prüfen, ob die stummen Stellen Ton haben.' : 'Fertig – gespeichert im Stream-Ordner unter „VOD“.'; toast('VOD gespeichert');
     if (test) { $('vdGo').disabled = false; $('vdTest').disabled = false; vdSure = false; return; }

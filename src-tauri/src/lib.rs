@@ -722,6 +722,102 @@ async fn ffmpeg_run(app: tauri::AppHandle, tool: String, args: Vec<String>) -> R
     .map_err(|e| e.to_string())?
 }
 
+/// Laufende ffmpeg-Aufträge, die sich von außen beenden lassen (Download „Beenden und speichern“ / „Abbrechen“)
+struct FfJob {
+    stdin: Option<std::process::ChildStdin>,
+    pid: u32,
+    save: bool,
+    cancel: bool,
+}
+static FF_JOBS: OnceLock<Mutex<HashMap<String, FfJob>>> = OnceLock::new();
+fn ff_jobs() -> &'static Mutex<HashMap<String, FfJob>> {
+    FF_JOBS.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+/// ffmpeg als beendbaren Auftrag starten. Antwort: „ok“ (fertig), „saved“ (auf Wunsch beendet, Datei sauber abgeschlossen);
+/// bei „Abbrechen“ kommt der Fehler „abgebrochen“.
+#[tauri::command]
+async fn ffmpeg_job(app: tauri::AppHandle, id: String, args: Vec<String>) -> Result<String, String> {
+    let exe = ffmpeg_exe(&app, "ffmpeg")?;
+    if !exe.is_file() {
+        return Err("ffmpeg ist noch nicht geladen".to_string());
+    }
+    tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
+        let mut cmd = std::process::Command::new(&exe);
+        cmd.args(&args)
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::piped());
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0800_0000);
+        }
+        let mut child = cmd.spawn().map_err(|e| format!("ffmpeg konnte nicht starten: {e}"))?;
+        let stdin = child.stdin.take();
+        let stderr = child.stderr.take();
+        let err_buf: Arc<Mutex<String>> = Arc::new(Mutex::new(String::new()));
+        let eb = err_buf.clone();
+        let th = std::thread::spawn(move || {
+            if let Some(mut s) = stderr {
+                let mut b = Vec::new();
+                let _ = s.read_to_end(&mut b);
+                if let Ok(mut g) = eb.lock() {
+                    *g = String::from_utf8_lossy(&b).to_string();
+                }
+            }
+        });
+        if let Ok(mut g) = ff_jobs().lock() {
+            g.insert(id.clone(), FfJob { stdin, pid: child.id(), save: false, cancel: false });
+        }
+        let status = child.wait().map_err(|e| e.to_string())?;
+        let _ = th.join();
+        let job = ff_jobs().lock().ok().and_then(|mut g| g.remove(&id));
+        let (save, cancel) = job.map(|j| (j.save, j.cancel)).unwrap_or((false, false));
+        if cancel {
+            return Err("abgebrochen".to_string());
+        }
+        if save {
+            return Ok("saved".to_string());
+        }
+        if !status.success() {
+            let err = err_buf.lock().map(|g| g.clone()).unwrap_or_default();
+            let tail: String = err.chars().rev().take(700).collect::<Vec<_>>().into_iter().rev().collect();
+            return Err(format!("ffmpeg-Fehler: {}", tail.trim()));
+        }
+        Ok("ok".to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Einen mit ffmpeg_job gestarteten Auftrag beenden: save = sauber abschließen und behalten („q“ an ffmpeg), sonst hart abbrechen.
+#[tauri::command]
+fn ffmpeg_stop(id: String, save: bool) -> Result<(), String> {
+    let mut g = ff_jobs().lock().map_err(|e| e.to_string())?;
+    let j = g.get_mut(&id).ok_or("Kein laufender Download")?;
+    if save {
+        j.save = true;
+        if let Some(s) = j.stdin.as_mut() {
+            let _ = s.write_all(b"q\n");
+            let _ = s.flush();
+        }
+    } else {
+        j.cancel = true;
+        let pid = j.pid.to_string();
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            let _ = std::process::Command::new("taskkill").args(["/F", "/T", "/PID", pid.as_str()]).creation_flags(0x0800_0000).output();
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = std::process::Command::new("kill").args(["-9", pid.as_str()]).output();
+        }
+    }
+    Ok(())
+}
+
 /// Twitch-GQL (inoffiziell, wie TwitchDownloader) – für das Nachladen von VOD-Chats und den Test-Download aus dem Video-Produzenten.
 /// Optional: eigene Client-ID und zusätzliche Kopfzeilen (z. B. „Authorization“). Der Inhalt der Antwort wird auch bei Fehler-Status zurückgegeben,
 /// damit die Oberfläche Twitchs Fehlertext anzeigen kann.
@@ -2835,6 +2931,8 @@ pub fn run() {
             whisper_get,
             reveal_file,
             tw_gql,
+            ffmpeg_job,
+            ffmpeg_stop,
             tw_web_login,
             tw_web_token,
             ccplay::cc_serve,

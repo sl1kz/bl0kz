@@ -6648,8 +6648,8 @@ async ccApi(p, q, body) {
       const dsec = Math.max(0, parseFloat(g('dur')) || 0); let srcK = 0; try { const pj = JSON.parse(await this.ccFfInv('ffmpeg_run', { tool: 'ffprobe', args: ['-v', 'error', '-show_entries', 'program=program_id:program_tags=variant_bitrate', '-of', 'json', url] })); (pj.programs || []).forEach((q) => { const b = parseInt(q.tags && q.tags.variant_bitrate, 10) || 0; if (b / 1000 > srcK) srcK = b / 1000; }); } catch (e) {}
       if (!srcK) srcK = 6000; if (dsec) { const aud = 160; const encK = kb ? kb + 128 : ({ high: srcK * 0.5, mid: 2800, low: 1200 }[g('q')] || srcK); job.orig = Math.round(dsec * srcK * 1000 / 8); job.total = Math.round(dsec * (enc ? Math.min(encK, srcK) : srcK) * 1000 / 8); job.out = out; job.srcK = Math.round(srcK); }
       const args = ['-y', '-hide_banner', '-loglevel', 'error', '-i', url, '-map', '0:v:0', '-map', '0:a:0?'].concat(enc ? Q.concat(kb ? ['-b:v', kb + 'k', '-maxrate', Math.round(kb * 1.3) + 'k', '-bufsize', kb * 2 + 'k'] : []) : ['-c', 'copy', '-bsf:a', 'aac_adtstoasc']).concat(['-movflags', '+faststart', out]);
-      await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: args });
-      job.done = true; job.file = out; this.log('Content', 'Twitch-VOD gespeichert: ' + out); } catch (e) { job.done = true; job.error = String(e && e.message || e); this.log('Content', 'Twitch-VOD konnte nicht geladen werden: ' + job.error); } })();
+      if (job.cancel) throw new Error('Abgebrochen'); const rr = await this.ccFfRun(job, out, args); if (rr === 'cancelled') { job.cancelled = true; job.done = true; this.log('Content', 'Twitch-VOD: Download abgebrochen'); return; }
+      job.done = true; if (!job.file) job.file = out; this.log('Content', 'Twitch-VOD ' + (rr === 'saved' ? 'unvollständig gespeichert: ' : 'gespeichert: ') + job.file); } catch (e) { if (job.cancel) { job.cancelled = true; job.done = true; return; } job.done = true; job.error = String(e && e.message || e); this.log('Content', 'Twitch-VOD konnte nicht geladen werden: ' + job.error); } })();
     return { job: jid, out: out }; }
   if (p === 'twweblogin') { try { await window.__TAURI__.core.invoke('tw_web_login'); return { ok: true }; } catch (e) { return { error: String(e && e.message || e) }; } }
   if (p === 'twvodtest') { /* TEST: Download wie im Twitch-Video-Produzenten (Abfrage „VideoManager_VideoDownload“) – Twitch baut die Datei selbst zusammen, bl0kz wartet und lädt sie dann */
@@ -6671,7 +6671,7 @@ async ccApi(p, q, body) {
         break; }
       if (!res) throw new Error('Twitch lehnt diesen Weg ab – ' + why.join('  ‖  '));
       this.log('Content', 'Test Video-Produzent: Twitch hat die Abfrage angenommen'); const t0 = Date.now(); let d = res.d;
-      for (let i = 0; i < 2400 && !(d.status === 'COMPLETE' && d.url); i++) {
+      for (let i = 0; i < 2400 && !(d.status === 'COMPLETE' && d.url); i++) { if (job.cancel) throw new Error('Abgebrochen');
         if (d.status && d.status !== 'DOWNLOADING' && d.status !== 'COMPLETE' && d.status !== 'PENDING' && d.status !== 'PREPARING') throw new Error('Twitch meldet den Status „' + d.status + '“');
         job.step = 'Twitch bereitet die Datei vor – Status ' + (d.status || '?') + ' (' + Math.round((Date.now() - t0) / 1000) + ' s)'; await new Promise((ok) => setTimeout(ok, 5000));
         const o = await ask(); if (o && o.errors && o.errors.length) throw new Error(o.errors.map((e) => e.message).join(' | ').slice(0, 220)); d = o && o.data && o.data.video && o.data.video.download || d; }
@@ -6679,8 +6679,8 @@ async ccApi(p, q, body) {
       job.step = 'Datei ist bei Twitch fertig – wird geladen'; this.log('Content', 'Test Video-Produzent: Datei ist fertig, Download startet'); await this.ccFf(); const dsec = Math.max(0, parseFloat(g('dur')) || 0); if (dsec) { job.total = Math.round(dsec * 6000 * 1000 / 8); job.out = out; }
       const Q = { orig: [], high: ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-c:a', 'aac', '-b:a', '160k'], mid: ['-vf', 'scale=-2:720', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '27', '-c:a', 'aac', '-b:a', '128k'], low: ['-vf', 'scale=-2:480', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '30', '-c:a', 'aac', '-b:a', '96k'] }[g('q') || 'orig'] || []; const kb = parseInt(g('kbps'), 10) || 0; const enc = Q.length > 0;
       if (enc && dsec) { const encK = kb ? kb + 128 : ({ high: 3000, mid: 2800, low: 1200 }[g('q')] || 6000); job.total = Math.round(dsec * Math.min(encK, 6000) * 1000 / 8); }
-      await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-y', '-hide_banner', '-loglevel', 'error', '-i', d.url, '-map', '0:v:0', '-map', '0:a:0?'].concat(enc ? Q.concat(kb ? ['-b:v', kb + 'k', '-maxrate', Math.round(kb * 1.3) + 'k', '-bufsize', kb * 2 + 'k'] : []) : ['-c', 'copy']).concat(['-movflags', '+faststart', out]) });
-      job.done = true; job.file = out; this.log('Content', 'Test Video-Produzent: gespeichert: ' + out); } catch (e) { job.done = true; job.error = String(e && e.message || e); this.log('Content', 'Test Video-Produzent fehlgeschlagen: ' + job.error); } })();
+      if (job.cancel) throw new Error('Abgebrochen'); const rr = await this.ccFfRun(job, out, ['-y', '-hide_banner', '-loglevel', 'error', '-i', d.url, '-map', '0:v:0', '-map', '0:a:0?'].concat(enc ? Q.concat(kb ? ['-b:v', kb + 'k', '-maxrate', Math.round(kb * 1.3) + 'k', '-bufsize', kb * 2 + 'k'] : []) : ['-c', 'copy']).concat(['-movflags', '+faststart', out])); if (rr === 'cancelled') { job.cancelled = true; job.done = true; this.log('Content', 'Test Video-Produzent: abgebrochen'); return; }
+      job.done = true; if (!job.file) job.file = out; this.log('Content', 'Test Video-Produzent: ' + (rr === 'saved' ? 'unvollständig gespeichert: ' : 'gespeichert: ') + job.file); } catch (e) { if (job.cancel) { job.cancelled = true; job.done = true; return; } job.done = true; job.error = String(e && e.message || e); this.log('Content', 'Test Video-Produzent fehlgeschlagen: ' + job.error); } })();
     return { job: jid, out: out }; }
   if (p === 'impfile') {
     const src = await new Promise((ok) => { try { const D = window.__TAURI__ && window.__TAURI__.dialog; if (!D || !D.open) { ok(''); return; } D.open({ directory: false, multiple: false, filters: [{ name: 'Video', extensions: ['mp4', 'mkv', 'mov', 'flv', 'webm', 'ts'] }] }).then((r) => ok(r ? String(r) : '')).catch(() => ok('')); } catch (e) { ok(''); } });
@@ -6745,6 +6745,9 @@ async ccApi(p, q, body) {
     if (fe) this.log('Content', 'Vorschaubilder (' + dn + '): ' + fe);
     return { n: n }; }
   if (p === 'crop') return { v: this._ccView || null };
+  if (p === 'jobstop') { const jb = (this._ccJobs || {})[g('id')]; if (!jb || jb.done) return { ok: false }; const sv = g('mode') === 'save';
+    if (jb.ff) { try { await window.__TAURI__.core.invoke('ffmpeg_stop', { id: jb.ff, save: sv }); jb.step = sv ? 'Wird beendet und gespeichert – bei großen Dateien dauert das einen Moment' : 'Wird abgebrochen'; return { ok: true }; } catch (e) { return { error: String(e && e.message || e) }; } }
+    jb.cancel = true; jb.step = 'Wird abgebrochen'; return { ok: true }; }
   if (p === 'job') { const j = (this._ccJobs || {})[g('id')]; if (!j) return { done: true, error: 'Unbekannt' }; if (!j.done && j.out && j.total) { try { j.cur = Math.max(0, +((await this.ufs.stat([j.out]))[0]) || 0); } catch (e) {} } return j; }
   if (p === 'tpl') { if (body) { let B = {}; try { B = JSON.parse(body); } catch (e) {} if (Array.isArray(B.list)) this.setState({ ccTpl: B.list.slice(0, 100) }); return { ok: true }; } return { list: this.state.ccTpl || [] }; }
   if (p === 'asset') { let B = {}; try { B = JSON.parse(body || '{}'); } catch (e) {} const sub = B.sub === '.tmp' ? '.tmp' : String(B.sub || 'Assets').replace(/[^a-zA-Z0-9 ._-]/g, '_').replace(/^\.+/, '') || 'Assets'; const nm = this.ccSan(String(B.name || 'datei.png'), 80) || 'datei.png'; const dir = B.dir ? this.ccJ(base, String(B.dir).replace(/[\\/]/g, ''), sub) : this.ccJ(base, sub); const f = this.ccJ(dir, nm);
@@ -6948,6 +6951,15 @@ ccEmSeen(key, url, ext) { if (!this.state.tg.ccEmotes && key.indexOf('badge_') !
 ccDlPump() { if (!this.sysx || !this.sysx.download) return; this._ccRun = this._ccRun || 0; const Q = this._ccQ || {}; while (this._ccRun < 3) { const k = Object.keys(Q).find((x) => !Q[x].busy); if (!k) return; const it = Q[k]; it.busy = 1; this._ccRun++;
   this.sysx.download(it.url, this.ccJ(this.ccEmDir(), k + '.' + it.ext)).then(() => { (this._ccHave = this._ccHave || {})[k] = 1; }).catch(() => { (this._ccHave = this._ccHave || {})[k] = 1; }).finally(() => { delete Q[k]; this._ccRun--; this.ccDlPump(); }); } }
 /* --- ffmpeg (Video-Werkzeug) --- */
+/* ffmpeg als beendbarer Auftrag (Download): „ok“ = fertig, „saved“ = auf Wunsch beendet und behalten (Datei heißt dann „… (unvollständig).mp4“), „cancelled“ = abgebrochen, Datei gelöscht */
+async ccFfRun(job, out, args) {
+  const id = 'f' + Date.now() + Math.floor(Math.random() * 1000); job.ff = id;
+  try {
+    const r = await this.ccFfInv('ffmpeg_job', { id: id, args: args }); job.ff = ''; if (r !== 'saved') return 'ok';
+    let sz = 0; try { sz = +((await this.ufs.stat([out]))[0]) || 0; } catch (e) {} if (sz < 1000) { try { await this.ufs.del(out); } catch (e) {} return 'cancelled'; }
+    const part = out.replace(/\.mp4$/i, ' (unvollständig).mp4'); try { await this.ufs.del(part).catch(() => {}); await this.ufs.move(out, part); job.file = part; } catch (e) { job.file = out; } job.partial = true; return 'saved';
+  } catch (e) { job.ff = ''; if (/abgebrochen/i.test(String(e && e.message || e))) { try { await this.ufs.del(out); } catch (x) {} return 'cancelled'; } throw e; }
+}
 ccFfInv(cmd, a) { const TA = typeof window !== 'undefined' && window.__TAURI__; if (!TA || !TA.core) return Promise.reject(new Error('Geht nur in der App')); return TA.core.invoke(cmd, a || {}); }
 async ccFf(ask) {
   const p = await this.ccFfInv('ffmpeg_path').catch(() => ''); if (p) { if (this.state.ccFf !== p) this.setState({ ccFf: p }); return p; }

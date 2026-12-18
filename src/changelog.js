@@ -5,6 +5,7 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.173",
   "date": "18.12.2026",
   "items": [
+   "Content Creator › Twitch-VOD herunterladen: Während ein Download läuft, gibt es jetzt „✖ Abbrechen“ (mit Rückfrage, löscht die angefangene Datei) und „💾 Beenden & speichern“ (hört auf zu laden und behält, was schon da ist, als „… (unvollständig).mp4“). Gilt für den normalen Download und den Test „wie Video-Produzent“. Während Twitch die Datei noch vorbereitet, bricht „Abbrechen“ das Warten ab.",
    "Content Creator › Twitch-VOD herunterladen: Der Test „wie Video-Produzent“ beachtet jetzt auch die Auswahl „Qualität“ und die Video-Bitrate (Original wird nur kopiert, Hoch/Mittel/Klein werden neu gerechnet) – wie beim normalen Download."
   ]
  },
