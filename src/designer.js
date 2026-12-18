@@ -27,7 +27,7 @@
   const FMT = { '9:16': { w: 360, h: 640, ex: 1080, ey: 1920, safe: 127 / 1456 }, '4:5': { w: 360, h: 450, ex: 1080, ey: 1350, safe: 0 }, '1:1': { w: 360, h: 360, ex: 1080, ey: 1080, safe: 0 } };
   const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100, hz: 25, zz: 12, zb: true, zi: false, zx: false, hx: false, tu: false, tx: false, cu: false, cx: false, tsh: false, tsc: '#000000', tsd: 2, tsb: 3, csh: false, csc: '#000000', csd: 2, csb: 3, gl: false, glc: '#2f7bff', glo: 60, glx: 88, gly: 100, glw: 45, glh: 140, hk: 0, hkc: '#0c0720', hv: false, zk: 0, zkc: '#0c0720', zv: false, bk: 0, bkc: '#0c0720', bv: false, zc: '#ffffff', bgw: 60, bgf: 75, bgo: 100,
     zf: '', zal: '', zu: false, bu: false, bx: true, bz: 10.5,
-    xl: [], un: 0, tpx: 0, tpy: 0, cpx: 0, cpy: 0, dlh: 0, tpos: 'mid', dtm: false, frei: 'Frei', tbx: false, tbsh: 'pill', tbc: '#ff0082', tbo: 100, tpre: '', tsuf: '', cw: 1080, ch: 1350,
+    xl: [], un: 0, ov: {}, tpx: 0, tpy: 0, cpx: 0, cpy: 0, dlh: 0, tpos: 'mid', dtm: false, frei: 'Frei', tbx: false, tbsh: 'pill', tbc: '#ff0082', tbo: 100, tpre: '', tsuf: '', cw: 1080, ch: 1350,
     ibm: 'normal', iop: 100, ibl: 0, vbl: 0, zpos: 'under',
     fon: true, ff: 'Inter', fc: '#ffffffd9', fz: 12, fb: false, fi: false, fu: false, fx: false, fpx: 0, fpy: 0, fk: 0, fkc: '#0c0720', fvf: false, fvc: '#0c0720', fva: 45, fvl: 3, fsh: false, fsc: '#000000', fsd: 2, fsb: 3, fsa: 45, wf: 500,
     non: false, nf: 'Inter', nc: '#d9d5f5', nz: 9, nb: false, ni: false, nu: false, nx: false, nal: 'left', npos: 'over', npx: 0, npy: 0, nk: 0, nkc: '#0c0720', nvf: false, nvc: '#0c0720', nva: 45, nvl: 3, nsh: false, nsc: '#000000', nsd: 2, nsb: 3, nsa: 45,
@@ -140,6 +140,7 @@
   function mk(o) {
     const D = o.design || {};
     const S = { o: o, cfg: Object.assign({}, DEF, D.cfg || {}), B: JSON.parse(JSON.stringify(D.B || {})), sel: null, tab: 'gen', imgs: Object.assign({}, o.imgs || {}), pics: {}, gifs: {}, clk: 0, t0: performance.now(), dp: JSON.parse(JSON.stringify(D.dp || {})), gp: JSON.parse(JSON.stringify(D.gp || {})), drag: null, guides: [], note: '', showSafe: false };
+    S.cfg.ov = JSON.parse(JSON.stringify(S.cfg.ov || {})); S.od = o.days; S.o = Object.assign({}, o); applyOv(S);
     regAll(S); mig(S.cfg, D.cfg);
     return S;
   }
@@ -311,7 +312,7 @@
   }
   function layDay(S, k) {
     const cfg = S.cfg, W = Wk(S, k), di = dn(k), d = S.o.days[di], segs = d.segs || [];
-    const sig = [W, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.tpos, cfg.dtm, cfg.non, cfg.nz, cfg.nf, cfg.nb, cfg.ni, cfg.nx, cfg.nal, cfg.npos, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di, S.o.days.map((dd, i) => (hidden(S, 'd' + i) ? '' : dd.name + dd.d + dd.m + ((dd.segs || []).find((x) => !x.cont) || {}).time)).join(',')].join('|');
+    const sig = [W, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.tpos, cfg.dtm, cfg.non, cfg.nz, cfg.nf, cfg.nb, cfg.ni, cfg.nx, cfg.nal, cfg.npos, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di, S.o.days.map((dd, i) => (hidden(S, 'd' + i) ? '' : dd.name + dd.d + dd.m + ((dd.segs || []).find((x) => !x.cont) || {}).time + '~' + (dd.segs || []).map((x) => [x.time, x.title, x.cat, x.open ? 1 : 0, x.cont ? 1 : 0, x.img ? 1 : 0].join('\u0001')).join('\u0002'))).join(',')].join('|');
     S._lay = S._lay || {}; const hv = S._lay[k]; if (hv && hv.sig === sig) return hv;
     const c = mctx(S), RHh = RH(S); const dtm = !!cfg.dtm, p2 = dtm ? ((segs.find((s) => !s.cont) || {}).time || '') : d.d + '.' + d.m + '.'; /* im Kasten: Datum – oder (Schalter) die Uhrzeit */
     const lab = txU(S, 'b', d.name + (p2 ? ' ' + p2 : '')); let bw, bh;
@@ -758,6 +759,7 @@
       if (d.cv) { S.cfg.cv = d.cv === '1'; chg(S); return; }
       if (d.fmt) { S.cfg.fmt = d.fmt; if (!bset(S).T) S.cfg.auto = true; ensure(S); fit2(S); chg(S); return; }
       const a = d.act;
+      if (a === 'oxadd' || a === 'oxdel' || a === 'ovrst') { ovAct(S, a, +d.n, +d.i); return; }
       if (a === 'xadd') { xAdd(S); return; }
       if (a === 'xdel') { xDel(S, +d.n); return; }
       if (a === 'xsel') { S.sel = 'x' + d.n; paint(S); controls(S); return; }
@@ -799,6 +801,7 @@
       if (FK[id]) { S.cfg[FK[id]] = t.value; loadFont(t.value).then(() => refont(S)); }
       else if (N) { S.cfg[N[0]] = clamp(+t.value, N[1], N[2]); if (id === 'dsKw') { S.cfg.auto = true; ensure(S); } if (id === 'dsGa') { S.cfg.grad = 'c'; rings(); gcTile(); } }
       else if (id === 'dsFrei') S.cfg.frei = t.value; else if (id === 'dsTpre') S.cfg.tpre = t.value; else if (id === 'dsTsuf') S.cfg.tsuf = t.value;
+      else if (/^dsO[vx]_/.test(id)) { if (id[3] === 'x') { const m2 = /^dsOx_(\d+)_(\d+)_([tnc])$/.exec(id); if (m2) { const W2 = ovWeek(S, true), L2 = (W2.x[+m2[1]] = W2.x[+m2[1]] || []); if (L2[+m2[2]]) L2[+m2[2]][{ t: 'time', n: 'title', c: 'cat' }[m2[3]]] = t.value; applyOv(S); } } else ovInput(S, t); }
       else if (/^dsUt_/.test(id)) S.cfg['u' + id.slice(5) + 't'] = t.value; else if (id === 'dsHt') S.cfg.ht = t.value; else if (id === 'dsDs') S.cfg.ds = t.value;
       else if (id === 'dsSz') { if (isI(S.sel)) { dpRef(S, S.sel).s = clamp(+t.value, 10, 400) / 100; } else { if (!S.sel || !bset(S)[S.sel]) return; bset(S)[S.sel].s = clamp(+t.value, 30, S.sel[0] === 'x' ? 1000 : 150) / 100; S.cfg.auto = false; } }
       else if (id === 'dsRt') { if (!S.sel || !bset(S)[S.sel]) return; bset(S)[S.sel].r = clamp(+t.value, -180, 180); S.cfg.auto = false; }
@@ -820,7 +823,7 @@
   }
   function tplAct(S, a, id) {
     const L = S.tpls = S.tpls || []; const push = () => { S.o.onTpl && S.o.onTpl(L.slice()); };
-    const snap = (v) => { v.cfg = JSON.parse(JSON.stringify(S.cfg)); v.B = JSON.parse(JSON.stringify(S.B)); v.bg = S.imgs.bg || null; v.bgName = S.imgs.bgName || null; v.logo = S.imgs.logo || null; v.logoName = S.imgs.logoName || null; v.vid = S.imgs.vid || null; v.vidName = S.imgs.vidName || null; return v; };
+    const snap = (v) => { v.cfg = JSON.parse(JSON.stringify(S.cfg)); delete v.cfg.ov; v.B = JSON.parse(JSON.stringify(S.B)); v.bg = S.imgs.bg || null; v.bgName = S.imgs.bgName || null; v.logo = S.imgs.logo || null; v.logoName = S.imgs.logoName || null; v.vid = S.imgs.vid || null; v.vidName = S.imgs.vidName || null; return v; };
     if (a === 'save') {
       const inp = q(S.root, '#dsTn'); const nm = (inp && inp.value || '').trim(); if (!nm) { toast(S, 'Gib der Vorlage zuerst einen Namen'); return; }
       const ex = L.find((v) => v.name.toLowerCase() === nm.toLowerCase());
@@ -831,7 +834,7 @@
     if (a === 'del') { L.splice(L.indexOf(v), 1); push(); controls(S); toast(S, 'Vorlage gelöscht'); return; }
     if (a === 'upd') { snap(v); push(); controls(S); toast(S, 'Vorlage „' + v.name + '“ überschrieben'); return; }
     if (a === 'load') {
-      S.cfg = Object.assign({}, DEF, JSON.parse(JSON.stringify(v.cfg))); S.B = JSON.parse(JSON.stringify(v.B)); S.sel = null; regAll(S); mig(S.cfg, v.cfg);
+      const ov0 = S.cfg.ov; S.cfg = Object.assign({}, DEF, JSON.parse(JSON.stringify(v.cfg))); S.cfg.ov = ov0 || {}; applyOv(S); S.B = JSON.parse(JSON.stringify(v.B)); S.sel = null; regAll(S); mig(S.cfg, v.cfg);
       const im = { bg: v.bg || null, bgName: v.bgName || null, logo: v.logo || null, logoName: v.logoName || null, vid: v.vid || null, vidName: v.vidName || null };
       if (S.vid) { try { S.vid.el.pause(); URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } S.vid = null; }
       ['bg', 'logo', 'vid'].forEach((k) => { if (im[k]) { S.imgs[k] = im[k]; S.imgs[k + 'Name'] = im[k + 'Name']; } else { delete S.imgs[k]; delete S.imgs[k + 'Name']; } });
@@ -1085,6 +1088,49 @@
     h += ln('Schatten', segF(F.sh, c[F.sh]) + (c[F.sh] ? ci('Farbe', S, F.sc) + ni('Abstand', S, F.sd, 0, 20) + ni('Weichheit', S, F.sb, 0, 30) + ni('Winkel', S, F.sa, 0, 360, 5, '0° = nach rechts, 90° = nach unten') : ''));
     return h + (o.post || '');
   }
+  /* ---------- Streams von Hand ändern (gilt nur im Bild, bei Twitch ändert sich nichts) ----------
+     Je Woche und Tag: Änderungen an den Twitch-Streams (e: Uhrzeit, Titel, Kategorie) und zusätzliche Zeilen (x). S.od = Originaldaten, S.o.days = was gezeichnet wird. */
+  const ovWeek = (S, mk0) => { const k = (S.o.week || {}).key || '', O = S.cfg.ov = S.cfg.ov || {}; if (mk0) O[k] = O[k] || { e: {}, x: {} }; const w = O[k]; if (w && mk0) { w.e = w.e || {}; w.x = w.x || {}; } return w || { e: {}, x: {} }; };
+  const segTime0 = (g) => (g.open ? 'ab ' : '') + (g.time || '');
+  function applyOv(S) {
+    const W = ovWeek(S, false), E = W.e || {}, X = W.x || {};
+    S.o.days = S.od.map((d, n) => { const ed = E[n] || {}, xs = X[n] || [];
+      const segs = (d.segs || []).map((g, i) => { const e = ed[i]; if (!e) return g; const r = Object.assign({}, g); if (e.time != null) { r.time = e.time; r.open = false; } if (e.title != null) r.title = e.title; if (e.cat != null) { r.cat = e.cat; if (e.cat !== g.cat) r.img = ''; } return r; })
+        .concat(xs.map((x) => ({ time: x.time || '', open: false, title: x.title || '', cat: x.cat || '', img: '', cont: false })));
+      return Object.assign({}, d, { segs: segs }); });
+  }
+  function ovInput(S, t) {
+    const m = /^dsO([vx])_(\d+)_(\d+)_([tnc])$/.exec(t.id); if (!m) return; const n = +m[2], i = +m[3], f = { t: 'time', n: 'title', c: 'cat' }[m[4]], W = ovWeek(S, true);
+    if (m[1] === 'x') { const L = (W.x[n] = W.x[n] || []); if (L[i]) L[i][f] = t.value; }
+    else { const g = ((S.od[n] || {}).segs || [])[i]; if (!g) return; const orig = { time: segTime0(g), title: g.title || '', cat: g.cat || '' }; const e = (W.e[n] = W.e[n] || {}); const r = (e[i] = e[i] || {});
+      if (t.value === orig[f]) delete r[f]; else r[f] = t.value; if (!Object.keys(r).length) delete e[i]; if (!Object.keys(e).length) delete W.e[n];
+      const reset = q(S.root, '[data-act=ovrst][data-n="' + n + '"][data-i="' + i + '"]'); if (reset) reset.style.display = r && Object.keys(r).length ? 'inline-flex' : 'none';
+      t.style.borderColor = r[f] != null ? 'var(--hl,#ff0082)' : ''; }
+    applyOv(S);
+  }
+  function ovAct(S, a, n, i) {
+    const before = DK.filter((k) => hidden(S, k)); const W = ovWeek(S, true);
+    if (a === 'oxadd') { const L = (W.x[n] = W.x[n] || []); L.push({ time: '', title: '', cat: '' }); }
+    else if (a === 'oxdel') { const L = W.x[n] || []; L.splice(i, 1); if (!L.length) delete W.x[n]; }
+    else if (a === 'ovrst') { if (W.e[n]) { delete W.e[n][i]; if (!Object.keys(W.e[n]).length) delete W.e[n]; } }
+    applyOv(S); relayoutHidden(S, before); chg(S);
+  }
+  function dayRows(S) {
+    const c = S.cfg, hd = c.hid || {}, W = ovWeek(S, false), E = W.e || {}, X = W.x || {};
+    const fld = (id, v, ph, w, mod, tip) => '<input id="' + id + '" value="' + String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '" placeholder="' + ph + '" maxlength="120"' + (tip ? ' title="' + String(tip).replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"' : '') + ' style="' + inpCss + ';' + w + (mod ? ';border-color:var(--hl,#ff0082)' : '') + '">';
+    const head = '<div style="display:flex;gap:6px;padding:0 0 2px;font-size:11px;font-weight:700;color:#8d87c0"><span style="width:86px;flex:none">Uhrzeit</span><span style="flex:1;min-width:0">Titel</span><span style="flex:1;min-width:0">Kategorie</span><span style="width:26px;flex:none"></span></div>';
+    return S.od.map((d, n) => {
+      const segs = d.segs || [], xs = X[n] || [], ed = E[n] || {};
+      let h = '<div style="padding:10px 0 8px;border-top:1px solid rgba(255,255,255,.08)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">' + chk('data-hd="d' + n + '"', !hd['d' + n], '<b style="font-size:13px">' + d.name + ' ' + d.d + '.' + d.m + '.</b>') + (!segs.length && !xs.length ? '<span style="font-size:12px;color:#8d87c0">kein Stream bei Twitch</span>' : '') + '</div>';
+      segs.forEach((g, i) => { const e = ed[i] || {}, mod = Object.keys(e).length > 0;
+        h += '<div style="display:flex;gap:6px;margin-top:5px;align-items:center">' + fld('dsOv_' + n + '_' + i + '_t', e.time != null ? e.time : segTime0(g), 'Uhrzeit', 'width:86px;flex:none', e.time != null, e.time != null ? 'Twitch: ' + segTime0(g) : '')
+          + fld('dsOv_' + n + '_' + i + '_n', e.title != null ? e.title : (g.title || ''), 'Titel', 'flex:1;min-width:0;width:auto', e.title != null, e.title != null ? 'Twitch: ' + (g.title || '') : '')
+          + fld('dsOv_' + n + '_' + i + '_c', e.cat != null ? e.cat : (g.cat || ''), 'Kategorie', 'flex:1;min-width:0;width:auto', e.cat != null, e.cat != null ? 'Twitch: ' + (g.cat || '') : '')
+          + '<span data-act="ovrst" data-n="' + n + '" data-i="' + i + '" title="Zurück auf die Werte von Twitch" style="width:26px;height:26px;flex:none;display:' + (mod ? 'inline-flex' : 'none') + ';align-items:center;justify-content:center;border-radius:8px;cursor:pointer;color:#cfcaf0;background:rgba(132,112,255,.14)">↺</span></div>'; });
+      xs.forEach((x, j) => { h += '<div style="display:flex;gap:6px;margin-top:5px;align-items:center">' + fld('dsOx_' + n + '_' + j + '_t', x.time || '', 'Uhrzeit', 'width:86px;flex:none') + fld('dsOx_' + n + '_' + j + '_n', x.title || '', 'Titel', 'flex:1;min-width:0;width:auto') + fld('dsOx_' + n + '_' + j + '_c', x.cat || '', 'Kategorie', 'flex:1;min-width:0;width:auto')
+        + '<span data-act="oxdel" data-n="' + n + '" data-i="' + j + '" title="Diese Zeile entfernen" style="width:26px;height:26px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;color:#ffc2cd;background:rgba(255,80,110,.12)">✕</span></div>'; });
+      return h + '<span data-act="oxadd" data-n="' + n + '" title="Eine weitere Zeile für diesen Tag (z. B. eine Kategorie, die es bei Twitch nicht gibt)" style="display:inline-block;margin-top:7px;padding:4px 12px;border:1.5px dashed rgba(255,255,255,.3);border-radius:9px;font-size:12px;font-weight:800;color:#cfcaf0;cursor:pointer">＋ Stream</span></div>'; }).join('') ;
+  }
   /* ---------- Eigene Texte ----------
      Jeder eigene Text hat einen eigenen Satz Einstellungen mit dem Vorsatz „u<N>“ (u1t = Text, u1f = Schrift, u1c = Farbe, u1z = Größe, u1k = Kontur …),
      genau wie die festen Texte, und ist ein frei verschiebbares Element im Bild (Schlüssel „x<N>“): ziehen, drehen, Größe über die Ecken. */
@@ -1157,8 +1203,9 @@
     const c = S.cfg;
     if (S.tab === 'gen') {
       const dur = S.vid ? Math.floor(S.vid.el.duration * 10) / 10 : 0; const hd = c.hid || {};
-      return sec('Angezeigte Tage', true)
-        + row('Tage', S.o.days.map((d, i) => chk('data-hd="d' + i + '"', !hd['d' + i], d.name + ' ' + d.d + '.' + d.m + '.')).join(''))
+      return sec('Angezeigte Tage und Streams', true)
+        + note('Häkchen = Tag im Bild. Uhrzeit, Titel und Kategorie kannst du für das Bild von Hand ändern (z. B. eine Kategorie, die es bei Twitch nicht gibt) – bei Twitch ändert sich dadurch nichts. Mehrere Streams eines Tages stehen untereinander.')
+        + dayRows(S)
         + row('Streamfrei', chk('id="dsHfree"', c.hfree, 'Tage ohne Stream ausblenden'))
         + note('Ausgeblendete Tage verschwinden aus dem Bild, die anderen rutschen mit ihren Abständen zusammen.')
         + sec('Hintergrund – Reihenfolge: Verlauf, Bild, Video')

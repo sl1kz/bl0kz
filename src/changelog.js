@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 169,
+  "title": "0.1.169",
+  "date": "18.12.2026",
+  "items": [
+   "Streamplan › Bearbeiten: Du kannst jetzt direkt in die Zeitleiste klicken – an der Stelle, wo du klickst, entsteht ein neuer Stream mit dieser Uhrzeit (auf Viertelstunden gerundet). Oben stehen dafür neben den vollen Stunden auch die Viertelstunden (z. B. 20:15, 20:30, 20:45) in klein, beim Darüberfahren zeigt eine gestrichelte Linie die Uhrzeit an.",
+   "Streamplan Designer › Allgemein: Die Tage stehen jetzt untereinander. Zu jedem Stream gibt es die Felder Uhrzeit, Titel und Kategorie, die du für das Bild von Hand ändern kannst (z. B. eine Kategorie, die es bei Twitch nicht gibt) – bei Twitch ändert sich nichts. Geänderte Felder sind markiert, ↺ setzt zurück auf Twitch. Mit „＋ Stream“ fügst du einem Tag eine weitere Zeile hinzu; mehrere Streams eines Tages stehen untereinander. Die Änderungen gelten pro Woche und bleiben beim Neuöffnen erhalten."
+  ]
+ },
+ {
   "build": 168,
   "title": "0.1.168",
   "date": "18.12.2026",

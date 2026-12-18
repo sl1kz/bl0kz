@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.169 – 18.12.2026
+- Streamplan › Bearbeiten: Du kannst jetzt direkt in die Zeitleiste klicken – an der Stelle, wo du klickst, entsteht ein neuer Stream mit dieser Uhrzeit (auf Viertelstunden gerundet). Oben stehen dafür neben den vollen Stunden auch die Viertelstunden (z. B. 20:15, 20:30, 20:45) in klein, beim Darüberfahren zeigt eine gestrichelte Linie die Uhrzeit an.
+- Streamplan Designer › Allgemein: Die Tage stehen jetzt untereinander. Zu jedem Stream gibt es die Felder Uhrzeit, Titel und Kategorie, die du für das Bild von Hand ändern kannst (z. B. eine Kategorie, die es bei Twitch nicht gibt) – bei Twitch ändert sich nichts. Geänderte Felder sind markiert, ↺ setzt zurück auf Twitch. Mit „＋ Stream“ fügst du einem Tag eine weitere Zeile hinzu; mehrere Streams eines Tages stehen untereinander. Die Änderungen gelten pro Woche und bleiben beim Neuöffnen erhalten.
+
 ## Version 0.1.168 – 18.12.2026
 - Streamplan Designer › Texte: Neuer Bereich „Eigene Texte“ – über das gestrichelte „＋ Text hinzufügen“-Feld legst du beliebig viele freie Texte an (auch mehrzeilig). Jeder hat eigene Schrift, Schriftdicke, Farbe, Größe, Kursiv/Unterstrichen/GROSS, Ausrichtung, Kontur, Versatz und Schatten und lässt sich ein- und ausschalten oder löschen. Im Bild ziehst du ihn an die gewünschte Stelle, drehst ihn am Griff und änderst die Größe an den Ecken; er bleibt bei Vorlagen und beim Formatwechsel erhalten.
 - Streamplan: „✓ Gestreamt“ steht jetzt oben rechts im Stream-Block statt als Text neben dem Tag (dadurch entsteht im Bearbeiten-Modus kein Balken mehr). Außerhalb des Bearbeitens zeigt der Block die tatsächliche Dauer des Streams (echter Start und echtes Ende, bei laufendem Stream bis jetzt). Wurde ohne Plan gestreamt, erscheint ein eigener grüner Block mit Spiel und Titel. Beim Bearbeiten bleibt der Block auf der geplanten Zeit, damit man ihn gut anpassen kann.
