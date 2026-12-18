@@ -6677,7 +6677,9 @@ async ccApi(p, q, body) {
         const o = await ask(); if (o && o.errors && o.errors.length) throw new Error(o.errors.map((e) => e.message).join(' | ').slice(0, 220)); d = o && o.data && o.data.video && o.data.video.download || d; }
       if (!(d.status === 'COMPLETE' && d.url)) throw new Error('Twitch hat die Datei nicht rechtzeitig fertig gemacht');
       job.step = 'Datei ist bei Twitch fertig – wird geladen'; this.log('Content', 'Test Video-Produzent: Datei ist fertig, Download startet'); await this.ccFf(); const dsec = Math.max(0, parseFloat(g('dur')) || 0); if (dsec) { job.total = Math.round(dsec * 6000 * 1000 / 8); job.out = out; }
-      await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-y', '-hide_banner', '-loglevel', 'error', '-i', d.url, '-c', 'copy', '-movflags', '+faststart', out] });
+      const Q = { orig: [], high: ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-c:a', 'aac', '-b:a', '160k'], mid: ['-vf', 'scale=-2:720', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '27', '-c:a', 'aac', '-b:a', '128k'], low: ['-vf', 'scale=-2:480', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '30', '-c:a', 'aac', '-b:a', '96k'] }[g('q') || 'orig'] || []; const kb = parseInt(g('kbps'), 10) || 0; const enc = Q.length > 0;
+      if (enc && dsec) { const encK = kb ? kb + 128 : ({ high: 3000, mid: 2800, low: 1200 }[g('q')] || 6000); job.total = Math.round(dsec * Math.min(encK, 6000) * 1000 / 8); }
+      await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-y', '-hide_banner', '-loglevel', 'error', '-i', d.url, '-map', '0:v:0', '-map', '0:a:0?'].concat(enc ? Q.concat(kb ? ['-b:v', kb + 'k', '-maxrate', Math.round(kb * 1.3) + 'k', '-bufsize', kb * 2 + 'k'] : []) : ['-c', 'copy']).concat(['-movflags', '+faststart', out]) });
       job.done = true; job.file = out; this.log('Content', 'Test Video-Produzent: gespeichert: ' + out); } catch (e) { job.done = true; job.error = String(e && e.message || e); this.log('Content', 'Test Video-Produzent fehlgeschlagen: ' + job.error); } })();
     return { job: jid, out: out }; }
   if (p === 'impfile') {

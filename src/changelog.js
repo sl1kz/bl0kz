@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 173,
+  "title": "0.1.173",
+  "date": "18.12.2026",
+  "items": [
+   "Content Creator › Twitch-VOD herunterladen: Der Test „wie Video-Produzent“ beachtet jetzt auch die Auswahl „Qualität“ und die Video-Bitrate (Original wird nur kopiert, Hoch/Mittel/Klein werden neu gerechnet) – wie beim normalen Download."
+  ]
+ },
+ {
   "build": 172,
   "title": "0.1.172",
   "date": "18.12.2026",

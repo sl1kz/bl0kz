@@ -890,7 +890,7 @@
   $('vdLogin').onclick = async () => { const st = $('vdState'); const r = await api('twweblogin'); st.style.color = r && r.error ? '#ff8fa6' : '#ffb347'; st.textContent = r && r.error ? r.error : 'Das Anmeldefenster ist offen: bei Twitch anmelden, Fenster schließen, dann „Test“ drücken.'; };
   $('vdTest').onclick = async () => {
     if (!S.tw || !S.tw.id) return; const st = $('vdState'), bar = $('vdBar'); $('vdTest').disabled = true; $('vdGo').disabled = true; st.style.color = '#ffb347'; st.textContent = 'Test wird gestartet …';
-    const r = await api('twvodtest', { vod: S.tw.id, dir: S.cur && S.cur.kind === 'local' ? S.cur.name : '', dur: S.tw.dur || 0 });
+    const r = await api('twvodtest', { vod: S.tw.id, dir: S.cur && S.cur.kind === 'local' ? S.cur.name : '', q: $('vdQ').value, kbps: ($('vdKb').value || '').replace(/\D/g, ''), dur: S.tw.dur || 0 });
     if (!r || r.error || !r.job) { st.textContent = (r && r.error) || 'Das hat nicht geklappt'; st.style.color = '#ff8fa6'; $('vdTest').disabled = false; $('vdGo').disabled = false; return; }
     await vdWait(r, st, bar, true);
   };
