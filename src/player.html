@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="stylesheet" href="/fonts/fonts.css" />
   <style>
-    :root{--bg:#07051a;--panel:#0e0a24;--panel2:#171233;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--txt:#ecebff;--sub:#a49fcf;--dim:#6f6a9c;--hl:#ff0082;--ok:#e4ff00;--ctl:#1a153a;--ctl-h:#262050}
+    :root{--bg:#07051a;--panel:#0e0a24;--panel2:#171233;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--txt:#ffffff;--sub:#9d98c9;--dim:#6f6a9c;--hl:#ff0082;--ok:#e4ff00;--ctl:#1a153a;--ctl-h:#262050}
     *{box-sizing:border-box}
     html,body{margin:0;height:100%;background:radial-gradient(ellipse 62% 58% at 90% -8%,rgba(132,76,255,.50),transparent 68%),radial-gradient(ellipse 58% 56% at -6% 108%,color-mix(in srgb,var(--hl) 26%,transparent),transparent 68%),radial-gradient(ellipse 46% 42% at 104% 104%,rgba(40,120,255,.16),transparent 70%),var(--bg);color:var(--txt);font-family:Inter,system-ui,"Segoe UI",sans-serif;font-size:13px;overflow:hidden}
     button{font:inherit;color:inherit;cursor:pointer}
@@ -79,7 +79,7 @@
     .bar .btn.rnd{border-radius:50%;width:36px;height:36px}
     .bar .btn.play{border-radius:50%;width:48px;height:48px;background:var(--hl);border-color:var(--hl);color:#fff}
     .bar .btn.play:hover{filter:brightness(1.12)}
-    .bar .volw{display:flex;align-items:center;gap:6px;color:#ecebff}
+    .bar .volw{display:flex;align-items:center;gap:6px;color:#ffffff}
     .bar .volw input{width:96px}
     .bar .ac{display:grid;grid-template-columns:1fr auto 1fr;gap:12px}
     .bar .gl,.bar .gr,.bar .gc{display:flex;align-items:center;gap:8px}
@@ -282,8 +282,8 @@
     .lane .pk.cl{border-radius:4px;overflow:hidden;cursor:pointer;display:flex;align-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
     .lane .pk.cl span{font-size:10px;font-weight:700;color:#fff;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;line-height:1}
     :root{color-scheme:dark}
-    select.btn{color:#ecebff;background-color:var(--ctl)}
-    select option,select optgroup{background:#160f30;color:#ecebff}
+    select.btn{color:#ffffff;background-color:var(--ctl)}
+    select option,select optgroup{background:#160f30;color:#ffffff}
     .zoom{position:relative;height:14px;margin:8px 0 0 92px;border-radius:7px;background:rgba(0,0,0,.28)}
     .zoom .win{position:absolute;top:0;bottom:0;border-radius:7px;background:#2c2252;border:1px solid #6a5aa8;cursor:grab}
     .zoom .win i{position:absolute;top:-1px;bottom:-1px;width:9px;background:#6a5aa8;cursor:ew-resize}
@@ -297,7 +297,7 @@
     .vlr.off .vln b{text-decoration:line-through}
     .vln{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
     .vln b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .vln small{color:#a49fcf;font-size:11px}
+    .vln small{color:#9d98c9;font-size:11px}
     .in{padding:8px 10px;border-radius:9px;border:1px solid var(--line2);background:rgba(0,0,0,.28);color:#fff;font:inherit}
     .ed{position:fixed;inset:0;z-index:20;background:rgba(5,3,15,.78);display:flex;align-items:center;justify-content:center;padding:24px}
     .edbox{width:min(1200px,100%);height:min(860px,100%);display:flex;flex-direction:column;border-radius:16px;background:var(--panel);border:1px solid var(--line2);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
@@ -414,9 +414,9 @@
     /* Build 137: Zeit, Werkzeugleiste, Play-Knöpfe wie im Entwurf */
     .bar .btn.play:hover:not(:disabled),.bar .btn.play:focus-visible{background:var(--hl);border-color:var(--hl);color:var(--qi,#fff);filter:none;transform:scale(1.06)}
     .bar .btn.play{transition:transform .15s,box-shadow .15s}
-    .bar .time{display:flex;flex-direction:column;gap:2px;line-height:1.2;font-size:13px;color:#a49fcf;font-weight:600;min-width:0;text-align:left;margin-left:4px;white-space:nowrap}
+    .bar .time{display:flex;flex-direction:column;gap:2px;line-height:1.2;font-size:13px;color:#9d98c9;font-weight:600;min-width:0;text-align:left;margin-left:4px;white-space:nowrap}
     .bar .time b{font-size:14.5px;font-weight:800;color:#fff}
-    .bar .time small{font-size:11.5px;color:#8d87c0;font-weight:600}
+    .bar .time small{font-size:11.5px;color:#9d98c9;font-weight:600}
     .tl .tlfoot{gap:10px}
     .tl .tlfoot .tg{display:flex;align-items:center;gap:8px}
     .tl .tlfoot .dv{width:2px;height:22px;border-radius:1px;background:rgba(255,255,255,.12);flex:none}
@@ -426,7 +426,7 @@
     #edPlay:hover:not(:disabled),#tcPlay:hover:not(:disabled){background:var(--hl);border-color:var(--hl);transform:scale(1.06);box-shadow:0 8px 26px color-mix(in srgb,var(--hl) 60%,transparent)}
 
     /* Build 136: Look wie im Entwurf (Glas, runde Pillen, leuchtende Haupt-Knoepfe) */
-    .btn{border-radius:11px;border:1px solid rgba(255,255,255,.1);background:var(--ctl);color:#ecebff;font-weight:600;transition:background .15s,border-color .15s,box-shadow .15s}
+    .btn{border-radius:11px;border:1px solid rgba(255,255,255,.1);background:var(--ctl);color:#ffffff;font-weight:600;transition:background .15s,border-color .15s,box-shadow .15s}
     .btn:hover:not(:disabled){border-color:rgba(255,255,255,.28);background:var(--ctl-h)}
     select.btn:hover:not(:disabled){background-color:var(--ctl-h)}
     .btn.pri{background:var(--hl);border-color:var(--hl);color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--hl) 35%,transparent)}
@@ -485,7 +485,7 @@
     .thw{width:184px;border-radius:14px;background:linear-gradient(135deg,#1c1450,#0a0720)}
     .thw .dur{border-radius:7px;padding:2px 8px;background:rgba(0,0,0,.65);font-size:11.5px}
     .rt{font-family:Montserrat,sans-serif;font-size:17px;font-weight:800}
-    .rs{color:#a49fcf}
+    .rs{color:#9d98c9}
     .rc{gap:8px}.rc>b{display:none}
     .rc span{display:flex;align-items:center;gap:6px;height:24px;box-sizing:border-box;padding:0 9px;border-radius:8px;background:rgba(132,112,255,.11);color:#c9c4ef;font-size:12px;font-weight:600;white-space:nowrap}
     .rc span:first-child svg{color:#c9a8ff}
@@ -539,7 +539,17 @@
     .m .ts[data-ts]:hover,.ev .ts[data-ts]:hover{color:var(--hl);text-decoration:underline}
     #bVodDl.dldone::after{content:' ✓';color:#35d07f;font-weight:700}
     #vdGo.warn{background:#ff8a3d;border-color:#ff8a3d;color:#1a0f00}
-  </style>
+      /* Flächenregel – gleiche Regeln wie in der Haupt-App: einfarbiger Grund, drei Flächentöne, keine Konturen, keine Schatten */
+    :root{--bg:#0b0820;--bg0:#0b0820;--bg1:#14102e;--bg2:#1e1941;--panel:#14102e;--panel2:#1e1941;--line:transparent;--line2:transparent;--ctl:#1e1941;--ctl-h:#2a2358;--txt:#ffffff;--sub:#9d98c9;--dim:#9d98c9}
+    html,body{background:var(--bg0) !important}
+    .row,.card,.pop,.edbox,.vlr{background:var(--bg1) !important;border-color:transparent !important;box-shadow:none !important}
+    .pop,.edbox{background:var(--bg2) !important}
+    .row:hover,.card:hover{background:color-mix(in srgb,var(--hover,var(--hl)) 12%,var(--bg1)) !important;border-color:transparent !important;box-shadow:none !important}
+    .btn,.seg,.lvseg,select.btn{border-color:transparent !important}
+    .btn.pri,.seg button.on,.lvseg button.on,#edPlay,#tcPlay,#bClip,.bar .btn.play{box-shadow:none !important}
+    .btn:hover:not(:disabled):not(.pri){background:color-mix(in srgb,var(--hover,var(--hl)) 16%,var(--ctl)) !important;border-color:transparent !important}
+    .vlr.sel{background:color-mix(in srgb,var(--hl) 30%,var(--bg0)) !important}
+</style>
 </head>
 <body>
   <div class="app">
@@ -619,33 +629,33 @@
   </div>
   <div class="pop hidden" id="vlPop" role="dialog" aria-label="Videos in diesem Stream">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:14px">Videos in diesem Stream</b><button class="btn sm" id="vlAll">Alle ausblenden</button></div>
-    <small style="color:#a49fcf;line-height:1.4">Das Auge blendet ein Video in der Zeitleiste aus oder ein. Anklicken markiert das Video und springt an seinen Anfang.</small>
+    <small style="color:#9d98c9;line-height:1.4">Das Auge blendet ein Video in der Zeitleiste aus oder ein. Anklicken markiert das Video und springt an seinen Anfang.</small>
     <div id="vlList" style="display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto"></div>
     <div style="display:flex;justify-content:flex-end"><button class="btn" id="vlClose">Schließen</button></div>
   </div>
   <div class="pop hidden" id="vodPop" role="dialog" aria-label="VOD herunterladen">
     <b style="font-size:14px">Twitch-VOD herunterladen</b>
-    <small id="vdInfo" style="color:#a49fcf;line-height:1.4">Speichert das komplette VOD im Stream-Ordner (Unterordner „VOD“). Lange VODs brauchen Zeit und Platz.</small>
-    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a49fcf">Qualität<select id="vdQ" class="btn"><option value="orig">Original (nur kopieren – schnell, volle Größe)</option><option value="high">Hoch (neu gerechnet, ca. 50 % kleiner)</option><option value="mid">Mittel (720p, deutlich kleiner)</option><option value="low">Klein (480p, sehr klein)</option></select></label>
-    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a49fcf">Video-Bitrate in kbit/s (optional, nur bei neu gerechnet)<input id="vdKb" class="btn" inputmode="numeric" placeholder="leer = automatisch"></label>
-    <small id="vdEst" style="color:#a49fcf;line-height:1.4"></small>
+    <small id="vdInfo" style="color:#9d98c9;line-height:1.4">Speichert das komplette VOD im Stream-Ordner (Unterordner „VOD“). Lange VODs brauchen Zeit und Platz.</small>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#9d98c9">Qualität<select id="vdQ" class="btn"><option value="orig">Original (nur kopieren – schnell, volle Größe)</option><option value="high">Hoch (neu gerechnet, ca. 50 % kleiner)</option><option value="mid">Mittel (720p, deutlich kleiner)</option><option value="low">Klein (480p, sehr klein)</option></select></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#9d98c9">Video-Bitrate in kbit/s (optional, nur bei neu gerechnet)<input id="vdKb" class="btn" inputmode="numeric" placeholder="leer = automatisch"></label>
+    <small id="vdEst" style="color:#9d98c9;line-height:1.4"></small>
     <div class="pgb hidden" id="vdBar"><i></i></div>
     <div id="vdWeb" style="display:flex;flex-direction:column;gap:6px;padding:9px 10px;border-radius:10px;background:rgba(255,179,71,.08);border:1px solid rgba(255,179,71,.35);font-size:12px;line-height:1.45;color:#ffd9b0">
       <span id="vdWebTxt"></span>
       <a href="#" id="vdWebLink" style="color:#ffb347;font-weight:700;text-decoration:underline">In den Einstellungen bei Twitch anmelden</a>
-      <label id="vdPubW" class="hidden" style="display:flex;flex-direction:row;gap:8px;align-items:flex-start;text-align:left;font-weight:400;color:#a49fcf;cursor:pointer"><input type="checkbox" id="vdPub"> Trotzdem ohne Anmeldung laden (startet sofort, kann stumme Stellen enthalten)</label>
+      <label id="vdPubW" class="hidden" style="display:flex;flex-direction:row;gap:8px;align-items:flex-start;text-align:left;font-weight:400;color:#9d98c9;cursor:pointer"><input type="checkbox" id="vdPub"> Trotzdem ohne Anmeldung laden (startet sofort, kann stumme Stellen enthalten)</label>
     </div>
     <small id="vdState" style="color:#e4ff00;line-height:1.4;white-space:pre-line"></small>
     <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn hidden" id="vdAbort" title="Bricht den Download ab und löscht die angefangene Datei" style="border-color:#ff8fa6;color:#ff8fa6">✖ Abbrechen</button><button class="btn hidden" id="vdStop" title="Hört auf zu laden und behält, was schon da ist (als „… (unvollständig).mp4“)" style="border-color:#e4ff00;color:#e4ff00">💾 Beenden &amp; speichern</button><button class="btn" id="vdCancel">Schließen</button><button class="btn pri" id="vdGo">Herunterladen</button></div>
   </div>
   <div class="pop hidden" id="impPop" role="dialog" aria-label="Video importieren">
     <b style="font-size:14px">Video zu diesem Stream hinzufügen</b>
-    <small id="impFile" style="color:#a49fcf;line-height:1.4;word-break:break-all"></small>
+    <small id="impFile" style="color:#9d98c9;line-height:1.4;word-break:break-all"></small>
     <div class="radios" role="radiogroup" aria-label="Art des Videos">
       <label><input type="radio" name="impKind" value="full" checked> Der komplette Stream</label>
       <label><input type="radio" name="impKind" value="part"> Nur ein Ausschnitt</label>
     </div>
-    <label id="impAtW" class="hidden" style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a49fcf">Ausschnitt beginnt nach (hh:mm:ss ab Stream-Beginn, 00:00:00 = Stream-Start) – optional<input id="impAt" class="btn" placeholder="z. B. 02:00:00 – leer = danach in der Timeline einstellen"></label>
+    <label id="impAtW" class="hidden" style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#9d98c9">Ausschnitt beginnt nach (hh:mm:ss ab Stream-Beginn, 00:00:00 = Stream-Start) – optional<input id="impAt" class="btn" placeholder="z. B. 02:00:00 – leer = danach in der Timeline einstellen"></label>
     <div class="radios" role="radiogroup" aria-label="Kopieren oder verschieben">
       <label><input type="radio" name="impMode" value="copy" checked> Kopieren (Original bleibt liegen)</label>
       <label><input type="radio" name="impMode" value="move"> Verschieben (Original wird gelöscht)</label>
@@ -656,21 +666,21 @@
   </div>
   <div class="pop hidden" id="syncPop" role="dialog" aria-label="Video abgleichen">
     <b style="font-size:14px">Video und Chat abgleichen</b>
-    <small id="syInfo" style="color:#a49fcf;line-height:1.4"></small>
+    <small id="syInfo" style="color:#9d98c9;line-height:1.4"></small>
     <small id="syCur" style="color:#e4ff00;line-height:1.4">Klicke in die Timeline an die Stelle, die du meinst.</small>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="syCStart">VOD-Ausschnitt beginnt genau hier</button><button class="btn" id="syCEnd">VOD-Ausschnitt endet genau hier</button></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="syStart">Video beginnt mit dem Stream</button><button class="btn" id="syEnd">Video endet mit dem Stream</button></div>
-    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a49fcf">Oder: Ein Ereignis aus dem Stream im Video wiederfinden<select id="syEv" class="btn"></select></label>
-    <small style="color:#8d87c0;line-height:1.4">Spiele dein Video bis zu der Stelle, an der dieses Ereignis passiert (z. B. der Follow-Alarm), halte an und klick unten.</small>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#9d98c9">Oder: Ein Ereignis aus dem Stream im Video wiederfinden<select id="syEv" class="btn"></select></label>
+    <small style="color:#9d98c9;line-height:1.4">Spiele dein Video bis zu der Stelle, an der dieses Ereignis passiert (z. B. der Follow-Alarm), halte an und klick unten.</small>
     <button class="btn" id="syHere">Das Ereignis ist genau jetzt im Video</button>
-    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#a49fcf">Oder: Uhrzeit, zu der das Video beginnt (hh:mm:ss)<input id="syClock" class="btn" placeholder="z. B. 20:15:30"></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#9d98c9">Oder: Uhrzeit, zu der das Video beginnt (hh:mm:ss)<input id="syClock" class="btn" placeholder="z. B. 20:15:30"></label>
     <button class="btn" id="syClockGo">Uhrzeit übernehmen</button>
     <small id="syState" style="color:#e4ff00;line-height:1.4"></small>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="syClose">Schließen</button></div>
   </div>
   <div class="pop hidden" id="clipPop" role="dialog" aria-label="Clip erstellen">
     <b style="font-size:14px">Clip erstellen</b>
-    <small id="cpInfo" style="color:#a49fcf;line-height:1.4"></small>
+    <small id="cpInfo" style="color:#9d98c9;line-height:1.4"></small>
     <label>Titel<input id="cpTitle" class="in" maxlength="140" placeholder="z. B. Kevin baut einen Unfall"></label>
     <label>Länge (Sekunden)<input id="cpDur" class="in" type="number" min="5" max="600" value="30"></label>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="cpLocal">💾 Lokaler Clip</button><button class="btn" id="cpEd" title="Den Bereich im Schnitt-Fenster öffnen und genau schneiden">✂ Schnitt-Fenster</button><button class="btn" id="cpTw" style="border-color:#9146ff">🟣 Twitch-Clip</button><span style="flex:1"></span><button class="btn" id="cpX">Abbrechen</button></div>

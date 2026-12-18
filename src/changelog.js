@@ -1,6 +1,20 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 177,
+  "title": "0.1.177",
+  "date": "19.12.2026",
+  "items": [
+   "Decks und Commands: Der aktive Eintrag ist nur noch pink gefüllt, ohne Kontur.",
+   "Decks, Commands, Soundboards: Der Knopf „Einklappen“ und das Plus sind blanke Symbole. Die Fläche erscheint erst beim Drüberfahren; ist die kompakte Liste an, ist der Knopf einfach pink, ohne Kontur.",
+   "Linke Leiste: Das aktive Symbol ist gefüllt (Home, Decks, Commands, Soundboard, Content Creator, Streamplan, Sound Link). Symbole ohne Füllfläche wie Statistiken oder OBS bleiben Linien.",
+   "Oberfläche (überall): Flächen haben keine Konturen und keine Schatten mehr, auch auf Home, in den Statistiken, im Content Creator und in Sound Link. Karten, Seitenleisten und Menüs nutzen dieselben drei Dunkeltöne. Konturen gibt es nur noch bei Eingabefeldern und bei Ausgewähltem. Die pinken Leuchtschatten um Hauptknöpfe sind weg.",
+   "Content Creator: Der Hintergrund ist einfarbig (ohne Farbverläufe), Karten und Knöpfe sind flach, Texte nutzen nur noch Weiß und das gedämpfte Grau.",
+   "Sound Link: Die Blöcke haben jetzt die flache Farbe wie die Buttons bei Decks. Die Einstellungen eines Blocks erscheinen rechts neben den Blöcken (wie bei Decks), nicht mehr als großer Bereich darunter.",
+   "Obere Leiste: Test-Trigger, Aktive Trigger, Event Log und Globale Variablen öffnen sich unterhalb der Leiste und verdecken ihre Knöpfe nicht mehr."
+  ]
+ },
+ {
   "build": 176,
   "title": "0.1.176",
   "date": "19.12.2026",
