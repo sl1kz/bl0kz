@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.164 – 18.12.2026
+- Content Creator › Twitch-VOD herunterladen: Ist das VOD schon heruntergeladen, steht am VOD-Knopf ein grünes Häkchen, und im Fenster erscheint eine Warnung mit Dateiname und Größe. „Neu laden“ ersetzt die Datei erst nach einer zweiten, extra Bestätigung (Knopf wird orange). Auch der Programm-Teil im Hintergrund lädt eine vorhandene Datei nicht mehr ohne diese Bestätigung neu
+
 ## Version 0.1.163 – 18.12.2026
 - Content Creator › Zeitleiste: Die Zoom-Leiste unten und die Werkzeuge oben stehen jetzt fest. Im Advanced-Modus scrollen nur die Spuren dazwischen – mit sichtbarer Scroll-Leiste rechts (Mausrad über der Beschriftung links scrollt ebenfalls)
 - Content Creator › Zeitleiste: Die Zeitleiste kann nicht mehr höher werden als das Fenster – das Video wird nicht mehr zusammengedrückt

@@ -823,11 +823,20 @@
     const o = d * srcK * 125, r = d * encK * 125;
     el.textContent = 'Original ca. ' + fmtB(o) + (q === 'orig' ? '' : '  ·  nach Neuberechnung ca. ' + fmtB(r)) + (real ? '' : '  (grobe Schätzung, genauer sobald der Download läuft)');
   }
-  $('vdQ').onchange = () => vdEstUpd(0); $('vdKb').oninput = () => vdEstUpd(0);
-  $('bVodDl').onclick = () => { if (!S.tw || !S.tw.id) { toast('Zu diesem Stream gibt es kein Twitch-VOD'); return; } $('vdState').textContent = ''; $('vdBar').classList.add('hidden'); vdEstUpd(0); $('vdGo').disabled = false; $('vodPop').classList.remove('hidden'); };
+  // Warnung, wenn das VOD (in dieser Qualität) schon heruntergeladen wurde – Neu laden ersetzt die Datei
+  const vdTwId = () => String((S.tw && S.tw.id) || '').replace(/\D/g, '');
+  const vdWant = () => { const q = $('vdQ').value; return 'Twitch-VOD ' + vdTwId() + (q && q !== 'orig' ? ' (' + q + ')' : '') + '.mp4'; };
+  const vdHave = () => { const n = vdWant().toLowerCase(); const h = S.vods.find((v) => String(v.name || '').toLowerCase() === n); if (h) return h; return S.vdDone && S.vdDone[n] ? { name: vdWant(), size: S.vdDone[n] === true ? 0 : S.vdDone[n] } : null; };
+  let vdSure = false;
+  function vdHaveUpd() { vdSure = false; const h = vdHave(), go = $('vdGo'), st = $('vdState'); go.classList.remove('warn'); if (h) { st.style.color = '#ffb347'; st.textContent = 'Achtung: Dieses VOD ist schon heruntergeladen („' + h.name + '“' + (h.size ? ', ' + fmtB(h.size) : '') + '). Wenn du erneut lädst, wird die Datei ersetzt.'; go.textContent = 'Neu laden und ersetzen'; go.classList.add('warn'); } else { st.textContent = ''; go.textContent = 'Herunterladen'; } }
+  $('vdQ').onchange = () => { vdEstUpd(0); if (!$('vdGo').disabled) vdHaveUpd(); }; $('vdKb').oninput = () => vdEstUpd(0);
+  $('bVodDl').onclick = () => { if (!S.tw || !S.tw.id) { toast('Zu diesem Stream gibt es kein Twitch-VOD'); return; } $('vdState').textContent = ''; $('vdBar').classList.add('hidden'); vdEstUpd(0); $('vdGo').disabled = false; vdHaveUpd(); $('vodPop').classList.remove('hidden'); };
   $('vdGo').onclick = async () => {
-    if (!S.tw || !S.tw.id) return; const st = $('vdState'), bar = $('vdBar'); $('vdGo').disabled = true; st.style.color = '#e4ff00'; st.textContent = 'Wird gestartet …';
-    const r = await api('twvoddl', { vod: S.tw.id, dir: S.cur && S.cur.kind === 'local' ? S.cur.name : '', q: $('vdQ').value, kbps: ($('vdKb').value || '').replace(/\D/g, ''), dur: S.tw.dur || 0 });
+    if (!S.tw || !S.tw.id) return; const st = $('vdState'), bar = $('vdBar');
+    const had = vdHave(); if (had && !vdSure) { vdSure = true; $('vdGo').textContent = 'Ja, Datei wirklich ersetzen'; st.style.color = '#ff8fa6'; st.textContent = 'Die vorhandene Datei „' + had.name + '“ wird gelöscht und ersetzt – das Laden dauert dann wieder von vorn. Zum Bestätigen noch einmal klicken, sonst „Schließen“.'; return; }
+    $('vdGo').disabled = true; st.style.color = '#e4ff00'; st.textContent = 'Wird gestartet …';
+    const r = await api('twvoddl', { vod: S.tw.id, dir: S.cur && S.cur.kind === 'local' ? S.cur.name : '', q: $('vdQ').value, kbps: ($('vdKb').value || '').replace(/\D/g, ''), dur: S.tw.dur || 0, force: had || vdSure ? '1' : '' });
+    if (r && r.exists) { vdSure = true; st.style.color = '#ff8fa6'; st.textContent = 'Die Datei „' + String(r.out || '').split(/[\\/]/).pop() + '“ gibt es schon. Zum Ersetzen noch einmal klicken.'; $('vdGo').textContent = 'Ja, Datei wirklich ersetzen'; $('vdGo').classList.add('warn'); $('vdGo').disabled = false; return; }
     if (!r || r.error || !r.job) { st.textContent = (r && r.error) || 'Das hat nicht geklappt'; st.style.color = '#ff8fa6'; $('vdGo').disabled = false; return; }
     let j = null; const t0 = Date.now(); bar.classList.remove('hidden'); bar.firstChild.style.width = '0';
     for (let i = 0; i < 100000; i++) {
@@ -838,7 +847,7 @@
       if (j.done) break;
     }
     if (j && j.error) { st.textContent = j.error; st.style.color = '#ff8fa6'; bar.classList.add('hidden'); $('vdGo').disabled = false; return; }
-    bar.firstChild.style.width = '100%'; st.textContent = 'Fertig – gespeichert im Stream-Ordner unter „VOD“.'; toast('VOD gespeichert'); $('vdGo').disabled = false;
+    bar.firstChild.style.width = '100%'; st.textContent = 'Fertig – gespeichert im Stream-Ordner unter „VOD“.'; toast('VOD gespeichert'); S.vdDone = S.vdDone || {}; S.vdDone[vdWant().toLowerCase()] = (j && j.total) || true; $('vdGo').disabled = false; $('vdGo').textContent = 'Neu laden und ersetzen'; $('vdGo').classList.add('warn'); vdSure = false;
   };
   // Clip aus dem lokalen VOD: ±2 Minuten um den Cursor; geht der Bereich in eine andere Datei über, wird ein Fenster daraus zusammengesetzt
   async function clipLocal(t) {
@@ -1452,6 +1461,7 @@
     const sl = ((S.cur.end || S.R1) - S.cur.start) / 1000; $('time').innerHTML = S.P ? '<span><b>' + hms((n - S.cur.start) / 1000) + '</b> / ' + hms(sl) + '</span><small>' + clock(n, 1) + ' Uhr</small>' : '–'; void t; void d;
     if (S.P && !S.P.el && !S.P.tw) setPlay((S.P.paused() ? '▶' : '❚❚') === '▶');
     $('bVodDl').classList.toggle('hidden', !(S.tw && S.tw.id && S.src && S.src.kind === 'twitch'));
+    { const idn = vdTwId(); const got = !!(idn && (S.vods.some((v) => DLRE.test(v.name || '') && String(v.name).indexOf(' ' + idn) > 0) || (S.vdDone && Object.keys(S.vdDone).some((k) => k.indexOf(' ' + idn) > 0)))); $('bVodDl').classList.toggle('dldone', got); $('bVodDl').title = got ? 'Dieses Twitch-VOD ist schon heruntergeladen – Klick zeigt Details (erneut laden ersetzt die Datei)' : 'Twitch-VOD auf diesen PC herunterladen'; }
     $('bSync').classList.toggle('hidden', !(S.src && S.src.kind === 'local' && S.cur && S.cur.kind === 'local'));
     clipTick();
     if (S.P && !S.P.paused() && (S.v1 - S.v0) < 0.999) { const x = X(n); if (x > 95 || x < 0) { const span = S.v1 - S.v0; const f = (n - S.R0) / (S.R1 - S.R0); S.v0 = Math.max(0, f - span * 0.1); S.v1 = Math.min(1, S.v0 + span); drawTimeline(); } }

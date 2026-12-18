@@ -3761,6 +3761,7 @@ async ccApi(p, q, body) {
     if (!Q) return { error: 'Unbekannte Qualität' }; const kb = parseInt(g('kbps'), 10) || 0; const enc = g('q') && g('q') !== 'orig';
     let sdir = g('dir').replace(/[\\/]/g, '') ? this.ccJ(base, g('dir').replace(/[\\/]/g, '')) : ''; if (!sdir) { try { sdir = await this.ccTwDir(null, vid); } catch (e) { return { error: e.message }; } } if (!sdir) return { error: 'Kein Stream-Ordner' };
     const dir = this.ccJ(sdir, 'VOD'); await this.ufs.mkdir(dir); const out = this.ccJ(dir, 'Twitch-VOD ' + vid + (enc ? ' (' + g('q') + ')' : '') + '.mp4');
+    if (g('force') !== '1') { let ex = null; try { ex = (await this.ufs.stat([out]))[0]; } catch (e) {} if (ex != null) return { exists: true, out: out, size: +ex || 0 }; }
     const jid = 'v' + Date.now(); this._ccJobs = this._ccJobs || {}; const job = this._ccJobs[jid] = { done: false, step: 'Zugang bei Twitch holen' }; const inv = (c, a2) => window.__TAURI__.core.invoke(c, a2);
     (async () => { try {
       const gq = 'query PlaybackAccessToken_Template($login: String!, $isLive: Boolean!, $vodID: ID!, $isVod: Boolean!, $playerType: String!) { streamPlaybackAccessToken(channelName: $login, params: {platform: "web", playerBackend: "mediaplayer", playerType: $playerType}) @include(if: $isLive) { value signature } videoPlaybackAccessToken(id: $vodID, params: {platform: "web", playerBackend: "mediaplayer", playerType: $playerType}) @include(if: $isVod) { value signature } }';

@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 164,
+  "title": "0.1.164",
+  "date": "18.12.2026",
+  "items": [
+   "Content Creator › Twitch-VOD herunterladen: Ist das VOD schon heruntergeladen, steht am VOD-Knopf ein grünes Häkchen, und im Fenster erscheint eine Warnung mit Dateiname und Größe. „Neu laden“ ersetzt die Datei erst nach einer zweiten, extra Bestätigung (Knopf wird orange). Auch der Programm-Teil im Hintergrund lädt eine vorhandene Datei nicht mehr ohne diese Bestätigung neu"
+  ]
+ },
+ {
   "build": 163,
   "title": "0.1.163",
   "date": "18.12.2026",
