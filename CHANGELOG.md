@@ -4,6 +4,7 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.166 – 18.12.2026
+- Updates: Hat sich bl0kz gerade automatisch aktualisiert (Einstellung „Updates automatisch installieren“), installiert es beim nächsten Start nicht gleich noch ein weiteres Update von selbst – stattdessen erscheint die Update-Meldung und du entscheidest. Außerdem wird nicht automatisch aktualisiert, solange OBS streamt oder aufnimmt oder dein Kanal live ist (so steht es auch in der Einstellung).
 - Streamplan-Designer › Texte: „Frei“ (Tage ohne Stream) ist jetzt ein eigener Textblock mit eigener Schrift, Dicke, Farbe, Größe, Kursiv/Unterstrichen/GROSS, Kontur, Versatz, Schatten und Position – unabhängig von der Kategorie, mit eigenem An/Aus-Schalter. Das Textfeld für „Frei“ steht jetzt dort. Bestehende Designs sehen unverändert aus.
 
 ## Version 0.1.165 – 18.12.2026
