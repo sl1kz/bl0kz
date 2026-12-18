@@ -853,7 +853,32 @@ async fn tw_gql(body: String, client_id: Option<String>, headers: Option<HashMap
     .map_err(|e| e.to_string())?
 }
 
-/// Twitch-Webseite: Anmeldefenster öffnen (eigenes Fenster mit der echten Twitch-Seite). Nur für den Test „wie Video-Produzent“.
+/// Twitch-Webseite: Die Anmeldung liegt in einem EIGENEN Browser-Speicher (Ordner „twitch-web“ im App-Datenordner des Windows-Benutzers),
+/// getrennt vom Rest der App – nicht in „Daten“, nicht in Backups, nicht in Exporten. Windows/WebView2 verschlüsselt die Cookies dort selbst.
+fn twweb_path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    Ok(app
+        .path()
+        .app_local_data_dir()
+        .map_err(|e| format!("App-Datenordner nicht gefunden: {e}"))?
+        .join("twitch-web"))
+}
+
+static TW_LOCK: Mutex<()> = Mutex::new(());
+
+fn twweb_build(app: &tauri::AppHandle, label: &str, visible: bool) -> Result<tauri::WebviewWindow, String> {
+    let dir = twweb_path(app)?;
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let url = tauri::Url::parse(if visible { "https://www.twitch.tv/login" } else { "about:blank" }).map_err(|e| e.to_string())?;
+    tauri::WebviewWindowBuilder::new(app, label, tauri::WebviewUrl::External(url))
+        .title("Twitch-Anmeldung (Webseite) – schließt sich nach der Anmeldung von selbst")
+        .inner_size(520.0, 780.0)
+        .data_directory(dir)
+        .visible(visible)
+        .build()
+        .map_err(|e| e.to_string())
+}
+
+/// Twitch-Webseite: Anmeldefenster öffnen (eigenes Fenster mit der echten Twitch-Seite, eigener Speicher).
 #[tauri::command]
 async fn tw_web_login(app: tauri::AppHandle) -> Result<(), String> {
     if let Some(w) = app.get_webview_window("twlogin") {
@@ -861,51 +886,96 @@ async fn tw_web_login(app: tauri::AppHandle) -> Result<(), String> {
         let _ = w.set_focus();
         return Ok(());
     }
-    let url = tauri::Url::parse("https://www.twitch.tv/login").map_err(|e| e.to_string())?;
-    tauri::WebviewWindowBuilder::new(&app, "twlogin", tauri::WebviewUrl::External(url))
-        .title("Twitch-Anmeldung (Webseite) – danach dieses Fenster schließen")
-        .inner_size(520.0, 780.0)
-        .build()
-        .map_err(|e| e.to_string())?;
+    twweb_build(&app, "twlogin", true)?;
     Ok(())
 }
 
-/// Liest die Anmeldung der Twitch-Webseite (Cookies „auth-token“ und „unique_id“) aus dem Cookie-Speicher der App. Wird nirgends gespeichert.
+/// Schließt das Anmeldefenster (nach erfolgreicher Anmeldung).
+#[tauri::command]
+async fn tw_web_close(app: tauri::AppHandle) -> Result<(), String> {
+    if let Some(w) = app.get_webview_window("twlogin") {
+        let _ = w.close();
+    }
+    Ok(())
+}
+
+/// Liest die Anmeldung der Twitch-Webseite (Cookies „auth-token“ und „unique_id“) aus dem eigenen Speicher. Wird nirgends gespeichert oder angezeigt.
 #[tauri::command]
 async fn tw_web_token(app: tauri::AppHandle) -> Result<HashMap<String, String>, String> {
+    let _g = TW_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let url = tauri::Url::parse("https://www.twitch.tv").map_err(|e| e.to_string())?;
+    let mut temp = false;
+    let w = if let Some(w) = app.get_webview_window("twlogin") {
+        w
+    } else if let Some(w) = app.get_webview_window("twread") {
+        w
+    } else {
+        // Nur zum Lesen: unsichtbares Fenster mit demselben Speicher, danach wieder zu
+        temp = true;
+        twweb_build(&app, "twread", false)?
+    };
     let mut out: HashMap<String, String> = HashMap::new();
-    for (_, wv) in app.webviews() {
-        if let Ok(cs) = wv.cookies_for_url(url.clone()) {
-            for c in cs {
-                if c.name() == "auth-token" {
-                    out.insert("token".to_string(), c.value().to_string());
-                } else if c.name() == "unique_id" {
-                    out.insert("device".to_string(), c.value().to_string());
-                }
+    if let Ok(cs) = w.cookies_for_url(url) {
+        for c in cs {
+            if c.name() == "auth-token" {
+                out.insert("token".to_string(), c.value().to_string());
+            } else if c.name() == "unique_id" {
+                out.insert("device".to_string(), c.value().to_string());
             }
         }
-        if out.contains_key("token") { break; }
+    }
+    if temp {
+        let _ = w.close();
     }
     Ok(out)
 }
 
-/// Twitch-Webseite: Anmeldung löschen (die Twitch-Cookies in der App) und das Anmeldefenster schließen.
+/// Twitch-Webseite: Anmeldung löschen. Schließt die Fenster, löscht den ganzen Twitch-Speicher (Ordner) und räumt Reste aus dem gemeinsamen
+/// App-Speicher auf (Version 0.1.172/0.1.173 hat dort gespeichert). Antwort „ok“, wenn der Ordner weg ist, sonst „rest“.
 #[tauri::command]
-async fn tw_web_logout(app: tauri::AppHandle) -> Result<(), String> {
-    if let Some(w) = app.get_webview_window("twlogin") {
-        let _ = w.close();
-    }
+async fn tw_web_logout(app: tauri::AppHandle) -> Result<String, String> {
     let url = tauri::Url::parse("https://www.twitch.tv").map_err(|e| e.to_string())?;
-    for (_, w) in app.webview_windows() {
+    let mut mine: Vec<tauri::WebviewWindow> = Vec::new();
+    for l in ["twlogin", "twread"] {
+        if let Some(w) = app.get_webview_window(l) {
+            mine.push(w);
+        }
+    }
+    for w in &mine {
         if let Ok(cs) = w.cookies_for_url(url.clone()) {
             for c in cs {
                 let _ = w.delete_cookie(c);
             }
-            break;
         }
     }
-    Ok(())
+    // Reste aus dem gemeinsamen Speicher der App (alte Versionen)
+    for (label, w) in app.webview_windows() {
+        if label == "twlogin" || label == "twread" {
+            continue;
+        }
+        if let Ok(cs) = w.cookies_for_url(url.clone()) {
+            for c in cs {
+                let _ = w.delete_cookie(c);
+            }
+        }
+    }
+    for w in mine {
+        let _ = w.close();
+    }
+    let dir = twweb_path(&app)?;
+    let gone = tauri::async_runtime::spawn_blocking(move || {
+        for _ in 0..16 {
+            match fs::remove_dir_all(&dir) {
+                Ok(_) => return true,
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => return true,
+                Err(_) => std::thread::sleep(Duration::from_millis(500)),
+            }
+        }
+        false
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+    Ok(if gone { "ok".to_string() } else { "rest".to_string() })
 }
 
 /// Untertitel: whisper.cpp (CPU) und ein Sprachmodell einmalig laden – nach „Tools/whisper“. Fortschritt als „whisper-progress“.
@@ -2952,6 +3022,7 @@ pub fn run() {
             ffmpeg_job,
             ffmpeg_stop,
             tw_web_login,
+            tw_web_close,
             tw_web_token,
             tw_web_logout,
             ccplay::cc_serve,

@@ -4,6 +4,7 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.174 – 19.12.2026
+- Einstellungen › Content Creator › Twitch-Webseite: „Abmelden“ löscht jetzt zuverlässig. Die Twitch-Anmeldung liegt in einem eigenen, vom Rest der App getrennten Speicher (Windows verschlüsselt die Cookies dort selbst, nichts davon in Daten, Backups oder Exporten); „Abmelden“ löscht diesen Speicher komplett und räumt auch Reste der Versionen 0.1.172/0.1.173 auf. Du bekommst immer eine Rückmeldung („Von der Twitch-Webseite abgemeldet“ oder was nicht geklappt hat). Nach einer erfolgreichen Anmeldung schließt sich das Anmeldefenster von selbst. Wer in 0.1.172/0.1.173 angemeldet war, muss sich einmal neu anmelden.
 - Content Creator › Twitch-VOD herunterladen: Der Haken „Trotzdem ohne Anmeldung laden“ sitzt jetzt links neben seinem Text (vorher stand er allein in der Mitte über dem Text). Außerdem verschwindet der Zeit-Hinweis der Zeitleiste, wenn das Download-Fenster aufgeht, und liegt nicht mehr darüber.
 
 ## Version 0.1.173 – 18.12.2026

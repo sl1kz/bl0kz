@@ -6963,9 +6963,15 @@ async twWebCheck() { try { const W = await window.__TAURI__.core.invoke('tw_web_
 async twWebLogin() {
   try { await window.__TAURI__.core.invoke('tw_web_login'); } catch (e) { this.notify('Anmeldefenster ging nicht auf: ' + String(e && e.message || e)); return; }
   this.notify('Bei Twitch anmelden und das Fenster danach schließen'); const my = this._twWebPoll = Date.now();
-  for (let i = 0; i < 100 && this._twWebPoll === my; i++) { await new Promise((ok) => setTimeout(ok, 3000)); await this.twWebCheck(); if (this.state.twWeb) { this.notify('Twitch-Webseite: angemeldet'); break; } }
+  for (let i = 0; i < 100 && this._twWebPoll === my; i++) { await new Promise((ok) => setTimeout(ok, 3000)); await this.twWebCheck(); if (this.state.twWeb) { try { await window.__TAURI__.core.invoke('tw_web_close'); } catch (e) { /* Fenster schon zu */ } this.notify('Twitch-Webseite: angemeldet'); break; } }
 }
-async twWebLogout() { this._twWebPoll = 0; try { await window.__TAURI__.core.invoke('tw_web_logout'); } catch (e) { this.notify('Abmelden ging nicht: ' + String(e && e.message || e)); } await this.twWebCheck(); if (!this.state.twWeb) this.notify('Von der Twitch-Webseite abgemeldet'); }
+async twWebLogout() {
+  this._twWebPoll = 0; let res = '';
+  try { res = await window.__TAURI__.core.invoke('tw_web_logout'); } catch (e) { this.notify('Abmelden ging nicht: ' + String(e && e.message || e)); return; }
+  await this.twWebCheck();
+  if (!this.state.twWeb) this.notify('Von der Twitch-Webseite abgemeldet – die Anmeldung ist aus der App gelöscht');
+  else this.notify('Abmelden hat nicht ganz geklappt' + (res === 'rest' ? ' (der Speicher war noch in Benutzung)' : '') + ' – bitte bl0kz neu starten und noch einmal auf „Abmelden“ drücken');
+}
 ccFfInv(cmd, a) { const TA = typeof window !== 'undefined' && window.__TAURI__; if (!TA || !TA.core) return Promise.reject(new Error('Geht nur in der App')); return TA.core.invoke(cmd, a || {}); }
 async ccFf(ask) {
   const p = await this.ccFfInv('ffmpeg_path').catch(() => ''); if (p) { if (this.state.ccFf !== p) this.setState({ ccFf: p }); return p; }
@@ -8160,8 +8166,8 @@ if (tab === 'content') { const L = this.ccL(); const act = this.ccActive(); cons
     A('OBS-Aufnahmeordner übernehmen', 'Nimmt den Ordner, in den OBS gerade aufnimmt, als Content-Ordner', 'Übernehmen', '', 'secondary', () => { const h = this.ccObs(); if (!h) { this.notify('OBS ist nicht verbunden'); return; } h.c.req('GetRecordDirectory').then((x) => { const d = String(x.recordDirectory || ''); if (!d) return; this.setState((st) => ({ val: Object.assign({}, st.val, { ccDir: d, ccObsHome: d }) })); this.notify('Content-Ordner: ' + d); }).catch((e) => this.notify('OBS: ' + e.message)); }),
     S('ccObs', 'OBS für Aufnahme und Replay-Puffer', 'Von dieser OBS-Verbindung kommen Aufnahmen und Clips', obsOpts),
     ...(app ? [H('Twitch-Webseite (Zusatz für volle Funktionalität)'),
-      A('Anmeldung bei Twitch', s.twWeb ? 'Angemeldet – der Download von Twitch-VODs holt das Video ohne stumme Stellen (so wie der Video-Produzent im Twitch-Dashboard). bl0kz speichert deine Anmeldung nicht selbst; sie liegt wie in einem Browser im Anmeldespeicher der App.' : s.twWeb === undefined ? 'Wird geprüft …' : 'Nicht angemeldet – der Download von Twitch-VODs lädt das Video, das für alle zugänglich ist. Es kann stumme Stellen enthalten. Mit der Anmeldung bekommst du das Video ohne stumme Stellen. Es öffnet sich ein Fenster mit twitch.tv: dort anmelden und das Fenster schließen.', s.twWeb ? 'Neu anmelden' : 'Anmelden', '', 'primary', () => this.twWebLogin()),
-      ...(s.twWeb ? [A('Abmelden', 'Löscht die Anmeldung der Twitch-Webseite aus der App. Danach lädt der Download wieder das öffentliche Video.', 'Abmelden', '', 'secondary', () => this.twWebLogout())] : [])] : []),
+      A('Anmeldung bei Twitch', s.twWeb ? 'Angemeldet – der Download von Twitch-VODs holt das Video ohne stumme Stellen (so wie der Video-Produzent im Twitch-Dashboard). bl0kz schreibt deine Anmeldung nirgends selbst auf; sie liegt wie in einem Browser in einem eigenen, von Windows verschlüsselten Speicher (nicht in Daten, Backups oder Exporten).' : s.twWeb === undefined ? 'Wird geprüft …' : 'Nicht angemeldet – der Download von Twitch-VODs lädt das Video, das für alle zugänglich ist. Es kann stumme Stellen enthalten. Mit der Anmeldung bekommst du das Video ohne stumme Stellen. Es öffnet sich ein Fenster mit twitch.tv: dort anmelden und das Fenster schließen.', s.twWeb ? 'Neu anmelden' : 'Anmelden', '', 'primary', () => this.twWebLogin()),
+      ...(s.twWeb ? [A('Abmelden', 'Löscht den ganzen Twitch-Anmeldespeicher dieser App (Cookies und Co.). Danach lädt der Download wieder das öffentliche Video. Bei „Anmelden“ musst du dich dann neu anmelden.', 'Abmelden', '', 'secondary', () => this.twWebLogout())] : [])] : []),
     H('Was aufgezeichnet wird'),
     T('ccRec', 'Stream mit OBS aufnehmen (lokales VOD)', 'Startet die Aufnahme in OBS automatisch, wenn du live gehst – direkt in den Stream-Ordner (…\\VOD) – und stoppt sie danach. So passt das VOD genau zu Chat und Ereignissen. Aus = bl0kz fasst die Aufnahme in OBS nicht an und spart Speicherplatz; im Player nutzt du dann das Twitch-VOD.'),
     T('ccChat', 'Chat und Ereignisse aufzeichnen', 'Jede Nachricht mit Uhrzeit, Farbe, Abzeichen und Emotes (gelöschte Nachrichten, Timeouts und Banns werden markiert), dazu Follows, Subs, Bits, Raids, Kanalpunkte, Hype Trains sowie ausgelöste Buttons und Commands. Bei Problemen hier ausschalten – Clips funktionieren trotzdem.'),
