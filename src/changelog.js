@@ -1,10 +1,20 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 175,
+  "title": "0.1.175",
+  "date": "19.12.2026",
+  "items": [
+   "Oberfläche: Der Hintergrund der ganzen App ist jetzt einfarbig dunkel, ohne Farbverläufe.",
+   "Einstellungen: Neues, ruhigeres Aussehen. Der Inhalt steht in einer schmalen Spalte in der Mitte (Schalter und Text liegen nah beieinander), die Einstellungen sind in Karten gruppiert statt durch durchgehende Linien getrennt, die Überschriften sind weiß und größer, die Beschreibungen grau. Das Menü links hat keinen pinken Rahmen mehr (der aktive Punkt ist hell hinterlegt) und bleibt beim Scrollen stehen. Knöpfe haben eine Akzentfarbe: wichtige Aktionen in Pink, alle anderen neutral grau. Eingabefelder haben einen dünnen Rand, der beim Anklicken pink wird."
+  ]
+ },
+ {
   "build": 174,
   "title": "0.1.174",
   "date": "19.12.2026",
   "items": [
+   "Einstellungen › Content Creator › Twitch-Webseite: „Abmelden“ löscht jetzt zuverlässig. Die Twitch-Anmeldung liegt in einem eigenen, vom Rest der App getrennten Speicher (Windows verschlüsselt die Cookies dort selbst, nichts davon in Daten, Backups oder Exporten); „Abmelden“ löscht diesen Speicher komplett und räumt auch Reste der Versionen 0.1.172/0.1.173 auf. Du bekommst immer eine Rückmeldung („Von der Twitch-Webseite abgemeldet“ oder was nicht geklappt hat). Nach einer erfolgreichen Anmeldung schließt sich das Anmeldefenster von selbst. Wer in 0.1.172/0.1.173 angemeldet war, muss sich einmal neu anmelden.",
    "Content Creator › Twitch-VOD herunterladen: Der Haken „Trotzdem ohne Anmeldung laden“ sitzt jetzt links neben seinem Text (vorher stand er allein in der Mitte über dem Text). Außerdem verschwindet der Zeit-Hinweis der Zeitleiste, wenn das Download-Fenster aufgeht, und liegt nicht mehr darüber."
   ]
  },
