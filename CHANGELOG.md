@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.171 – 18.12.2026
+- Content Creator › Twitch-VOD herunterladen: Neuer orangefarbener Test-Knopf „🧪 Test: wie Video-Produzent“. Er fragt bei Twitch so nach der Datei wie der Download-Knopf im Twitch-Video-Produzenten (Twitch baut die fertige Datei selbst zusammen, bei langen VODs dauert das rund 10 Minuten) und lädt sie dann als „Twitch-VOD … (Video-Produzent TEST).mp4“ in den VOD-Ordner. Ziel: ein VOD ohne stumme Stellen. Ob Twitch das mit dem bl0kz-Login erlaubt, ist offen – wenn nicht, steht im Fenster und im Protokoll Twitchs Fehlertext. Der normale Download bleibt unverändert.
+
 ## Version 0.1.170 – 18.12.2026
 - Streamplan Designer: Ändert sich die Höhe eines Banners oder der Überschrift (Banner-Größe, Innenabstand, Zeilenabstand, Schriftgrößen, mehr oder weniger Streams an einem Tag …), rücken alle Banner mit ihren bisherigen Abständen zusammen bzw. auseinander – der Block bleibt an seiner Mitte. Du musst nichts mehr neu nachjustieren.
 - Streamplan Designer: „Automatisch anordnen“ behält jetzt den Abstand zwischen Überschrift und erstem Banner (vorher wurde er bei mehr als 80 px auf 14 px zurückgesetzt und beim Verkleinern mitgeschrumpft). Wird es zu eng, schrumpfen nur die Banner – Überschrift und ihr Abstand bleiben.

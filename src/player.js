@@ -834,7 +834,7 @@
   let vdSure = false;
   function vdHaveUpd() { vdSure = false; const h = vdHave(), go = $('vdGo'), st = $('vdState'); go.classList.remove('warn'); if (h) { st.style.color = '#ffb347'; st.textContent = 'Achtung: Dieses VOD ist schon heruntergeladen („' + h.name + '“' + (h.size ? ', ' + fmtB(h.size) : '') + '). Wenn du erneut lädst, wird die Datei ersetzt.'; go.textContent = 'Neu laden und ersetzen'; go.classList.add('warn'); } else { st.textContent = ''; go.textContent = 'Herunterladen'; } }
   $('vdQ').onchange = () => { vdEstUpd(0); if (!$('vdGo').disabled) vdHaveUpd(); }; $('vdKb').oninput = () => vdEstUpd(0);
-  $('bVodDl').onclick = () => { if (!S.tw || !S.tw.id) { toast('Zu diesem Stream gibt es kein Twitch-VOD'); return; } $('vdState').textContent = ''; $('vdBar').classList.add('hidden'); vdEstUpd(0); $('vdGo').disabled = false; vdHaveUpd(); $('vodPop').classList.remove('hidden'); };
+  $('bVodDl').onclick = () => { if (!S.tw || !S.tw.id) { toast('Zu diesem Stream gibt es kein Twitch-VOD'); return; } $('vdState').textContent = ''; $('vdBar').classList.add('hidden'); vdEstUpd(0); $('vdGo').disabled = false; $('vdTest').disabled = false; vdHaveUpd(); $('vodPop').classList.remove('hidden'); };
   $('vdGo').onclick = async () => {
     if (!S.tw || !S.tw.id) return; const st = $('vdState'), bar = $('vdBar');
     const had = vdHave(); if (had && !vdSure) { vdSure = true; $('vdGo').textContent = 'Ja, Datei wirklich ersetzen'; st.style.color = '#ff8fa6'; st.textContent = 'Die vorhandene Datei „' + had.name + '“ wird gelöscht und ersetzt – das Laden dauert dann wieder von vorn. Zum Bestätigen noch einmal klicken, sonst „Schließen“.'; return; }
@@ -842,6 +842,10 @@
     const r = await api('twvoddl', { vod: S.tw.id, dir: S.cur && S.cur.kind === 'local' ? S.cur.name : '', q: $('vdQ').value, kbps: ($('vdKb').value || '').replace(/\D/g, ''), dur: S.tw.dur || 0, force: had || vdSure ? '1' : '' });
     if (r && r.exists) { vdSure = true; st.style.color = '#ff8fa6'; st.textContent = 'Die Datei „' + String(r.out || '').split(/[\\/]/).pop() + '“ gibt es schon. Zum Ersetzen noch einmal klicken.'; $('vdGo').textContent = 'Ja, Datei wirklich ersetzen'; $('vdGo').classList.add('warn'); $('vdGo').disabled = false; return; }
     if (!r || r.error || !r.job) { st.textContent = (r && r.error) || 'Das hat nicht geklappt'; st.style.color = '#ff8fa6'; $('vdGo').disabled = false; return; }
+    await vdWait(r, st, bar, false);
+  };
+  // Gemeinsam für den normalen Download und den Test: wartet auf den Auftrag und zeigt den Fortschritt
+  async function vdWait(r, st, bar, test) {
     let j = null; const t0 = Date.now(); bar.classList.remove('hidden'); bar.firstChild.style.width = '0';
     for (let i = 0; i < 100000; i++) {
       await new Promise((ok) => setTimeout(ok, 1500)); j = await api('job', { id: r.job }); if (!j) continue;
@@ -850,8 +854,18 @@
       else st.textContent = (j.step || 'Läuft') + ' … ' + Math.round((Date.now() - t0) / 1000) + ' s';
       if (j.done) break;
     }
-    if (j && j.error) { st.textContent = j.error; st.style.color = '#ff8fa6'; bar.classList.add('hidden'); $('vdGo').disabled = false; return; }
-    bar.firstChild.style.width = '100%'; st.textContent = 'Fertig – gespeichert im Stream-Ordner unter „VOD“.'; toast('VOD gespeichert'); S.vdDone = S.vdDone || {}; S.vdDone[vdWant().toLowerCase()] = (j && j.total) || true; $('vdGo').disabled = false; $('vdGo').textContent = 'Neu laden und ersetzen'; $('vdGo').classList.add('warn'); vdSure = false;
+    const go = test ? $('vdTest') : $('vdGo');
+    if (j && j.error) { st.textContent = j.error; st.style.color = '#ff8fa6'; bar.classList.add('hidden'); $('vdGo').disabled = false; $('vdTest').disabled = false; return; }
+    bar.firstChild.style.width = '100%'; st.textContent = test ? 'Fertig (Test) – gespeichert im Stream-Ordner unter „VOD“ als „… (Video-Produzent TEST).mp4“. Bitte prüfen, ob die stummen Stellen Ton haben.' : 'Fertig – gespeichert im Stream-Ordner unter „VOD“.'; toast('VOD gespeichert');
+    if (test) { $('vdGo').disabled = false; $('vdTest').disabled = false; vdSure = false; return; }
+    S.vdDone = S.vdDone || {}; S.vdDone[vdWant().toLowerCase()] = (j && j.total) || true; $('vdGo').disabled = false; $('vdGo').textContent = 'Neu laden und ersetzen'; $('vdGo').classList.add('warn'); vdSure = false;
+  }
+  // TEST: Download wie im Twitch-Video-Produzenten (Twitch baut die Datei selbst zusammen – dauert etwas, bei langen VODs rund 10 Minuten)
+  $('vdTest').onclick = async () => {
+    if (!S.tw || !S.tw.id) return; const st = $('vdState'), bar = $('vdBar'); $('vdTest').disabled = true; $('vdGo').disabled = true; st.style.color = '#ffb347'; st.textContent = 'Test wird gestartet …';
+    const r = await api('twvodtest', { vod: S.tw.id, dir: S.cur && S.cur.kind === 'local' ? S.cur.name : '', dur: S.tw.dur || 0 });
+    if (!r || r.error || !r.job) { st.textContent = (r && r.error) || 'Das hat nicht geklappt'; st.style.color = '#ff8fa6'; $('vdTest').disabled = false; $('vdGo').disabled = false; return; }
+    await vdWait(r, st, bar, true);
   };
   // Clip aus dem lokalen VOD: ±2 Minuten um den Cursor; geht der Bereich in eine andere Datei über, wird ein Fenster daraus zusammengesetzt
   async function clipLocal(t) {

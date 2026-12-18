@@ -3799,6 +3799,27 @@ async ccApi(p, q, body) {
       await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: args });
       job.done = true; job.file = out; this.log('Content', 'Twitch-VOD gespeichert: ' + out); } catch (e) { job.done = true; job.error = String(e && e.message || e); this.log('Content', 'Twitch-VOD konnte nicht geladen werden: ' + job.error); } })();
     return { job: jid, out: out }; }
+  if (p === 'twvodtest') { /* TEST: Download wie im Twitch-Video-Produzenten (Abfrage „VideoManager_VideoDownload“) – Twitch baut die Datei selbst zusammen, bl0kz wartet und lädt sie dann */
+    if (!base) return { error: 'Bitte zuerst einen Content-Ordner festlegen' }; const vid = g('vod').replace(/\D/g, ''); if (!vid) return { error: 'Keine VOD-Nummer' };
+    const T = (this.tw || {})[this.state.activePid]; if (!T || !T.token) return { error: 'Twitch ist nicht verbunden' };
+    let sdir = g('dir').replace(/[\\/]/g, '') ? this.ccJ(base, g('dir').replace(/[\\/]/g, '')) : ''; if (!sdir) { try { sdir = await this.ccTwDir(null, vid); } catch (e) { return { error: e.message }; } } if (!sdir) return { error: 'Kein Stream-Ordner' };
+    const dir = this.ccJ(sdir, 'VOD'); await this.ufs.mkdir(dir); const out = this.ccJ(dir, 'Twitch-VOD ' + vid + ' (Video-Produzent TEST).mp4');
+    const jid = 'v' + Date.now(); this._ccJobs = this._ccJobs || {}; const job = this._ccJobs[jid] = { done: false, step: 'Bei Twitch nachfragen' }; const inv = (c, a2) => window.__TAURI__.core.invoke(c, a2);
+    (async () => { try {
+      const ask = async (cid) => { const body = JSON.stringify([{ operationName: 'VideoManager_VideoDownload', variables: { videoID: vid, rendition: 'LANDSCAPE' }, extensions: { persistedQuery: { version: 1, sha256Hash: '0fa84ced602089a58af17f30a36e91e3346700c70c86400421dc4af95b84c908' } } }]); const R = JSON.parse(await inv('tw_gql', { body: body, clientId: cid, headers: { 'Authorization': 'OAuth ' + T.token } })); return Array.isArray(R) ? R[0] : R; };
+      const tries = [['Client-ID von bl0kz', T.clientId], ['Client-ID der Twitch-Webseite', 'kimne78kx3ncx6brgo4mv6wki5h1ko']]; let res = null; const why = [];
+      for (const tr of tries) { try { const o = await ask(tr[1]); if (o && o.errors && o.errors.length) { why.push(tr[0] + ': ' + o.errors.map((e) => e.message).join(' | ').slice(0, 220)); continue; } const d = o && o.data && o.data.video && o.data.video.download; if (d) { res = { nm: tr[0], cid: tr[1], d: d }; break; } why.push(tr[0] + ': keine Download-Angaben in der Antwort (' + JSON.stringify(o).slice(0, 200) + ')'); } catch (e) { why.push(tr[0] + ': ' + String(e && e.message || e).slice(0, 260)); } }
+      if (!res) throw new Error('Twitch lehnt diesen Weg ab – ' + why.join('  ‖  '));
+      this.log('Content', 'Test Video-Produzent: Twitch hat die Abfrage angenommen (' + res.nm + ')'); const t0 = Date.now(); let d = res.d;
+      for (let i = 0; i < 2400 && !(d.status === 'COMPLETE' && d.url); i++) {
+        if (d.status && d.status !== 'DOWNLOADING' && d.status !== 'COMPLETE' && d.status !== 'PENDING' && d.status !== 'PREPARING') throw new Error('Twitch meldet den Status „' + d.status + '“');
+        job.step = 'Twitch bereitet die Datei vor – angenommen mit ' + res.nm + ', Status ' + (d.status || '?') + ' (' + Math.round((Date.now() - t0) / 1000) + ' s)'; await new Promise((ok) => setTimeout(ok, 5000));
+        const o = await ask(res.cid); if (o && o.errors && o.errors.length) throw new Error(o.errors.map((e) => e.message).join(' | ').slice(0, 220)); d = o && o.data && o.data.video && o.data.video.download || d; }
+      if (!(d.status === 'COMPLETE' && d.url)) throw new Error('Twitch hat die Datei nicht rechtzeitig fertig gemacht');
+      job.step = 'Datei ist bei Twitch fertig – wird geladen'; this.log('Content', 'Test Video-Produzent: Datei ist fertig, Download startet'); await this.ccFf(); const dsec = Math.max(0, parseFloat(g('dur')) || 0); if (dsec) { job.total = Math.round(dsec * 6000 * 1000 / 8); job.out = out; }
+      await this.ccFfInv('ffmpeg_run', { tool: 'ffmpeg', args: ['-y', '-hide_banner', '-loglevel', 'error', '-i', d.url, '-c', 'copy', '-movflags', '+faststart', out] });
+      job.done = true; job.file = out; this.log('Content', 'Test Video-Produzent: gespeichert: ' + out); } catch (e) { job.done = true; job.error = String(e && e.message || e); this.log('Content', 'Test Video-Produzent fehlgeschlagen: ' + job.error); } })();
+    return { job: jid, out: out }; }
   if (p === 'impfile') {
     const src = await new Promise((ok) => { try { const D = window.__TAURI__ && window.__TAURI__.dialog; if (!D || !D.open) { ok(''); return; } D.open({ directory: false, multiple: false, filters: [{ name: 'Video', extensions: ['mp4', 'mkv', 'mov', 'flv', 'webm', 'ts'] }] }).then((r) => ok(r ? String(r) : '')).catch(() => ok('')); } catch (e) { ok(''); } });
     if (!src) return { cancelled: true }; let size = 0; try { size = +((await this.ufs.stat([src]))[0]) || 0; } catch (e) {} return { src: src, name: src.split(/[\\/]/).pop(), size: size }; }

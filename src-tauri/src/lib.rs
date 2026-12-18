@@ -722,26 +722,32 @@ async fn ffmpeg_run(app: tauri::AppHandle, tool: String, args: Vec<String>) -> R
     .map_err(|e| e.to_string())?
 }
 
-/// Twitch-GQL (inoffiziell, wie TwitchDownloader) – nur für das Nachladen von VOD-Chats
+/// Twitch-GQL (inoffiziell, wie TwitchDownloader) – für das Nachladen von VOD-Chats und den Test-Download aus dem Video-Produzenten.
+/// Optional: eigene Client-ID und zusätzliche Kopfzeilen (z. B. „Authorization“). Der Inhalt der Antwort wird auch bei Fehler-Status zurückgegeben,
+/// damit die Oberfläche Twitchs Fehlertext anzeigen kann.
 #[tauri::command]
-async fn tw_gql(body: String) -> Result<String, String> {
+async fn tw_gql(body: String, client_id: Option<String>, headers: Option<HashMap<String, String>>) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
         let client = reqwest::blocking::Client::builder()
             .user_agent("Mozilla/5.0")
             .timeout(Duration::from_secs(30))
             .build()
             .map_err(|e| e.to_string())?;
-        let r = client
+        let cid = client_id.unwrap_or_else(|| "kimne78kx3ncx6brgo4mv6wki5h1ko".to_string());
+        let mut req = client
             .post("https://gql.twitch.tv/gql")
-            .header("Client-ID", "kimne78kx3ncx6brgo4mv6wki5h1ko")
+            .header("Client-ID", cid)
             .header("Content-Type", "text/plain;charset=UTF-8")
-            .body(body)
-            .send()
-            .map_err(|e| format!("Twitch nicht erreichbar: {e}"))?;
+            .body(body);
+        for (k, v) in headers.unwrap_or_default() {
+            req = req.header(k, v);
+        }
+        let r = req.send().map_err(|e| format!("Twitch nicht erreichbar: {e}"))?;
         let st = r.status();
         let txt = r.text().map_err(|e| e.to_string())?;
         if !st.is_success() {
-            return Err(format!("Twitch antwortet mit HTTP {st}"));
+            let short: String = txt.chars().take(300).collect();
+            return Err(format!("Twitch antwortet mit HTTP {st}: {short}"));
         }
         Ok(txt)
     })

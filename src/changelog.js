@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 171,
+  "title": "0.1.171",
+  "date": "18.12.2026",
+  "items": [
+   "Content Creator › Twitch-VOD herunterladen: Neuer orangefarbener Test-Knopf „🧪 Test: wie Video-Produzent“. Er fragt bei Twitch so nach der Datei wie der Download-Knopf im Twitch-Video-Produzenten (Twitch baut die fertige Datei selbst zusammen, bei langen VODs dauert das rund 10 Minuten) und lädt sie dann als „Twitch-VOD … (Video-Produzent TEST).mp4“ in den VOD-Ordner. Ziel: ein VOD ohne stumme Stellen. Ob Twitch das mit dem bl0kz-Login erlaubt, ist offen – wenn nicht, steht im Fenster und im Protokoll Twitchs Fehlertext. Der normale Download bleibt unverändert."
+  ]
+ },
+ {
   "build": 170,
   "title": "0.1.170",
   "date": "18.12.2026",
