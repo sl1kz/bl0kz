@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 165,
+  "title": "0.1.165",
+  "date": "18.12.2026",
+  "items": [
+   "Streamplan-Designer › Fenster: Etwas kleiner als in Version 0.1.164 (wächst aber weiter mit der Auflösung). Die rechte Fläche ist jetzt genauso breit wie die Vorschau – Format-Knöpfe sowie „Kopieren“ und „Als Bild speichern“ passen sich dieser Breite an.",
+   "Streamplan-Designer › Vorschau: „Kopieren“ und „Als Bild speichern“ stehen wieder ganz unten (unter den Format-Knöpfen).",
+   "Streamplan-Designer › Banner: Alle Datum-Kästen sind jetzt gleich breit (so breit wie der breiteste). Dadurch stehen „Frei“, Uhrzeiten und Titel aller Tage bündig untereinander.",
+   "Streamplan-Designer › Video: Start und Länge des Ausschnitts springen in ganzen Sekunden (1, 2, 3 …), und die Zeitanzeige in der Vorschau zeigt ganze Sekunden statt 1,1 / 1,2 …"
+  ]
+ },
+ {
   "build": 164,
   "title": "0.1.164",
   "date": "18.12.2026",

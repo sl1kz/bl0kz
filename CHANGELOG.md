@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.165 – 18.12.2026
+- Streamplan-Designer › Fenster: Etwas kleiner als in Version 0.1.164 (wächst aber weiter mit der Auflösung). Die rechte Fläche ist jetzt genauso breit wie die Vorschau – Format-Knöpfe sowie „Kopieren“ und „Als Bild speichern“ passen sich dieser Breite an.
+- Streamplan-Designer › Vorschau: „Kopieren“ und „Als Bild speichern“ stehen wieder ganz unten (unter den Format-Knöpfen).
+- Streamplan-Designer › Banner: Alle Datum-Kästen sind jetzt gleich breit (so breit wie der breiteste). Dadurch stehen „Frei“, Uhrzeiten und Titel aller Tage bündig untereinander.
+- Streamplan-Designer › Video: Start und Länge des Ausschnitts springen in ganzen Sekunden (1, 2, 3 …), und die Zeitanzeige in der Vorschau zeigt ganze Sekunden statt 1,1 / 1,2 …
+
 ## Version 0.1.164 – 18.12.2026
 - Streamplan-Designer › Vorschau: Bei Video oder GIF erscheint beim Darüberfahren unten auf der Vorschau ein schlichter weißer Play-/Pause-Knopf mit schwarzer Fortschrittsleiste (weißer Fortschritt), Zeitanzeige und einem kleinen dunklen Verlauf. Beim Abspielen verschwindet alles nach 2 Sekunden und kommt erst beim Darüberfahren wieder. Klick auf die Leiste springt an die Stelle.
 - Home › Letzter Stream: Die Karte ist jetzt im typischen Twitch-Lila, der Inhalt steht mittig und das Spiele-Cover links neben Texten und Knöpfen. „VOD ansehen“ ist der normale Highlight-Knopf, „Statistik“ ein normaler Knopf.
