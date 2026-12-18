@@ -5,6 +5,7 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.167",
   "date": "18.12.2026",
   "items": [
+   "Streamplan: Die Wochenansicht ist jetzt ein senkrechter Kalender wie bei Twitch – die Tage stehen als Spalten nebeneinander, die Uhrzeit läuft von oben nach unten. Sichtbar ist nur der Zeitraum, in dem Streams geplant sind, plus eine Stunde davor und danach (nicht mehr alle 24 Stunden). Die Streams sind Blöcke, deren Höhe der Länge entspricht; die Gestreamt-Anzeige, „+ Stream“, Bearbeiten, Abgesagt/Wöchentlich-Plaketten und die Zeitlinie für „jetzt“ (heutiger Tag) funktionieren wie bisher. Überlappende Streams stehen nebeneinander in einer Spalte.",
    "Home › Letzter Stream: Thumbnail und VOD-Aufrufe werden jetzt automatisch geladen, sobald die Startseite offen ist – vorher musste man erst einmal im Content Creator gewesen sein. Gibt es kein Twitch-Thumbnail, steht stattdessen das Spiele-Cover groß und weich als Hintergrund."
   ]
  },
