@@ -5,6 +5,7 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.164",
   "date": "18.12.2026",
   "items": [
+   "Streamplan-Designer › Vorschau: Sobald ein Video oder GIF benutzt wird, gibt es unten auf dem Vorschaubild einen Play-/Pause-Knopf mit Fortschrittsleiste und Zeitanzeige. Das Video läuft in der eingestellten Länge (ab „Start“, mit „Wiederholen“ im Kreis); die Leiste lässt sich anklicken und ziehen zum Spulen. Beim GIF läuft die Vorschau weiter wie bisher und lässt sich anhalten und spulen. Die Leiste erscheint nicht im gespeicherten Bild oder Video",
    "Streamplan-Designer › Fenster: Das Designer-Fenster wächst mit der Auflösung (Full HD, 2K, 4K) – die bisherige Größe ist die kleinste. Die Vorschau muss nicht mehr gescrollt werden und wächst bei großen Fenstern mit; nur in sehr kleinen Fenstern wird sie kleiner dargestellt (der Export bleibt in voller Größe)",
    "Streamplan-Designer › Vorschau: „Kopieren“ und „Als Bild speichern“ stehen jetzt ganz oben über der Vorschau statt unten",
    "Streamplan-Designer › Vorschau: Der Hinweistext über der Vorschau ist jetzt ein Popup hinter einem Info-Symbol (links, auf Höhe der Lupe); die Meldung „Bild kopiert“ erscheint über der Vorschau und braucht keinen eigenen Platz mehr",

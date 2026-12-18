@@ -521,8 +521,8 @@
   }
   /* Hintergrund (Verlauf, Bild, Video-Bild mit Mischmodus, Abdunkeln) – wird zwischengespeichert, damit das Ziehen flüssig bleibt */
   function bgLayer(S, F, k, keep) {
-    const cfg = S.cfg; const vI = pic(S, S.imgs.vid, S.redraw); const base = bgBase(S, F, k, keep);
-    const sig = [F.w, F.h, k, cfg.dim, cfg.vb, cfg.vo, cfg.vbl, cfg.vz, cfg.vx, cfg.vy, vI ? S.imgs.vid.length + S.imgs.vid.slice(-20) : 0, S._bb && S._bb.sig].join('|');
+    const cfg = S.cfg; const vI = S.liveVid || pic(S, S.imgs.vid, S.redraw); const base = bgBase(S, F, k, keep);
+    const sig = [F.w, F.h, k, cfg.dim, cfg.vb, cfg.vo, cfg.vbl, cfg.vz, cfg.vx, cfg.vy, S.liveVid ? 'L' + (S.liveN || 0) : (vI ? S.imgs.vid.length + S.imgs.vid.slice(-20) : 0), S._bb && S._bb.sig].join('|');
     if (keep && S._bg && S._bg.sig === sig) return S._bg.cv;
     const cv = mkc(F.w * k, F.h * k), c = cv.getContext('2d'); c.drawImage(base, 0, 0);
     if (vI) { const L = mkc(cv.width, cv.height), lc = L.getContext('2d'); lc.scale(k, k); drawLayer(lc, vI, F, k, cfg.vz, cfg.vx, cfg.vy, cfg.vbl); blendOnto(cv, L, cfg.vb, cfg.vo / 100); }
@@ -623,19 +623,19 @@
     root.innerHTML = '<style>#blDesigner #dsTab>*{flex:none}</style>' + html(S); document.body.appendChild(root);
     const cv = q(root, '#dsCv'); S.cv = cv; S.c = cv.getContext('2d'); S.redraw = () => paint(S);
     root.addEventListener('mousedown', (e) => { if (e.target === root) close(); });
-    wire(S); fit2(S); controls(S); try { if (window.ResizeObserver) { S.ro = new ResizeObserver(() => { if (S.cv && S.cv.isConnected) fitCss(S); }); S.ro.observe(cv.parentNode); } } catch (e) { /* egal */ }
+    wire(S); fit2(S); controls(S); try { if (window.ResizeObserver) { S.ro = new ResizeObserver(() => { if (S.cv && S.cv.isConnected) fitCss(S); }); S.ro.observe(cv.parentNode.parentNode); } } catch (e) { /* egal */ }
     fonts(S.cfg).forEach((f) => loadFont(f).then(() => refont(S)));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => refont(S));
     paint(S);
-    S._anim = setInterval(() => { if (cur !== S || S.rec || S.drag || !hasGif(S)) return; S.clk = (performance.now() - S.t0) / 1000; paint(S); }, 100);
+    S._anim = setInterval(() => { if (cur !== S || S.rec || S.drag || !hasGif(S) || (S.pv && (S.pv.live || S.pv.gpaused))) return; S.clk = (performance.now() - S.t0) / 1000; paint(S); }, 100);
   }
   function logoAR(S, cb) { const im = new Image(); im.onload = () => { S.logoAR = im.width / im.height; cb && cb(); }; im.src = S.imgs.logo; }
   function close() { if (!cur) return; const S = cur; cur = null; clearTimeout(S._t); clearInterval(S._anim); if (S.keyFn) document.removeEventListener('keydown', S.keyFn); if (S.rec) { S.rec.cancel = true; try { if (S.rec.mr.state !== 'inactive') S.rec.mr.stop(); } catch (e) { /* egal */ } } if (S.vid) { try { S.vid.el.pause(); URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } } S.o.onDesign && S.o.onDesign(dsg(S)); if (S.root.parentNode) S.root.parentNode.removeChild(S.root); S.o.onClose && S.o.onClose(); }
 
   /* Vorschau passt sich dem freien Platz an (kein Scrollen): nur die Anzeigegröße ändert sich, die Zeichnung bleibt gleich */
-  function fitCss(S) { const F = fm(S), cv = S.cv, wr = cv && cv.parentNode; if (!wr) return; const w = wr.clientWidth, h = wr.clientHeight; const sc = w > 0 && h > 0 ? Math.min(2, w / F.w, h / F.h) : 1; cv.style.width = Math.floor(F.w * sc) + 'px'; cv.style.height = Math.floor(F.h * sc) + 'px'; }
+  function fitCss(S) { const F = fm(S), cv = S.cv, wr = cv && cv.parentNode && cv.parentNode.parentNode; if (!wr) return; const w = wr.clientWidth, h = wr.clientHeight; const sc = w > 0 && h > 0 ? Math.min(2, w / F.w, h / F.h) : 1; cv.style.width = Math.floor(F.w * sc) + 'px'; cv.style.height = Math.floor(F.h * sc) + 'px'; }
   function fit2(S) { const F = fm(S), cv = S.cv; fitCss(S); cv.width = F.w * 2; cv.height = Math.ceil(F.h * 2); }
-  function paint(S) { if (!S.cv || cur !== S) return; const c = S.c; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, S.cv.width, S.cv.height); draw(S, c, 2, true); info(S); if (S.lupeRefresh) S.lupeRefresh(); }
+  function paint(S) { if (!S.cv || cur !== S) return; const c = S.c; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, S.cv.width, S.cv.height); draw(S, c, 2, true); info(S); pvUi(S); if (S.lupeRefresh) S.lupeRefresh(); }
   const selName = (r, t) => { const el = q(r, '#dsSelName'); el.textContent = t || 'nichts angeklickt'; el.style.cssText = t ? 'color:#fff;background:var(--hl,#ff0082);padding:3px 10px;border-radius:8px;letter-spacing:0;text-transform:none;font-size:12.5px;font-weight:800' : 'color:#8d87c0;letter-spacing:0;text-transform:none;font-size:12px;font-weight:600'; };
   function info(S) {
     const k = S.sel, isi = isI(k), b = isi ? null : bset(S)[k]; const r = S.root; const on = !!b && isD(k); const sb = q(r, '#dsSameBtn'); if (sb) { sb.disabled = !on; sb.style.opacity = on ? '1' : '.45'; sb.style.cursor = on ? 'pointer' : 'default'; q(r, '#dsSameTx').textContent = on ? 'Überträgt Größe, Breite, Drehung und waagerechte Lage von „' + nameOf(S, k) + '“ auf alle anderen Tage.' : 'Banner anklicken – dann kannst du seine Einstellungen auf alle anderen Tage übertragen.'; }
@@ -714,10 +714,12 @@
     S.lupeRefresh = () => { if (S.lp && lev) lsched(); };
     const up = () => { if (!S.drag) return; S.drag = null; S.guides = []; S.note = ''; paint(S); save(S); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    { const bar = q(r, '#dsPvBar'); if (bar) { let dn = false; const go = (e) => { const b = bar.getBoundingClientRect(); pvSeek(S, (e.clientX - b.left) / Math.max(1, b.width)); }; bar.addEventListener('pointerdown', (e) => { dn = true; try { bar.setPointerCapture(e.pointerId); } catch (x) { /* egal */ } go(e); e.preventDefault(); }); bar.addEventListener('pointermove', (e) => { if (dn) go(e); }); bar.addEventListener('pointerup', () => { dn = false; }); bar.addEventListener('pointercancel', () => { dn = false; }); } }
     r.addEventListener('mousedown', (e) => { const ip = q(r, '#dsInfoPop'); if (ip && ip.style.display === 'block' && !e.target.closest('#dsInfoPop') && !e.target.closest('[data-act=info]')) ip.style.display = 'none'; });
     r.addEventListener('click', (e) => {
       const t = e.target.closest('[data-tab],[data-sw],[data-al],[data-fmt],[data-cv],[data-gr],[data-sh],[data-kf],[data-so],[data-ts],[data-dl],[data-st],[data-bsh],[data-tbsh],[data-fl],[data-tpl],[data-act]'); if (!t) return; const d = t.dataset;
       { const ip = q(r, '#dsInfoPop'); if (ip && d.act !== 'info') ip.style.display = 'none'; }
+      if (d.act === 'pvplay') { pvPlay(S); return; }
       if (d.act === 'info') { const ip = q(r, '#dsInfoPop'); if (ip) ip.style.display = ip.style.display === 'block' ? 'none' : 'block'; return; }
       if (d.tab) { S.tab = d.tab; controls(S); return; }
       if (d.sw) { S.cfg[d.sw] = d.v; chg(S); return; }
@@ -750,7 +752,7 @@
       else if (a === 'same') { const k = S.sel; if (k && isD(k)) { const b0 = bset(S)[k]; DK.forEach((x) => { if (x !== k) { const o = bset(S)[x]; o.s = b0.s; o.w = b0.w; o.r = b0.r; o.x = b0.x; } }); S.cfg.auto = false; chg(S); toast(S, 'Auf alle Tage übernommen: Größe, Breite, Drehung und Lage'); } }
       else if (a === 'auto') { autoKeep(S); chg(S); toast(S, S.note); S.note = ''; }
       else if (a === 'vdup') uploadVid(S);
-      else if (a === 'vddel') { S.cfg.vbl = 0; delete S.imgs.vid; delete S.imgs.vidName; if (S.vid) { try { S.vid.el.pause(); URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } } S.vid = null; S.o.onImg && S.o.onImg({ vid: null, vidName: null }); chg(S); }
+      else if (a === 'vddel') { pvEnd(S, true); S.cfg.vbl = 0; delete S.imgs.vid; delete S.imgs.vidName; if (S.vid) { try { S.vid.el.pause(); URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } } S.vid = null; S.o.onImg && S.o.onImg({ vid: null, vidName: null }); chg(S); }
       else if (a === 'bgup' || a === 'lgup') upload(S, a === 'bgup' ? 'bg' : 'logo');
       else if (a === 'bgdel') { delete S.imgs.bg; S.cfg.bgz = 100; S.cfg.bgx = 0; S.cfg.bgy = 0; S.cfg.ibm = 'normal'; S.cfg.iop = 100; S.cfg.ibl = 0; S.o.onImg && S.o.onImg({ bg: null }); chg(S); controls(S); }
       else if (a === 'lgdel') { delete S.imgs.logo; if (S.sel === 'L') S.sel = null; S.o.onImg && S.o.onImg({ logo: null }); chg(S); controls(S); }
@@ -764,7 +766,7 @@
     r.addEventListener('input', (e) => {
       const t = e.target, id = t.id; if (!id) return;
       if (t.type === 'number' && (t.value === '' || isNaN(+t.value))) return;
-      if (id === 'dsVs') { const V = S.vid; S.cfg.vs = clamp(+t.value, 0, V ? V.el.duration : 0); if (V) vidSeek(S, S.cfg.vs); vInfo(); save(S); return; }
+      if (id === 'dsVs') { pvEnd(S, true); const V = S.vid; S.cfg.vs = clamp(+t.value, 0, V ? V.el.duration : 0); if (V) vidSeek(S, S.cfg.vs); vInfo(); save(S); return; }
       if (id === 'dsVl') { S.cfg.vl = clamp(+t.value, 10, 60); vInfo(); save(S); return; }
       if (id === 'dsVb') { S.cfg.vb = t.value; paint(S); save(S); return; }
       if (id === 'dsIbm') { S.cfg.ibm = t.value; paint(S); save(S); return; }
@@ -790,7 +792,7 @@
       const before = DK.filter((k) => hidden(S, k));
       if (t.dataset && t.dataset.hd) { S.cfg.hid = S.cfg.hid || {}; if (t.checked) delete S.cfg.hid[t.dataset.hd]; else S.cfg.hid[t.dataset.hd] = true; relayoutHidden(S, before); chg(S); return; }
       if (t.id === 'dsHfree') { S.cfg.hfree = t.checked; relayoutHidden(S, before); chg(S); return; }
-      if (t.id === 'dsVloop') { S.cfg.vloop = t.checked; const el = q(r, '#dsVinfo'); if (el) el.textContent = vidInfo(S); save(S); }
+      if (t.id === 'dsVloop') { S.cfg.vloop = t.checked; pvUi(S); const el = q(r, '#dsVinfo'); if (el) el.textContent = vidInfo(S); save(S); }
     });
   }
   function tplAct(S, a, id) {
@@ -823,6 +825,48 @@
     const V = S.vid; if (!V) return; const v = V.el; const k = Math.min(1, 1080 / Math.max(v.videoWidth, v.videoHeight)); const cv = document.createElement('canvas'); cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k); cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
     if (S.imgs.vid) delete S.pics[S.imgs.vid]; S.imgs.vid = cv.toDataURL('image/jpeg', 0.88); paint(S); clearTimeout(S._vt); S._vt = setTimeout(() => { S.o.onImg && S.o.onImg({ vid: S.imgs.vid, vidName: S.imgs.vidName }); }, 500);
   }
+  /* ---------- Vorschau abspielen (Video / GIF): Knopf und Leiste unten auf dem Vorschaubild ---------- */
+  const PV_PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+  const PV_PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>';
+  const pvMode = (S) => (S.vid ? 'vid' : (hasGif(S) ? 'gif' : ''));
+  function pvLen(S) {
+    if (S.vid) { const V = S.vid, c = S.cfg, want = clamp(c.vl, 10, 60), avail = Math.max(0.1, (V.el.duration || 0) - c.vs); return c.vloop ? want : Math.min(want, avail); }
+    const gs = gifSrcs(S).map((x) => S.gifs[x]).filter((g) => g && g.ok); return gs.length ? clamp(Math.max.apply(null, gs.map((g) => g.total)), 1, 60) : 0;
+  }
+  function pvPos(S, len) { if (S.vid) return S.pv && S.pv.live ? clamp(S.vid.el.currentTime - S.cfg.vs, 0, len) : 0; return (S.clk || 0) % (len || 1); }
+  function pvUi(S) {
+    const bx = S.root && q(S.root, '#dsPv'); if (!bx) return; const m = S.rec ? '' : pvMode(S), sh = m ? 'flex' : 'none'; if (bx.style.display !== sh) bx.style.display = sh; if (!m) return;
+    const len = pvLen(S) || 1, pos = pvPos(S, len), P = S.pv || {}, playing = m === 'vid' ? !!P.playing : !P.gpaused;
+    const btn = q(bx, '#dsPvBtn'), k = playing ? 'q' : 'p'; if (btn.dataset.k !== k) { btn.dataset.k = k; btn.innerHTML = playing ? PV_PAUSE : PV_PLAY; btn.setAttribute('aria-label', playing ? 'Anhalten' : 'Abspielen'); }
+    q(bx, '#dsPvFill').style.width = Math.min(100, pos / len * 100).toFixed(1) + '%';
+    const tx = String(r1(pos)).replace('.', ',') + ' / ' + String(r1(len)).replace('.', ',') + ' s', te = q(bx, '#dsPvT'); if (te.textContent !== tx) te.textContent = tx;
+  }
+  function pvLive(S) { const V = S.vid, P = S.pv = S.pv || {}; if (P.live) return; P.live = true; S.liveVid = V.el; V.el.muted = true; V.el.loop = false; V.el.onseeked = () => { S.liveN = (S.liveN || 0) + 1; paint(S); }; }
+  /* zurück zum Standbild an der Stelle „Start“ (quiet = nur aufräumen, nicht neu greifen) */
+  function pvEnd(S, quiet) {
+    cancelAnimationFrame(S._pvRaf); const P = S.pv; if (P) { P.playing = false; if (P.live) { P.live = false; const V = S.vid; S.liveVid = null; if (V) { try { V.el.pause(); } catch (e) { /* egal */ } V.el.onseeked = V.onseek; V.busy = false; if (!quiet) vidSeek(S, S.cfg.vs); } } }
+    if (cur === S) { paint(S); pvUi(S); }
+  }
+  function pvTick(S) {
+    const P = S.pv; if (cur !== S || !P || !P.playing || !S.vid || S.rec) return; const v = S.vid.el, len = pvLen(S), st = S.cfg.vs; let el = v.currentTime - st;
+    if (el >= len - 0.03 || v.ended) { if (S.cfg.vloop) { v.currentTime = st; v.play().catch(() => {}); el = 0; } else { pvEnd(S); return; } }
+    S.clk = Math.max(0, el); S.liveN = (S.liveN || 0) + 1; paint(S); S._pvRaf = requestAnimationFrame(() => pvTick(S));
+  }
+  function pvPlay(S) {
+    if (S.rec) return; const m = pvMode(S); const P = S.pv = S.pv || {};
+    if (m === 'vid') {
+      const v = S.vid.el; pvLive(S);
+      if (P.playing) { P.playing = false; cancelAnimationFrame(S._pvRaf); try { v.pause(); } catch (e) { /* egal */ } pvUi(S); return; }
+      const len = pvLen(S), el = v.currentTime - S.cfg.vs; if (el >= len - 0.05 || el < -0.05) v.currentTime = S.cfg.vs;
+      v.play().then(() => { P.playing = true; pvTick(S); pvUi(S); }, () => toast(S, 'Das Video lässt sich hier nicht abspielen'));
+    } else if (m === 'gif') { if (P.gpaused) { P.gpaused = false; S.t0 = performance.now() - (S.clk || 0) * 1000; } else P.gpaused = true; pvUi(S); }
+  }
+  function pvSeek(S, frac) {
+    const m = pvMode(S); if (!m || S.rec) return; const len = pvLen(S); if (!len) return; const t = clamp(frac, 0, 1) * len;
+    if (m === 'vid') { const v = S.vid.el; pvLive(S); S.clk = t; v.currentTime = clamp(S.cfg.vs + t, 0, Math.max(0, (v.duration || 0) - 0.05)); }
+    else { S.clk = t; S.t0 = performance.now() - t * 1000; paint(S); }
+    pvUi(S);
+  }
   function vidSeek(S, sec) {
     const V = S.vid; if (!V) return; if (V.busy) { V.pending = sec; return; } V.busy = true; V.el.currentTime = sec;
   }
@@ -835,7 +879,7 @@
   function uploadVid(S) {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'video/*';
     inp.onchange = () => {
-      const f = inp.files && inp.files[0]; if (!f) return; if (S.vid) { try { URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } }
+      const f = inp.files && inp.files[0]; if (!f) return; pvEnd(S, true); if (S.vid) { try { URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } }
       const url = URL.createObjectURL(f); const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
       const V = { el: v, url: url, busy: true, pending: null };
       V.onseek = () => { vidGrab(S); V.busy = false; if (V.pending != null) { const tm = V.pending; V.pending = null; V.busy = true; v.currentTime = tm; } else if (!V.shown) { V.shown = true; controls(S); } };
@@ -846,12 +890,13 @@
     inp.click();
   }
   function recUi(S, on, frac, txt) {
+    pvUi(S);
     const el = q(S.root, '#dsRec'); if (!el) return; el.style.display = on ? 'flex' : 'none';
     if (on) { q(el, '#dsRecT').textContent = txt; q(el, '#dsRecB').style.width = Math.round(frac * 100) + '%'; }
   }
   /* Nimmt den Ausschnitt in Echtzeit auf (Bild für Bild aus der Zeichen-Funktion) – max. 60 Sekunden */
   function recordVid(S) {
-    const V = S.vid; if (!V || S.rec) return;
+    const V = S.vid; if (!V || S.rec) return; pvEnd(S, true);
     const types = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
     const mt = window.MediaRecorder && types.find((x) => MediaRecorder.isTypeSupported(x));
     if (!mt) { toast(S, 'Video-Aufnahme geht hier leider nicht – bitte „Kopieren“ für das Standbild nutzen'); return; }
@@ -1119,7 +1164,7 @@
       + '<div style="position:relative;padding:16px 18px;background:rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0;overflow:hidden">'
       + '<div style="display:flex;align-items:center;gap:10px;width:100%"><button type="button" id="dsInfo" data-act="info" title="Bedienung der Vorschau" aria-label="Bedienung der Vorschau" style="flex:none;width:36px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;color:#fff;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.28)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="0.6" fill="currentColor"/></svg></button><span style="flex:1"></span><div id="dsInfoPop" style="display:none;position:absolute;z-index:6;left:18px;top:56px;right:18px;padding:12px 14px;border-radius:12px;background:#221a4d;border:1px solid rgba(255,255,255,.2);box-shadow:0 14px 36px rgba(0,0,0,.6);font-size:12.5px;line-height:1.6;color:#d9d5f5"><b style="display:block;margin-bottom:4px;color:#fff">So bedienst du die Vorschau</b>Ziehen · Ecken vergrößern · Seitengriffe = Breite (Überschrift auch Höhe) · ↻ drehen · <b>Strg</b> = ohne Einrasten · Pfeiltasten = 1 px</div><button type="button" id="dsLupe" data-act="lupe" title="Lupe an/aus – mit der Maus über die Vorschau fahren, Mausrad = Zoom" style="flex:none;width:36px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;color:#fff;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.28)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>'
       + '<div style="display:flex;gap:8px;width:100%;flex:none"><button type="button" data-act="copy" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(132,112,255,.12);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>Kopieren</button><button type="button" id="dsPng" data-act="png" style="flex:1;padding:12px;border-radius:12px;border:0;background:var(--hl,#ff0082);color:var(--qi,#fff);font-size:14px;font-weight:800;cursor:pointer;font-family:inherit"><span id="dsPngT">Als Bild speichern</span></button></div>'
-      + '<div style="flex:1 1 0;min-height:140px;width:100%;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center"><canvas id="dsCv" style="border-radius:16px;box-shadow:0 20px 44px rgba(0,0,0,.55);touch-action:none;cursor:default"></canvas><span id="dsToast" style="position:absolute;left:8px;right:8px;top:4px;z-index:3;pointer-events:none;font-size:12.5px;font-weight:700;color:#7fe3a3;background:rgba(12,7,32,.88);padding:6px 10px;border-radius:10px;opacity:0;transition:opacity .2s;text-align:center"></span></div>'
+      + '<div id="dsCvWrap" style="flex:1 1 0;min-height:140px;width:100%;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center"><div style="position:relative;display:flex;flex:none"><canvas id="dsCv" style="border-radius:16px;box-shadow:0 20px 44px rgba(0,0,0,.55);touch-action:none;cursor:default"></canvas><span id="dsToast" style="position:absolute;left:8px;right:8px;top:4px;z-index:3;pointer-events:none;font-size:12.5px;font-weight:700;color:#7fe3a3;background:rgba(12,7,32,.88);padding:6px 10px;border-radius:10px;opacity:0;transition:opacity .2s;text-align:center"></span><div id="dsPv" style="display:none;position:absolute;left:10px;right:10px;bottom:10px;z-index:4;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-radius:14px;background:rgba(12,7,32,.74);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px)"><button type="button" id="dsPvBtn" data-act="pvplay" title="Vorschau abspielen / anhalten" aria-label="Abspielen" style="flex:none;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:0;background:var(--hl,#ff0082);color:var(--qi,#fff);cursor:pointer;padding:0"></button><div id="dsPvBar" title="Klicken oder ziehen zum Spulen" style="flex:1;min-width:0;height:22px;display:flex;align-items:center;cursor:pointer;touch-action:none"><div style="position:relative;width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.24)"><div id="dsPvFill" style="position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--hl,#ff0082)"></div></div></div><span id="dsPvT" style="flex:none;font-size:11px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;text-align:right;min-width:62px"></span></div></div></div>'
       + '<div id="dsFmt" style="width:100%"></div>'
       + '<div id="dsLoupe" style="display:none;position:fixed;z-index:9999;pointer-events:none;width:204px;height:204px;border-radius:14px;overflow:hidden;border:2px solid var(--hl,#ff0082);box-shadow:0 14px 40px rgba(0,0,0,.65);background:#0b0820"><canvas id="dsLoupeCv" width="204" height="204" style="display:block"></canvas><span id="dsLoupeZ" style="position:absolute;right:6px;bottom:4px;font-size:10.5px;font-weight:800;color:#fff;background:rgba(0,0,0,.6);padding:1px 6px;border-radius:6px"></span></div>'
       + '<div id="dsRec" style="display:none;position:absolute;inset:0;z-index:5;background:rgba(10,6,28,.9);flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center"><span id="dsRecT" style="font-size:14px;font-weight:800"></span><div style="width:100%;height:10px;border-radius:6px;background:#2a2252;overflow:hidden"><div id="dsRecB" style="height:100%;width:0;background:var(--hl,#ff0082)"></div></div><button type="button" data-act="reccancel" style="' + btnCss + '">Abbrechen</button></div></div></div>';
