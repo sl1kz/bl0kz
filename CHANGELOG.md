@@ -4,6 +4,7 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.168 – 18.12.2026
+- Streamplan Designer › Texte: Neuer Bereich „Eigene Texte“ – über das gestrichelte „＋ Text hinzufügen“-Feld legst du beliebig viele freie Texte an (auch mehrzeilig). Jeder hat eigene Schrift, Schriftdicke, Farbe, Größe, Kursiv/Unterstrichen/GROSS, Ausrichtung, Kontur, Versatz und Schatten und lässt sich ein- und ausschalten oder löschen. Im Bild ziehst du ihn an die gewünschte Stelle, drehst ihn am Griff und änderst die Größe an den Ecken; er bleibt bei Vorlagen und beim Formatwechsel erhalten.
 - Streamplan: „✓ Gestreamt“ steht jetzt oben rechts im Stream-Block statt als Text neben dem Tag (dadurch entsteht im Bearbeiten-Modus kein Balken mehr). Außerhalb des Bearbeitens zeigt der Block die tatsächliche Dauer des Streams (echter Start und echtes Ende, bei laufendem Stream bis jetzt). Wurde ohne Plan gestreamt, erscheint ein eigener grüner Block mit Spiel und Titel. Beim Bearbeiten bleibt der Block auf der geplanten Zeit, damit man ihn gut anpassen kann.
 - Updates: „Updates automatisch installieren“ ist jetzt standardmäßig aus – auch bei dir einmalig zurückgesetzt. Neue Versionen werden nur noch gemeldet, installiert wird auf deinen Klick; wer es wieder will, schaltet es unter Einstellungen › Updates an (das bleibt dann so).
 

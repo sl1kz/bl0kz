@@ -27,7 +27,7 @@
   const FMT = { '9:16': { w: 360, h: 640, ex: 1080, ey: 1920, safe: 127 / 1456 }, '4:5': { w: 360, h: 450, ex: 1080, ey: 1350, safe: 0 }, '1:1': { w: 360, h: 360, ex: 1080, ey: 1080, safe: 0 } };
   const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100, hz: 25, zz: 12, zb: true, zi: false, zx: false, hx: false, tu: false, tx: false, cu: false, cx: false, tsh: false, tsc: '#000000', tsd: 2, tsb: 3, csh: false, csc: '#000000', csd: 2, csb: 3, gl: false, glc: '#2f7bff', glo: 60, glx: 88, gly: 100, glw: 45, glh: 140, hk: 0, hkc: '#0c0720', hv: false, zk: 0, zkc: '#0c0720', zv: false, bk: 0, bkc: '#0c0720', bv: false, zc: '#ffffff', bgw: 60, bgf: 75, bgo: 100,
     zf: '', zal: '', zu: false, bu: false, bx: true, bz: 10.5,
-    tpx: 0, tpy: 0, cpx: 0, cpy: 0, dlh: 0, tpos: 'mid', dtm: false, frei: 'Frei', tbx: false, tbsh: 'pill', tbc: '#ff0082', tbo: 100, tpre: '', tsuf: '', cw: 1080, ch: 1350,
+    xl: [], un: 0, tpx: 0, tpy: 0, cpx: 0, cpy: 0, dlh: 0, tpos: 'mid', dtm: false, frei: 'Frei', tbx: false, tbsh: 'pill', tbc: '#ff0082', tbo: 100, tpre: '', tsuf: '', cw: 1080, ch: 1350,
     ibm: 'normal', iop: 100, ibl: 0, vbl: 0, zpos: 'under',
     fon: true, ff: 'Inter', fc: '#ffffffd9', fz: 12, fb: false, fi: false, fu: false, fx: false, fpx: 0, fpy: 0, fk: 0, fkc: '#0c0720', fvf: false, fvc: '#0c0720', fva: 45, fvl: 3, fsh: false, fsc: '#000000', fsd: 2, fsb: 3, fsa: 45, wf: 500,
     non: false, nf: 'Inter', nc: '#d9d5f5', nz: 9, nb: false, ni: false, nu: false, nx: false, nal: 'left', npos: 'over', npx: 0, npy: 0, nk: 0, nkc: '#0c0720', nvf: false, nvc: '#0c0720', nva: 45, nvl: 3, nsh: false, nsc: '#000000', nsd: 2, nsb: 3, nsa: 45,
@@ -61,13 +61,14 @@
     if (src.ds === 'none') { cfg.zon = false; cfg.ds = 'kw'; } /* „Kein Zeitraum“ ist jetzt der An/Aus-Schalter beim Zeitraum */
     ['t', 'c'].forEach((p) => { const F = FX[p]; if (src[F.sa] == null) { if (src[F.sd] != null) cfg[F.sd] = Math.round(src[F.sd] * 1.12); cfg[F.sa] = 63; } });
   }
-  const fonts = (c) => [c.hf, c.zf, c.bf, c.tf, c.cf, c.nf, c.ff];
+  const fonts = (c) => [c.hf, c.zf, c.bf, c.tf, c.cf, c.nf, c.ff].concat((c.xl || []).map((n) => c['u' + n + 'f']).filter(Boolean));
   const PAL = ['#ffffff', '#e9e3ff', '#ffd28a', '#ffb703', '#ff8c1a', '#ff3b30', '#ff0082', '#ff6fb5', '#b06bff', '#6a4cff', '#00b7ff', '#00e5ff', '#3ad17a', '#d7ff00', '#2a2447', '#3a0b2e', '#1b2a6b', '#0f3d2e', '#0c0720', '#000000'];
   const DK = ['d0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6'];
   const hidden = (S, k) => !!(S.cfg.hid && S.cfg.hid[k]) || (!!S.cfg.hfree && !(((S.o.days[+k.slice(1)] || {}).segs) || []).length);
   const vis = (S) => DK.filter((k) => !hidden(S, k));
-  const ik = (S) => (S.imgs.logo ? ['T', 'L'] : ['T']).concat(vis(S));
-  const ikAll = (S) => (S.imgs.logo ? ['T', 'L'] : ['T']).concat(DK);
+  const xKeys = (S) => (S.cfg.xl || []).filter((n) => S.cfg['u' + n + 'on'] !== false).map((n) => 'x' + n);
+  const ik = (S) => (S.imgs.logo ? ['T', 'L'] : ['T']).concat(vis(S)).concat(xKeys(S));
+  const ikAll = (S) => (S.imgs.logo ? ['T', 'L'] : ['T']).concat(DK).concat(xKeys(S));
   const SIDE = 20, GAP = 8, ROW = 34, PAD = 8;
   let cur = null;
 
@@ -139,7 +140,7 @@
   function mk(o) {
     const D = o.design || {};
     const S = { o: o, cfg: Object.assign({}, DEF, D.cfg || {}), B: JSON.parse(JSON.stringify(D.B || {})), sel: null, tab: 'gen', imgs: Object.assign({}, o.imgs || {}), pics: {}, gifs: {}, clk: 0, t0: performance.now(), dp: JSON.parse(JSON.stringify(D.dp || {})), gp: JSON.parse(JSON.stringify(D.gp || {})), drag: null, guides: [], note: '', showSafe: false };
-    mig(S.cfg, D.cfg);
+    regAll(S); mig(S.cfg, D.cfg);
     return S;
   }
   /* „Eigene Maße“: Breite und Höhe in Pixel; die Zeichenfläche ist immer 360 breit, die Höhe folgt dem Seitenverhältnis */
@@ -151,8 +152,8 @@
   const lAR = (S) => S.logoAR || 1;
   const lw = (S) => (lAR(S) >= 1 ? LB : LB * lAR(S));
   const lh = (S) => (lAR(S) >= 1 ? LB / lAR(S) : LB);
-  const Wk = (S, k) => (k === 'L' ? lw(S) : k === 'T' ? ((bset(S).T && bset(S).T.w) || S.cfg.kw) : (bset(S)[k] && bset(S)[k].w) || S.cfg.kw);
-  const Hk = (S, k) => (k === 'L' ? lh(S) : k === 'T' ? headH(S) : layDay(S, k).H);
+  const Wk = (S, k) => (k[0] === 'x' ? xDim(S, k.slice(1)).w : k === 'L' ? lw(S) : k === 'T' ? ((bset(S).T && bset(S).T.w) || S.cfg.kw) : (bset(S)[k] && bset(S)[k].w) || S.cfg.kw);
+  const Hk = (S, k) => (k[0] === 'x' ? xDim(S, k.slice(1)).h : k === 'L' ? lh(S) : k === 'T' ? headH(S) : layDay(S, k).H);
   function bset(S) { const f = S.cfg.fmt; S.B[f] = S.B[f] || {}; return S.B[f]; }
 
   function placeLogo(S) { bset(S).L = { x: 360 - SIDE - lw(S), y: TOP(S) + 6, r: 0, s: 1 }; }
@@ -186,7 +187,7 @@
     S.cfg.auto = false; S.note = Math.round(gp * 10) / 10 + ' px Abstand';
   }
   /* Fehlt nur das Logo (z. B. gerade hochgeladen), wird nur das Logo gesetzt – Überschrift und Banner behalten ihre Positionen */
-  function ensure(S) { const B = bset(S); if (S.cfg.auto || ['T'].concat(DK).some((k) => !B[k])) auto(S); else if (S.imgs.logo && !B.L) placeLogo(S); fitLogo(S); }
+  function ensure(S) { const B = bset(S); placeX(S); if (S.cfg.auto || ['T'].concat(DK).some((k) => !B[k])) auto(S); else if (S.imgs.logo && !B.L) placeLogo(S); fitLogo(S); }
   /* Manuelles Layout: beim Aus-/Einblenden die Verschiebung für alle Formate merken bzw. vergessen */
   function setHp(S, j, on) {
     Object.keys(S.B).forEach((fk) => { const B = S.B[fk]; if (!B) return; B.hp = B.hp || {}; if (!on) { delete B.hp[j]; return; }
@@ -204,7 +205,7 @@
     for (let i = 0; i < 80; i++) { const bb = bbox(S, 'L'); if (bb.r - bb.l <= mw + 0.01 && bb.b - bb.t <= mh + 0.01) break; b.s *= 0.97; }
     const bb = bbox(S, 'L'); let dx = 0, dy = 0; if (bb.l < 0) dx = -bb.l; else if (bb.r > F.w) dx = F.w - bb.r; if (bb.t < 0) dy = -bb.t; else if (bb.b > F.h) dy = F.h - bb.b; b.x += dx; b.y += dy;
   }
-  const outside = (S, k) => { if (k === 'L') return false; const b = bbox(S, k); return b.t < TOP(S) - 0.5 || b.b > BOT(S) + 0.5 || b.l < -0.5 || b.r > 360.5; };
+  const outside = (S, k) => { if (k === 'L' || k[0] === 'x') return false; const b = bbox(S, k); return b.t < TOP(S) - 0.5 || b.b > BOT(S) + 0.5 || b.l < -0.5 || b.r > 360.5; };
 
   /* ---------- Bilder ---------- */
   const isGif = (src) => /^data:image\/gif/i.test(String(src || ''));
@@ -548,7 +549,7 @@
     ik(S).forEach((key) => {
       const b = B[key]; if (!b) return; const w = Wk(S, key), h = Hk(S, key);
       c.save(); c.translate(b.x + w / 2, b.y + h / 2 - shiftOf(S, key)); c.rotate(b.r * Math.PI / 180); c.scale(b.s, b.s); c.translate(-w / 2, -h / 2);
-      if (key === 'T') drawHead(S, c); else if (key === 'L') drawLogo(S, c); else drawDay(S, c, key);
+      if (key === 'T') drawHead(S, c); else if (key === 'L') drawLogo(S, c); else if (key[0] === 'x') drawCustom(S, c, key.slice(1)); else drawDay(S, c, key);
       if (ui && isD(key) && outside(S, key)) { rrect(c, 0, 0, w, h, 12); c.lineWidth = 2 / b.s; c.strokeStyle = '#ffb86b'; c.stroke(); }
       c.restore();
     });
@@ -658,13 +659,13 @@
   function info(S) {
     const k = S.sel, isi = isI(k), b = isi ? null : bset(S)[k]; const r = S.root; const on = !!b && isD(k); const sb = q(r, '#dsSameBtn'); if (sb) { sb.disabled = !on; sb.style.opacity = on ? '1' : '.45'; sb.style.cursor = on ? 'pointer' : 'default'; q(r, '#dsSameTx').textContent = on ? 'Überträgt Größe, Breite, Drehung und waagerechte Lage von „' + nameOf(S, k) + '“ auf alle anderen Tage.' : 'Banner anklicken – dann kannst du seine Einstellungen auf alle anderen Tage übertragen.'; }
     const setv = (id, v, dis) => { const el = q(r, id); if (!el) return; el.disabled = dis; if (document.activeElement !== el) el.value = v; };
-    const sz = q(r, '#dsSz'); if (sz) { sz.min = isi ? 10 : 30; sz.max = isi ? 400 : 150; }
+    const sz = q(r, '#dsSz'); if (sz) { sz.min = isi ? 10 : 30; sz.max = isi ? 400 : k && k[0] === 'x' ? 1000 : 150; }
     if (!b && !isi) { selName(r, ''); setv('#dsSz', '', true); setv('#dsRt', '', true); return; }
     selName(r, nameOf(S, k));
     if (isi) { setv('#dsSz', Math.round(dpOf(S, k).s * 100), false); setv('#dsRt', '', true); return; }
     setv('#dsSz', Math.round(b.s * 100), false); setv('#dsRt', Math.round(b.r), false);
   }
-  function nameOf(S, k) { if (isI(k)) { const d0 = S.o.days[dn(dkOf(k))]; return (k[0] === 'g' ? 'Hintergrund · ' : 'Bild · ') + d0.name + ' ' + d0.d + '.' + d0.m + '.'; } if (k === 'L') return 'Logo'; if (k === 'T') return 'Überschrift'; const d = S.o.days[dn(k)]; return d.name + ' ' + d.d + '.' + d.m + '.' + (d.segs.length > 1 ? ' (' + d.segs.length + ' Streams)' : ''); }
+  function nameOf(S, k) { if (isI(k)) { const d0 = S.o.days[dn(dkOf(k))]; return (k[0] === 'g' ? 'Hintergrund · ' : 'Bild · ') + d0.name + ' ' + d0.d + '.' + d0.m + '.'; } if (k === 'L') return 'Logo'; if (k === 'T') return 'Überschrift'; if (k[0] === 'x') return 'Eigener Text ' + ((S.cfg.xl || []).indexOf(+k.slice(1)) + 1); const d = S.o.days[dn(k)]; return d.name + ' ' + d.d + '.' + d.m + '.' + (d.segs.length > 1 ? ' (' + d.segs.length + ' Streams)' : ''); }
 
   function wire(S) {
     const cv = S.cv, r = S.root;
@@ -682,7 +683,7 @@
         if (H.corners.some((c) => Math.hypot(p[0] - c[0], p[1] - c[1]) < 11)) { S.drag = { m: 'scl', k: S.sel, s0: B[S.sel].s, d0: Math.hypot(p[0] - g.cx, p[1] - g.cy) }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; } }
       const k = hit(S, p[0], p[1]);
       if (k && isI(k)) { const dk = dkOf(k), o = dpOf(S, k), l0 = cv2loc(S, dk, p[0], p[1]); S.sel = k; if (S.tab !== 'img') S.tab = 'img'; controls(S); const le = q(S.root, '#dsImgSec'); if (le) le.scrollIntoView({ block: 'nearest' }); S.drag = { m: 'imov', k: k, l0: l0, x0: o.x, y0: o.y }; cv.setPointerCapture(e.pointerId); paint(S); e.preventDefault(); return; }
-      if (k) { S.sel = k; const tg = k === 'T' ? 'txt' : k === 'L' ? 'img' : 'card'; if (S.tab !== tg) { S.tab = tg; controls(S); if (k === 'L') { const le = q(S.root, '#dsLogoSec'); if (le) le.scrollIntoView({ block: 'start' }); } } const b = B[k]; S.drag = { m: 'mov', k: k, ox: p[0] - b.x, oy: p[1] - (b.y - shiftOf(S, k)) }; cv.setPointerCapture(e.pointerId); } else S.sel = null;
+      if (k) { S.sel = k; const tg = k === 'T' || k[0] === 'x' ? 'txt' : k === 'L' ? 'img' : 'card'; if (S.tab !== tg) { S.tab = tg; controls(S); if (k === 'L') { const le = q(S.root, '#dsLogoSec'); if (le) le.scrollIntoView({ block: 'start' }); } } if (k[0] === 'x') { const le = q(S.root, '#dsUs_' + k.slice(1)); if (le) le.scrollIntoView({ block: 'nearest' }); } const b = B[k]; S.drag = { m: 'mov', k: k, ox: p[0] - b.x, oy: p[1] - (b.y - shiftOf(S, k)) }; cv.setPointerCapture(e.pointerId); } else S.sel = null;
       if (isI(prevSel) && !isI(S.sel)) controls(S);
       paint(S); e.preventDefault();
     });
@@ -698,7 +699,7 @@
       else if (D.m === 'rot') { const g = geom(S, D.k); let a = Math.atan2(p[1] - g.cy, p[0] - g.cx) * 180 / Math.PI + 90; a = ((a + 180) % 360 + 360) % 360 - 180; const n = Math.round(a / 90) * 90; S.guides = []; if (!free && Math.abs(a - n) <= 4) { a = n; S.note = 'gerade ✓'; S.guides = [{ v: g.cy, h: true, c: '#00e5ff', dash: true }]; } else S.note = Math.round(a) + '°'; b.r = Math.round(a * 10) / 10; }
       else if (D.m === 'wid') { const g = geom(S, D.k), r = b.r * Math.PI / 180, ux = Math.cos(r), uy = Math.sin(r); const lx = ((p[0] - g.cx) * ux + (p[1] - g.cy) * uy) / b.s; const W0 = Wk(S, D.k); let W1 = D.side === 'R' ? lx + W0 / 2 : W0 / 2 - lx; W1 = clamp(W1, D.k === 'T' ? 60 : 180, 360); const dW = (W1 - W0) * (D.side === 'R' ? 1 : -1) / 2 * b.s; const H0 = Hk(S, D.k); const ncx = g.cx + ux * dW, ncy = g.cy + uy * dW; b.w = Math.round(W1); b.x = ncx - W1 / 2; b.y = ncy - H0 / 2 + shiftOf(S, D.k); S.note = Math.round(W1) + ' breit'; }
       else if (D.m === 'hgt') { const g = geom(S, D.k), r = b.r * Math.PI / 180, ux = Math.cos(r), uy = Math.sin(r); const ly = (-(p[0] - g.cx) * uy + (p[1] - g.cy) * ux) / b.s; const H0 = Hk(S, D.k); let H1 = D.side === 'B' ? ly + H0 / 2 : H0 / 2 - ly; H1 = clamp(H1, 16, 240); const dH = (H1 - H0) * (D.side === 'B' ? 1 : -1) / 2 * b.s; const W0 = Wk(S, D.k); b.h = Math.round(H1); b.x = g.cx - uy * dH - W0 / 2; b.y = g.cy + ux * dH - H1 / 2; S.note = Math.round(H1) + ' hoch'; }
-      else { const g = geom(S, D.k); let s = D.s0 * Math.hypot(p[0] - g.cx, p[1] - g.cy) / D.d0; s = clamp(s, 0.3, 1.5); if (!free && Math.abs(s - 1) < 0.03) { s = 1; S.note = '100 %'; } else S.note = Math.round(s * 100) + ' %'; b.s = s; }
+      else { const g = geom(S, D.k); let s = D.s0 * Math.hypot(p[0] - g.cx, p[1] - g.cy) / D.d0; s = clamp(s, D.k[0] === 'x' ? 0.1 : 0.3, D.k[0] === 'x' ? 12 : 1.5); if (!free && Math.abs(s - 1) < 0.03) { s = 1; S.note = '100 %'; } else S.note = Math.round(s * 100) + ' %'; b.s = s; }
       if (D.k === 'L') fitLogo(S);
       paint(S);
     });
@@ -757,6 +758,9 @@
       if (d.cv) { S.cfg.cv = d.cv === '1'; chg(S); return; }
       if (d.fmt) { S.cfg.fmt = d.fmt; if (!bset(S).T) S.cfg.auto = true; ensure(S); fit2(S); chg(S); return; }
       const a = d.act;
+      if (a === 'xadd') { xAdd(S); return; }
+      if (a === 'xdel') { xDel(S, +d.n); return; }
+      if (a === 'xsel') { S.sel = 'x' + d.n; paint(S); controls(S); return; }
       if (a === 'covrnd') { S.cfg.cvr = 1 + Math.floor(Math.random() * 99999); chg(S); return; }
       if (a === 'covrst') { S.cfg.cvr = 0; chg(S); return; }
       if (a === 'close') close();
@@ -791,12 +795,12 @@
       if (id === 'dsIbm') { S.cfg.ibm = t.value; paint(S); save(S); return; }
       if (/^dsW_/.test(id)) { S.cfg['w' + id.slice(4)] = +t.value; if (S.cfg.auto) auto(S); S.ftick = (S.ftick || 0) + 1; paint(S); save(S); return; }
       if (/^dsN_/.test(id)) { const key = id.slice(4); S.cfg[key] = clamp(+t.value, +t.min, +t.max); if (key === 'kw') { S.cfg.auto = true; ensure(S); } if (key === 'cw' || key === 'ch') { S.cfg.auto = true; fit2(S); } if (S.cfg.auto) auto(S); if (key === 'ko') { const kp = q(r, '#dsKprev'); if (kp) kp.style.opacity = Math.max(8, S.cfg.ko) / 100; } paint(S); save(S); return; }
-      const N = NUM[id]; const FK = { dsHf: 'hf', dsZf: 'zf', dsBf: 'bf', dsTf: 'tf', dsCf: 'cf', dsNf: 'nf', dsFf: 'ff' };
+      const N = NUM[id]; const FK = { dsHf: 'hf', dsZf: 'zf', dsBf: 'bf', dsTf: 'tf', dsCf: 'cf', dsNf: 'nf', dsFf: 'ff' }; if (/^dsUf_/.test(id)) FK[id] = 'u' + id.slice(5) + 'f';
       if (FK[id]) { S.cfg[FK[id]] = t.value; loadFont(t.value).then(() => refont(S)); }
       else if (N) { S.cfg[N[0]] = clamp(+t.value, N[1], N[2]); if (id === 'dsKw') { S.cfg.auto = true; ensure(S); } if (id === 'dsGa') { S.cfg.grad = 'c'; rings(); gcTile(); } }
       else if (id === 'dsFrei') S.cfg.frei = t.value; else if (id === 'dsTpre') S.cfg.tpre = t.value; else if (id === 'dsTsuf') S.cfg.tsuf = t.value;
-      else if (id === 'dsHt') S.cfg.ht = t.value; else if (id === 'dsDs') S.cfg.ds = t.value;
-      else if (id === 'dsSz') { if (isI(S.sel)) { dpRef(S, S.sel).s = clamp(+t.value, 10, 400) / 100; } else { if (!S.sel || !bset(S)[S.sel]) return; bset(S)[S.sel].s = clamp(+t.value, 30, 150) / 100; S.cfg.auto = false; } }
+      else if (/^dsUt_/.test(id)) S.cfg['u' + id.slice(5) + 't'] = t.value; else if (id === 'dsHt') S.cfg.ht = t.value; else if (id === 'dsDs') S.cfg.ds = t.value;
+      else if (id === 'dsSz') { if (isI(S.sel)) { dpRef(S, S.sel).s = clamp(+t.value, 10, 400) / 100; } else { if (!S.sel || !bset(S)[S.sel]) return; bset(S)[S.sel].s = clamp(+t.value, 30, S.sel[0] === 'x' ? 1000 : 150) / 100; S.cfg.auto = false; } }
       else if (id === 'dsRt') { if (!S.sel || !bset(S)[S.sel]) return; bset(S)[S.sel].r = clamp(+t.value, -180, 180); S.cfg.auto = false; }
       else if (/^dsCol_/.test(id)) { const key = id.slice(6); S.cfg[key] = withA(t.value, t.dataset.a !== undefined ? (+t.dataset.a) / 100 : alphaOf(S.cfg[key])); const lab = t.parentNode; const dot = lab && lab.firstElementChild; if (dot && dot.tagName === 'SPAN') dot.style.background = S.cfg[key]; if (lab) lab.title = S.cfg[key] + ' · Deckkraft ' + Math.round(alphaOf(S.cfg[key]) * 100) + ' %'; const kp = q(r, '#dsKprev'); if (kp && (key === 'kc' || key === 'k2')) kp.style.background = kprev(S.cfg); if (key === 'gc1' || key === 'gc2') { S.cfg.grad = 'c'; rings(); gcTile(); } }
       else return;
@@ -827,7 +831,7 @@
     if (a === 'del') { L.splice(L.indexOf(v), 1); push(); controls(S); toast(S, 'Vorlage gelöscht'); return; }
     if (a === 'upd') { snap(v); push(); controls(S); toast(S, 'Vorlage „' + v.name + '“ überschrieben'); return; }
     if (a === 'load') {
-      S.cfg = Object.assign({}, DEF, JSON.parse(JSON.stringify(v.cfg))); S.B = JSON.parse(JSON.stringify(v.B)); S.sel = null; mig(S.cfg, v.cfg);
+      S.cfg = Object.assign({}, DEF, JSON.parse(JSON.stringify(v.cfg))); S.B = JSON.parse(JSON.stringify(v.B)); S.sel = null; regAll(S); mig(S.cfg, v.cfg);
       const im = { bg: v.bg || null, bgName: v.bgName || null, logo: v.logo || null, logoName: v.logoName || null, vid: v.vid || null, vidName: v.vidName || null };
       if (S.vid) { try { S.vid.el.pause(); URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } S.vid = null; }
       ['bg', 'logo', 'vid'].forEach((k) => { if (im[k]) { S.imgs[k] = im[k]; S.imgs[k + 'Name'] = im[k + 'Name']; } else { delete S.imgs[k]; delete S.imgs[k + 'Name']; } });
@@ -837,7 +841,7 @@
       if (im.logo) logoAR(S, fin); else fin();
     }
   }
-  function chg(S) { if (S.cfg.auto) auto(S); paint(S); controls(S); save(S); }
+  function chg(S) { if (S.sel && S.sel[0] === 'x' && xKeys(S).indexOf(S.sel) < 0) S.sel = null; if (S.cfg.auto) auto(S); paint(S); controls(S); save(S); }
   function refont(S) { if (cur !== S) return; S.ftick = (S.ftick || 0) + 1; if (S.cfg.auto) auto(S); paint(S); const ae = document.activeElement; if (!(ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) && S.root && q(S.root, '#dsTab')) controls(S); }
 
   function vidGrab(S) {
@@ -1081,6 +1085,48 @@
     h += ln('Schatten', segF(F.sh, c[F.sh]) + (c[F.sh] ? ci('Farbe', S, F.sc) + ni('Abstand', S, F.sd, 0, 20) + ni('Weichheit', S, F.sb, 0, 30) + ni('Winkel', S, F.sa, 0, 360, 5, '0° = nach rechts, 90° = nach unten') : ''));
     return h + (o.post || '');
   }
+  /* ---------- Eigene Texte ----------
+     Jeder eigene Text hat einen eigenen Satz Einstellungen mit dem Vorsatz „u<N>“ (u1t = Text, u1f = Schrift, u1c = Farbe, u1z = Größe, u1k = Kontur …),
+     genau wie die festen Texte, und ist ein frei verschiebbares Element im Bild (Schlüssel „x<N>“): ziehen, drehen, Größe über die Ecken. */
+  function regU(n) { const p = 'u' + n; FX[p] = { k: p + 'k', kc: p + 'kc', v: p + 'v', vl: p + 'vl', vc: p + 'vc', va: p + 'va', sh: p + 'sh', sc: p + 'sc', sd: p + 'sd', sb: p + 'sb', sa: p + 'sa' };
+    FK2[p] = [p + 'f', 700]; FONTID[p] = 'dsUf_' + n; FONTK[p] = p + 'f'; COLK[p] = p + 'c'; SZK[p] = p + 'z'; ONK[p] = p + 'on'; }
+  function regAll(S) { (S.cfg.xl || []).forEach(regU); }
+  const xLines = (S, n) => String(S.cfg['u' + n + 't'] == null ? '' : S.cfg['u' + n + 't']).split(/\r?\n/).slice(0, 8);
+  function xDim(S, n) {
+    regU(n); const p = 'u' + n, c = S.cfg, z = +c[p + 'z'] || 18, ctx = mctx(S); ctx.font = fnt(S, p, z); const pitch = Math.round(z * 1.2); const L = xLines(S, n).map((l) => txU(S, p, l));
+    const w = Math.max(8, Math.ceil(Math.max.apply(null, L.map((l) => ctx.measureText(l).width)))); return { w: w + 12, h: Math.max(1, L.length) * pitch + 8, pitch: pitch, L: L, z: z };
+  }
+  function placeX(S) { const B = bset(S), F = fm(S); (S.cfg.xl || []).forEach((n, i) => { const k = 'x' + n; if (B[k]) return; const D = xDim(S, n); B[k] = { x: (360 - D.w) / 2, y: (F.h - D.h) / 2 + (i % 8) * 30, r: 0, s: 1 }; }); }
+  function drawCustom(S, c, n) {
+    const p = 'u' + n, cfg = S.cfg, D = xDim(S, n), al = cfg[p + 'al'] || 'center', x = al === 'left' ? 6 : al === 'right' ? D.w - 6 : D.w / 2;
+    c.font = fnt(S, p, D.z); c.textAlign = al; c.textBaseline = 'alphabetic';
+    D.L.forEach((raw, i) => { const y = 4 + i * D.pitch + D.pitch / 2 + D.z * 0.33; fx(S, c, p, raw, x, y, cfg[p + 'c']); c.fillStyle = cfg[p + 'c'];
+      if (cfg[p + 'u'] && raw.trim()) { const w = c.measureText(raw).width; c.fillRect(al === 'center' ? x - w / 2 : al === 'right' ? x - w : x, y + Math.max(1.5, D.z / 8), w, Math.max(1, D.z / 12)); } });
+    c.textAlign = 'left';
+  }
+  function xAdd(S) {
+    const n = (S.cfg.un || 0) + 1, p = 'u' + n, c = S.cfg; regU(n); const font = c.hf || 'Montserrat';
+    Object.assign(c, { un: n, [p + 't']: 'Neuer Text', [p + 'on']: true, [p + 'f']: font, ['w' + p]: 800, [p + 'c']: '#ffffff', [p + 'z']: 22, [p + 'i']: false, [p + 'u']: false, [p + 'x']: false, [p + 'al']: 'center',
+      [p + 'k']: 0, [p + 'kc']: '#0c0720', [p + 'v']: false, [p + 'vc']: '#0c0720', [p + 'va']: 45, [p + 'vl']: 3, [p + 'sh']: false, [p + 'sc']: '#000000', [p + 'sd']: 2, [p + 'sb']: 3, [p + 'sa']: 45 });
+    c.xl = (c.xl || []).concat([n]); Object.keys(S.B).forEach((fk) => { if (S.B[fk]) delete S.B[fk]['x' + n]; }); loadFont(font).then(() => refont(S)); placeX(S); S.sel = 'x' + n; S.tab = 'txt'; chg(S);
+    const le = q(S.root, '#dsUs_' + n); if (le) le.scrollIntoView({ block: 'nearest' });
+  }
+  function xDel(S, n) {
+    const re = new RegExp('^u' + n + '[a-z]*$'); Object.keys(S.cfg).forEach((k) => { if (re.test(k)) delete S.cfg[k]; }); delete S.cfg['wu' + n];
+    S.cfg.xl = (S.cfg.xl || []).filter((m) => m !== n); Object.keys(S.B).forEach((fk) => { if (S.B[fk]) delete S.B[fk]['x' + n]; }); if (S.sel === 'x' + n) S.sel = null; chg(S);
+  }
+  function xSection(S) {
+    const L = S.cfg.xl || []; const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    let h = secT('Eigene Texte', false, '') + '<span style="font-size:11.5px;color:#8d87c0;line-height:1.5">Freie Texte, so viele du willst – jeder mit eigener Schrift, Farbe, Kontur und Schatten. Im Bild verschiebst du ihn per Ziehen, drehst ihn am Griff oben und änderst die Größe an den Ecken.</span>';
+    L.forEach((n, i) => {
+      const p = 'u' + n;
+      h += '<span id="dsUs_' + n + '"></span>' + txtBlock(S, p, 'Eigener Text ' + (i + 1), { size: ni('Größe', S, p + 'z', 6, 300, 0.5), al: p + 'al',
+        extra: ln('Text', '<textarea id="dsUt_' + n + '" rows="2" maxlength="300" title="Enter = neue Zeile" style="' + inpCss + ';width:260px;height:54px;resize:vertical;line-height:1.3;font-family:inherit">' + esc(S.cfg[p + 't'] == null ? '' : S.cfg[p + 't']) + '</textarea>'),
+        post: ln('Im Bild', '<button type="button" data-act="xsel" data-n="' + n + '" style="' + btnCss + '">Auswählen</button><button type="button" data-act="xdel" data-n="' + n + '" style="' + btnCss + ';color:#ffc2cd">Text löschen</button>') });
+      if (S.cfg[p + 'on'] === false) h += ln('Im Bild', '<button type="button" data-act="xdel" data-n="' + n + '" style="' + btnCss + ';color:#ffc2cd">Text löschen</button>');
+    });
+    return h + '<div data-act="xadd" title="Neuen Text hinzufügen" style="margin-top:' + (L.length ? 16 : 10) + 'px;border:1.5px dashed rgba(255,255,255,.3);border-radius:12px;padding:15px;text-align:center;cursor:pointer;font-size:13.5px;font-weight:800;color:#cfcaf0;background:rgba(132,112,255,.06)">＋ Text hinzufügen</div>';
+  }
   const kprev = (c) => (c.kf === 'grad' ? 'linear-gradient(90deg,' + c.kc + ',' + c.k2 + ')' : c.kc);
   const thumb = (url, fb0) => '<div style="width:30px;height:40px;border-radius:6px;flex:none;background:' + (url ? 'url(' + url + ') center/cover' : fb0) + '"></div>';
   const nm = (t0) => '<span style="font-size:12px;color:#a49fcf;flex:1;min-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + t0 + '</span>';
@@ -1149,6 +1195,7 @@
         + txtBlock(S, 'c', 'Kategorie', { post: ln('Position', ni('X', S, 'cpx', -200, 200) + ni('Y', S, 'cpy', -60, 60)) })
         + txtBlock(S, 'f', '„Frei“ (Tage ohne Stream)', { size: ni('Größe', S, 'fz', 6, 40, 0.5), extra: ln('Text', '<input id="dsFrei" value="' + String(c.frei == null ? 'Frei' : c.frei).replace(/"/g, '&quot;') + '" maxlength="30" placeholder="Frei" style="' + inpCss + ';width:190px"><span style="font-size:11.5px;color:#8d87c0;align-self:center">Steht an Tagen ohne Stream. Leer = nichts</span>'), post: ln('Position', ni('X', S, 'fpx', -200, 200) + ni('Y', S, 'fpy', -60, 60)) })
         + txtBlock(S, 'n', 'Streamtitel', { size: ni('Größe', S, 'nz', 6, 20, 0.5), al: 'nal', post: ln('Platz', segV('npos', [['over', 'Über der Kategorie'], ['under', 'Unter der Kategorie']], c.npos || 'over') + '<span style="font-size:11.5px;color:#8d87c0;align-self:center">Nur bei Streams mit eigenem Titel</span>') + ln('Position', ni('X', S, 'npx', -200, 200) + ni('Y', S, 'npy', -60, 60)) })
+        + xSection(S)
         + note(kn);
     }
     if (S.tab === 'card') return sec('Datum', true)
