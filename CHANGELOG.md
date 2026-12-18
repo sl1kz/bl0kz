@@ -5,6 +5,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.170 – 18.12.2026
 - Streamplan Designer › Banner: Neuer Regler „Abstand Streams“ (Banner-Größe) – damit stellst du den Abstand zwischen mehreren Streams an einem Tag ein. Minus rückt sie näher zusammen, Plus weiter auseinander, 0 ist wie bisher.
+- Streamplan Designer › Banner: Neu „Innenabstand“ (Oben / Unten) bei der Banner-Größe – der Abstand zwischen Kategorie/Titel und dem Rand des Tages-Banners oben und unten lässt sich getrennt einstellen (Minus = enger, Plus = mehr Platz, 0 = wie bisher). Das Datum-Kästchen bleibt dabei mittig am Banner.
 
 ## Version 0.1.169 – 18.12.2026
 - Streamplan › Bearbeiten: Du kannst jetzt direkt in die Zeitleiste klicken – an der Stelle, wo du klickst, entsteht ein neuer Stream mit dieser Uhrzeit (auf Viertelstunden gerundet). Oben stehen dafür neben den vollen Stunden auch die Viertelstunden (z. B. 20:15, 20:30, 20:45) in klein, beim Darüberfahren zeigt eine gestrichelte Linie die Uhrzeit an.

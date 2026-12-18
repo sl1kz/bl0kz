@@ -5,7 +5,8 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.170",
   "date": "18.12.2026",
   "items": [
-   "Streamplan Designer › Banner: Neuer Regler „Abstand Streams“ (Banner-Größe) – damit stellst du den Abstand zwischen mehreren Streams an einem Tag ein. Minus rückt sie näher zusammen, Plus weiter auseinander, 0 ist wie bisher."
+   "Streamplan Designer › Banner: Neuer Regler „Abstand Streams“ (Banner-Größe) – damit stellst du den Abstand zwischen mehreren Streams an einem Tag ein. Minus rückt sie näher zusammen, Plus weiter auseinander, 0 ist wie bisher.",
+   "Streamplan Designer › Banner: Neu „Innenabstand“ (Oben / Unten) bei der Banner-Größe – der Abstand zwischen Kategorie/Titel und dem Rand des Tages-Banners oben und unten lässt sich getrennt einstellen (Minus = enger, Plus = mehr Platz, 0 = wie bisher). Das Datum-Kästchen bleibt dabei mittig am Banner."
   ]
  },
  {
