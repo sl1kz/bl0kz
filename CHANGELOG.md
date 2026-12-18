@@ -4,8 +4,9 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.164 – 18.12.2026
-- Streamplan-Designer › Vorschau: Die Vorschau passt sich dem Platz im Fenster an und muss nicht mehr gescrollt werden – alles bleibt fest sichtbar (bei kleinen Fenstern wird das Bild entsprechend kleiner dargestellt, der Export bleibt in voller Größe)
+- Streamplan-Designer › Fenster: Das Designer-Fenster wächst mit der Auflösung (Full HD, 2K, 4K) – die bisherige Größe ist die kleinste. Die Vorschau muss nicht mehr gescrollt werden und wächst bei großen Fenstern mit; nur in sehr kleinen Fenstern wird sie kleiner dargestellt (der Export bleibt in voller Größe)
 - Streamplan-Designer › Vorschau: „Kopieren“ und „Als Bild speichern“ stehen jetzt ganz oben über der Vorschau statt unten
+- Streamplan-Designer › Vorschau: Der Hinweistext über der Vorschau ist jetzt ein Popup hinter einem Info-Symbol (links, auf Höhe der Lupe); die Meldung „Bild kopiert“ erscheint über der Vorschau und braucht keinen eigenen Platz mehr
 - Streamplan-Designer › Hintergrund: Hintergrundbild und Hintergrundvideo haben jeweils einen Regler „Unschärfe“ (0 bis 40 px, 0 = aus). Die Unschärfe wirkt nur auf das Bild bzw. Video, nicht auf Verlauf und Texte; der Bildrand wird dabei minimal größer gezogen, damit er nicht ausfranst
 - Streamplan-Designer › Hintergrundbild: Wird die Deckkraft unter 100 % gestellt (oder ein Mischmodus gewählt), springt das Bild nicht mehr auf eine größere Darstellung – Größe und Lage bleiben genau wie bei 100 %
 - Content Creator › Twitch-VOD herunterladen: Ist das VOD schon heruntergeladen, steht am VOD-Knopf ein grünes Häkchen, und im Fenster erscheint eine Warnung mit Dateiname und Größe. „Neu laden“ ersetzt die Datei erst nach einer zweiten, extra Bestätigung (Knopf wird orange). Auch der Programm-Teil im Hintergrund lädt eine vorhandene Datei nicht mehr ohne diese Bestätigung neu
