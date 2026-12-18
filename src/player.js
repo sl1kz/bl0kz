@@ -48,7 +48,8 @@
   // Ereignis-Arten (Spuren in der Timeline + Filter)
   const CATS = [
     { id: 'chat', name: 'Chat', c: '#7c6cff' },
-    { id: 'sub', name: 'Subs', c: '#f2c94c', tt: ['tw.sub', 'tw.giftbomb', 'tw.watchstreak'] },
+    { id: 'sub', name: 'Sub', c: '#f2c94c', tt: ['tw.sub', 'tw.giftbomb', 'tw.watchstreak'] }, /* von Twitch registrierte Subs (neu, geschenkt) */
+    { id: 'subt1', name: 'Sub T1', c: '#ffe08a' }, { id: 'subt2', name: 'Sub T2', c: '#ffb347' }, { id: 'subt3', name: 'Sub T3', c: '#ff7a59' }, /* im Chat gepostete Subs (Resub mit Nachricht), nach Stufe */
     { id: 'bits', name: 'Bits', c: '#35d07f', tt: ['tw.bits', 'tw.powerup', 'tw.combo'] },
     { id: 'follow', name: 'Follows', c: '#ff5c8a', tt: ['tw.follow'] },
     { id: 'raid', name: 'Raids', c: '#4dd0e1', tt: ['tw.raid'] },
@@ -62,7 +63,7 @@
     { id: 'clip', name: 'Clips', c: '#ff0082', k: ['clip', 'twclip'] },
     { id: 'other', name: 'Sonstiges', c: '#a49fcf' },
   ];
-  const catOf = (it) => { if (it.k === 'msg') return 'chat'; for (const c of CATS) { if (c.k && c.k.indexOf(it.k) >= 0) return c.id; if (c.tt && it.k === 'ev' && c.tt.indexOf(it.tt) >= 0) return c.id; } return it.k === 'ev' ? 'other' : ''; };
+  const catOf = (it) => { if (it.k === 'msg') return 'chat'; if (it.k === 'ev' && it.tt === 'tw.sub' && it.d && it.d.kind === 'Resub') return 'subt' + Math.min(3, Math.max(1, parseInt(it.d.tier, 10) || 1)); for (const c of CATS) { if (c.k && c.k.indexOf(it.k) >= 0) return c.id; if (c.tt && it.k === 'ev' && c.tt.indexOf(it.tt) >= 0) return c.id; } return it.k === 'ev' ? 'other' : ''; };
   const CC = {}; CATS.forEach((c) => { CC[c.id] = c; });
   /* Commands: jede Chat-Nachricht, die mit ! beginnt (auch fremde wie !followage oder !hug), plus bl0kz-Commands, die zu keiner solchen Nachricht gehören */
   const cmdWord = (o) => { const m = /^!(\S+)/.exec(String(o.m || '').trim()); return m ? m[1].toLowerCase() : ''; };
