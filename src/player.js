@@ -48,18 +48,31 @@
   // Ereignis-Arten (Spuren in der Timeline + Filter)
   const CATS = [
     { id: 'chat', name: 'Chat', c: '#7c6cff' },
-    { id: 'sub', name: 'Subs & Bits', c: '#f2c94c', tt: ['tw.sub', 'tw.giftbomb', 'tw.bits', 'tw.powerup', 'tw.combo', 'tw.watchstreak'] },
+    { id: 'sub', name: 'Subs', c: '#f2c94c', tt: ['tw.sub', 'tw.giftbomb', 'tw.watchstreak'] },
+    { id: 'bits', name: 'Bits', c: '#35d07f', tt: ['tw.bits', 'tw.powerup', 'tw.combo'] },
     { id: 'follow', name: 'Follows', c: '#ff5c8a', tt: ['tw.follow'] },
-    { id: 'raid', name: 'Raids', c: '#4dd0e1', tt: ['tw.raid', 'tw.shoutout', 'tw.shoutoutout'] },
+    { id: 'raid', name: 'Raids', c: '#4dd0e1', tt: ['tw.raid'] },
+    { id: 'shout', name: 'Shoutouts', c: '#6c8cff', tt: ['tw.shoutout', 'tw.shoutoutout'] },
     { id: 'reward', name: 'Kanalpunkte', c: '#a98bff', tt: ['tw.reward', 'tw.autoreward'] },
-    { id: 'hype', name: 'Hype & Umfragen', c: '#ff8a3d', tt: ['tw.hype', 'tw.poll', 'tw.prediction', 'tw.goal', 'tw.charity', 'tw.announce'] },
+    { id: 'hype', name: 'Hype', c: '#ff8a3d', tt: ['tw.hype', 'tw.goal', 'tw.charity'] },
+    { id: 'poll', name: 'Umfragen', c: '#ff6ad5', tt: ['tw.poll', 'tw.prediction'] },
     { id: 'mod', name: 'Moderation', c: '#8d87c0', tt: ['tw.moderation', 'tw.ban', 'tw.shield'] },
-    { id: 'run', name: 'Buttons & Commands', c: '#e4ff00', k: ['run', 'cmd'] },
+    { id: 'run', name: 'Buttons', c: '#e4ff00', k: ['run'] },
+    { id: 'cmd', name: 'Commands', c: '#e8e4ff', k: ['cmd'] },
     { id: 'clip', name: 'Clips', c: '#ff0082', k: ['clip', 'twclip'] },
     { id: 'other', name: 'Sonstiges', c: '#a49fcf' },
   ];
   const catOf = (it) => { if (it.k === 'msg') return 'chat'; for (const c of CATS) { if (c.k && c.k.indexOf(it.k) >= 0) return c.id; if (c.tt && it.k === 'ev' && c.tt.indexOf(it.tt) >= 0) return c.id; } return it.k === 'ev' ? 'other' : ''; };
   const CC = {}; CATS.forEach((c) => { CC[c.id] = c; });
+  /* Commands: jede Chat-Nachricht, die mit ! beginnt (auch fremde wie !followage oder !hug), plus bl0kz-Commands, die zu keiner solchen Nachricht gehören */
+  const cmdWord = (o) => { const m = /^!(\S+)/.exec(String(o.m || '').trim()); return m ? m[1].toLowerCase() : ''; };
+  function cmdItems() {
+    const key = S.items.length + ':' + (S.cur && S.cur.name) + ':' + S.chatSrc; if (S._cm && S._cm.key === key) return S._cm.list;
+    const msgs = S.items.filter((o) => o.k === 'msg' && cmdWord(o)); const list = msgs.slice();
+    S.items.forEach((o) => { if (o.k !== 'cmd') return; const w = String(o.tr || '').toLowerCase().replace(/^!/, '').split(/\s+/)[0]; const dup = msgs.some((m) => Math.abs(m.t - o.t) < 6000 && (w ? cmdWord(m) === w : String(m.u || m.n || '').toLowerCase() === String(o.u || '').toLowerCase())); if (!dup) list.push(o); });
+    list.sort((x, y) => x.t - y.t); S._cm = { key: key, list: list }; return list;
+  }
+  const inCat = (o, id) => (id === 'cmd' ? (o.k === 'cmd' || (o.k === 'msg' && !!cmdWord(o))) : catOf(o) === id);
   let filt = {}; try { filt = JSON.parse(localStorage.getItem('bl0kz.ccFilt') || '{}'); } catch (e) {}
   const filtOn = (id) => filt[id] !== false;
 
@@ -67,7 +80,7 @@
   const S = { jump: jump0, v0: 0, v1: 1, streams: [], cur: null, items: [], del: {}, em: {}, bd: {}, vods: [], tw: null, clips: [], twClips: null, src: null, P: null, tab: 'vod', R0: 0, R1: 1, shown: -1, hi: [], follow: true, itemsOwn: [], itemsTw: [], autoChat: {} };
   try { S.chatSrc = localStorage.getItem('bl0kz.ccChatSrc') || 'own'; } catch (e) { S.chatSrc = 'own'; }
   // Simpel / Advanced (Zeitleiste) und Chat- / Aktivitäts-Ansicht (rechte Leiste) – bleiben über Neustarts
-  const SIMPLE = { run: 1, clip: 1 };
+  const SIMPLE = { run: 1, cmd: 1, clip: 1 };
   try { S.adv = localStorage.getItem('bl0kz.ccAdv') === '1'; S.pan = localStorage.getItem('bl0kz.ccPan') === 'act' ? 'act' : 'chat'; } catch (e) { S.adv = false; S.pan = 'chat'; }
   S.actTab = 'all'; S.actSel = 0; S.actOpen = {};
 
@@ -313,7 +326,7 @@
     S.R0 = a; S.R1 = Math.max(a + 60000, b);
     // Highlights: 30-Sekunden-Abschnitte mit viel Chat, Ereignissen und Clips
     const BIN = 30000; const n = Math.ceil((S.R1 - S.R0) / BIN); const sc = new Array(n).fill(0);
-    S.items.forEach((it) => { const i = Math.floor((it.t - S.R0) / BIN); if (i < 0 || i >= n) return; const c = catOf(it); sc[i] += c === 'chat' ? 1 : c === 'run' ? 0.5 : c === 'clip' ? 15 : c === 'other' || c === 'mod' ? 1 : 6; });
+    S.items.forEach((it) => { const i = Math.floor((it.t - S.R0) / BIN); if (i < 0 || i >= n) return; const c = catOf(it); sc[i] += c === 'chat' ? 1 : c === 'run' || c === 'cmd' ? 0.5 : c === 'clip' ? 15 : c === 'other' || c === 'mod' ? 1 : 6; });
     const order = sc.map((v, i) => [v, i]).filter((x) => x[0] > 2).sort((x, y) => y[0] - x[0]); const pick = [];
     order.forEach((x) => { if (pick.length < 15 && pick.every((p) => Math.abs(p - x[1]) > 4)) pick.push(x[1]); });
     S.hi = pick.map((i) => S.R0 + i * BIN).sort((x, y) => x - y); S.bins = sc;
@@ -426,7 +439,7 @@
     const words = String(o.m || '').split(/(\s+)/).map((w) => { if (!w.trim()) return w; const f = tw[w]; if (f) { const k = 'tw_' + f.e + '_' + w.replace(/[^\w.-]/g, '_'); return emImg(k + '.gif', 'https://static-cdn.jtvnw.net/emoticons/v2/' + f.e + '/default/dark/2.0', w); } const e = S.em[w]; if (e) return emImg(e.s + '_' + e.id + '.' + (e.x || 'png'), e.u, w); return esc(w); }).join('');
     const bd = (o.b || []).map((b) => { const k = b[0] + '/' + b[1]; const B = S.bd[k] || {}; const key = 'badge_' + String(b[0] + '_' + b[1]).replace(/[\\/:*?"<>|\s]/g, '_') + '.png'; return '<img class="bd" src="' + esc(furl(J(INFO.base, 'Emotes', key))) + '" data-r="' + esc(B.u || '') + '" alt="" title="' + esc(B.t || b[0]) + '" onerror="if(this.dataset.r&&this.src!==this.dataset.r){this.src=this.dataset.r}else{this.remove()}">'; }).join('');
     const dt = o.id && S.del[o.id]; const bans = S.del['@' + String(o.u || '').toLowerCase()]; const gone = (dt && dt <= now) || (bans && bans.some((x) => x >= o.t && x <= now));
-    return '<div class="m' + (gone ? ' del' : '') + (o.ty === 'channel_points_highlighted' ? ' hi' : '') + '">' + (o.re ? '<span class="re">↪ @' + esc(o.re.u) + ': ' + esc(o.re.m) + '</span>' : '') + '<span class="ts">' + clock(o.t) + '</span>' + bd + '<span class="nm" style="color:' + esc(o.c || '#b8a9ff') + '">' + esc(o.n || o.u) + '</span>: <span class="tx">' + words + (gone ? ' <i>(gelöscht)</i>' : '') + '</span></div>';
+    return '<div class="m' + (gone ? ' del' : '') + (o.ty === 'channel_points_highlighted' ? ' hi' : '') + '">' + (o.re ? '<span class="re">↪ @' + esc(o.re.u) + ': ' + esc(o.re.m) + '</span>' : '') + '<span class="ts" data-ts="' + o.t + '" title="Klicken: zu dieser Stelle springen">' + clock(o.t) + '</span>' + bd + '<span class="nm" style="color:' + esc(o.c || '#b8a9ff') + '">' + esc(o.n || o.u) + '</span>: <span class="tx">' + words + (gone ? ' <i>(gelöscht)</i>' : '') + '</span></div>';
   }
   function evText(o) {
     const d = o.d || {}; const u = '<b>' + esc(d.user || '') + '</b>';
@@ -445,7 +458,7 @@
   function itemHtml(o, now) {
     if (o.k === 'msg') return filtOn('chat') ? msgHtml(o, now) : '';
     const c = catOf(o); if (c && !filtOn(c)) return '';
-    if (o.k === 'ev') return '<div class="ev" style="--c:' + (CC[c] || CC.other).c + '"><span class="ts" style="color:#8d87c0;font-size:11px;margin-right:4px">' + clock(o.t) + '</span>' + evText(o) + '</div>';
+    if (o.k === 'ev') return '<div class="ev" style="--c:' + (CC[c] || CC.other).c + '"><span class="ts" data-ts="' + o.t + '" title="Klicken: zu dieser Stelle springen" style="color:#8d87c0;font-size:11px;margin-right:4px">' + clock(o.t) + '</span>' + evText(o) + '</div>';
     if (o.k === 'clip') return '<div class="ev" style="--c:#ff0082">🎬 Clip „' + esc(o.title) + '“' + (o.by ? ' von <b>' + esc(o.by) + '</b>' : '') + ' (' + esc(o.len) + ' s)</div>';
     if (o.k === 'twclip') return '<div class="ev" style="--c:#9146ff">🟣 Twitch-Clip' + (o.title ? ' „' + esc(o.title) + '“' : '') + '</div>';
     if (o.k === 'clear') return '<div class="sys">Chat wurde geleert</div>';
@@ -462,7 +475,10 @@
   $('cfQ').oninput = () => { clearTimeout(S.cfT); S.cfT = setTimeout(() => { S.cf.q = $('cfQ').value.trim(); cfUpd(); }, 200); };
   $('cfRole').onchange = () => { S.cf.role = $('cfRole').value; cfUpd(); };
   $('cfClear').onclick = () => { $('cfQ').value = ''; $('cfRole').value = ''; S.cf.q = ''; S.cf.role = ''; cfUpd(); };
-  $('cl').addEventListener('click', (e) => { const m = e.target.closest('.m[data-t]'); if (m && cfOn()) { setTab('vod', true); seekTo(+m.dataset.t); } });
+  /* Klick auf die Uhrzeit einer Nachricht: Video, Chat und Zeitleiste springen genau dorthin (Zeitleiste scrollt mit, falls die Stelle gerade nicht zu sehen ist) */
+  function showMs(ms) { const span = (S.v1 == null ? 1 : S.v1) - (S.v0 || 0), fr = (ms - S.R0) / Math.max(1, S.R1 - S.R0); if (fr < (S.v0 || 0) || fr > (S.v1 == null ? 1 : S.v1)) setView(fr - span / 2, fr + span / 2); }
+  $('cl').addEventListener('click', (e) => { const ts = e.target.closest('.ts[data-ts]'); if (ts && S.cur) { e.stopPropagation(); const ms = +ts.dataset.ts; setTab('vod', true); seekTo(ms, true); showMs(ms); return; }
+    const m = e.target.closest('.m[data-t]'); if (m && cfOn()) { setTab('vod', true); seekTo(+m.dataset.t); } });
   function renderChat(force) {
     const cl = $('cl'); const now = nowMs(); const idx = upper(now);
     if (!force && idx === S.shown) return;
@@ -485,8 +501,8 @@
   // ---------------------------------------------------------------- Timeline
   function buildChips() {
     $('chips').style.display = S.adv ? '' : 'none';
-    const have = {}; S.items.forEach((o) => { const c = catOf(o); if (c) have[c] = 1; }); if (S.clips.length) have.clip = 1;
-    $('chips').innerHTML = CATS.filter((c) => have[c.id]).map((c) => '<button class="chip' + (filtOn(c.id) ? ' on' : '') + '" data-c="' + c.id + '" style="--c:' + c.c + '"><i></i>' + esc(c.name) + '</button>').join('') + (S.items.length ? '' : '<span style="color:#6f6a9c;font-size:12px">Für diesen Stream wurden keine Chat-Daten aufgezeichnet</span>');
+    const have = {}, cnt = {}; S.items.forEach((o) => { const c = catOf(o); if (c) { have[c] = 1; cnt[c] = (cnt[c] || 0) + 1; } }); const cm = cmdItems(); if (cm.length) { have.cmd = 1; cnt.cmd = cm.length; } if (S.clips.length) have.clip = 1;
+    $('chips').innerHTML = CATS.filter((c) => have[c.id]).map((c) => '<button class="chip' + (filtOn(c.id) ? ' on' : '') + '" data-c="' + c.id + '" style="--c:' + c.c + '"' + (cnt[c.id] ? ' title="' + cnt[c.id] + (c.id === 'chat' ? ' Nachrichten' : ' Einträge') + '"' : '') + '><i></i>' + esc(c.name) + '</button>').join('') + (S.items.length ? '' : '<span style="color:#6f6a9c;font-size:12px">Für diesen Stream wurden keine Chat-Daten aufgezeichnet</span>');
     $('chips').querySelectorAll('.chip').forEach((b) => { b.onclick = () => { filt[b.dataset.c] = !filtOn(b.dataset.c); try { localStorage.setItem('bl0kz.ccFilt', JSON.stringify(filt)); } catch (e) {} buildChips(); drawTimeline(); renderChat(true); }; });
   }
   // ---------------------------------------------------------------- Aktivität (Anstiege wie bei Twitch)
@@ -559,9 +575,9 @@
       lanes.push('<div class="lane" style="height:' + 26 * k + 'px"><label>Chat</label>' + bars + '</div>');
     }
     CATS.forEach((c) => {
-      if (c.id === 'chat' || c.id === 'clip' || !filtOn(c.id) || (!S.adv && !SIMPLE[c.id])) return; const its = S.items.filter((o) => catOf(o) === c.id); if (!its.length) return;
+      if (c.id === 'chat' || c.id === 'clip' || !filtOn(c.id) || (!S.adv && !SIMPLE[c.id])) return; const its = c.id === 'cmd' ? cmdItems() : S.items.filter((o) => catOf(o) === c.id); if (!its.length) return;
       const P = pack(its.map((o) => ({ a: o.t, b: o.t, o: o })), 7);
-      lanes.push('<div class="lane" style="height:' + Math.max(15 * k, 4 + P.rows * RH) + 'px"><label>' + esc(c.name) + '</label>' + P.items.map((x) => { const o = x.it.o; return '<div class="pk" style="--c:' + c.c + ';left:' + x.a + '%;width:' + x.w + '%;top:' + (2 + x.r * RH) + 'px;height:' + Math.max(5, 5 * k) + 'px" data-t="' + o.t + '" data-tip="' + esc(clock(o.t, 1) + ' · ' + (o.k === 'ev' ? evText(o).replace(/<[^>]+>/g, '') : o.k === 'run' ? 'Button „' + (o.l || '') + '“' : o.k === 'cmd' ? 'Command ' + (o.tr || '') + (o.u ? ' von ' + o.u : '') : '')) + '"></div>'; }).join('') + '</div>');
+      lanes.push('<div class="lane" style="height:' + Math.max(15 * k, 4 + P.rows * RH) + 'px"><label>' + esc(c.name) + '</label>' + P.items.map((x) => { const o = x.it.o; return '<div class="pk" style="--c:' + c.c + ';left:' + x.a + '%;width:' + x.w + '%;top:' + (2 + x.r * RH) + 'px;height:' + Math.max(5, 5 * k) + 'px" data-t="' + o.t + '" data-tip="' + esc(clock(o.t, 1) + ' · ' + (o.k === 'ev' ? evText(o).replace(/<[^>]+>/g, '') : o.k === 'run' ? 'Button „' + (o.l || '') + '“' : o.k === 'cmd' ? 'Command ' + (o.tr || '') + (o.u ? ' von ' + o.u : '') : o.k === 'msg' ? 'Command ' + String(o.m || '').trim().split(/\s+/)[0] + ' von ' + (o.n || o.u || '') + (/\s/.test(String(o.m || '').trim()) ? ' · ' + String(o.m).trim().replace(/^\S+\s+/, '').slice(0, 60) : '') : '')) + '"></div>'; }).join('') + '</div>');
     });
     if (filtOn('clip') && (S.expMarks || []).length) {
       const xs = S.expMarks.map((m) => ({ a: m.a, b: m.b, m: m }));
@@ -578,7 +594,7 @@
     if ((S.markers || []).length) lanes.unshift('<div class="lane mkl"><label>Marker</label>' + S.markers.map((m, i) => { const x = X(m.t); return x < -1 || x > 101 ? '' : '<div class="mk" data-mk="' + i + '" style="left:' + x + '%" data-tip="' + esc('📍 ' + (m.desc || 'Marker') + ' · ' + clock(m.t, 1)) + '"><i></i></div>'; }).join('') + '</div>');
     { const s0 = S.cur.start, a = (V0() - s0) / 1000, b = (V1() - s0) / 1000, pps = laneW() / Math.max(1, b - a); const tk = rulerTicks(a, b, pps, (t) => { const ms = s0 + t * 1000; let el = (t < 0 ? '-' : '') + hms(Math.abs(t)); if (t % 60 === 0) el = el.replace(/:\d\d$/, ''); return '<b>' + el + '</b><i>' + clock(ms, t % 60 !== 0) + '</i>'; }, (t) => X(s0 + t * 1000)); lanes.unshift('<div class="lane ruler"><label>Zeit</label>' + tk + '</div>'); }
     $('lanes').innerHTML = lanes.join('') + '<div class="head" id="head"></div>'; $('lanes').style.setProperty('--mkh', Math.max(20, $('lanes').offsetHeight - 12) + 'px');
-    if (!K) { const avail = $('tl').clientHeight - $('chips').offsetHeight - 52; const used = $('lanes').offsetHeight; const f = used > 0 ? Math.min(4, avail / used) : 1; if (f > 1.08) { drawTimeline(f); return; } }
+    if (!K) { const avail = $('lanesw').clientHeight - 6; const used = $('lanes').offsetHeight; const f = used > 0 ? Math.min(4, avail / used) : 1; if (f > 1.08) { drawTimeline(f); return; } }
     updHead(); updZoom(); renderAct();
   }
   function updHead() { const h = $('head'); if (!h) return; const lane = $('lanes').querySelector('.lane'); if (!lane) return; const x = X(nowMs()); h.style.display = x < 0 || x > 100 ? 'none' : ''; h.style.left = (lane.offsetLeft + (x / 100) * lane.offsetWidth) + 'px'; }
@@ -611,7 +627,7 @@
     const tc = e.target.closest('[data-twclip]'); if (tc) { const c = (S.twClips || [])[+tc.dataset.twclip]; if (c) seekTo(c.start, true); return; }
     const ex = e.target.closest('[data-ex]'); if (ex) { seekTo(+ex.dataset.ex, true); return; }
     const pk = e.target.closest('[data-pk]'); if (pk) { S.actSel = +pk.dataset.n; S.actKey = ''; seekTo(+pk.dataset.pk - 20000, true); renderAct(); const it = $('actList') && $('actList').querySelector('.ai.sel'); if (it) it.scrollIntoView({ block: 'nearest' }); return; }
-    const d = e.target.closest('[data-t]'); if (d) { seekTo(+d.dataset.t - 8000, true); return; }
+    const d = e.target.closest('[data-t]'); if (d) { seekTo(+d.dataset.t, true); return; }
     const f = fracAt(e); if (f < 0 || f > 1) return; seekTo(V0() + f * (V1() - V0()));
   });
   const tip = $('tip');
@@ -626,7 +642,7 @@
   const minWin = () => Math.min(1, 30000 / Math.max(1, S.R1 - S.R0));
   function setView(a, b) { const mw = minWin(); if (b - a < mw) { const c = (a + b) / 2; a = c - mw / 2; b = c + mw / 2; } if (a < 0) { b -= a; a = 0; } if (b > 1) { a -= b - 1; b = 1; } S.v0 = Math.max(0, a); S.v1 = Math.min(1, b); drawTimeline(); }
   function updZoom() { const w = $('zwin'); const v0 = S.v0 || 0, v1 = S.v1 == null ? 1 : S.v1; w.style.left = v0 * 100 + '%'; w.style.width = Math.max(1, (v1 - v0) * 100) + '%'; }
-  $('lanes').addEventListener('wheel', (e) => { if (!S.cur) return; e.preventDefault(); const v0 = S.v0 || 0, v1 = S.v1 == null ? 1 : S.v1; const span = v1 - v0; if (e.shiftKey) { const d = (e.deltaY || e.deltaX) > 0 ? span * 0.15 : -span * 0.15; setView(v0 + d, v1 + d); return; } const f = Math.min(1, Math.max(0, fracAt(e))); const at = v0 + f * span; const k = e.deltaY > 0 ? 1.25 : 0.8; const ns = Math.min(1, span * k); setView(at - f * ns, at - f * ns + ns); }, { passive: false });
+  $('lanes').addEventListener('wheel', (e) => { if (!S.cur) return; if (e.altKey || fracAt(e) < 0) return; /* Alt oder links bei den Namen: normal scrollen */ e.preventDefault(); const v0 = S.v0 || 0, v1 = S.v1 == null ? 1 : S.v1; const span = v1 - v0; if (e.shiftKey) { const d = (e.deltaY || e.deltaX) > 0 ? span * 0.15 : -span * 0.15; setView(v0 + d, v1 + d); return; } const f = Math.min(1, Math.max(0, fracAt(e))); const at = v0 + f * span; const k = e.deltaY > 0 ? 1.25 : 0.8; const ns = Math.min(1, span * k); setView(at - f * ns, at - f * ns + ns); }, { passive: false });
   (() => { const z = $('zoom'); let drag = null;
     z.addEventListener('pointerdown', (e) => { const r = z.getBoundingClientRect(); const mode = e.target.classList.contains('l') ? 'l' : e.target.classList.contains('r') ? 'r' : e.target.closest('#zwin') ? 'm' : 'jump'; const v0 = S.v0 || 0, v1 = S.v1 == null ? 1 : S.v1; if (mode === 'jump') { const f = (e.clientX - r.left) / r.width; const span = v1 - v0; setView(f - span / 2, f + span / 2); return; } drag = { mode: mode, x: e.clientX, w: r.width, v0: v0, v1: v1 }; z.setPointerCapture(e.pointerId); e.preventDefault(); });
     z.addEventListener('pointermove', (e) => { if (!drag) return; const d = (e.clientX - drag.x) / drag.w; if (drag.mode === 'l') setView(Math.min(drag.v0 + d, drag.v1 - minWin()), drag.v1); else if (drag.mode === 'r') setView(drag.v0, Math.max(drag.v1 + d, drag.v0 + minWin())); else setView(drag.v0 + d, drag.v1 + d); });
@@ -703,6 +719,7 @@
     let L = [];
     if (mode === 'clip') L = S.clips.map(clipT0).concat((S.twClips || []).map((c) => c.start));
     else if (mode === 'mark') L = (S.markers || []).map((m) => m.t);
+    else if (mode === 'cmd') L = cmdItems().map((it) => it.t);
     else L = S.items.filter((it) => { const c = catOf(it); return mode === 'all' ? (c && c !== 'chat') : c === mode; }).map((it) => it.t);
     return L.filter((x) => x > 0).sort((a, b) => a - b);
   }

@@ -3,6 +3,18 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.163 – 18.12.2026
+- Content Creator › Zeitleiste: Die Zoom-Leiste unten und die Werkzeuge oben stehen jetzt fest. Im Advanced-Modus scrollen nur die Spuren dazwischen – mit sichtbarer Scroll-Leiste rechts (Mausrad über der Beschriftung links scrollt ebenfalls)
+- Content Creator › Zeitleiste: Die Zeitleiste kann nicht mehr höher werden als das Fenster – das Video wird nicht mehr zusammengedrückt
+- Content Creator › Zeitleiste: Subs und Bits haben jetzt jeweils eine eigene Spur und einen eigenen Filter
+- Content Creator › Zeitleiste: Shoutouts haben eine eigene Spur und stehen nicht mehr bei den Raids
+- Content Creator › Zeitleiste: Hype (Hype Train, Ziele, Spenden) und Umfragen (mit Vorhersagen) haben jeweils eine eigene Spur
+- Content Creator › Zeitleiste: Buttons (bl0kz-Buttons) und Commands sind getrennte Spuren
+- Content Creator › Zeitleiste: In der Spur „Commands“ steht jetzt jede Chat-Nachricht, die mit ! anfängt (!followage, !hug, !fart, !text …) – auch wenn es den Command in bl0kz nicht gibt. Die Anzahl steht am Filter
+- Content Creator › Springen: Die Auswahl neben „Clips“ hat jetzt Buttons, Commands, Raids, Shoutouts, Subs, Bits, Hype und Umfragen einzeln
+- Content Creator › Chat: Ein Klick auf die Uhrzeit einer Nachricht (oder eines Ereignisses) springt in der Zeitleiste und im Video an die genaue Stelle und zeigt sie in der Zeitleiste
+- Content Creator › Zeitleiste: Ein Klick auf einen Punkt springt jetzt genau an den Punkt – vorher landete der Cursor 8 Sekunden davor
+
 ## Version 0.1.162 – 17.12.2026
 - Streamplan › Designer › Texte: Der Zeitraum kann jetzt auch über der Überschrift stehen (Zeitraum › „Platz“)
 - Streamplan › Designer › Allgemein: Das Hintergrundbild hat jetzt auch Mischmodus und Deckkraft wie das Video. Ebenen von unten nach oben: Verlauf → Bild → Video; „Abdunkeln“ liegt über allen Ebenen und steht deshalb ganz unten

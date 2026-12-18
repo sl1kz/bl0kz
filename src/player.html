@@ -515,6 +515,18 @@
     .lane .apk:hover{background:#fff}
     .lane .catseg{position:absolute;top:2px;bottom:2px;border-radius:4px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);overflow:hidden;display:flex;align-items:center;box-sizing:border-box}
     .lane .catseg span{font-size:10.5px;font-weight:700;color:#fff;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+  
+    /* Zeitleiste: Werkzeuge, Filter und die Zoom-Leiste unten stehen fest; nur die Spuren dazwischen scrollen (sichtbare Leiste rechts) */
+    .tl{overflow:hidden;max-height:62vh}
+    .tl>*{flex:none}
+    .tl .lanesw{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#6a5aa8 rgba(0,0,0,.25);scrollbar-gutter:stable;overscroll-behavior:contain}
+    .tl .lanesw::-webkit-scrollbar{display:block;width:10px}
+    .tl .lanesw::-webkit-scrollbar-track{background:rgba(0,0,0,.25);border-radius:5px}
+    .tl .lanesw::-webkit-scrollbar-thumb{background:#6a5aa8;border-radius:5px;border:2px solid transparent;background-clip:padding-box}
+    .tl .lanesw::-webkit-scrollbar-thumb:hover{background:var(--hl);background-clip:padding-box}
+    .tl .zoom{flex:none;margin-top:8px}
+    .m .ts[data-ts],.ev .ts[data-ts]{cursor:pointer;border-radius:4px}
+    .m .ts[data-ts]:hover,.ev .ts[data-ts]:hover{color:var(--hl);text-decoration:underline}
   </style>
 </head>
 <body>
@@ -569,7 +581,7 @@
           </div>
           <div class="bc">
             <button class="btn ib" id="sPrev" title="Zur vorherigen Stelle" aria-label="Vorherige Stelle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 20L9 12l10-8z" fill="currentColor"/><path d="M5 19V5"/></svg></button>
-            <select id="skipMode" class="btn" aria-label="Wohin springen?" title="Wohin die Springen-Knöpfe führen"><option value="clip">Clips</option><option value="run">Buttons &amp; Commands</option><option value="raid">Raids</option><option value="follow">Follows</option><option value="sub">Subs &amp; Bits</option><option value="mark">Marker</option><option value="reward">Kanalpunkte</option><option value="hype">Hype &amp; Umfragen</option><option value="mod">Moderation</option><option value="all">Alle Ereignisse</option></select>
+            <select id="skipMode" class="btn" aria-label="Wohin springen?" title="Wohin die Springen-Knöpfe führen"><option value="clip">Clips</option><option value="run">Buttons</option><option value="cmd">Commands</option><option value="raid">Raids</option><option value="shout">Shoutouts</option><option value="follow">Follows</option><option value="sub">Subs</option><option value="bits">Bits</option><option value="mark">Marker</option><option value="reward">Kanalpunkte</option><option value="hype">Hype</option><option value="poll">Umfragen</option><option value="mod">Moderation</option><option value="all">Alle Ereignisse</option></select>
             <button class="btn ib" id="sNext" title="Zur nächsten Stelle" aria-label="Nächste Stelle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l10 8-10 8z" fill="currentColor"/><path d="M19 5v14"/></svg></button>
           </div>
           <div class="bg">
@@ -584,7 +596,7 @@
         </div>
         <div class="tl" id="tl">
           <div class="chips" id="chips"></div>
-          <div class="lanes" id="lanes"></div>
+          <div class="lanesw" id="lanesw"><div class="lanes" id="lanes"></div></div>
           <div class="zoom" id="zoom" title="Zoom: Ränder ziehen = rein-/rauszoomen, Mitte ziehen = verschieben, Doppelklick = alles zeigen"><div class="win" id="zwin"><i class="l"></i><i class="r"></i></div></div>
           <div class="tlfoot"><div class="tg"><button class="btn ib" id="bUndo" disabled aria-label="Rückgängig" title="Rückgängig (Strg+Z)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="btn ib" id="bRedo" disabled aria-label="Wiederholen" title="Wiederholen (Strg+Y)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div><i class="dv"></i><div class="tg"><button class="btn" id="bCut" disabled title="Das markierte Element an der Cursor-Stelle in zwei Stücke schneiden"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Schnitt hier</button><button class="btn ib" id="bLink" aria-label="Andocken"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button><button class="btn ib" id="bLock" aria-label="Sperre"></button></div><i class="dv"></i><div class="tg"><button class="btn" id="bElDel" disabled title="Das markierte Element löschen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>Element löschen</button></div><div class="seg" id="advSeg" title="Simpel: Aktivität, Buttons/Commands, Clips, Exporte · Advanced: zusätzlich Kategorie, Zuschauer, Chatter, Chat, Follows, Subs …"><button data-a="0">Simpel</button><button data-a="1">Advanced</button></div></div>
         </div>
