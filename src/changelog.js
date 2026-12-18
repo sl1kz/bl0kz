@@ -6,7 +6,8 @@ window.BL0KZ_CHANGELOG = [
   "date": "19.12.2026",
   "items": [
    "Oberfläche: Der Hintergrund der ganzen App ist jetzt einfarbig dunkel, ohne Farbverläufe.",
-   "Einstellungen: Neues, ruhigeres Aussehen. Der Inhalt steht in einer schmalen Spalte in der Mitte (Schalter und Text liegen nah beieinander), die Einstellungen sind in Karten gruppiert statt durch durchgehende Linien getrennt, die Überschriften sind weiß und größer, die Beschreibungen grau. Das Menü links hat keinen pinken Rahmen mehr (der aktive Punkt ist hell hinterlegt) und bleibt beim Scrollen stehen. Knöpfe haben eine Akzentfarbe: wichtige Aktionen in Pink, alle anderen neutral grau. Eingabefelder haben einen dünnen Rand, der beim Anklicken pink wird."
+   "Einstellungen: Neues, ruhigeres Aussehen. Der Inhalt steht in einer schmalen Spalte in der Mitte (Schalter und Text liegen nah beieinander), die Einstellungen sind in Karten gruppiert statt durch durchgehende Linien getrennt, die Überschriften sind weiß und größer, die Beschreibungen grau. Das Menü links hat keinen pinken Rahmen mehr (der aktive Punkt ist hell hinterlegt), bleibt beim Scrollen fest stehen und hat eine eigene Scrollleiste, die nur beim Drüberfahren erscheint. Die Menü-Überschriften („Konto & Verbindungen“ usw.) sind nicht mehr in Großbuchstaben. Alle Abstände sind größer. Knöpfe haben eine Akzentfarbe: wichtige Aktionen in Pink, alle anderen neutral grau. Eingabefelder haben einen dünnen Rand, der beim Anklicken pink wird.",
+   "Oberfläche: Beim Drüberfahren mit der Maus gibt es überall nur noch eine einfache Fläche, keine Kontur mehr (Menüs, Listen, Decks-Liste, Schnellleiste, kleine Knöpfe). Konturen bleiben für Ausgewähltes und Laufendes. Die Einstellung „Hover-Farbe“ färbt jetzt nur noch die Fläche."
   ]
  },
  {
