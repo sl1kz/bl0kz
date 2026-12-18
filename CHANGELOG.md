@@ -14,6 +14,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Content Creator › Springen: Die Auswahl neben „Clips“ hat jetzt Buttons, Commands, Raids, Shoutouts, Subs, Bits, Hype und Umfragen einzeln
 - Content Creator › Chat: Ein Klick auf die Uhrzeit einer Nachricht (oder eines Ereignisses) springt in der Zeitleiste und im Video an die genaue Stelle und zeigt sie in der Zeitleiste
 - Content Creator › Zeitleiste: Ein Klick auf einen Punkt springt jetzt genau an den Punkt – vorher landete der Cursor 8 Sekunden davor
+- Content Creator › Twitch-VOD: Der Play-Knopf (und die Leertaste) startet das Video jetzt auch dann, wenn Twitch den Start nicht von selbst zulässt – bei Bedarf erst stumm, dann wieder mit Ton; klappt es gar nicht, kommt ein Hinweis
 
 ## Version 0.1.162 – 17.12.2026
 - Streamplan › Designer › Texte: Der Zeitraum kann jetzt auch über der Überschrift stehen (Zeitraum › „Platz“)
