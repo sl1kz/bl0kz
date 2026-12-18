@@ -5,6 +5,7 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.165",
   "date": "18.12.2026",
   "items": [
+   "Content Creator › Clips: Die Clips liegen jetzt zwischen „Video“ und „Aktivität“ und sind in zwei Leisten getrennt: „Clip (Twitch)“ und „Clip (lokal)“. Anklicken und Doppelklick funktionieren wie bisher.",
    "Content Creator › Subs: Die Subs sind jetzt in mehrere Leisten und Filter-Knöpfe getrennt: „Sub“ = von Twitch registrierte Subs (neu oder geschenkt, ohne Chat-Nachricht), „Sub T1“, „Sub T2“, „Sub T3“ = im Chat gepostete Subs (Resub mit Nachricht) nach Stufe. Eine Leiste erscheint nur, wenn es dafür Einträge gibt.",
    "Streamplan-Designer › Fenster: Etwas kleiner als in Version 0.1.164 (wächst aber weiter mit der Auflösung). Die rechte Fläche ist jetzt genauso breit wie die Vorschau – Format-Knöpfe sowie „Kopieren“ und „Als Bild speichern“ passen sich dieser Breite an.",
    "Streamplan-Designer › Vorschau: „Kopieren“ und „Als Bild speichern“ stehen wieder ganz unten (unter den Format-Knöpfen).",
