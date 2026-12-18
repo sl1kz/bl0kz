@@ -510,7 +510,7 @@
     if (bgI) { /* Reihenfolge der Ebenen: Verlauf → Bild (mit Mischmodus und Deckkraft) → Video */
       const bm = cfg.ibm || 'normal', ip = cfg.iop == null ? 100 : cfg.iop;
       if (bm === 'normal' && ip >= 100) coverZoom(c, bgI, F, cfg.bgz, cfg.bgx, cfg.bgy);
-      else { const L = mkc(cv.width, cv.height), lc = L.getContext('2d'); lc.scale(k, k); coverZoom(lc, bgI, F, cfg.bgz, cfg.bgx, cfg.bgy); blendOnto(cv, L, bm, ip / 100); }
+      else { const L = mkc(cv.width, cv.height), lc = L.getContext('2d'); lc.scale(k, k); coverZoom(lc, bgI, F, cfg.bgz, cfg.bgx, cfg.bgy); c.setTransform(1, 0, 0, 1, 0, 0); blendOnto(cv, L, bm, ip / 100); }
     }
     if (keep) S._bb = { sig: sig, cv: cv }; return cv;
   }
