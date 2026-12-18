@@ -11,7 +11,7 @@ window.BL0KZ_CHANGELOG = [
    "Oberfläche: Flächen nutzen nur noch drei feste Dunkeltöne (Grund, Seite/Eingabefelder, Popups und Menüs).",
    "Popups und Menüs: Kein Glas-Effekt und keine Durchsicht mehr, alle haben jetzt dieselbe volle Farbe. Das spart auch Rechenleistung. Der Schalter „Glass-Effekt“ in den Einstellungen entfällt.",
    "Menüs links und in den Einstellungen: Der aktive Punkt ist jetzt komplett in der Highlight-Farbe (Pink) gefüllt, beim Drüberfahren erscheint die dunkle Hover-Farbe.",
-   "Decks und Commands: Nicht aktive Einträge und Gruppen haben im Ruhezustand keine Kontur mehr. Der aktive oder geöffnete Eintrag behält nur noch den dünnen Rahmen, der Glow darum ist weg."
+   "Decks und Commands: Nicht aktive Einträge und Gruppen (auch die Umrandung um aufgeklappte Gruppen) haben im Ruhezustand keine Kontur mehr. Der aktive oder geöffnete Eintrag behält nur noch den dünnen Rahmen, der Glow darum ist weg."
   ]
  },
  {
