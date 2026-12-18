@@ -808,6 +808,8 @@
       // Ansichten aus den Testbuilds 126–128 (neues Menü) gibt es hier nicht: zurück zum Dashboard
       if (['dash', 'stats', 'cc', 'lk', 'perf', 'decks', 'cmds', 'settings', 'extensions', 'remote', 'sb'].indexOf(comp.state.view) < 0) comp.state.view = 'dash';
       // neue Schalter aus späteren Builds bekommen ihren Standardwert, wenn sie in der gespeicherten Datei noch fehlen
+      // Version 0.1.168: „Updates automatisch installieren“ ist ab jetzt standardmäßig aus – einmalig auch bei bestehenden Einstellungen (danach gilt wieder, was du einstellst)
+      if (saved.state.tg && typeof saved.state.tg === 'object' && !('autoUpdOff' in saved.state.tg)) { const m = { autoUpdate: false, autoUpdOff: true }; saved.state.tg = Object.assign({}, saved.state.tg, m); comp.state.tg = Object.assign({}, comp.state.tg, m); }
       if (saved.state.tg && typeof saved.state.tg === 'object') { const add = {}; Object.keys(tgDef).forEach((k) => { if (!(k in saved.state.tg)) add[k] = tgDef[k]; }); if (Object.keys(add).length) comp.state.tg = Object.assign({}, comp.state.tg, add); }
       if (typeof saved.uid === 'number' && saved.uid > comp.uid) comp.uid = saved.uid;
     }

@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 168,
+  "title": "0.1.168",
+  "date": "18.12.2026",
+  "items": [
+   "Updates: „Updates automatisch installieren“ ist jetzt standardmäßig aus – auch bei dir einmalig zurückgesetzt. Neue Versionen werden nur noch gemeldet, installiert wird auf deinen Klick; wer es wieder will, schaltet es unter Einstellungen › Updates an (das bleibt dann so)."
+  ]
+ },
+ {
   "build": 167,
   "title": "0.1.167",
   "date": "18.12.2026",

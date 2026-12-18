@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.168 – 18.12.2026
+- Updates: „Updates automatisch installieren“ ist jetzt standardmäßig aus – auch bei dir einmalig zurückgesetzt. Neue Versionen werden nur noch gemeldet, installiert wird auf deinen Klick; wer es wieder will, schaltet es unter Einstellungen › Updates an (das bleibt dann so).
+
 ## Version 0.1.167 – 18.12.2026
 - Streamplan: Die Wochenansicht ist jetzt eine Zeitleiste wie bei Twitch – die Tage stehen links untereinander, die Uhrzeiten oben, und jeder Stream ist ein Block, der sich über seine Dauer erstreckt. Sichtbar ist nur der Zeitraum, in dem Streams geplant sind, plus eine Stunde davor und danach (nicht mehr alle 24 Stunden). „+ Stream“, Gestreamt-Anzeige, Plaketten (Abgesagt/Wöchentlich/Neu) und die Linie für „jetzt“ am heutigen Tag funktionieren wie bisher; überlappende Streams stehen untereinander in der Zeile.
 - Streamplan › Bearbeiten: Das Fenster „Stream bearbeiten“ sitzt jetzt unter der Zeitleiste und geht über die ganze Breite. Ist kein Stream angeklickt, ist es ausgegraut (mit Hinweis), sonst aktiv.
