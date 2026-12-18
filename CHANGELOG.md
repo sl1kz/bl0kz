@@ -4,7 +4,8 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.167 – 18.12.2026
-- Streamplan: Die Wochenansicht ist jetzt ein senkrechter Kalender wie bei Twitch – die Tage stehen als Spalten nebeneinander, die Uhrzeit läuft von oben nach unten. Sichtbar ist nur der Zeitraum, in dem Streams geplant sind, plus eine Stunde davor und danach (nicht mehr alle 24 Stunden). Die Streams sind Blöcke, deren Höhe der Länge entspricht; die Gestreamt-Anzeige, „+ Stream“, Bearbeiten, Abgesagt/Wöchentlich-Plaketten und die Zeitlinie für „jetzt“ (heutiger Tag) funktionieren wie bisher. Überlappende Streams stehen nebeneinander in einer Spalte.
+- Streamplan: Die Wochenansicht ist jetzt eine Zeitleiste wie bei Twitch – die Tage stehen links untereinander, die Uhrzeiten oben, und jeder Stream ist ein Block, der sich über seine Dauer erstreckt. Sichtbar ist nur der Zeitraum, in dem Streams geplant sind, plus eine Stunde davor und danach (nicht mehr alle 24 Stunden). „+ Stream“, Gestreamt-Anzeige, Plaketten (Abgesagt/Wöchentlich/Neu) und die Linie für „jetzt“ am heutigen Tag funktionieren wie bisher; überlappende Streams stehen untereinander in der Zeile.
+- Streamplan › Bearbeiten: Das Fenster „Stream bearbeiten“ sitzt jetzt unter der Zeitleiste und geht über die ganze Breite. Ist kein Stream angeklickt, ist es ausgegraut (mit Hinweis), sonst aktiv.
 - Home › Letzter Stream: Thumbnail und VOD-Aufrufe werden jetzt automatisch geladen, sobald die Startseite offen ist – vorher musste man erst einmal im Content Creator gewesen sein. Gibt es kein Twitch-Thumbnail, steht stattdessen das Spiele-Cover groß und weich als Hintergrund.
 
 ## Version 0.1.166 – 18.12.2026
