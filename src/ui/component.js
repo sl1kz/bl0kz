@@ -4707,7 +4707,7 @@ dropGrp(k, toIdx) { const dg = this.drag; const gk = k === 'cmds' ? 'cgrp' : 'dg
 grpHead(k, g, gi, total, open, shown) { const s = this.state; const ik = k === 'cmds' ? 'cgrow' : 'deck'; const gk = k === 'cmds' ? 'cgrp' : 'dgrp'; const accent = this.props.accent ?? '#7c6cff'; const ov = s.over; const searching = !!(s.sideQ || '').trim();
 const boxed = open && shown > 0; return { isGroup: true, isItem: false, wrapStyle: '', hMar: boxed ? '8px 0 0' : '8px 0 2px', hRad: boxed ? '12px 12px 0 0' : '12px', hBb: boxed ? '0' : '1px solid ' + (ov && ov.kind === ik + 'in' && ov.index === gi ? accent : 'rgba(255,255,255,.12)'), gid: g.id, gName: g.name, gCount: String(total), ariaOpen: open ? 'true' : 'false', chev: open ? '90deg' : '0deg', z: s.grpMenu === g.id ? '25' : 'auto',
 gEdit: s.grpEdit === g.id, gNoEdit: s.grpEdit !== g.id, menuOpen: s.grpMenu === g.id,
-lineColor: ov && ov.kind === gk && ov.index === gi ? accent : 'transparent', gBg: ov && ov.kind === ik + 'in' && ov.index === gi ? 'rgba(124,108,255,.28)' : 'rgba(132,112,255,.06)', gBorder: ov && ov.kind === ik + 'in' && ov.index === gi ? accent : 'rgba(255,255,255,.12)',
+lineColor: ov && ov.kind === gk && ov.index === gi ? accent : 'transparent', gBg: ov && ov.kind === ik + 'in' && ov.index === gi ? 'rgba(124,108,255,.28)' : 'rgba(132,112,255,.06)', gBorder: ov && ov.kind === ik + 'in' && ov.index === gi ? accent : 'transparent',
 toggle: () => { if (searching) return; this.grpPatch(k, g.id, { open: !open }); },
 startEdit: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ grpEdit: g.id, grpMenu: null }); this.grpFocus(); },
 rename: (e) => { const v = String(e.target.value || '').trim(); if (v) this.grpPatch(k, g.id, { name: v }); },
