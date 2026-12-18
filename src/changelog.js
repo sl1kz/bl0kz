@@ -5,6 +5,8 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.164",
   "date": "18.12.2026",
   "items": [
+   "Streamplan-Designer › Vorschau: Die Vorschau passt sich dem Platz im Fenster an und muss nicht mehr gescrollt werden – alles bleibt fest sichtbar (bei kleinen Fenstern wird das Bild entsprechend kleiner dargestellt, der Export bleibt in voller Größe)",
+   "Streamplan-Designer › Vorschau: „Kopieren“ und „Als Bild speichern“ stehen jetzt ganz oben über der Vorschau statt unten",
    "Streamplan-Designer › Hintergrund: Hintergrundbild und Hintergrundvideo haben jeweils einen Regler „Unschärfe“ (0 bis 40 px, 0 = aus). Die Unschärfe wirkt nur auf das Bild bzw. Video, nicht auf Verlauf und Texte; der Bildrand wird dabei minimal größer gezogen, damit er nicht ausfranst",
    "Streamplan-Designer › Hintergrundbild: Wird die Deckkraft unter 100 % gestellt (oder ein Mischmodus gewählt), springt das Bild nicht mehr auf eine größere Darstellung – Größe und Lage bleiben genau wie bei 100 %",
    "Content Creator › Twitch-VOD herunterladen: Ist das VOD schon heruntergeladen, steht am VOD-Knopf ein grünes Häkchen, und im Fenster erscheint eine Warnung mit Dateiname und Größe. „Neu laden“ ersetzt die Datei erst nach einer zweiten, extra Bestätigung (Knopf wird orange). Auch der Programm-Teil im Hintergrund lädt eine vorhandene Datei nicht mehr ohne diese Bestätigung neu"
