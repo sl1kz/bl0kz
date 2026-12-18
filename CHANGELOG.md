@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.174 – 19.12.2026
+- Content Creator › Twitch-VOD herunterladen: Der Haken „Trotzdem ohne Anmeldung laden“ sitzt jetzt links neben seinem Text (vorher stand er allein in der Mitte über dem Text). Außerdem verschwindet der Zeit-Hinweis der Zeitleiste, wenn das Download-Fenster aufgeht, und liegt nicht mehr darüber.
+
 ## Version 0.1.173 – 18.12.2026
 - Content Creator › Player: bl0kz merkt sich pro Stream, an welcher Stelle du im VOD warst (auch ob Twitch- oder lokales Video). Gehst du zurück in die Übersicht und öffnest den Stream wieder, geht es dort weiter („Weiter bei 1:23:45“). Wer bis zum Ende geschaut hat, fängt beim nächsten Mal wieder vorn an. Öffnest du eine bestimmte Stelle (z. B. über einen Clip), gilt diese.
 - Content Creator › Twitch-VOD herunterladen: Während ein Download läuft, gibt es jetzt „✖ Abbrechen“ (mit Rückfrage, löscht die angefangene Datei) und „💾 Beenden & speichern“ (hört auf zu laden und behält, was schon da ist, als „… (unvollständig).mp4“). Gilt für den normalen Download und den Test „wie Video-Produzent“. Während Twitch die Datei noch vorbereitet, bricht „Abbrechen“ das Warten ab.

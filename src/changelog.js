@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 174,
+  "title": "0.1.174",
+  "date": "19.12.2026",
+  "items": [
+   "Content Creator › Twitch-VOD herunterladen: Der Haken „Trotzdem ohne Anmeldung laden“ sitzt jetzt links neben seinem Text (vorher stand er allein in der Mitte über dem Text). Außerdem verschwindet der Zeit-Hinweis der Zeitleiste, wenn das Download-Fenster aufgeht, und liegt nicht mehr darüber."
+  ]
+ },
+ {
   "build": 173,
   "title": "0.1.173",
   "date": "18.12.2026",
