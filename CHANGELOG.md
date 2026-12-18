@@ -4,6 +4,8 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.166 – 18.12.2026
+- Home › Letzter Stream: Inhalt wieder linksbündig (und mittig von oben nach unten), das Thumbnail des Streams ist wieder als Hintergrund zu sehen (mit lila Verlauf, damit der Text lesbar bleibt).
+- Home › Nächste Streams: Geplante Streams sind jetzt als Karten im bl0kz-Stil dargestellt – Cover, Tag-Plakette (Heute/Morgen/Datum), Uhrzeit und Kategorie; der nächste Stream ist in der Highlight-Farbe hervorgehoben.
 - Updates: Hat sich bl0kz gerade automatisch aktualisiert (Einstellung „Updates automatisch installieren“), installiert es beim nächsten Start nicht gleich noch ein weiteres Update von selbst – stattdessen erscheint die Update-Meldung und du entscheidest. Außerdem wird nicht automatisch aktualisiert, solange OBS streamt oder aufnimmt oder dein Kanal live ist (so steht es auch in der Einstellung).
 - Streamplan-Designer › Texte: „Frei“ (Tage ohne Stream) ist jetzt ein eigener Textblock mit eigener Schrift, Dicke, Farbe, Größe, Kursiv/Unterstrichen/GROSS, Kontur, Versatz, Schatten und Position – unabhängig von der Kategorie, mit eigenem An/Aus-Schalter. Das Textfeld für „Frei“ steht jetzt dort. Bestehende Designs sehen unverändert aus.
 
