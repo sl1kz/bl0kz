@@ -91,7 +91,10 @@
     .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
     .chip{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line2);background:rgba(0,0,0,.28);font-size:11.5px;font-weight:700;color:var(--sub)}
     .chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
-    .chip.on{color:#fff;border-color:var(--c)}
+    .chip b{font-size:10.5px;font-weight:800;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.10);color:var(--sub);line-height:16px}
+    .chip.on{background:var(--c);color:var(--t,#fff);border-color:var(--c)}
+    .chip.on i{background:var(--t,#fff)}
+    .chip.on b{background:rgba(0,0,0,.22);color:var(--t,#fff)}
     .lanes{position:relative;cursor:pointer}
     .expm{position:absolute;top:3px;border-radius:3px;background:linear-gradient(90deg,#e6e84a,#3ddc84);opacity:.9;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
     .expm:hover{opacity:1;filter:brightness(1.15)}

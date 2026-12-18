@@ -512,16 +512,24 @@
   /* Welche Spuren-Knöpfe es gibt: nur für Spuren, zu denen Daten da sind */
   function laneHave() {
     const A = actData(), mt = (S.cur && S.cur.meta) || {}, h = {};
-    if (S.tw && S.tw.t0) h.l_tw = 1; if ((S.vods || []).length) h.l_vid = 1; if ((S.twClips || []).length) h.l_ctw = 1; if ((S.clips || []).length) h.l_clo = 1;
-    if (A && A.max > 0) h.l_act = 1; if ((mt.games || []).some((x) => x && x.name)) h.l_game = 1; if ((mt.viewers || []).filter((x) => x && x.length > 1).length > 1) h.l_view = 1; if (A && A.umax > 0) h.l_uniq = 1;
-    if ((S.markers || []).length) h.l_mark = 1; if ((S.expMarks || []).length) h.l_exp = 1; return h;
+    if (S.tw && S.tw.t0) h.l_tw = 1; h.l_vid = (S.vods || []).length; h.l_ctw = (S.twClips || []).length; h.l_clo = (S.clips || []).length;
+    if (A && A.max > 0) h.l_act = A.peaks.length || 1;
+    h.l_game = (mt.games || []).filter((x) => x && x.name).length;
+    const vw = (mt.viewers || []).filter((x) => x && x.length > 1); if (vw.length > 1) h.l_view = Math.max(...vw.map((x) => x[1] || 0)) || 1;
+    if (A && A.umax > 0) { const key = S.items.length + ':' + (S.cur && S.cur.name) + ':' + S.chatSrc; if (!S._uq || S._uq.key !== key) { const u = new Set(); S.items.forEach((o) => { if (o.k === 'msg') u.add(String(o.u || o.n || '').toLowerCase()); }); S._uq = { key: key, n: u.size }; } h.l_uniq = S._uq.n || 1; }
+    h.l_mark = (S.markers || []).length; h.l_exp = (S.expMarks || []).length;
+    Object.keys(h).forEach((k) => { if (!h[k]) delete h[k]; }); return h;
   }
+  const laneSig = () => { const h = laneHave(); return Object.keys(h).map((k) => k + h[k]).join(','); };
+  const nf = (n) => n.toLocaleString('de-DE');
+  const chipTxt = (hex) => { const m = /^#?([0-9a-f]{6})$/i.exec(hex); if (!m) return '#fff'; const v = parseInt(m[1], 16), l = (0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255)) / 255; return l > 0.62 ? '#14102b' : '#fff'; };
+  const LTIP = { l_vid: ' Videos', l_ctw: ' Clips', l_clo: ' Clips', l_act: ' Aktivitätsanstiege', l_game: ' Kategorien', l_view: ' Zuschauer (Höchstwert)', l_uniq: ' verschiedene Chatter', l_mark: ' Marker', l_exp: ' Exporte' };
   function buildChips() {
-    S.chipSig = Object.keys(laneHave()).join(',');
+    S.chipSig = laneSig();
     $('chips').style.display = S.adv ? '' : 'none';
-    const have = {}, cnt = {}; S.items.forEach((o) => { const c = catOf(o); if (c) { have[c] = 1; cnt[c] = (cnt[c] || 0) + 1; } }); const cm = cmdItems(); if (cm.length) { have.cmd = 1; cnt.cmd = cm.length; } if (S.clips.length) have.clip = 1;
-    Object.assign(have, laneHave());
-    $('chips').innerHTML = LANEC.concat(CATS).filter((c) => have[c.id]).map((c) => '<button class="chip' + (filtOn(c.id) ? ' on' : '') + '" data-c="' + c.id + '" style="--c:' + c.c + '"' + (cnt[c.id] ? ' title="' + cnt[c.id] + (c.id === 'chat' ? ' Nachrichten' : ' Einträge') + '"' : '') + '><i></i>' + esc(c.name) + '</button>').join('') + (S.items.length ? '' : '<span style="color:#6f6a9c;font-size:12px">Für diesen Stream wurden keine Chat-Daten aufgezeichnet</span>');
+    const have = {}, cnt = {}; S.items.forEach((o) => { const c = catOf(o); if (c) { have[c] = 1; cnt[c] = (cnt[c] || 0) + 1; } }); const cm = cmdItems(); if (cm.length) { have.cmd = 1; cnt.cmd = cm.length; } if (S.clips.length) have.clip = 1; cnt.clip = clipList().length;
+    const lh = Object.assign({}, laneHave()); Object.assign(have, lh); Object.assign(cnt, lh); delete cnt.l_tw;
+    $('chips').innerHTML = LANEC.concat(CATS).filter((c) => have[c.id]).map((c) => '<button class="chip' + (filtOn(c.id) ? ' on' : '') + '" data-c="' + c.id + '" style="--c:' + c.c + ';--t:' + chipTxt(c.c) + '"' + (cnt[c.id] ? ' title="' + nf(cnt[c.id]) + (c.id === 'chat' ? ' Nachrichten' : LTIP[c.id] || ' Einträge') + '"' : '') + '><i></i>' + esc(c.name) + (cnt[c.id] ? '<b>' + nf(cnt[c.id]) + '</b>' : '') + '</button>').join('') + (S.items.length ? '' : '<span style="color:#6f6a9c;font-size:12px">Für diesen Stream wurden keine Chat-Daten aufgezeichnet</span>');
     $('chips').querySelectorAll('.chip').forEach((b) => { b.onclick = () => { filt[b.dataset.c] = !filtOn(b.dataset.c); try { localStorage.setItem('bl0kz.ccFilt', JSON.stringify(filt)); } catch (e) {} buildChips(); drawTimeline(); renderChat(true); }; });
   }
   // ---------------------------------------------------------------- Aktivität (Anstiege wie bei Twitch)
@@ -583,7 +591,7 @@
   }
   function drawTimeline(K) {
     if (!S.cur) { $('lanes').innerHTML = ''; return; }
-    if (!K && Object.keys(laneHave()).join(',') !== S.chipSig) buildChips(); /* Daten kommen teils später (Twitch-Clips, Marker …) */
+    if (!K && laneSig() !== S.chipSig) buildChips(); /* Daten kommen teils später (Twitch-Clips, Marker …) */
     const k = K || 1; const RH = 7 * k; const lanes = [];
     const seg = (a, b, extra, title, vn) => { const x0 = Math.max(0, X(a)), x1 = Math.min(100, Math.max(X(a) + 0.3, X(b))); return x1 > x0 ? '<div class="src' + (vn ? ' vodseg' + (vn === S.selVod ? ' sel' : '') : '') + '"' + (vn ? ' data-vn="' + esc(vn) + '"' : '') + ' title="' + esc(title) + '" style="' + extra + 'left:' + x0 + '%;width:' + (x1 - x0) + '%">' + (vn && vn === S.selVod && !((S.vods.find((x) => x.id === vn) || {}).lock) ? '<i class="gl" title="Anfang ziehen"></i><i class="gr" title="Ende ziehen"></i>' : '') + '</div>' : ''; };
     { const rowsN = S.vods.reduce((m, v) => Math.max(m, (v.row || 0) + 1), 1); let vl = ''; for (let r = rowsN - 1; r >= 0; r--) { const cov = S.vods.filter((v) => v.t0 && (v.row || 0) === r).map((v) => seg(eA(v), eB(v) || eA(v), '', (v.part ? 'Ausschnitt: ' : 'Lokal: ') + v.name + ' – anklicken zum Markieren', v.id)).join('') ; vl += '<div class="lane vrow" data-row="' + r + '" style="height:' + 18 * k + 'px"><label>' + (r === 0 ? 'Video' : 'Video ' + (r + 1)) + '</label>' + cov + '</div>'; } if (S.tw && S.tw.t0 && filtOn('l_tw')) lanes.push('<div class="lane twl" style="height:' + 18 * k + 'px"><label>Twitch</label>' + seg(S.tw.t0, S.tw.t0 + (S.tw.dur || 0) * 1000, 'background:#4b2a8a;', 'Twitch-VOD') + '</div>'); if (filtOn('l_vid')) lanes.push(vl); }
