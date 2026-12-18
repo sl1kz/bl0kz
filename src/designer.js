@@ -440,8 +440,19 @@
         g.addColorStop(0, rgba(col, 1)); g.addColorStop(0.35 * (1 - sf) + 0.05, rgba(col, 0.55)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g; c.fillRect(0, 0, W, H);
         c.fillStyle = rgba(col, 1); if (hz) c.fillRect(0, sd === 'o' ? 0 : H - 1.5, W, 1.5); else c.fillRect(sd === 'l' ? 0 : W - 1.5, 0, 1.5, H);
       } else {
-        c.translate(W * (+cfg[p + 'x'] || 0) / 100, H / 2); c.rotate((+cfg[p + 'a'] || 0) * Math.PI / 180);
-        if (t === 'line') { c.shadowColor = rgba(col, 1); c.shadowBlur = sf * 30; c.fillStyle = rgba(col, 1); c.fillRect(-w / 2, -H * 3, w, H * 6); }
+        if (t !== 'line') { c.translate(W * (+cfg[p + 'x'] || 0) / 100, H / 2); c.rotate((+cfg[p + 'a'] || 0) * Math.PI / 180); }
+        if (t === 'line') { /* Kern + Schein in eigenen Farben, oben und unten weich auslaufend (auf eigener Fläche, dann als Maske) */
+          const gc = cfg[p + 'g'] || col, glw = sf * 40, gw = w + glw * 2, Ln = Math.max(4, H * (+cfg[p + 'h'] || 100) / 100), fd = Math.max(0, Math.min(100, cfg[p + 'f'] == null ? 60 : +cfg[p + 'f'])) / 200;
+          const m = c.getTransform(), sc = Math.max(0.5, Math.hypot(m.a, m.b)), tmp = mkc(Math.max(1, Math.ceil(W * sc)), Math.max(1, Math.ceil(H * sc))), t2 = tmp.getContext('2d');
+          t2.scale(sc, sc); t2.translate(W * (+cfg[p + 'x'] || 0) / 100, H / 2); t2.rotate((+cfg[p + 'a'] || 0) * Math.PI / 180);
+          const cf = Math.min(0.9, w / gw), a1 = 0.5 - cf / 2, b1 = 0.5 + cf / 2, g = t2.createLinearGradient(-gw / 2, 0, gw / 2, 0);
+          g.addColorStop(0, rgba(gc, 0)); g.addColorStop(a1 * 0.5, rgba(gc, 0.2)); g.addColorStop(a1, rgba(gc, 0.75)); g.addColorStop(b1, rgba(gc, 0.75)); g.addColorStop(1 - a1 * 0.5, rgba(gc, 0.2)); g.addColorStop(1, rgba(gc, 0));
+          t2.fillStyle = g; t2.fillRect(-gw / 2, -Ln / 2, gw, Ln);
+          t2.shadowColor = rgba(col, 1); t2.shadowBlur = Math.min(8, w * 2) * sc; t2.fillStyle = rgba(col, 1); t2.fillRect(-w / 2, -Ln / 2, w, Ln); t2.shadowBlur = 0;
+          t2.globalCompositeOperation = 'destination-in'; const mk = t2.createLinearGradient(0, -Ln / 2, 0, Ln / 2);
+          mk.addColorStop(0, 'rgba(0,0,0,0)'); mk.addColorStop(Math.max(0.001, fd), 'rgba(0,0,0,1)'); mk.addColorStop(Math.min(0.999, 1 - fd), 'rgba(0,0,0,1)'); mk.addColorStop(1, 'rgba(0,0,0,0)');
+          t2.fillStyle = mk; t2.fillRect(-gw, -Ln / 2, gw * 2, Ln);
+          c.drawImage(tmp, 0, 0, W, H); }
         else { const f = 0.5 * sf, g = c.createLinearGradient(-w / 2, 0, w / 2, 0); g.addColorStop(0, rgba(col, 0)); g.addColorStop(Math.max(0.001, f), rgba(col, 1)); g.addColorStop(Math.min(0.999, 1 - f), rgba(col, 1)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g; c.fillRect(-w / 2, -H * 3, w, H * 6); }
       }
       c.restore();
@@ -789,7 +800,7 @@
       if (a === 'oxadd' || a === 'oxdel' || a === 'ovrst') { ovAct(S, a, +d.n, +d.i); return; }
       if (a === 'lbadd') { lbAdd(S); return; }
       if (a === 'lbdel') { lbDel(S, +d.n); return; }
-      if (a === 'lbt') { const p = 'lb' + d.n; if (d.v) { S.cfg[p + 't'] = d.v; if (d.v === 'line' && S.cfg[p + 'w'] > 12) { S.cfg[p + 'w'] = 3; S.cfg[p + 's'] = 60; } else if (d.v === 'beam' && S.cfg[p + 'w'] < 12) { S.cfg[p + 'w'] = 50; S.cfg[p + 's'] = 100; } else if (d.v === 'edge') S.cfg[p + 'w'] = Math.max(4, S.cfg[p + 'w'] < 12 ? 40 : S.cfg[p + 'w']); } if (d.e) S.cfg[p + 'e'] = d.e; chg(S); return; }
+      if (a === 'lbt') { const p = 'lb' + d.n; if (d.v) { S.cfg[p + 't'] = d.v; if (d.v === 'line' && S.cfg[p + 'w'] > 12) { S.cfg[p + 'w'] = 3; S.cfg[p + 's'] = 60; S.cfg[p + 'c'] = '#8a5cff'; S.cfg[p + 'o'] = 100; S.cfg[p + 'a'] = 0; } else if (d.v === 'beam' && S.cfg[p + 'w'] < 12) { S.cfg[p + 'w'] = 50; S.cfg[p + 's'] = 100; } else if (d.v === 'edge') S.cfg[p + 'w'] = Math.max(4, S.cfg[p + 'w'] < 12 ? 40 : S.cfg[p + 'w']); } if (d.e) S.cfg[p + 'e'] = d.e; chg(S); return; }
       if (a === 'xadd') { xAdd(S); return; }
       if (a === 'xdel') { xDel(S, +d.n); return; }
       if (a === 'xsel') { S.sel = 'x' + d.n; paint(S); controls(S); return; }
@@ -1205,7 +1216,7 @@
   }
   function lbAdd(S) {
     const c = S.cfg, n = (c.lbn || 0) + 1, p = 'lb' + n;
-    Object.assign(c, { lbn: n, [p + 't']: 'beam', [p + 'c']: '#ffffff', [p + 'o']: 35, [p + 'x']: 85, [p + 'a']: 20, [p + 'w']: 50, [p + 's']: 100, [p + 'e']: 'o' }); c.lb = (c.lb || []).concat([n]); chg(S);
+    Object.assign(c, { lbn: n, [p + 't']: 'beam', [p + 'c']: '#ffffff', [p + 'o']: 35, [p + 'x']: 85, [p + 'a']: 20, [p + 'w']: 50, [p + 's']: 100, [p + 'e']: 'o', [p + 'g']: '#ff2bd6', [p + 'h']: 100, [p + 'f']: 60 }); c.lb = (c.lb || []).concat([n]); chg(S);
   }
   function lbDel(S, n) { const re = new RegExp('^lb' + n + '[a-z]$'); Object.keys(S.cfg).forEach((k) => { if (re.test(k)) delete S.cfg[k]; }); S.cfg.lb = (S.cfg.lb || []).filter((m) => m !== n); chg(S); }
   function lbSection(S) {
@@ -1213,9 +1224,10 @@
     L.forEach((n, i) => {
       const p = 'lb' + n, t = c[p + 't'] || 'beam';
       h += '<div style="margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:6px"><span style="font-size:12.5px;font-weight:800;color:#fff">Highlight ' + (i + 1) + '</span>'
-        + ln('Typ', '<div style="' + FR + '">' + LTYPES.map((a) => '<span data-act="lbt" data-n="' + n + '" data-v="' + a[0] + '" style="' + fb(t === a[0]) + '">' + a[1] + '</span>').join('') + '</div>' + ci('Farbe', S, p + 'c') + ni('Deckkraft', S, p + 'o', 0, 100))
+        + ln('Typ', '<div style="' + FR + '">' + LTYPES.map((a) => '<span data-act="lbt" data-n="' + n + '" data-v="' + a[0] + '" style="' + fb(t === a[0]) + '">' + a[1] + '</span>').join('') + '</div>' + ci(t === 'line' ? 'Linien-Farbe' : 'Farbe', S, p + 'c') + ni('Deckkraft', S, p + 'o', 0, 100))
         + (t === 'edge'
           ? ln('Kante', '<div style="' + FR + '">' + LSIDES.map((a) => '<span data-act="lbt" data-n="' + n + '" data-e="' + a[0] + '" style="' + fb((c[p + 'e'] || 'o') === a[0]) + '">' + a[1] + '</span>').join('') + '</div>' + ni('Tiefe', S, p + 'w', 4, 200) + ni('Weichheit', S, p + 's', 0, 100))
+          : t === 'line' ? ln('Linie', ci('Glow-Farbe', S, p + 'g') + ni('Glow-Größe', S, p + 's', 0, 100)) + ln('Lage', ni('Waagerecht %', S, p + 'x', -20, 120) + ni('Winkel', S, p + 'a', -80, 80, 1, '0° = senkrecht, positiv = oben nach rechts geneigt') + ni('Dicke', S, p + 'w', 1, 40) + ni('Länge %', S, p + 'h', 10, 300) + ni('Auslaufen %', S, p + 'f', 0, 100))
           : ln('Lage', ni('Waagerecht %', S, p + 'x', -20, 120) + ni('Winkel', S, p + 'a', -80, 80, 1, '0° = senkrecht, positiv = oben nach rechts geneigt') + ni('Breite', S, p + 'w', 1, 400) + ni('Weichheit', S, p + 's', 0, 100)))
         + ln('', '<button type="button" data-act="lbdel" data-n="' + n + '" style="' + btnCss + ';color:#ffc2cd">Highlight löschen</button>') + '</div>';
     });
