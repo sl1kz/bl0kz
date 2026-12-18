@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.167 – 18.12.2026
+- Home › Letzter Stream: Thumbnail und VOD-Aufrufe werden jetzt automatisch geladen, sobald die Startseite offen ist – vorher musste man erst einmal im Content Creator gewesen sein. Gibt es kein Twitch-Thumbnail, steht stattdessen das Spiele-Cover groß und weich als Hintergrund.
+
 ## Version 0.1.166 – 18.12.2026
 - Home › Letzter Stream: Inhalt wieder linksbündig (und mittig von oben nach unten), das Thumbnail des Streams ist wieder als Hintergrund zu sehen (mit lila Verlauf, damit der Text lesbar bleibt).
 - Home › Nächste Streams: Geplante Streams sind jetzt als Karten im bl0kz-Stil dargestellt – Cover, Tag-Plakette (Heute/Morgen/Datum), Uhrzeit und Kategorie; der nächste Stream ist in der Highlight-Farbe hervorgehoben.

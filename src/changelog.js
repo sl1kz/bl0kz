@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 167,
+  "title": "0.1.167",
+  "date": "18.12.2026",
+  "items": [
+   "Home › Letzter Stream: Thumbnail und VOD-Aufrufe werden jetzt automatisch geladen, sobald die Startseite offen ist – vorher musste man erst einmal im Content Creator gewesen sein. Gibt es kein Twitch-Thumbnail, steht stattdessen das Spiele-Cover groß und weich als Hintergrund."
+  ]
+ },
+ {
   "build": 166,
   "title": "0.1.166",
   "date": "18.12.2026",
