@@ -4,7 +4,11 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.164 – 18.12.2026
-- Streamplan-Designer › Vorschau: Sobald ein Video oder GIF benutzt wird, gibt es unten auf dem Vorschaubild einen Play-/Pause-Knopf mit Fortschrittsleiste und Zeitanzeige. Das Video läuft in der eingestellten Länge (ab „Start“, mit „Wiederholen“ im Kreis); die Leiste lässt sich anklicken und ziehen zum Spulen. Beim GIF läuft die Vorschau weiter wie bisher und lässt sich anhalten und spulen. Die Leiste erscheint nicht im gespeicherten Bild oder Video
+- Streamplan-Designer › Vorschau: Bei Video oder GIF erscheint beim Darüberfahren unten auf der Vorschau ein schlichter weißer Play-/Pause-Knopf mit schwarzer Fortschrittsleiste (weißer Fortschritt), Zeitanzeige und einem kleinen dunklen Verlauf. Beim Abspielen verschwindet alles nach 2 Sekunden und kommt erst beim Darüberfahren wieder. Klick auf die Leiste springt an die Stelle.
+- Home › Letzter Stream: Die Karte ist jetzt im typischen Twitch-Lila, der Inhalt steht mittig und das Spiele-Cover links neben Texten und Knöpfen. „VOD ansehen“ ist der normale Highlight-Knopf, „Statistik“ ein normaler Knopf.
+- Home › Letzter Stream: Neue Kennzahlen: Button-Auslösungen, Command-Nutzungen (aus bl0kz), Kanalbelohnungen (wie oft Belohnungen eingelöst wurden, statt „Kanalpunkte“), ausgegebene Kanalpunkte (Summe), neue Follower, Subs, Raids und Bits. Gezählt wird nur, solange bl0kz während des Streams lief.
+- Home › Letzter Stream: Neuer Knopf „OBS Performance“ (nur wenn für den Stream eine Session aufgezeichnet wurde) – öffnet die Aufzeichnung und springt an die Stelle, wo der Stream beginnt.
+- OBS Performance › Session-Zusammenfassung: In der Übersicht steht jetzt auch die Länge der Session.
 - Streamplan-Designer › Fenster: Das Designer-Fenster wächst mit der Auflösung (Full HD, 2K, 4K) – die bisherige Größe ist die kleinste. Die Vorschau muss nicht mehr gescrollt werden und wächst bei großen Fenstern mit; nur in sehr kleinen Fenstern wird sie kleiner dargestellt (der Export bleibt in voller Größe)
 - Streamplan-Designer › Vorschau: „Kopieren“ und „Als Bild speichern“ stehen jetzt ganz oben über der Vorschau statt unten
 - Streamplan-Designer › Vorschau: Der Hinweistext über der Vorschau ist jetzt ein Popup hinter einem Info-Symbol (links, auf Höhe der Lupe); die Meldung „Bild kopiert“ erscheint über der Vorschau und braucht keinen eigenen Platz mehr
