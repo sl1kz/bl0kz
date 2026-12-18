@@ -67,7 +67,9 @@
   const hidden = (S, k) => !!(S.cfg.hid && S.cfg.hid[k]) || (!!S.cfg.hfree && !(((S.o.days[+k.slice(1)] || {}).segs) || []).length);
   const vis = (S) => DK.filter((k) => !hidden(S, k));
   const xKeys = (S) => (S.cfg.xl || []).filter((n) => S.cfg['u' + n + 'on'] !== false).map((n) => 'x' + n);
-  const ik = (S) => (S.imgs.logo ? ['T', 'L'] : ['T']).concat(vis(S)).concat(xKeys(S));
+  /* Ebene von Logo und eigenen Texten: 'u' = unter Überschrift und Banner, 'o' = darüber (Logo normal unter, Texte normal darüber) */
+  const lay = (S, k) => (k === 'L' ? S.cfg.lgy || 'u' : S.cfg['u' + k.slice(1) + 'y'] || 'o');
+  const ik = (S) => { const lo = [], hi = []; (S.imgs.logo ? ['L'] : []).concat(xKeys(S)).forEach((k) => (lay(S, k) === 'u' ? lo : hi).push(k)); return lo.concat(['T'], vis(S), hi); };
   const ikAll = (S) => (S.imgs.logo ? ['T', 'L'] : ['T']).concat(DK).concat(xKeys(S));
   const SIDE = 20, GAP = 8, ROW = 34, PAD = 8;
   let cur = null;
@@ -172,20 +174,38 @@
     if (S.imgs.logo && !B.L) placeLogo(S);
     S.cfg.auto = true;
   }
-  /* Behält die vorhandenen Abstände (häufigster/mittlerer Abstand zwischen den Tagen) und zentriert alles so, dass oben und unten gleich viel Rand bleibt */
-  function autoKeep(S) {
-    const B = bset(S), vs = vis(S), order = ['T'].concat(vs); if (['T'].concat(DK).some((k) => !B[k])) { auto(S); return; }
-    const bbs = order.map((k) => bbox(S, k)); const gaps = [];
-    for (let i = 2; i < order.length; i++) { const g = bbs[i].t - bbs[i - 1].b; if (g >= 0 && g <= 80) gaps.push(g); }
-    gaps.sort((a, b) => a - b); let gp = gaps.length ? gaps[Math.floor(gaps.length / 2)] : GAP + 4;
-    let tg = order.length > 1 ? bbs[1].t - bbs[0].b : 14; if (!(tg >= 0 && tg <= 80)) tg = 14;
-    let hs = bbs.map((b) => b.b - b.t); const ng = Math.max(0, vs.length - 1); let total = hs.reduce((a, x) => a + x, 0) + (vs.length ? tg : 0) + gp * ng; const avail = BOT(S) - TOP(S) - 12; let f = 1;
-    if (total > avail) { f = avail / total; DK.concat(['T']).forEach((k) => { B[k].s *= f; }); hs = hs.map((x) => x * f); tg *= f; gp *= f; total *= f; }
-    let y = TOP(S) + (BOT(S) - TOP(S) - total) / 2;
-    B.T.y = y + hs[0] / 2 - Hk(S, 'T') / 2; y += hs[0] + tg; B.hp = {};
-    DK.forEach((k) => { if (hidden(S, k)) { const hh = Hk(S, k) * B[k].s; B[k].y = y + hh / 2 - Hk(S, k) / 2; B.hp[dn(k)] = hh + gp; y += hh + gp; } else { const h1 = hs[order.indexOf(k)]; B[k].y = y + h1 / 2 - Hk(S, k) / 2; y += h1 + gp; } });
+  /* Behält die vorhandenen Abstände und zentriert alles so, dass oben und unten gleich viel Rand bleibt.
+     „Automatisch anordnen“: gleicher (mittlerer) Abstand zwischen den Tagen, der Abstand Überschrift → erster Banner bleibt, wie er ist.
+     Wird es zu eng, schrumpfen nur die Banner (Überschrift und ihr Abstand bleiben).
+     Mit oldH (alte Höhen, nach einer Größenänderung): jeder einzelne Abstand bleibt, der Block bleibt an seiner Mitte – die Banner ziehen sich zusammen bzw. rücken auseinander. */
+  function autoKeep(S, oldH) {
+    const B = bset(S), vs = vis(S), order = ['T'].concat(vs); if (['T'].concat(DK).some((k) => !B[k])) { if (!oldH) auto(S); return; }
+    const keep = !!oldH, bbs = order.map((k) => bboxH(S, k, keep ? oldH[k] : Hk(S, k))), ng = Math.max(0, vs.length - 1);
+    let hs = keep ? order.map((k) => { const x = bbox(S, k); return x.b - x.t; }) : bbs.map((x) => x.b - x.t);
+    const med = (a) => { a = a.slice().sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
+    let tg = order.length > 1 ? bbs[1].t - bbs[0].b : 14; if (!(tg >= -40 && tg <= 300)) tg = 14;
+    let dg;
+    if (keep) { dg = []; for (let i = 2; i < order.length; i++) dg.push(bbs[i].t - bbs[i - 1].b); }
+    else { const g0 = []; for (let i = 2; i < order.length; i++) { const g = bbs[i].t - bbs[i - 1].b; if (g >= 0 && g <= 80) g0.push(g); } const m = med(g0); dg = []; for (let i = 0; i < ng; i++) dg.push(m == null ? GAP + 4 : m); }
+    let gHid = med(dg); if (gHid == null || !(gHid >= 0)) gHid = GAP + 4;
+    const avail = BOT(S) - TOP(S) - 12;
+    if (!keep) { const need = hs.slice(1).reduce((a, x) => a + x, 0) + dg.reduce((a, x) => a + x, 0), room = avail - hs[0] - (vs.length ? tg : 0);
+      if (need > room && need > 0 && room > 0) { const f = room / need; vs.forEach((k) => { B[k].s *= f; }); hs = hs.map((x, i) => (i ? x * f : x)); dg = dg.map((x) => x * f); gHid *= f; } }
+    const total = hs.reduce((a, x) => a + x, 0) + (vs.length ? tg : 0) + dg.reduce((a, x) => a + x, 0);
+    let y = keep ? (bbs[0].t + bbs[bbs.length - 1].b) / 2 - total / 2 : TOP(S) + (BOT(S) - TOP(S) - total) / 2;
+    B.T.y = y + hs[0] / 2 - Hk(S, 'T') / 2; y += hs[0] + tg; B.hp = {}; let vi = 0;
+    DK.forEach((k) => { if (hidden(S, k)) { const hh = Hk(S, k) * B[k].s; B[k].y = y + hh / 2 - Hk(S, k) / 2; B.hp[dn(k)] = hh + gHid; y += hh + gHid; } else { const h1 = hs[order.indexOf(k)]; B[k].y = y + h1 / 2 - Hk(S, k) / 2; y += h1 + (dg[vi] == null ? 0 : dg[vi]); vi++; } });
     if (S.imgs.logo && !B.L) placeLogo(S);
-    S.cfg.auto = false; S.note = Math.round(gp * 10) / 10 + ' px Abstand';
+    if (!keep) { S.cfg.auto = false; S.note = Math.round((dg.length ? dg[0] : 0) * 10) / 10 + ' px Abstand'; }
+  }
+  /* Ändert sich die Höhe eines Banners oder der Überschrift (Banner-Größe, Schriftgröße, mehr/weniger Streams …), rücken alle Banner mit ihren bisherigen Abständen zusammen bzw. auseinander – ohne neu nachjustieren zu müssen */
+  function keepStack(S) {
+    if (!S.cv || !S.o) return; const f = S.cfg.fmt, B = bset(S), ks = ['T'].concat(DK); S._oh = S._oh || {};
+    const now = {}; ks.forEach((k) => { now[k] = Hk(S, k); }); const old = S._oh[f]; S._oh[f] = now;
+    if (!old || S.drag || !ks.every((k) => B[k] && old[k] != null)) return;
+    if (!ks.some((k) => Math.abs(now[k] - old[k]) > 0.01)) return;
+    if (S.cfg.auto) { auto(S); return; }
+    autoKeep(S, old);
   }
   /* Fehlt nur das Logo (z. B. gerade hochgeladen), wird nur das Logo gesetzt – Überschrift und Banner behalten ihre Positionen */
   function ensure(S) { const B = bset(S); placeX(S); if (S.cfg.auto || ['T'].concat(DK).some((k) => !B[k])) auto(S); else if (S.imgs.logo && !B.L) placeLogo(S); fitLogo(S); }
@@ -200,7 +220,8 @@
     DK.forEach((k) => { const was = before.indexOf(k) >= 0, now = hidden(S, k); if (now && !was) setHp(S, dn(k), true); else if (!now && was) setHp(S, dn(k), false); });
   }
   const geom = (S, k) => { const b = bset(S)[k]; return { cx: b.x + Wk(S, k) / 2, cy: b.y + Hk(S, k) / 2 - shiftOf(S, k), w: Wk(S, k) * b.s, h: Hk(S, k) * b.s }; };
-  function bbox(S, k) { const g = geom(S, k), r = bset(S)[k].r * Math.PI / 180; const bw = Math.abs(g.w * Math.cos(r)) + Math.abs(g.h * Math.sin(r)), bh = Math.abs(g.w * Math.sin(r)) + Math.abs(g.h * Math.cos(r)); return { t: g.cy - bh / 2, b: g.cy + bh / 2, l: g.cx - bw / 2, r: g.cx + bw / 2 }; }
+  function bboxH(S, k, hh0) { const b = bset(S)[k], w = Wk(S, k) * b.s, h = hh0 * b.s, cx = b.x + Wk(S, k) / 2, cy = b.y + hh0 / 2 - shiftOf(S, k), r = b.r * Math.PI / 180; const bw = Math.abs(w * Math.cos(r)) + Math.abs(h * Math.sin(r)), bh = Math.abs(w * Math.sin(r)) + Math.abs(h * Math.cos(r)); return { t: cy - bh / 2, b: cy + bh / 2, l: cx - bw / 2, r: cx + bw / 2 }; }
+  function bbox(S, k) { return bboxH(S, k, Hk(S, k)); }
   function fitLogo(S) {
     if (!S.imgs.logo || !bset(S).L) return; const b = bset(S).L, F = fm(S); const mw = F.w, mh = F.h;
     for (let i = 0; i < 80; i++) { const bb = bbox(S, 'L'); if (bb.r - bb.l <= mw + 0.01 && bb.b - bb.t <= mh + 0.01) break; b.s *= 0.97; }
@@ -594,7 +615,7 @@
     });
   }
   function draw(S, c, k, ui) {
-    const F = fm(S);
+    keepStack(S); const F = fm(S);
     c.save(); c.scale(k, k); drawBg(S, c, F, k, ui); drawItems(S, c, ui);
     if (ui) drawUi(S, c);
     c.restore();
@@ -798,6 +819,7 @@
       if (d.fmt) { S.cfg.fmt = d.fmt; if (!bset(S).T) S.cfg.auto = true; ensure(S); fit2(S); chg(S); return; }
       const a = d.act;
       if (a === 'oxadd' || a === 'oxdel' || a === 'ovrst') { ovAct(S, a, +d.n, +d.i); return; }
+      if (a === 'lyr') { if (d.k === 'L') S.cfg.lgy = d.v; else S.cfg['u' + d.k.slice(1) + 'y'] = d.v; chg(S); return; }
       if (a === 'lbadd') { lbAdd(S); return; }
       if (a === 'lbdel') { lbDel(S, +d.n); return; }
       if (a === 'lbt') { const p = 'lb' + d.n; if (d.v) { S.cfg[p + 't'] = d.v; if (d.v === 'line' && S.cfg[p + 'w'] > 12) { S.cfg[p + 'w'] = 3; S.cfg[p + 's'] = 60; S.cfg[p + 'c'] = '#8a5cff'; S.cfg[p + 'o'] = 100; S.cfg[p + 'a'] = 0; } else if (d.v === 'beam' && S.cfg[p + 'w'] < 12) { S.cfg[p + 'w'] = 50; S.cfg[p + 's'] = 100; } else if (d.v === 'edge') S.cfg[p + 'w'] = Math.max(4, S.cfg[p + 'w'] < 12 ? 40 : S.cfg[p + 'w']); } if (d.e) S.cfg[p + 'e'] = d.e; chg(S); return; }
@@ -1193,7 +1215,7 @@
   }
   function xAdd(S) {
     const n = (S.cfg.un || 0) + 1, p = 'u' + n, c = S.cfg; regU(n); const font = c.hf || 'Montserrat';
-    Object.assign(c, { un: n, [p + 't']: 'Neuer Text', [p + 'on']: true, [p + 'f']: font, ['w' + p]: 800, [p + 'c']: '#ffffff', [p + 'z']: 22, [p + 'i']: false, [p + 'u']: false, [p + 'x']: false, [p + 'al']: 'center',
+    Object.assign(c, { un: n, [p + 't']: 'Neuer Text', [p + 'on']: true, [p + 'f']: font, ['w' + p]: 800, [p + 'c']: '#ffffff', [p + 'z']: 22, [p + 'i']: false, [p + 'u']: false, [p + 'x']: false, [p + 'al']: 'center', [p + 'y']: 'o',
       [p + 'k']: 0, [p + 'kc']: '#0c0720', [p + 'v']: false, [p + 'vc']: '#0c0720', [p + 'va']: 45, [p + 'vl']: 3, [p + 'sh']: false, [p + 'sc']: '#000000', [p + 'sd']: 2, [p + 'sb']: 3, [p + 'sa']: 45 });
     c.xl = (c.xl || []).concat([n]); Object.keys(S.B).forEach((fk) => { if (S.B[fk]) delete S.B[fk]['x' + n]; }); loadFont(font).then(() => refont(S)); placeX(S); S.sel = 'x' + n; S.tab = 'txt'; chg(S);
     const le = q(S.root, '#dsUs_' + n); if (le) le.scrollIntoView({ block: 'nearest' });
@@ -1209,11 +1231,12 @@
       const p = 'u' + n;
       h += '<span id="dsUs_' + n + '"></span>' + txtBlock(S, p, 'Eigener Text ' + (i + 1), { size: ni('Größe', S, p + 'z', 6, 300, 0.5), al: p + 'al',
         extra: ln('Text', '<textarea id="dsUt_' + n + '" rows="2" maxlength="300" title="Enter = neue Zeile" style="' + inpCss + ';width:260px;height:54px;resize:vertical;line-height:1.3;font-family:inherit">' + esc(S.cfg[p + 't'] == null ? '' : S.cfg[p + 't']) + '</textarea>'),
-        post: ln('Im Bild', '<button type="button" data-act="xsel" data-n="' + n + '" style="' + btnCss + '">Auswählen</button><button type="button" data-act="xdel" data-n="' + n + '" style="' + btnCss + ';color:#ffc2cd">Text löschen</button>') });
+        post: ln('Ebene', lyrSeg(S, 'x' + n)) + ln('Im Bild', '<button type="button" data-act="xsel" data-n="' + n + '" style="' + btnCss + '">Auswählen</button><button type="button" data-act="xdel" data-n="' + n + '" style="' + btnCss + ';color:#ffc2cd">Text löschen</button>') });
       if (S.cfg[p + 'on'] === false) h += ln('Im Bild', '<button type="button" data-act="xdel" data-n="' + n + '" style="' + btnCss + ';color:#ffc2cd">Text löschen</button>');
     });
     return h + '<div data-act="xadd" title="Neuen Text hinzufügen" style="margin-top:' + (L.length ? 16 : 10) + 'px;border:1.5px dashed rgba(255,255,255,.3);border-radius:12px;padding:15px;text-align:center;cursor:pointer;font-size:13.5px;font-weight:800;color:#cfcaf0;background:rgba(132,112,255,.06)">＋ Text hinzufügen</div>';
   }
+  const lyrSeg = (S, k) => '<div style="' + FR + '">' + [['u', 'Unter dem Streamplan'], ['o', 'Über dem Streamplan']].map((a) => '<span data-act="lyr" data-k="' + k + '" data-v="' + a[0] + '" style="' + fb(lay(S, k) === a[0]) + '">' + a[1] + '</span>').join('') + '</div>';
   function lbAdd(S) {
     const c = S.cfg, n = (c.lbn || 0) + 1, p = 'lb' + n;
     Object.assign(c, { lbn: n, [p + 't']: 'beam', [p + 'c']: '#ffffff', [p + 'o']: 35, [p + 'x']: 85, [p + 'a']: 20, [p + 'w']: 50, [p + 's']: 100, [p + 'e']: 'o', [p + 'g']: '#ff2bd6', [p + 'h']: 100, [p + 'f']: 60 }); c.lb = (c.lb || []).concat([n]); chg(S);
@@ -1284,6 +1307,7 @@
     if (S.tab === 'img') {
       return sec('Logo', true) + '<span id="dsLogoSec"></span>'
         + row('Logo', thumb(S.imgs.logo, 'rgba(0,0,0,.28)').replace('center/cover', 'center/contain no-repeat') + nm(S.imgs.logo ? 'Gespeichert – bleibt, bis du ein neues hochlädst.' : 'Ohne Logo wird nichts angezeigt.') + '<button type="button" data-act="lgup" style="' + btnCss + '">' + (S.imgs.logo ? 'Neues Logo …' : 'Logo hochladen …') + '</button>' + (S.imgs.logo ? '<button type="button" data-act="lgdel" style="' + btnCss + '">Entfernen</button>' : ''))
+        + (S.imgs.logo ? ln('Ebene', lyrSeg(S, 'L') + '<span style="font-size:11.5px;color:#8d87c0;align-self:center">Unter oder über Überschrift und Bannern</span>') : '')
         + dayImgsHtml(S)
         + sec('Kategorie-Cover')
         + ln('Cover', inl('Anzeigen', seg([['1', 'An'], ['0', 'Aus']], c.cv ? '1' : '0', 'cv')) + ni('Größe %', S, 'cs', 60, 180) + ni('Position X', S, 'cvx', -60, 60) + ni('Y', S, 'cvy', -60, 60))
@@ -1355,5 +1379,5 @@
     info(S);
   }
 
-  window.BL0KZ_Designer = { open: open, close: close, _test: { FMT: FMT, DEF: DEF, weekText: weekText } };
+  window.BL0KZ_Designer = { open: open, close: close, _test: { FMT: FMT, DEF: DEF, weekText: weekText, cur: () => cur, bbox: (k) => bbox(cur, k), Hk: (k) => Hk(cur, k), B: () => bset(cur) } };
 })();
