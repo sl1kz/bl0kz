@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.186 – 20.12.2026
+- Streamplan Designer › Kategorie-Cover: Die Cover werden jetzt in größerer Auflösung von Twitch geladen (vorher nur 52×72 Pixel, das war zu wenig) und in mehreren sauberen Schritten auf die Zielgröße verkleinert. Dadurch sind sie in jeder Größe scharf, ohne zu verwaschen oder zu „zu scharf“ (Treppen/Flimmern) auszusehen.
+- Streamplan Designer › Banner-Bilder: Bilder „Über Banner“ lassen sich jetzt drehen – Bild anklicken und am runden Griff ↻ über dem Bild ziehen (rastet bei 0°/90° ein, mit Strg/Cmd frei), oder unten im Feld „Drehung“ eintippen. „Rotation zurücksetzen“ stellt das Bild wieder gerade. Glow und Lichter folgen der Drehung. Hintergrund-Bilder lassen sich nicht drehen.
+
 ## Version 0.1.185 – 19.12.2026
 - Streamplan Designer › Vorschau: Beim Wechsel auf Beitrag 4:5, Quadrat 1:1 oder Eigene bleibt die rechte Spalte gleich breit, und das Vorschaubild behält seine Breite und sitzt mittig. Nur die Höhe ändert sich.
 - Streamplan Designer › Datum: die Position Y wird jetzt wie beim Cover berechnet, relativ zum jeweiligen Banner (in %): 0 % = mittig, 100 % = Datum schließt unten bündig mit dem Banner ab, −100 % = oben – bei jedem Banner gleich. Position X geht von −400 bis 400 px. Alte Y-Werte (früher px) müssen einmal neu eingestellt werden.

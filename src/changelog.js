@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 186,
+  "title": "0.1.186",
+  "date": "20.12.2026",
+  "items": [
+   "Streamplan Designer › Kategorie-Cover: Die Cover werden jetzt in größerer Auflösung von Twitch geladen (vorher nur 52×72 Pixel, das war zu wenig) und in mehreren sauberen Schritten auf die Zielgröße verkleinert. Dadurch sind sie in jeder Größe scharf, ohne zu verwaschen oder zu „zu scharf“ (Treppen/Flimmern) auszusehen.",
+   "Streamplan Designer › Banner-Bilder: Bilder „Über Banner“ lassen sich jetzt drehen – Bild anklicken und am runden Griff ↻ über dem Bild ziehen (rastet bei 0°/90° ein, mit Strg/Cmd frei), oder unten im Feld „Drehung“ eintippen. „Rotation zurücksetzen“ stellt das Bild wieder gerade. Glow und Lichter folgen der Drehung. Hintergrund-Bilder lassen sich nicht drehen."
+  ]
+ },
+ {
   "build": 185,
   "title": "0.1.185",
   "date": "19.12.2026",

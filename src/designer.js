@@ -141,8 +141,8 @@
   const isI = (k) => !!k && (k[0] === 'i' || k[0] === 'g');
   const dkOf = (k) => 'd' + k.slice(1);
   const pmap = (S, key) => (key[0] === 'g' ? (S.gp = S.gp || {}) : (S.dp = S.dp || {}));
-  const dpOf = (S, key) => { const o = pmap(S, key)['d' + key.slice(1)] || {}; return { x: o.x || 0, y: o.y || 0, s: o.s || 1 }; };
-  const dpRef = (S, key) => { const m = pmap(S, key), dk = 'd' + key.slice(1); return (m[dk] = m[dk] || { x: 0, y: 0, s: 1 }); };
+  const dpOf = (S, key) => { const o = pmap(S, key)['d' + key.slice(1)] || {}; return { x: o.x || 0, y: o.y || 0, s: o.s || 1, r: o.r || 0 }; };
+  const dpRef = (S, key) => { const m = pmap(S, key), dk = 'd' + key.slice(1); return (m[dk] = m[dk] || { x: 0, y: 0, s: 1, r: 0 }); };
   const dsg = (S) => ({ cfg: S.cfg, B: S.B, dp: S.dp, gp: S.gp });
   const headBase = (S) => Math.round(S.cfg.hz * 0.92);
   const hLines = (S) => String(S.cfg.ht == null ? '' : S.cfg.ht).split(/\r?\n/).slice(0, 4); /* Überschrift mit Zeilenumbrüchen (Enter) */
@@ -268,12 +268,28 @@
     if (!src) return null;
     if (isGif(src)) { const g = gifLoad(S, src); if (g.ok) return gifFrame(g, S.clk || 0); if (!g.fail) return null; } const P = S.pics; if (P[src]) return P[src].ok ? P[src].img : null;
     const img = new Image(); P[src] = { img: img, ok: false }; if (!/^data:/.test(src)) img.crossOrigin = 'anonymous';
-    img.onload = () => { P[src].ok = true; cb && cb(); }; img.onerror = () => { P[src].ok = false; };
-    img.src = src; return null;
+    img.onload = () => { P[src].ok = true; cb && cb(); }; img.onerror = () => { if (big !== src) { big = src; img.onerror = () => { P[src].ok = false; }; img.src = src; } else P[src].ok = false; };
+    /* Twitch-Cover kommen aus der Liste nur als 52×72 – hier die große Fassung (285×380) laden, damit sie scharf sind */
+    let big = String(src).replace(/(ttv-boxart\/[^\/?]*?)-\d+x\d+(\.(?:jpg|jpeg|png|webp))/i, '$1-285x380$2');
+    img.src = big; return null;
   }
 
   /* ---------- Zeichnen (Vorschau und Export) ---------- */
-  function drawCover(c, img, x, y, w, h) { const r = Math.max(w / img.width, h / img.height); const iw = img.width * r, ih = img.height * r; c.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); }
+  /* Bild in mehreren Halbierungs-Schritten auf (fast) die Zielgröße verkleinern – so wird nichts „zu scharf“ oder treppig; für Bilder wird das Ergebnis gemerkt */
+  const SMALL = new WeakMap();
+  function scaleDown(img, tw, th) {
+    let cv = img, w = img.width, h = img.height;
+    while (w / 2 >= tw && h / 2 >= th) { const nw = Math.ceil(w / 2), nh = Math.ceil(h / 2), t = document.createElement('canvas'); t.width = nw; t.height = nh; const g = t.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, nw, nh); cv = t; w = nw; h = nh; }
+    return cv;
+  }
+  function drawCover(c, img, x, y, w, h) {
+    const r = Math.max(w / img.width, h / img.height), iw = img.width * r, ih = img.height * r, m = c.getTransform(), sc = Math.hypot(m.a, m.b) || 1, tw = Math.max(1, Math.round(iw * sc)), th = Math.max(1, Math.round(ih * sc));
+    let src = img;
+    if (img.width >= tw * 2 && img.height >= th * 2) {
+      if (img instanceof HTMLImageElement) { let M = SMALL.get(img); if (!M) SMALL.set(img, M = {}); const key = tw + 'x' + th; src = M[key] || (M[key] = scaleDown(img, tw, th)); } else src = scaleDown(img, tw, th);
+    }
+    c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(src, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+  }
   const COVA = [-6, 5, -3, 7, -5, 4];
   /* Drehung der Cover: Standard ist eine feste Reihenfolge; „Neu würfeln“ setzt eine Zufallszahl (cvr), aus der jedes Cover seinen eigenen Winkel (−8° bis 8°) bekommt */
   const covAng = (cfg, di, i, j) => { const sd = cfg.cvr | 0; if (!sd) return COVA[(di + i + j) % COVA.length]; const v = Math.sin(sd * 12.9898 + (di * 7 + i * 3 + j) * 78.233) * 43758.5453; return Math.round(((v - Math.floor(v)) * 2 - 1) * 80) / 10; };
@@ -585,8 +601,12 @@
   function dimgBox(S, L, im, dk) {
     const H = L.H, W = L.W, ar = im.width / im.height; let h0 = Math.max(H, 60) * 1.35, w0 = h0 * ar; if (w0 > W * 0.4) { w0 = W * 0.4; h0 = w0 / ar; }
     const p = dpOf(S, 'i' + dn(dk)), w = w0 * p.s, h = h0 * p.s, cx = W - 6 - 30 - w0 / 2 + p.x, /* feste Grundposition: unabhängig von Größe, Abstand und Seite der Cover */ cy = H + 0.1 * h0 - h0 / 2 + p.y;
-    return { cx: cx, cy: cy, w: w, h: h, x: cx - w / 2, y: cy - h / 2 };
+    const a = p.r * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), ex = (Math.abs(w * ca) + Math.abs(h * sa)) / 2, ey = (Math.abs(w * sa) + Math.abs(h * ca)) / 2; /* Hüllkasten des gedrehten Bildes */
+    return { cx: cx, cy: cy, w: w, h: h, x: cx - w / 2, y: cy - h / 2, r: p.r, bx0: cx - ex, bx1: cx + ex, by0: cy - ey, by1: cy + ey };
   }
+  /* Punkt um die Bildmitte drehen (ein = vorwärts, aus = zurück) und gedrehtes Bild zeichnen */
+  const iRot = (b, x, y, back) => { const a = (back ? -1 : 1) * (b.r || 0) * Math.PI / 180, dx = x - b.cx, dy = y - b.cy; return [b.cx + dx * Math.cos(a) - dy * Math.sin(a), b.cy + dx * Math.sin(a) + dy * Math.cos(a)]; };
+  function drawRot(c, im, b) { if (!b.r) { c.drawImage(im, b.x, b.y, b.w, b.h); return; } c.save(); c.translate(b.cx, b.cy); c.rotate(b.r * Math.PI / 180); c.drawImage(im, -b.w / 2, -b.h / 2, b.w, b.h); c.restore(); }
   /* Farben sind „#rrggbb“ oder mit Deckkraft „#rrggbbaa“ (Canvas und CSS verstehen beides) */
   const hex6 = (c) => { const m = /^#([0-9a-f]{6})/i.exec(String(c)); return m ? '#' + m[1].toLowerCase() : '#ffffff'; };
   const alphaOf = (c) => { const m = /^#[0-9a-f]{6}([0-9a-f]{2})$/i.exec(String(c)); return m ? parseInt(m[1], 16) / 255 : 1; };
@@ -605,12 +625,12 @@
     /* Mit Tagesbild: Der Glow liegt auf Form + Bild (auch auf dem Teil, der aus der Form ragt – bei transparenten Bildern nur auf der Figur).
        Form und Bild werden erst zu EINER Maske zusammengesetzt und dann mit dem Verlauf gefüllt – so entsteht an der Formkante keine Naht. */
     const b = dimgBox(S, L, im, k);
-    const X0 = Math.min(0, Math.max(b.x, -1200)), Y0 = Math.min(0, Math.max(b.y, -1200)), X1 = Math.max(W, Math.min(b.x + b.w, W + 1200)), Y1 = H;
+    const X0 = Math.min(0, Math.max(b.bx0, -1200)), Y0 = Math.min(0, Math.max(b.by0, -1200)), X1 = Math.max(W, Math.min(b.bx1, W + 1200)), Y1 = H;
     const m = c.getTransform(); let sc = Math.max(0.5, Math.hypot(m.a, m.b)); const big = Math.max(X1 - X0, Y1 - Y0) * sc; if (big > 3000) sc *= 3000 / big;
     const tmp = mkc(Math.max(1, Math.ceil((X1 - X0) * sc)), Math.max(1, Math.ceil((Y1 - Y0) * sc))), t = tmp.getContext('2d');
     t.scale(sc, sc); t.translate(-X0, -Y0);
     t.beginPath(); shapePath(t, W, H, sh, dn(k)); t.fillStyle = '#000'; t.fill();
-    t.save(); t.beginPath(); shapePath(t, W, H, sh, dn(k)); maskRects(t, L, S, k); t.clip(); t.imageSmoothingQuality = 'high'; t.drawImage(im, b.x, b.y, b.w, b.h); t.restore();
+    t.save(); t.beginPath(); shapePath(t, W, H, sh, dn(k)); maskRects(t, L, S, k); t.clip(); t.imageSmoothingQuality = 'high'; drawRot(t, im, b); t.restore();
     t.globalCompositeOperation = 'source-in'; t.save(); t.translate(W * cfg.glx / 100, H * cfg.gly / 100); t.scale(1, ry / rx);
     t.fillStyle = grad(t.createRadialGradient(0, 0, 0, 0, 0, rx)); t.fillRect(-rx * 3, -rx * 3, rx * 6, rx * 6); t.restore();
     c.save(); c.globalAlpha = cfg.glo / 100; c.drawImage(tmp, X0, Y0, tmp.width / sc, tmp.height / sc); c.restore();
@@ -662,9 +682,9 @@
     list.forEach((n) => {
       const p = 'lb' + n, col = cfg[p + 'c'] || '#ffffff', t = cfg[p + 't'] || 'beam', w = Math.max(1, +cfg[p + 'w'] || 20), sf = Math.max(0, Math.min(100, +cfg[p + 's'] || 0)) / 100;
       /* Über dem Bild: auf eigener Fläche zeichnen, die Banner-Form und das Bild umfasst; am Ende nur dort stehen lassen, wo Form oder Bild ist */
-      const ext = dbx && t !== 'edge' ? { x: Math.min(0, dbx.x), y: Math.min(0, dbx.y), w: 0, h: 0 } : null;
+      const ext = dbx && t !== 'edge' ? { x: Math.min(0, dbx.bx0), y: Math.min(0, dbx.by0), w: 0, h: 0 } : null;
       let c = c0, T = null, sc = 1;
-      if (ext) { ext.w = Math.max(W, dbx.x + dbx.w) - ext.x; ext.h = Math.max(H, dbx.y + dbx.h) - ext.y; const m0 = c0.getTransform(); sc = Math.max(0.5, Math.hypot(m0.a, m0.b)); T = mkc(Math.ceil(ext.w * sc), Math.ceil(ext.h * sc)); c = T.getContext('2d'); c.scale(sc, sc); c.translate(-ext.x, -ext.y); }
+      if (ext) { ext.w = Math.max(W, dbx.bx1) - ext.x; ext.h = Math.max(H, dbx.by1) - ext.y; const m0 = c0.getTransform(); sc = Math.max(0.5, Math.hypot(m0.a, m0.b)); T = mkc(Math.ceil(ext.w * sc), Math.ceil(ext.h * sc)); c = T.getContext('2d'); c.scale(sc, sc); c.translate(-ext.x, -ext.y); }
       const R = ext || { x: 0, y: 0, w: W, h: H };
       c.save(); if (!ext || t === 'rim') { c.beginPath(); shapePath(c, W, H, sh, dn(k)); c.clip(); } c.globalAlpha = Math.max(0, Math.min(1, (cfg[p + 'o'] == null ? 70 : +cfg[p + 'o']) / 100));
       if (LNEW[t]) { drawLightNew(S, c, t, p, W, H, sh, k, col, R); }
@@ -693,7 +713,7 @@
       c.restore();
       if (T) {
         const M = mkc(T.width, T.height), mc = M.getContext('2d'); mc.scale(sc, sc); mc.translate(-ext.x, -ext.y); mc.fillStyle = '#000'; mc.beginPath(); shapePath(mc, W, H, sh, dn(k)); mc.fill();
-        mc.save(); mc.beginPath(); shapePath(mc, W, H, sh, dn(k)); maskRects(mc, L, S, k); mc.clip(); mc.imageSmoothingQuality = 'high'; mc.drawImage(dim, dbx.x, dbx.y, dbx.w, dbx.h); mc.restore();
+        mc.save(); mc.beginPath(); shapePath(mc, W, H, sh, dn(k)); maskRects(mc, L, S, k); mc.clip(); mc.imageSmoothingQuality = 'high'; drawRot(mc, dim, dbx); mc.restore();
         c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-in'; c.drawImage(M, 0, 0); c0.drawImage(T, ext.x, ext.y, ext.w, ext.h);
       }
     });
@@ -739,7 +759,7 @@
   function drawDayImg(S, c, dk, L) {
     if (S.cfg.imon === false) return;
     const src = S.imgs.dimg && S.imgs.dimg[dk]; if (!src) return; const im = pic(S, src, S.redraw); if (!im) return;
-    const b = dimgBox(S, L, im, dk); c.save(); c.beginPath(); shapePath(c, L.W, L.H, S.cfg.sh || 'round', dn(dk)); maskRects(c, L, S, dk); c.clip(); c.imageSmoothingQuality = 'high'; c.drawImage(im, b.x, b.y, b.w, b.h); c.restore();
+    const b = dimgBox(S, L, im, dk); c.save(); c.beginPath(); shapePath(c, L.W, L.H, S.cfg.sh || 'round', dn(dk)); maskRects(c, L, S, dk); c.clip(); c.imageSmoothingQuality = 'high'; drawRot(c, im, b); c.restore();
   }
   const cv2loc = (S, dk, px, py) => { const b = bset(S)[dk], g = geom(S, dk), r = -b.r * Math.PI / 180, dx = px - g.cx, dy = py - g.cy; return [(dx * Math.cos(r) - dy * Math.sin(r)) / b.s + Wk(S, dk) / 2, (dx * Math.sin(r) + dy * Math.cos(r)) / b.s + Hk(S, dk) / 2]; };
   const loc2cv = (S, dk, lx, ly) => { const b = bset(S)[dk], g = geom(S, dk), r = b.r * Math.PI / 180, rx = (lx - Wk(S, dk) / 2) * b.s, ry = (ly - Hk(S, dk) / 2) * b.s; return [g.cx + rx * Math.cos(r) - ry * Math.sin(r), g.cy + rx * Math.sin(r) + ry * Math.cos(r)]; };
@@ -751,7 +771,7 @@
   function imgHit(S, dk, px, py) {
     if (S.cfg.imon === false) return false;
     const src = S.imgs.dimg && S.imgs.dimg[dk]; if (!src || !bset(S)[dk]) return false; const im = picNow(S, src); if (!im) return false;
-    const L = layDay(S, dk), b = dimgBox(S, L, im, dk), l = cv2loc(S, dk, px, py); if (l[0] < b.x || l[0] > b.x + b.w || l[1] < b.y || l[1] > b.y + b.h || l[1] > L.H) return false;
+    const L = layDay(S, dk), b = dimgBox(S, L, im, dk), l0 = cv2loc(S, dk, px, py), l = iRot(b, l0[0], l0[1], true); if (l0[1] > L.H || l[0] < b.x || l[0] > b.x + b.w || l[1] < b.y || l[1] > b.y + b.h || l[1] > L.H) return false;
     return alphaAt(S, src, im, (l[0] - b.x) / b.w, (l[1] - b.y) / b.h) > 40;
   }
   function imgHandles(S, k) {
@@ -759,8 +779,9 @@
     if (k[0] === 'g') { const dk = dkOf(k); if (!(S.imgs.dbg && S.imgs.dbg[dk]) || !bset(S)[dk]) return null; const L = layDay(S, dk), rw = L.W * S.cfg.bgw / 100, x0 = L.W - rw;
       return { corners: [loc2cv(S, dk, x0, 0), loc2cv(S, dk, L.W, 0), loc2cv(S, dk, L.W, L.H), loc2cv(S, dk, x0, L.H)], center: loc2cv(S, dk, L.W - rw / 2, L.H / 2), region: [x0, 0, L.W, L.H] }; }
     const dk = dkOf(k), src = S.imgs.dimg && S.imgs.dimg[dk]; if (!src || !bset(S)[dk]) return null; const im = picNow(S, src); if (!im) return null;
-    const L = layDay(S, dk), b = dimgBox(S, L, im, dk), y2 = Math.min(b.y + b.h, L.H);
-    return { corners: [loc2cv(S, dk, b.x, b.y), loc2cv(S, dk, b.x + b.w, b.y), loc2cv(S, dk, b.x + b.w, y2), loc2cv(S, dk, b.x, y2)], center: loc2cv(S, dk, b.cx, b.cy) };
+    const L = layDay(S, dk), b = dimgBox(S, L, im, dk), y2 = b.r ? b.y + b.h : Math.min(b.y + b.h, L.H), P = (x, y) => { const q2 = iRot(b, x, y); return loc2cv(S, dk, q2[0], q2[1]); };
+    const tm = iRot(b, b.cx, b.y), up = (b.r || 0) * Math.PI / 180; /* Dreh-Griff: 26 Einheiten über der Mitte der Oberkante (mit dem Bild gedreht) */
+    return { corners: [P(b.x, b.y), P(b.x + b.w, b.y), P(b.x + b.w, y2), P(b.x, y2)], center: loc2cv(S, dk, b.cx, b.cy), top: loc2cv(S, dk, tm[0], tm[1]), rot: loc2cv(S, dk, tm[0] + Math.sin(up) * 26, tm[1] - Math.cos(up) * 26) };
   }
   function drawHead(S, c) {
     const cfg = S.cfg, W = Wk(S, 'T'), al = cfg.hal, ho = hOn(S), zo = zOn(S); const xf = (a2) => (a2 === 'center' ? W / 2 : a2 === 'right' ? W : 0); const x = xf(al), by = headBase(S);
@@ -863,6 +884,7 @@
     S.guides.forEach((g) => { if (g.gap) return; c.strokeStyle = g.c; c.lineWidth = 1.2; if (g.dash) c.setLineDash([4, 4]); c.beginPath(); if (g.h) { c.moveTo(0, g.v); c.lineTo(F.w, g.v); } else { c.moveTo(g.v, 0); c.lineTo(g.v, F.h); } c.stroke(); c.setLineDash([]); });
     const k = S.sel;
     if (isI(k)) { const hh = imgHandles(S, k); if (!hh) return; c.strokeStyle = '#ffffff'; c.lineWidth = 1.3; c.setLineDash([4, 3]); c.beginPath(); hh.corners.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); c.stroke(); c.setLineDash([]); c.fillStyle = '#ffffff'; hh.corners.forEach((p) => { c.fillRect(p[0] - 5, p[1] - 5, 10, 10); });
+      if (hh.rot) { c.beginPath(); c.moveTo(hh.top[0], hh.top[1]); c.lineTo(hh.rot[0], hh.rot[1]); c.stroke(); c.beginPath(); c.arc(hh.rot[0], hh.rot[1], 9, 0, 7); c.fill(); c.fillStyle = '#171230'; c.font = '900 12px Inter, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('↻', hh.rot[0], hh.rot[1] + 0.5); c.textAlign = 'left'; }
       if (S.note) { const tx = clamp(hh.center[0], 60, F.w - 60), ty = Math.max(14, Math.min(...hh.corners.map((p) => p[1])) - 16); c.font = '800 10.5px Inter, sans-serif'; const w = c.measureText(S.note).width + 16; rrect(c, tx - w / 2, ty - 9, w, 18, 9); c.fillStyle = '#fff'; c.fill(); c.fillStyle = '#171230'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(S.note, tx, ty + 0.5); c.textAlign = 'left'; } return; }
     if (!k || !bset(S)[k]) return; const H = handles(S, k); const o = outside(S, k); const col = o ? '#ffb86b' : '#ffffff';
     c.strokeStyle = col; c.lineWidth = 1.3; c.setLineDash([4, 3]); c.beginPath(); H.corners.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); c.stroke(); c.setLineDash([]);
@@ -952,7 +974,7 @@
     const sz = q(r, '#dsSz'); if (sz) { sz.min = isi ? 10 : 30; sz.max = isi ? 400 : k && k[0] === 'x' ? 1000 : 150; }
     if (!b && !isi) { selName(r, ''); setv('#dsSz', '', true); setv('#dsRt', '', true); return; }
     selName(r, nameOf(S, k));
-    if (isi) { setv('#dsSz', Math.round(dpOf(S, k).s * 100), false); setv('#dsRt', '', true); return; }
+    if (isi) { setv('#dsSz', Math.round(dpOf(S, k).s * 100), false); setv('#dsRt', k[0] === 'i' ? Math.round(dpOf(S, k).r) : '', k[0] !== 'i'); return; }
     setv('#dsSz', Math.round(b.s * 100), false); setv('#dsRt', Math.round(b.r), false);
   }
   function nameOf(S, k) { if (isI(k)) { const d0 = S.o.days[dn(dkOf(k))]; return (k[0] === 'g' ? 'Hintergrund · ' : 'Bild · ') + d0.name + ' ' + d0.d + '.' + d0.m + '.'; } if (k === 'L') return 'Logo'; if (k === 'T') return 'Überschrift'; if (k[0] === 'x') return 'Eigener Text ' + ((S.cfg.xl || []).indexOf(+k.slice(1)) + 1); const d = S.o.days[dn(k)]; return d.name + ' ' + d.d + '.' + d.m + '.' + (d.segs.length > 1 ? ' (' + d.segs.length + ' Streams)' : ''); }
@@ -962,7 +984,7 @@
     const pt = (e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * fm(S).w / b.width, (e.clientY - b.top) * fm(S).h / b.height]; };
     cv.addEventListener('pointerdown', (e) => {
       const p = pt(e); const B = bset(S); const prevSel = S.sel;
-      if (isI(S.sel)) { const hh = imgHandles(S, S.sel); if (hh && hh.corners.some((cc) => Math.hypot(p[0] - cc[0], p[1] - cc[1]) < 11)) { S.drag = { m: 'iscl', k: S.sel, s0: dpOf(S, S.sel).s, d0: Math.max(4, Math.hypot(p[0] - hh.center[0], p[1] - hh.center[1])) }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; } }
+      if (isI(S.sel)) { const hh = imgHandles(S, S.sel); if (hh && hh.rot && Math.hypot(p[0] - hh.rot[0], p[1] - hh.rot[1]) < 13) { S.drag = { m: 'irot', k: S.sel }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; } if (hh && hh.corners.some((cc) => Math.hypot(p[0] - cc[0], p[1] - cc[1]) < 11)) { S.drag = { m: 'iscl', k: S.sel, s0: dpOf(S, S.sel).s, d0: Math.max(4, Math.hypot(p[0] - hh.center[0], p[1] - hh.center[1])) }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; } }
       if (S.sel && S.sel[0] === 'g') { const dk = dkOf(S.sel), hh = imgHandles(S, S.sel); if (hh) { const l = cv2loc(S, dk, p[0], p[1]), R = hh.region; if (l[0] >= R[0] && l[0] <= R[2] && l[1] >= R[1] && l[1] <= R[3]) { const o = dpOf(S, S.sel); S.drag = { m: 'imov', k: S.sel, l0: l, x0: o.x, y0: o.y }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; } } }
       if (S.sel && B[S.sel]) { const H = handles(S, S.sel), g = geom(S, S.sel);
         if (Math.hypot(p[0] - H.rot[0], p[1] - H.rot[1]) < 13) { S.drag = { m: 'rot', k: S.sel }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; }
@@ -979,8 +1001,9 @@
     });
     cv.addEventListener('pointermove', (e) => {
       const D = S.drag; if (!D) return; const p = pt(e);
-      if (D.m === 'imov' || D.m === 'iscl') { const dk = dkOf(D.k); const o = dpRef(S, D.k);
+      if (D.m === 'imov' || D.m === 'iscl' || D.m === 'irot') { const dk = dkOf(D.k); const o = dpRef(S, D.k);
         if (D.m === 'imov') { const l = cv2loc(S, dk, p[0], p[1]); o.x = D.x0 + (l[0] - D.l0[0]); o.y = D.y0 + (l[1] - D.l0[1]); S.note = ''; }
+        else if (D.m === 'irot') { const hh = imgHandles(S, D.k); if (!hh) return; const bb = bset(S)[dk]; let a = Math.atan2(p[1] - hh.center[1], p[0] - hh.center[0]) * 180 / Math.PI + 90 - (bb ? bb.r : 0); a = ((a + 180) % 360 + 360) % 360 - 180; const nn = Math.round(a / 90) * 90; if (!(e.ctrlKey || e.metaKey) && Math.abs(a - nn) <= 4) { a = nn; S.note = 'gerade ✓'; } else S.note = Math.round(a) + '°'; o.r = Math.round(a * 10) / 10; }
         else { const hh = imgHandles(S, D.k); if (!hh) return; o.s = clamp(D.s0 * Math.hypot(p[0] - hh.center[0], p[1] - hh.center[1]) / D.d0, 0.1, 4); S.note = Math.round(o.s * 100) + ' %'; }
         paint(S); return; }
       const b = bset(S)[D.k]; S.cfg.auto = false; S.note = '';
@@ -1090,6 +1113,7 @@
       else if (a === 'dimgup') upDay(S, d.k, d.kd || 'i');
       else if (a === 'dimgdel') { const kd = d.kd || 'i', mp = kd === 'g' ? 'dbg' : 'dimg'; const m = Object.assign({}, S.imgs[mp]); delete m[d.k]; S.imgs[mp] = m; delete pmap(S, kd + '0')[d.k]; if (S.sel === kd + dn(d.k)) S.sel = null; S.o.onImg && S.o.onImg({ [mp]: m }); chg(S); }
       else if (a === 'dimgreset') { if (isI(S.sel)) { delete pmap(S, S.sel)[dkOf(S.sel)]; chg(S); } else toast(S, 'Tippe zuerst das Bild in der Vorschau an'); }
+      else if (a === 'straight' && S.sel && S.sel[0] === 'i') { dpRef(S, S.sel).r = 0; chg(S); }
       else if ((a === 'straight' || a === 'center') && (!S.sel || isI(S.sel))) toast(S, 'Tippe zuerst einen Banner oder die Überschrift in der Vorschau an');
       else if (a === 'straight') { bset(S)[S.sel].r = 0; S.cfg.auto = false; chg(S); }
       else if (a === 'center') { const k = S.sel; bset(S)[k].x = fm(S).w / 2 - Wk(S, k) / 2; S.cfg.auto = false; chg(S); }
@@ -1123,7 +1147,7 @@
       else if (/^dsO[vx]_/.test(id)) { if (id[3] === 'x') { const m2 = /^dsOx_(\d+)_(\d+)_([tnc])$/.exec(id); if (m2) { const W2 = ovWeek(S, true), L2 = (W2.x[+m2[1]] = W2.x[+m2[1]] || []); if (L2[+m2[2]]) L2[+m2[2]][{ t: 'time', n: 'title', c: 'cat' }[m2[3]]] = t.value; applyOv(S); } } else ovInput(S, t); }
       else if (/^dsUt_/.test(id)) S.cfg['u' + id.slice(5) + 't'] = t.value; else if (id === 'dsHt') S.cfg.ht = t.value; else if (id === 'dsDs') S.cfg.ds = t.value;
       else if (id === 'dsSz') { if (isI(S.sel)) { dpRef(S, S.sel).s = clamp(+t.value, 10, 400) / 100; } else { if (!S.sel || !bset(S)[S.sel]) return; bset(S)[S.sel].s = clamp(+t.value, 30, S.sel[0] === 'x' ? 1000 : 150) / 100; S.cfg.auto = false; } }
-      else if (id === 'dsRt') { if (!S.sel || !bset(S)[S.sel]) return; bset(S)[S.sel].r = clamp(+t.value, -180, 180); S.cfg.auto = false; }
+      else if (id === 'dsRt') { if (S.sel && S.sel[0] === 'i') { dpRef(S, S.sel).r = clamp(+t.value, -180, 180); } else { if (!S.sel || !bset(S)[S.sel]) return; bset(S)[S.sel].r = clamp(+t.value, -180, 180); S.cfg.auto = false; } }
       else if (/^dsCol_/.test(id)) { const key = id.slice(6); S.cfg[key] = withA(t.value, t.dataset.a !== undefined ? (+t.dataset.a) / 100 : alphaOf(S.cfg[key])); const lab = t.parentNode; const dot = lab && lab.firstElementChild; if (dot && dot.tagName === 'SPAN') dot.style.background = S.cfg[key]; if (lab) lab.title = S.cfg[key] + ' · Deckkraft ' + Math.round(alphaOf(S.cfg[key]) * 100) + ' %'; const kp = q(r, '#dsKprev'); if (kp && (key === 'kc' || key === 'k2')) kp.style.background = kprev(S.cfg); if (key === 'gc1' || key === 'gc2') { S.cfg.grad = 'c'; rings(); gcTile(); } if (key === 'gs') { S.cfg.grad = 's'; const gt = q(r, '#dsGsT'); if (gt) { gt.style.background = S.cfg.gs; gt.dataset.gs = S.cfg.gs; } rings(); } }
       else return;
       if (S.cfg.auto) auto(S);
@@ -1657,7 +1681,7 @@
     if (!on) return secP('Banner-Bilder', 'imon', false) + '<span id="dsImgSec"></span>';
     return secP('Banner-Bilder', 'imon', true) + '<span id="dsImgSec"></span>'
       + row('Über Banner', grid('i', 'dimg'))
-      + note('Liegt über dem Hintergrund, unter Text und Covern. Oben darf es herausragen. GIFs gehen auch (dann wird als Video gespeichert).')
+      + note('Liegt über dem Hintergrund, unter Text und Covern. Oben darf es herausragen. Drehen: Bild anklicken und am Griff ↻ ziehen oder unten bei „Drehung“ eintippen. GIFs gehen auch (dann wird als Video gespeichert).')
       + row('Hintergrund', grid('g', 'dbg'))
       + R1('Einstellung', bgPair('Deckkraft:', num('dsBgo', 0, 100, c.bgo, '%')) + bgPair('Breite:', num('dsBgw', 20, 100, c.bgw, '%')) + bgPair('Fade Out:', num('dsBgf', 10, 100, c.bgf, '%')) + bgPair('Blur:', num('dsBgb', 0, 40, c.bgb || 0, 'px')), { wide: true })
       + note('Füllt die rechte Banner-Seite und verblasst nach links. Kachel anklicken, dann in der Vorschau ziehen (Ecken = Zoom).')
