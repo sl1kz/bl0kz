@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 181,
+  "title": "0.1.181",
+  "date": "19.12.2026",
+  "items": [
+   "Streamplan Designer: Kategorie-Cover bei „Nebeneinander“: ein einzelnes Cover ist wieder so groß wie vorher, nur mehrere Cover nebeneinander sind jetzt kleiner.",
+   "Streamplan Designer: Cover bei „Nebeneinander“: Position X und Y wachsen mit der Cover-Größe mit, damit kleine und große Cover im gleichen Verhältnis zum Banner sitzen."
+  ]
+ },
+ {
   "build": 180,
   "title": "0.1.180",
   "date": "19.12.2026",

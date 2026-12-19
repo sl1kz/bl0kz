@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.181 – 19.12.2026
+- Streamplan Designer: Kategorie-Cover bei „Nebeneinander“: ein einzelnes Cover ist wieder so groß wie vorher, nur mehrere Cover nebeneinander sind jetzt kleiner.
+- Streamplan Designer: Cover bei „Nebeneinander“: Position X und Y wachsen mit der Cover-Größe mit, damit kleine und große Cover im gleichen Verhältnis zum Banner sitzen.
+
 ## Version 0.1.180 – 19.12.2026
 - Streamplan Designer: die Format-Knöpfe bei allen Texten gibt es jetzt wie in Photoshop: Fett, Kursiv, Großbuchstaben, Kapitälchen, Hochgestellt, Tiefgestellt, Unterstrichen und Durchgestrichen. Hoch- und Tiefgestellt sowie Großbuchstaben und Kapitälchen schließen sich gegenseitig aus. „Fett“ verdickt die Schrift zusätzlich zur Schriftdicke.
 - Streamplan Designer: die Unterstreichung sitzt jetzt bei allen Texten gleich und bekommt Kontur und Schatten des Textes.

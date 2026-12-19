@@ -364,7 +364,7 @@
     const cs = cfg.cs / 100, covW = 22 * cs; const nImg = (s) => (s.imgs && s.imgs.length ? s.imgs.length : 1);
     /* Verhalten „Nebeneinander“: alle Cover des Tages liegen als überlappende Reihe am rechten Rand, mittig im Banner */
     let clu = null;
-    if (cfg.cv && cfg.cvm === 'row' && segs.length) { const nC = segs.reduce((n, s) => n + nImg(s), 0), rgv = +cfg.rg || 0, Hest = Math.max(16, cfg.kp * 2 + (+cfg.kt || 0) + (+cfg.kb || 0) + segs.length * RHh + (segs.length - 1) * rgv), cH = Math.max(24, Hest * 0.6) * cs, cW = cH * 22 / 30; clu = { n: nC, h: cH, w: cW, step: cW * (cfg.cva == null ? 55 : +cfg.cva) / 100 }; }
+    if (cfg.cv && cfg.cvm === 'row' && segs.length) { const nC = segs.reduce((n, s) => n + nImg(s), 0), rgv = +cfg.rg || 0, Hest = Math.max(16, cfg.kp * 2 + (+cfg.kt || 0) + (+cfg.kb || 0) + segs.length * RHh + (segs.length - 1) * rgv), cH = Math.max(24, Hest * (nC > 1 ? 0.5 : 0.78)) * cs, cW = cH * 22 / 30, Hone = Math.max(16, cfg.kp * 2 + (+cfg.kt || 0) + (+cfg.kb || 0) + RHh); /* ein Cover: wie bisher; mehrere nebeneinander: kleiner. f = Größe im Verhältnis zu einem einzelnen Cover – Position X/Y wachsen damit mit */ clu = { n: nC, h: cH, w: cW, f: cH / (Hone * 0.78 * cs), step: cW * (cfg.cva == null ? 55 : +cfg.cva) / 100 }; }
     const cov = clu ? clu.w - 3 + 6 + (clu.n - 1) * clu.step : (cfg.cv && segs.length ? covW - 3 + 6 + (Math.max.apply(null, segs.map(nImg)) - 1) * 15 * cs : 0);
     const tMid = (cfg.tpos || 'mid') === 'mid', tStr = (s) => txU(S, 't', (cfg.tpre || '') + s.time + (cfg.tsuf || '')); c.font = fnt(S, 't', cfg.tz);
     const tbp = cfg.tbx ? 14 + (BX[cfg.tbsh] || 0) : 0; /* Platz für den Uhrzeit-Kasten links und rechts vom Text */
@@ -421,7 +421,7 @@
       const K = L.clu, all = []; segs.forEach((s, i) => { const ims = s.imgs && s.imgs.length ? s.imgs : [s.img || null]; ims.forEach((u) => all.push(u)); });
       all.forEach((u, idx) => {
         const im = u ? pic(S, u, redraw) : null, rad = Math.max(3, K.h * 0.08);
-        c.save(); c.translate(W - K.w / 2 + over - (all.length - 1 - idx) * K.step + (cfg.cvx || 0), H / 2 + (cfg.cvy || 0)); c.rotate(covAng(cfg, di, 0, idx) * Math.PI / 180);
+        c.save(); c.translate(W - K.w / 2 + over - (all.length - 1 - idx) * K.step + (cfg.cvx || 0) * K.f, H / 2 + (cfg.cvy || 0) * K.f); c.rotate(covAng(cfg, di, 0, idx) * Math.PI / 180);
         shd(c, true, 'rgba(0,0,0,.5)', 0, 2, 6); rrect(c, -K.w / 2, -K.h / 2, K.w, K.h, rad); c.fillStyle = '#2a2447'; c.fill(); shd(c, false);
         if (im) { c.save(); c.clip(); drawCover(c, im, -K.w / 2, -K.h / 2, K.w, K.h); c.restore(); }
         rrect(c, -K.w / 2, -K.h / 2, K.w, K.h, rad); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke(); c.restore();
