@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 190,
+  "title": "0.1.190",
+  "date": "20.12.2026",
+  "items": [
+   "Themes › Formstil: Aktive Einträge und überfahrene Flächen bekommen die Form des Themes – Standard „Unruhig“ (wie ein Pinselstrich, jede Fläche leicht anders), Wald „Ecken ab“, Sonnenuntergang „Schräg“, Mitternacht „Kapsel“, Hoher Kontrast „Eckig“, Graphit „Rund“. Gilt für Menüpunkte in den Einstellungen, aktive Decks und Gruppen, die Chips in der oberen Leiste und die Symbole der linken Leiste.",
+   "Einstellungen › Interface: Neue Auswahl „Formstil“ und der Schalter „Formen bei Hover und Aktiv“. Aus = überall normale runde Ecken.",
+   "Die pinken Buttons mit Glow behalten ihre normale Form."
+  ]
+ },
+ {
   "build": 189,
   "title": "0.1.189",
   "date": "20.12.2026",

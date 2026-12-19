@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.190 – 20.12.2026
+- Themes › Formstil: Aktive Einträge und überfahrene Flächen bekommen die Form des Themes – Standard „Unruhig“ (wie ein Pinselstrich, jede Fläche leicht anders), Wald „Ecken ab“, Sonnenuntergang „Schräg“, Mitternacht „Kapsel“, Hoher Kontrast „Eckig“, Graphit „Rund“. Gilt für Menüpunkte in den Einstellungen, aktive Decks und Gruppen, die Chips in der oberen Leiste und die Symbole der linken Leiste.
+- Einstellungen › Interface: Neue Auswahl „Formstil“ und der Schalter „Formen bei Hover und Aktiv“. Aus = überall normale runde Ecken.
+- Die pinken Buttons mit Glow behalten ihre normale Form.
+
 ## Version 0.1.189 – 20.12.2026
 - Themes: Jedes Theme bringt jetzt auch eigene Textfarben (Haupt-, gedämpfter Text, Links) und eine eigene Tönung mit. Dadurch sind Schrift, Links, die obere Leiste (Test-Trigger, Event Log …) und alle getönten Flächen nicht mehr lila, sondern passen zum Theme. Gilt auch im Designer und im Content Creator.
 - Theme „Wald“: Jetzt Anthrazit mit kräftigem Mint als Highlight, dunkler Schrift auf Mint und feinem Rauschen (3 %).
