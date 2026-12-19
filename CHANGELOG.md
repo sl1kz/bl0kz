@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.183 – 19.12.2026
+- Streamplan Designer › Highlights: jedes Highlight hat jetzt „Ebene“ – „Unter dem Bild“ (das Tag-Bild liegt davor) oder „Über dem Bild“. Liegt es darüber, setzt sich der Effekt auch auf dem Tag-Bild fort, wo es über den Banner ragt, und wird nicht mehr am Banner-Rand abgeschnitten. Kantenleuchten und Neon-Rahmen folgen weiter nur der Banner-Form.
+
 ## Version 0.1.182 – 19.12.2026
 - Streamplan Designer: Zahlenfelder – zwischen Wert und Einheit (%, px, °, s) ist jetzt Abstand, der Wert läuft nicht mehr über die Einheit. Die kleinen Pfeile an den Feldern sind weg.
 - Streamplan Designer: Werte ziehen wie in Photoshop – auf den Namen eines Feldes (z. B. „Deckkraft“, „Breite“) drücken, gedrückt halten und die Maus nach links oder rechts bewegen. Mit Shift geht es in großen, mit Alt oder Strg in ganz feinen Schritten.
