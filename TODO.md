@@ -253,3 +253,7 @@ Besprochen am 08./09.12.2026 am Beispiel Subs. Stand heute: Twitch-Ereignisse (S
 Defender meldete „Trojan:Win32/Bearfoos.A!ml“ für `bl0kz.exe` (samt Verknüpfungen); VirusTotal: nur SecureAge und Trapmine (reine Lernverfahren-Treffer). Ursache vermutlich Sound Link: bl0kz legt Kopien von sich als „bl0kz - Name.exe“ an und startet sie mit `--worker` (`src-tauri/src/link.rs`), und das Virtual-Cable-Setup startet ein verstecktes PowerShell mit „Als Administrator“ und hex-codierten Argumenten (`src-tauri/src/cable.rs`, `elevated()`).
 - Entschärfen: PowerShell-RunAs durch einen normalen Windows-Aufruf „runas“ (ShellExecute) ersetzen, ohne verstecktes Fenster und ohne hex-codierte Argumente. Die Kopien bleiben (Wave Link braucht sie als eigene Apps).
 - Optional: Code und Abhängigkeiten prüfen und bei Microsoft eine Fehlalarm-Meldung (False Positive) einreichen.
+
+- Themes Schritt 2: eigene Themes speichern, umbenennen, löschen, als Datei exportieren und importieren; „Hell“-Theme (dafür feste Weiß-/Violett-Töne im Design auf Variablen umstellen)
+- Themes Schritt 3: Form und Dichte (Eckenrundung, kompakt/normal/luftig), Schriftgröße des Programms, Stärke des Glows
+- Themes Schritt 4: Menüpunkte links und Buttons oben ein-/ausblenden und sortieren, Kontrast-Warnung, „Zurücksetzen“ pro Gruppe; Popout-Deck, Docks und Sound-Link-Fenster übernehmen die Theme-Farben noch nicht

@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 188,
+  "title": "0.1.188",
+  "date": "20.12.2026",
+  "items": [
+   "Einstellungen › Interface › Theme: Sechs fertige Themes zum Anklicken – Standard, Mitternacht, Wald, Sonnenuntergang, Graphit und Hoher Kontrast. Ein Klick ändert die Flächen, die Highlight-Farbe, die Hover-Farbe und die Schrift auf Highlight im ganzen Programm (auch im Designer und im Content Creator).",
+   "Einstellungen › Interface › Flächen: Neue Farbfelder für Hintergrund, Karten und Seitenleisten, Menüs und Pop-ups sowie Buttons. Linien und Schalter-Schienen leiten sich automatisch von der Button-Farbe ab.",
+   "Profil-Export: Die neuen Flächenfarben werden mit den anderen Darstellungs-Einstellungen exportiert und importiert."
+  ]
+ },
+ {
   "build": 187,
   "title": "0.1.187",
   "date": "20.12.2026",

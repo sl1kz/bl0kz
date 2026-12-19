@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.188 – 20.12.2026
+- Einstellungen › Interface › Theme: Sechs fertige Themes zum Anklicken – Standard, Mitternacht, Wald, Sonnenuntergang, Graphit und Hoher Kontrast. Ein Klick ändert die Flächen, die Highlight-Farbe, die Hover-Farbe und die Schrift auf Highlight im ganzen Programm (auch im Designer und im Content Creator).
+- Einstellungen › Interface › Flächen: Neue Farbfelder für Hintergrund, Karten und Seitenleisten, Menüs und Pop-ups sowie Buttons. Linien und Schalter-Schienen leiten sich automatisch von der Button-Farbe ab.
+- Profil-Export: Die neuen Flächenfarben werden mit den anderen Darstellungs-Einstellungen exportiert und importiert.
+
 ## Version 0.1.187 – 20.12.2026
 - Oberfläche: Pinke Highlight-Buttons (Speichern, Übernehmen, Als Bild speichern …) leuchten wieder mit weichem Schein, beim Drüberfahren etwas stärker. Der Schein folgt der eingestellten Highlight-Farbe.
 - Einstellungen › Interface: Neuer Schalter „Highlight-Buttons leuchten“ unter „Glow-Effekte“ (gilt auch im Designer).
