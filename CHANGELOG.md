@@ -4,6 +4,7 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.177 – 19.12.2026
+- Button-Einstellungen (Optionen, Trigger, Aussehen) und alle anderen Fenster (Twitch verbinden, Extensions, Einrichtung, Neue Version, Beenden …): gleiche Farben, Abstände und Schrift wie in den Einstellungen. Fläche, Karten und Felder nutzen die drei Hintergrund-Töne, keine Konturen und keine eigenen Lila-Töne mehr; die Vorschau des Buttons hat keinen Schatten.
 - Decks und Commands: Der aktive Eintrag ist nur noch pink gefüllt, ohne Kontur.
 - Decks, Commands, Soundboards: Der Knopf „Einklappen“ und das Plus sind blanke Symbole. Die Fläche erscheint erst beim Drüberfahren; ist die kompakte Liste an, ist der Knopf einfach pink, ohne Kontur.
 - Linke Leiste: Das aktive Symbol ist gefüllt (Home, Decks, Commands, Soundboard, Content Creator, Streamplan, Sound Link). Symbole ohne Füllfläche wie Statistiken oder OBS bleiben Linien.
