@@ -3,6 +3,17 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.184 – 19.12.2026
+- Streamplan: der Button „Streamplan Designer“ sitzt jetzt mittig unter dem Kalender und ist ein Highlight-Button (pink).
+- Streamplan Designer: die Vorschau-Felder im Banner-Tab zeigen jetzt wirklich, wie es im Streamplan aussieht – echter Banner (Form, Fläche, Versatz, Schatten, Glow, Highlights, Innerer Glow) und echter Datum-Kasten (Schrift, Schräg/Gestapelt, Größe, Effekte) auf dem Hintergrund deines Streamplans.
+- Streamplan Designer › Banner: das Formen-Raster ist genauso hoch wie das Vorschau-Feld daneben.
+- Streamplan Designer › Banner: „Banner-Schatten“ ist kein eigener Abschnitt mehr, sondern steht in der Banner-Fläche unter „Versatz“. Dort gibt es jetzt auch „Glow“ (Leuchten rund um den Banner).
+- Streamplan Designer › Banner: „Innerer Glow“ steht jetzt direkt unter den Highlights.
+- Streamplan Designer › Datum: neu sind Breite und Höhe des Kastens sowie Versatz, Schatten und Glow.
+- Streamplan Designer › Banner: 13 weitere Formen – Farbklecks, Farbspritzer, Farbläufer, Retro Ticket, Retro Kapsel, Sprühfarbe, Grunge, Aquarell, Linse, Schwung, Klebeband, Aufkleber und Eingedellt. Es sind jetzt 52 Formen (4 Reihen).
+- Streamplan Designer: jede Überschrift (Datum, Zeitraum, …) hat jetzt einen eigenen Balken mit etwas Abstand zum Inhalt. Mit dem Pfeil links neben dem Power-Knopf lässt sich der Abschnitt ein- und ausklappen.
+- Streamplan Designer: bei Zeilen mit vielen Feldern (z. B. Schatten) überdeckt die Beschriftung die Felder nicht mehr.
+
 ## Version 0.1.183 – 19.12.2026
 - Streamplan Designer › Highlights: jedes Highlight hat jetzt „Ebene“ – „Unter dem Bild“ (das Tag-Bild liegt davor) oder „Über dem Bild“. Liegt es darüber, setzt sich der Effekt auch auf dem Tag-Bild fort, wo es über den Banner ragt, und wird nicht mehr am Banner-Rand abgeschnitten. Kantenleuchten und Neon-Rahmen folgen weiter nur der Banner-Form.
 

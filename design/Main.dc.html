@@ -1080,7 +1080,6 @@ input.rng::-moz-range-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--hl,#ff0
 <sc-if value="{{plNotEdit}}" hint-placeholder-val="{{true}}">
 <button type="button" onClick="{{plRefresh}}" disabled="{{plRefreshDis}}" style="height:38px;padding:0 14px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:var(--btn);color:#ffffff;font-size:13px;font-weight:700;cursor:pointer">{{plRefreshLabel}}</button>
 <sc-if value="{{plVacCan}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{plVacToggle}}" style="height:38px;padding:0 14px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:var(--btn);color:#ffffff;font-size:13px;font-weight:700;cursor:pointer">Urlaubsmodus</button></sc-if>
-<button type="button" onClick="{{plDesign}}" style="height:38px;padding:0 16px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:var(--btn);color:#ffffff;font-size:13px;font-weight:700;cursor:pointer">Streamplan Designer</button>
 <sc-if value="{{plLocalOn}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{plSendLocal}}" disabled="{{plSendLocalDis}}" style="height:38px;padding:0 18px;border-radius:11px;border:0;background:#9146ff;color:#fff;font-size:13px;font-weight:800;cursor:pointer;opacity:{{plSendLocalOp}}">{{plSendLocalLabel}}</button></sc-if>
 <sc-if value="{{plCanEdit}}" hint-placeholder-val="{{true}}"><button type="button" class="hlb" onClick="{{plEditStart}}" style="height:38px;padding:0 18px;border-radius:11px;border:0;background:var(--hl,#ff0082);color:var(--qi,#fff);font-size:13px;font-weight:800;cursor:pointer">Bearbeiten</button></sc-if>
 </sc-if>
@@ -1122,6 +1121,7 @@ input.rng::-moz-range-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--hl,#ff0
 <sc-if value="{{D.showNow}}" hint-placeholder-val="{{false}}"><div style="position:absolute;top:0;bottom:0;left:{{D.nowLeft}};width:0;border-left:2px solid var(--hl,#ff0082);pointer-events:none;z-index:2"></div></sc-if>
 </div></div></sc-for>
 </div></div>
+<div style="display:flex;justify-content:center;padding:4px 0 2px"><button type="button" class="hlb" onClick="{{plDesign}}" style="height:44px;padding:0 28px;border-radius:12px;border:0;background:var(--hl,#ff0082);color:var(--qi,#fff);font-size:14px;font-weight:800;cursor:pointer">Streamplan Designer</button></div>
 <sc-if value="{{plPeShow}}" hint-placeholder-val="{{false}}"><section style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px 22px;padding:16px;border-radius:16px;background:var(--bg1);border:1px solid {{plPeBrd}};opacity:{{plPeOp}};pointer-events:{{plPePe}};box-sizing:border-box">
 <div style="flex:0 0 100%;display:flex;align-items:center;gap:12px"><span style="font-size:16px;font-weight:800;color:#fff">Stream bearbeiten</span><span style="flex:1;font-size:12.5px;color:#9d98c9">{{plPeHint}}</span><button type="button" aria-label="Schließen" onClick="{{pe.close}}" style="border:0;background:none;color:#9d98c9;font-size:18px;cursor:pointer">✕</button></div>
 <div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:12px">
