@@ -4,6 +4,8 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.180 – 19.12.2026
+- Streamplan Designer: die Format-Knöpfe bei allen Texten gibt es jetzt wie in Photoshop: Fett, Kursiv, Großbuchstaben, Kapitälchen, Hochgestellt, Tiefgestellt, Unterstrichen und Durchgestrichen. Hoch- und Tiefgestellt sowie Großbuchstaben und Kapitälchen schließen sich gegenseitig aus. „Fett“ verdickt die Schrift zusätzlich zur Schriftdicke.
+- Streamplan Designer: die Unterstreichung sitzt jetzt bei allen Texten gleich und bekommt Kontur und Schatten des Textes.
 - Streamplan Designer: bei „Nebeneinander“ sind die Cover jetzt kleiner (vorher bei 100 % zu groß, vor allem bei mehreren Streams an einem Tag).
 - Streamplan Designer: neues Feld „Abstand“ bei Kategorie-Cover › Verhalten „Nebeneinander“ – damit rückst du die Cover näher zusammen oder weiter auseinander.
 - Streamplan Designer: Kategorie-Cover werden jetzt in hoher Auflösung von Twitch geladen und sind nicht mehr verschwommen (gilt auch für bereits gespeicherte Cover).

@@ -101,21 +101,33 @@
   /* Schrift: kd = h (Überschrift), b (Datum), t (Uhrzeit), c (Kategorie); Fett/Kursiv kommen aus den Stil-Knöpfen */
   const FK2 = { h: ['hf', 900], z: ['zf', 700], b: ['bf', 900], t: ['tf', 800], c: ['cf', 700], n: ['nf', 500], f: ['ff', 500] };
   const wOf = (S, kd) => { const c = S.cfg; return c['w' + kd] != null ? c['w' + kd] : (c[kd + 'b'] !== false ? FK2[kd][1] : 500); };
-  const fnt = (S, kd, px) => { const c = S.cfg, f = FK2[kd]; return (c[kd + 'i'] ? 'italic ' : '') + wOf(S, kd) + ' ' + px + 'px ' + ff(c[f[0]]); };
+  const SUPS = 0.58; /* Hoch-/Tiefgestellt: Schrift auf 58 % */
+  const fnt = (S, kd, px) => { const c = S.cfg, f = FK2[kd]; return (c[kd + 'i'] ? 'italic ' : '') + (c[kd + 'K'] ? 'small-caps ' : '') + wOf(S, kd) + ' ' + (c[kd + 'H'] || c[kd + 'T'] ? Math.round(px * SUPS * 100) / 100 : px) + 'px ' + ff(c[f[0]]); };
   /* Text mit Kontur, Versatz (Kopie von Text + Kontur in eigener Farbe, frei wählbare Länge und Richtung) und Schatten */
-  function txFx(c, t, x, y, fill, ow, oc, vs, vc, va, sh, vl) {
+  function txFx(c, t, x, y, fill, ow, oc, vs, vc, va, sh, vl, fb) {
+    fb = fb || 0;
     const sdw = () => { if (sh) shd(c, true, sh.col, sh.dx, sh.dy, sh.bl); };
     const L = vs ? (vl == null ? ow : vl) : 0; let shDone = false;
     if (L > 0) {
       const a = (va == null ? 45 : va) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), n = Math.max(1, Math.ceil(L / 0.7));
-      for (let i = n; i >= 1; i--) { const d = L * i / n; c.save(); c.lineJoin = 'round'; c.miterLimit = 2; c.strokeStyle = vc || oc; c.fillStyle = vc || oc; c.translate(ca * d, sa * d); if (i === n) { sdw(); shDone = true; } if (ow > 0) { c.lineWidth = ow * 2; c.strokeText(t, x, y); } c.fillText(t, x, y); c.restore(); }
+      for (let i = n; i >= 1; i--) { const d = L * i / n; c.save(); c.lineJoin = 'round'; c.miterLimit = 2; c.strokeStyle = vc || oc; c.fillStyle = vc || oc; c.translate(ca * d, sa * d); if (i === n) { sdw(); shDone = true; } if (ow > 0 || fb > 0) { c.lineWidth = ow * 2 + fb; c.strokeText(t, x, y); } c.fillText(t, x, y); c.restore(); }
     }
-    if (ow > 0) { c.save(); c.lineJoin = 'round'; c.miterLimit = 2; c.lineWidth = ow * 2; c.strokeStyle = oc; c.fillStyle = oc; if (!shDone) sdw(); c.strokeText(t, x, y); shd(c, false); c.restore(); }
+    if (ow > 0) { c.save(); c.lineJoin = 'round'; c.miterLimit = 2; c.lineWidth = ow * 2 + fb; c.strokeStyle = oc; c.fillStyle = oc; if (!shDone) sdw(); c.strokeText(t, x, y); shd(c, false); c.restore(); }
     c.fillStyle = fill; if (ow <= 0 && !shDone) sdw(); c.fillText(t, x, y); shd(c, false);
+    if (fb > 0) { c.save(); c.lineJoin = 'round'; c.miterLimit = 2; c.lineWidth = fb; c.strokeStyle = fill; c.strokeText(t, x, y); c.restore(); }
   }
   function fx(S, c, p, t, x, y, fill) {
     const g = S.cfg, F = FX[p], a = g[F.sa] * Math.PI / 180, d = g[F.sd];
-    txFx(c, t, x, y, fill, g[F.k], g[F.kc], g[F.v], g[F.vc], g[F.va], g[F.sh] ? { col: g[F.sc], dx: Math.cos(a) * d, dy: Math.sin(a) * d, bl: g[F.sb] } : null, g[F.vl]);
+    const m = /([\d.]+)px/.exec(c.font), sz = m ? +m[1] : 16, sup = !!g[p + 'H'], sub = !!g[p + 'T'], mid = c.textBaseline === 'middle', base = sz / ((sup || sub) ? SUPS : 1);
+    if (sup) y -= base * (mid ? 0.18 : 0.33); else if (sub) y += base * (mid ? 0.3 : 0.15);
+    const sh = g[F.sh] ? { col: g[F.sc], dx: Math.cos(a) * d, dy: Math.sin(a) * d, bl: g[F.sb] } : null, fbw = g[p + 'B'] ? Math.max(0.5, sz * 0.045) : 0;
+    txFx(c, t, x, y, fill, g[F.k], g[F.kc], g[F.v], g[F.vc], g[F.va], sh, g[F.vl], fbw);
+    if ((g[p + 'u'] || g[p + 'D']) && String(t).trim()) {
+      const w = c.measureText(t).width, al = c.textAlign, x0 = al === 'center' ? x - w / 2 : al === 'right' || al === 'end' ? x - w : x, th = Math.max(1, sz / 12), bl = mid ? y + sz * 0.35 : y;
+      const line = (ly) => { c.save(); c.fillStyle = fill; if (sh) shd(c, true, sh.col, sh.dx, sh.dy, sh.bl); if (g[F.k] > 0) { c.lineJoin = 'round'; c.lineWidth = g[F.k] * 2; c.strokeStyle = g[F.kc]; c.strokeRect(x0, ly, w, th); } c.fillRect(x0, ly, w, th); shd(c, false); c.restore(); };
+      if (g[p + 'u']) line(bl + sz * 0.1);
+      if (g[p + 'D']) line(bl - sz * 0.33 - th / 2);
+    }
   }
 
   const txU = (S, kd, t) => (S.cfg[kd + 'x'] ? String(t).toUpperCase() : String(t));
@@ -341,7 +353,7 @@
   }
   function layDay(S, k) {
     const cfg = S.cfg, W = Wk(S, k), di = dn(k), d = S.o.days[di], segs = d.segs || [];
-    const sig = [W, cfg.rg, cfg.kt, cfg.kb, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.cvm, cfg.cva, cfg.tpos, cfg.dtm, cfg.non, cfg.nz, cfg.nf, cfg.nb, cfg.ni, cfg.nx, cfg.nal, cfg.npos, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di, S.o.days.map((dd, i) => (hidden(S, 'd' + i) ? '' : dd.name + dd.d + dd.m + ((dd.segs || []).find((x) => !x.cont) || {}).time + '~' + (dd.segs || []).map((x) => [x.time, x.title, x.cat, x.open ? 1 : 0, x.cont ? 1 : 0, x.img ? 1 : 0].join('\u0001')).join('\u0002'))).join(',')].join('|');
+    const sig = [W, cfg.rg, cfg.kt, cfg.kb, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.cvm, cfg.cva, ['b', 't', 'c', 'n', 'f'].map((k) => ['B', 'K', 'H', 'T', 'D'].map((x) => cfg[k + x] ? 1 : 0).join('')).join(), cfg.tpos, cfg.dtm, cfg.non, cfg.nz, cfg.nf, cfg.nb, cfg.ni, cfg.nx, cfg.nal, cfg.npos, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di, S.o.days.map((dd, i) => (hidden(S, 'd' + i) ? '' : dd.name + dd.d + dd.m + ((dd.segs || []).find((x) => !x.cont) || {}).time + '~' + (dd.segs || []).map((x) => [x.time, x.title, x.cat, x.open ? 1 : 0, x.cont ? 1 : 0, x.img ? 1 : 0].join('\u0001')).join('\u0002'))).join(',')].join('|');
     S._lay = S._lay || {}; const hv = S._lay[k]; if (hv && hv.sig === sig) return hv;
     const c = mctx(S), RHh = RH(S); const dtm = !!cfg.dtm, p2 = dtm ? ((segs.find((s) => !s.cont) || {}).time || '') : d.d + '.' + d.m + '.'; /* im Kasten: Datum – oder (Schalter) die Uhrzeit */
     const lab = txU(S, 'b', d.name + (p2 ? ' ' + p2 : '')); let bw, bh;
@@ -382,19 +394,17 @@
     const tilt = cfg.ts === 'tilt'; c.save(); c.translate(L.bx + (cfg.dtx || 0), H / 2 + (cfg.dty || 0)); if (tilt) c.rotate(-0.05);
     c.save(); c.translate(-L.bw / 2, -L.bh / 2); c.beginPath(); shapePath(c, L.bw, L.bh, cfg.bs || 'pill', di + 3); c.globalAlpha = cfg.bo / 100; c.fillStyle = cfg.ac; c.fill(); c.restore();
     c.fillStyle = cfg.tt; c.textAlign = 'center'; c.textBaseline = 'middle';
-    const ulc = (t, y, px) => { const w = c.measureText(t).width; c.fillRect(-w / 2, y + px * 0.42, w, Math.max(1, px / 13)); };
     if (cfg.bon === false) { /* Datum-Text aus: nur der Kasten bleibt */ }
-    else if (cfg.dl === 'stack') { const tt = cfg.dz1 + cfg.dz2 + 2 + (cfg.dlh || 0), n1 = txU(S, 'b', d.name), n2 = L.p2, y1 = n2 ? -tt / 2 + cfg.dz1 / 2 : 0, y2 = tt / 2 - cfg.dz2 / 2; c.font = fnt(S, 'b', cfg.dz1); fx(S, c, 'b', n1, 0, y1, cfg.tt); if (cfg.bu) ulc(n1, y1, cfg.dz1); if (n2) { c.font = fnt(S, 'b', cfg.dz2); fx(S, c, 'b', n2, 0, y2, cfg.tt); if (cfg.bu) ulc(n2, y2, cfg.dz2); } }
-    else { c.font = fnt(S, 'b', cfg.bz); fx(S, c, 'b', L.lab, 0, 0.5, cfg.tt); if (cfg.bu) ulc(L.lab, 0.5, cfg.bz); }
+    else if (cfg.dl === 'stack') { const tt = cfg.dz1 + cfg.dz2 + 2 + (cfg.dlh || 0), n1 = txU(S, 'b', d.name), n2 = L.p2, y1 = n2 ? -tt / 2 + cfg.dz1 / 2 : 0, y2 = tt / 2 - cfg.dz2 / 2; c.font = fnt(S, 'b', cfg.dz1); fx(S, c, 'b', n1, 0, y1, cfg.tt); if (n2) { c.font = fnt(S, 'b', cfg.dz2); fx(S, c, 'b', n2, 0, y2, cfg.tt); } }
+    else { c.font = fnt(S, 'b', cfg.bz); fx(S, c, 'b', L.lab, 0, 0.5, cfg.tt); }
     c.textAlign = 'left'; c.restore();
     c.textBaseline = 'middle'; const x0 = L.x0; const segs = d.segs || [];
-    const ul = (t, x, y, px) => { c.fillRect(x, y + px * 0.42, c.measureText(t).width, Math.max(1, px / 13)); };
-    if (!segs.length) { if (cfg.fon === false) return; c.font = fnt(S, 'f', cfg.fz); const ft = txU(S, 'f', cfg.frei == null ? 'Frei' : String(cfg.frei)), fxp = x0 + (cfg.fpx || 0), fyp = L.rows[0].cy + (cfg.fpy || 0); if (ft) { fx(S, c, 'f', ft, fxp, fyp, cfg.fc); if (cfg.fu) ul(ft, fxp, fyp, cfg.fz); } return; }
+    if (!segs.length) { if (cfg.fon === false) return; c.font = fnt(S, 'f', cfg.fz); const ft = txU(S, 'f', cfg.frei == null ? 'Frei' : String(cfg.frei)), fxp = x0 + (cfg.fpx || 0), fyp = L.rows[0].cy + (cfg.fpy || 0); if (ft) { fx(S, c, 'f', ft, fxp, fyp, cfg.fc); } return; }
     /* Uhrzeit (mit Kasten, Davor/Danach-Text) */
     const drawTime = (str, x, y) => {
       c.font = fnt(S, 't', cfg.tz); c.textBaseline = 'middle'; c.textAlign = 'left'; const w = c.measureText(str).width, bwid = w + 14 + (BX[cfg.tbsh] || 0), bhei = Math.max(14, cfg.tz * 1.7);
       if (cfg.tbx) { c.save(); c.translate(x, y - bhei / 2); c.beginPath(); shapePath(c, bwid, bhei, cfg.tbsh || 'pill', di + 5); c.globalAlpha = cfg.tbo / 100; c.fillStyle = cfg.tbc; c.fill(); c.restore(); }
-      const tx = cfg.tbx ? x + (bwid - w) / 2 : x; c.font = fnt(S, 't', cfg.tz); fx(S, c, 't', str, tx, y, cfg.tc); if (cfg.tu) ul(str, tx, y, cfg.tz);
+      const tx = cfg.tbx ? x + (bwid - w) / 2 : x; c.font = fnt(S, 't', cfg.tz); fx(S, c, 't', str, tx, y, cfg.tc);
     };
     const cx0 = x0 + L.tw + (cfg.cpx || 0), cyo = cfg.cpy || 0;
     if (cfg.ton !== false && !cfg.dtm && !L.tMid && segs.some((s) => !s.cont)) drawTime(L.tEdge, x0 + (cfg.tpx || 0), (cfg.tpos === 'bot' ? H : 0) + (cfg.tpy || 0));
@@ -403,8 +413,8 @@
       if (!s.cont && cfg.ton !== false && !cfg.dtm && L.tMid) drawTime(L.tStr(s), x0 + (cfg.tpx || 0), R.cy + (cfg.tpy || 0));
       c.font = fnt(S, 'c', cfg.cz);
       const tH = cfg.con !== false ? R.lines.length * L.lh : 0, nH = R.tl ? R.nh : 0, top = R.cy - (tH + nH) / 2, over = (cfg.npos || 'over') !== 'under', l0 = top + (over ? nH : 0);
-      if (cfg.con !== false) R.lines.forEach((ln, j) => { const ly = l0 + (j + 0.5) * L.lh + cyo; fx(S, c, 'c', ln, cx0, ly, cfg.cc); if (cfg.cu) ul(ln, cx0, ly, cfg.cz); });
-      if (R.tl) { const ny = (over ? top : top + tH) + nH / 2 + (cfg.npy || 0), al = cfg.nal || 'left', aw = L.avail; c.font = fnt(S, 'n', cfg.nz); const w = c.measureText(R.tl).width, nx = x0 + L.tw + (cfg.npx || 0) + (al === 'center' ? (aw - w) / 2 : al === 'right' ? aw - w : 0); fx(S, c, 'n', R.tl, nx, ny, cfg.nc); if (cfg.nu) c.fillRect(nx, ny + cfg.nz * 0.42, w, Math.max(1, cfg.nz / 13)); c.font = fnt(S, 'c', cfg.cz); }
+      if (cfg.con !== false) R.lines.forEach((ln, j) => { const ly = l0 + (j + 0.5) * L.lh + cyo; fx(S, c, 'c', ln, cx0, ly, cfg.cc); });
+      if (R.tl) { const ny = (over ? top : top + tH) + nH / 2 + (cfg.npy || 0), al = cfg.nal || 'left', aw = L.avail; c.font = fnt(S, 'n', cfg.nz); const w = c.measureText(R.tl).width, nx = x0 + L.tw + (cfg.npx || 0) + (al === 'center' ? (aw - w) / 2 : al === 'right' ? aw - w : 0); fx(S, c, 'n', R.tl, nx, ny, cfg.nc); c.font = fnt(S, 'c', cfg.cz); }
     });
     const cs = cfg.cs / 100, covW = 22 * cs, covH = 30 * cs, over = 3;
     if (cfg.cv && L.clu) {
@@ -564,11 +574,10 @@
       c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillStyle = cfg.hc; const raws = hLines(S).map((l) => txU(S, 'h', l)); if (!raws.some((l) => l)) raws[0] = ' ';
       /* wird der Kasten schmaler als die längste Zeile, schrumpft die Schrift mit (bis 40 %), erst danach wird gekürzt */
       c.font = fnt(S, 'h', cfg.hz); const w0 = Math.max.apply(null, raws.map((l) => c.measureText(l).width)); const px = w0 > W ? Math.max(cfg.hz * 0.4, cfg.hz * W / w0) : cfg.hz; c.font = fnt(S, 'h', px);
-      raws.forEach((raw, i) => { const ly = by + i * hPitch(S), txt = fit(c, raw, W); fx(S, c, 'h', txt, x, ly, cfg.hc);
-        if (cfg.hu && txt.trim()) { const w = Math.min(c.measureText(txt).width, W); c.fillRect(al === 'center' ? x - w / 2 : al === 'right' ? x - w : x, ly + 4, w, Math.max(2, px / 10)); } });
+      raws.forEach((raw, i) => { const ly = by + i * hPitch(S), txt = fit(c, raw, W); fx(S, c, 'h', txt, x, ly, cfg.hc); });
     }
     const dt = zo ? weekText(S.o.week, cfg.ds) : '';
-    if (dt) { const za = cfg.zal || al, zx = xf(za), zy = zTop ? cfg.zz - (cfg.zz + 4) : (ho ? by + 5 + hExt(S) : 0) + cfg.zz; c.textAlign = za; c.textBaseline = 'alphabetic'; c.globalAlpha = cfg.zk > 0 ? 1 : 0.9; c.font = fnt(S, 'z', cfg.zz); const zt = txU(S, 'z', dt); fx(S, c, 'z', zt, zx, zy, cfg.zc); if (cfg.zu) { const w = Math.min(c.measureText(zt).width, W); c.fillRect(za === 'center' ? zx - w / 2 : za === 'right' ? zx - w : zx, zy + Math.max(1.5, cfg.zz / 8), w, Math.max(1, cfg.zz / 12)); } c.globalAlpha = 1; }
+    if (dt) { const za = cfg.zal || al, zx = xf(za), zy = zTop ? cfg.zz - (cfg.zz + 4) : (ho ? by + 5 + hExt(S) : 0) + cfg.zz; c.textAlign = za; c.textBaseline = 'alphabetic'; c.globalAlpha = cfg.zk > 0 ? 1 : 0.9; c.font = fnt(S, 'z', cfg.zz); const zt = txU(S, 'z', dt); fx(S, c, 'z', zt, zx, zy, cfg.zc); c.globalAlpha = 1; }
     c.textAlign = 'left'; c.restore();
   }
   function drawLogo(S, c) { const im = pic(S, S.imgs.logo, S.redraw); if (im) c.drawImage(im, 0, 0, lw(S), lh(S)); }
@@ -830,7 +839,7 @@
       if (d.gs) { S.cfg.gs = d.gs; S.cfg.grad = 's'; chg(S); return; }
       if (d.gr) { S.cfg.grad = d.gr === 'c' ? 'c' : +d.gr; chg(S); return; }
       if (d.dl) { S.cfg.dl = d.dl; chg(S); return; }
-      if (d.st) { S.cfg[d.st] = d.st.length === 2 && d.st[1] === 'b' ? S.cfg[d.st] === false : !S.cfg[d.st]; chg(S); return; }
+      if (d.st) { S.cfg[d.st] = d.st.length === 2 && d.st[1] === 'b' ? S.cfg[d.st] === false : !S.cfg[d.st]; if (S.cfg[d.st]) { const k0 = d.st.slice(0, -1), sf = d.st.slice(-1), ex = { H: 'T', T: 'H', x: 'K', K: 'x' }[sf]; if (ex) S.cfg[k0 + ex] = false; } chg(S); return; }
       if (d.bsh) { S.cfg.bs = d.bsh; chg(S); return; }
       if (d.tbsh) { S.cfg.tbsh = d.tbsh; chg(S); return; }
       if (d.fl) { S.cfg[d.fl] = d.v === '1'; chg(S); return; }
@@ -1188,7 +1197,12 @@
   const fb = (on, extra) => 'display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;box-sizing:border-box;padding:0 10px;border-radius:9px;cursor:pointer;font-size:12.5px;font-weight:700;user-select:none;' + (on ? 'background:var(--hl,#ff0082);color:var(--qi,#fff)' : 'color:#9d98c9') + (extra ? ';' + extra : '');
   const seg = (items, cur0, attr) => '<div style="' + FR + '">' + items.map((a) => '<span data-' + attr + '="' + a[0] + '" style="' + fb(cur0 === a[0]) + '">' + a[1] + '</span>').join('') + '</div>';
   const stBtn = (key, label, on, extra, tip) => '<span data-st="' + key + '" title="' + tip + '" style="' + fb(on, 'padding:0;width:28px;font-size:14px;' + extra) + '">' + label + '</span>';
-  const styBtns = (S, kd, withU, withX) => '<div style="' + FR + '">' + stBtn(kd + 'i', 'I', !!S.cfg[kd + 'i'], 'font-style:italic;font-family:Georgia,serif', 'Kursiv') + (withU ? stBtn(kd + 'u', 'U', !!S.cfg[kd + 'u'], 'text-decoration:underline', 'Unterstrichen') : '') + (withX ? stBtn(kd + 'x', 'AA', !!S.cfg[kd + 'x'], 'font-size:11px;letter-spacing:-.02em', 'Alles GROSS schreiben') : '') + '</div>';
+  /* Format-Knöpfe wie in Photoshop: Fett, Kursiv, GROSS, Kapitälchen, Hoch-, Tiefgestellt, Unterstrichen, Durchgestrichen */
+  const styBtns = (S, kd) => { const c = S.cfg, T = (t, st) => '<span style="' + (st || '') + '">' + t + '</span>';
+    return '<div style="' + FR + '">' + stBtn(kd + 'B', T('T', 'font-weight:900;-webkit-text-stroke:.6px currentColor'), !!c[kd + 'B'], '', 'Fett (verdickt die Schrift zusätzlich zur Schriftdicke)') + stBtn(kd + 'i', 'T', !!c[kd + 'i'], 'font-style:italic;font-family:Georgia,serif', 'Kursiv')
+      + stBtn(kd + 'x', 'TT', !!c[kd + 'x'], 'font-size:12px;letter-spacing:-.03em', 'Alles GROSS schreiben') + stBtn(kd + 'K', 'T' + T('T', 'font-size:9.5px'), !!c[kd + 'K'], '', 'Kapitälchen – Kleinbuchstaben als kleine Großbuchstaben')
+      + stBtn(kd + 'H', 'T' + T('1', 'font-size:9px;vertical-align:super;line-height:0'), !!c[kd + 'H'], '', 'Hochgestellt') + stBtn(kd + 'T', 'T' + T('1', 'font-size:9px;vertical-align:sub;line-height:0'), !!c[kd + 'T'], '', 'Tiefgestellt')
+      + stBtn(kd + 'u', 'T', !!c[kd + 'u'], 'text-decoration:underline', 'Unterstrichen') + stBtn(kd + 'D', 'T', !!c[kd + 'D'], 'text-decoration:line-through', 'Durchgestrichen') + '</div>'; };
   const WL = [[100, 'Haarfein'], [200, 'Extradünn'], [300, 'Dünn'], [400, 'Normal'], [500, 'Mittel'], [600, 'Halbfett'], [700, 'Fett'], [800, 'Extrafett'], [900, 'Schwarz']];
   const wSel = (S, kd) => { const av = weightsOf(S.cfg[FK2[kd][0]]), v0 = wOf(S, kd); let v = av[0]; av.forEach((w) => { if (Math.abs(w - v0) < Math.abs(v - v0)) v = w; }); return '<select id="dsW_' + kd + '" title="Schriftdicke – es gibt nur die Stufen, die die Schrift hat" style="' + inpCss + ';width:114px">' + WL.filter((w) => av.indexOf(w[0]) >= 0).map((w) => '<option value="' + w[0] + '"' + (w[0] === v ? ' selected' : '') + '>' + w[0] + ' · ' + w[1] + '</option>').join('') + '</select>'; };
 
@@ -1285,8 +1299,7 @@
   function drawCustom(S, c, n) {
     const p = 'u' + n, cfg = S.cfg, D = xDim(S, n), al = cfg[p + 'al'] || 'center', x = al === 'left' ? 6 : al === 'right' ? D.w - 6 : D.w / 2;
     c.font = fnt(S, p, D.z); c.textAlign = al; c.textBaseline = 'alphabetic';
-    D.L.forEach((raw, i) => { const y = 4 + i * D.pitch + D.pitch / 2 + D.z * 0.33; fx(S, c, p, raw, x, y, cfg[p + 'c']); c.fillStyle = cfg[p + 'c'];
-      if (cfg[p + 'u'] && raw.trim()) { const w = c.measureText(raw).width; c.fillRect(al === 'center' ? x - w / 2 : al === 'right' ? x - w : x, y + Math.max(1.5, D.z / 8), w, Math.max(1, D.z / 12)); } });
+    D.L.forEach((raw, i) => { const y = 4 + i * D.pitch + D.pitch / 2 + D.z * 0.33; fx(S, c, p, raw, x, y, cfg[p + 'c']) });
     c.textAlign = 'left';
   }
   function xAdd(S) {
