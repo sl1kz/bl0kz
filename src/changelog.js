@@ -11,6 +11,7 @@ window.BL0KZ_CHANGELOG = [
    "Oberfläche (überall): Flächen haben keine Konturen und keine Schatten mehr, auch auf Home, in den Statistiken, im Content Creator und in Sound Link. Karten, Seitenleisten und Menüs nutzen dieselben drei Dunkeltöne. Konturen gibt es nur noch bei Eingabefeldern und bei Ausgewähltem. Die pinken Leuchtschatten um Hauptknöpfe sind weg.",
    "Content Creator: Der Hintergrund ist einfarbig (ohne Farbverläufe), Karten und Knöpfe sind flach, Texte nutzen nur noch Weiß und das gedämpfte Grau.",
    "Sound Link: Die Blöcke haben jetzt die flache Farbe wie die Buttons bei Decks. Die Einstellungen eines Blocks erscheinen rechts neben den Blöcken (wie bei Decks), nicht mehr als großer Bereich darunter.",
+   "Decks: Das Panel rechts („Ausgewählter Button“) sieht jetzt so aus wie bei Sound Link: weiße Überschriften statt kleiner Großbuchstaben, keine Trennlinien, ruhige graue Knöpfe ohne Kontur.",
    "Obere Leiste: Test-Trigger, Aktive Trigger, Event Log und Globale Variablen öffnen sich unterhalb der Leiste und verdecken ihre Knöpfe nicht mehr."
   ]
  },
