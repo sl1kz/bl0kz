@@ -4,6 +4,7 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.185 – 19.12.2026
+- Streamplan Designer › Speichern: Ist ein Video oder GIF geladen, gibt es zwei Knöpfe nebeneinander: „Video speichern“ und „Bild speichern“. Das Bild ist genau das Standbild, das der Player gerade zeigt (z. B. bei Pause).
 - Streamplan Designer: beim Umschalten von Einstellungen (z. B. Cover › Ebene) bleibt die Scroll-Leiste jetzt an ihrer Stelle und wandert nicht mehr mit jedem Klick.
 
 ## Version 0.1.184 – 19.12.2026
