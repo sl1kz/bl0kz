@@ -13,6 +13,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Decks: Das Panel rechts („Ausgewählter Button“) sieht jetzt so aus wie bei Sound Link: weiße Überschriften statt kleiner Großbuchstaben, keine Trennlinien, ruhige graue Knöpfe ohne Kontur.
 - Sound Link: „Übernehmen“ heißt jetzt „Speichern“ und geht wie bei Decks über die ganze Breite des Panels.
 - Sound Link: Oben im Panel steht neben dem Namen ein Farbfeld wie bei Decks, damit man sieht, welchen Block man bearbeitet. Es zeigt die gewählte Farbe sofort an.
+- Sound Link und Decks: „Löschen“ ist ein Papierkorb-Knopf oben rechts im Panel (ohne Kontur). Im Sound-Link-Panel stehen unten nur noch „Abbrechen“ und „Speichern“.
 - Obere Leiste: Test-Trigger, Aktive Trigger, Event Log und Globale Variablen öffnen sich unterhalb der Leiste und verdecken ihre Knöpfe nicht mehr.
 
 ## Version 0.1.176 – 19.12.2026
