@@ -5,6 +5,10 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.178",
   "date": "19.12.2026",
   "items": [
+   "Farben: Die grauen Knöpfe und Flächen im ganzen Programm (Block-Editor, Deck-Panel, Einstellungen, Statistiken, Sound Link, Fenster und Popups) haben jetzt einen festen Violett-Ton aus dem bl0kz-Design statt Grau. Schalter im „Aus“-Zustand, Regler-Leisten und Cover-Platzhalter ebenfalls.",
+   "Content Creator: Die grauen Flächen (Zeilen, Zähler, Zeitleisten-Abschnitte) sind violett, der aktive Umschalter ist pink, Hover ist dunkles Pink.",
+   "Einstellungen › Profile und Accounts, OBS verbinden, Kanalpunkte-Belohnungen: Aufklappbare Karten behalten eine dünne Standard-Kontur. Die pinke Kontur beim aktiven Profil und die blaue beim Hinweis sind weg, die Karten haben den normalen Flächen-Ton.",
+   "Einstellungen: „Bild hochladen“, „Verbinden“ und die Plus-Knöpfe sind pink statt lila. „Trennen“, „Entfernen“ und „Profil löschen“ sind sanft rot gefüllt statt rot umrandet, die Konto-Zeilen haben keine Kontur mehr.",
    "Sound Link: Im Panel rechts sind die Auswahllisten (Richtung, Quelle, Qualität) so breit wie das Panel. Lange Gerätenamen werden mit „…“ gekürzt, und es gibt keinen Scrollbalken mehr."
   ]
  },
