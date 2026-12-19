@@ -5,6 +5,8 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.179",
   "date": "19.12.2026",
   "items": [
+   "Streamplan Designer: Hintergrundbild und Video haben jetzt eigene Karten – quadratische Vorschau in fester Größe, rechts „Hochladen“ und ein Papierkorb-Symbol zum Entfernen",
+   "Streamplan Designer: Reihenfolge der Einstellungen bei Bild und Video: Deckkraft, Position und Größe (Größe, Horizontal, Vertikal in einer Zeile), Mischmodus, Unschärfe; „Lage“ heißt jetzt „Position und Größe“",
    "Streamplan Designer: neue Reihe „Farbe“ mit 20 einfarbigen Vorschlägen für den Hintergrund und rechts „Eigene Farbe“ mit Farbwähler",
    "Streamplan Designer: Hintergrund-Karte wie im Entwurf – Vorschläge in einer Reihe, rechts daneben „Eigener Verlauf“ und „Winkel“",
    "Streamplan Designer: die Einheit (%, °, px, s) steht jetzt direkt hinter dem Wert im Zahlenfeld, die Felder sitzen dadurch überall ganz rechts"

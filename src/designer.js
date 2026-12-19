@@ -1102,7 +1102,7 @@
      Mehrere Werte in einer Zeile (Farbe, Größe …) werden zu eigenen Zeilen darunter. Abschnitte werden zu Karten. */
   const SEC = '\u0001', CTL0 = '\u0002', CTL1 = '\u0003', FULL = '\u0004', SEP = '\u0006';
   const LBL = 'font-size:13.5px;font-weight:600;color:#ffffff';
-  const R1 = (l, c, o) => { o = o || {}; return '<div' + (o.tip ? ' title="' + String(o.tip).replace(/"/g, '&quot;') + '"' : '') + ' style="display:flex;align-items:center;gap:16px;min-height:44px' + (o.sub ? ';padding-left:14px' : '') + '"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="' + (o.sub ? 'font-size:13px;font-weight:500;color:#9d98c9' : LBL) + '">' + l + '</span>' + (o.hint ? '<span style="font-size:12px;color:#9d98c9;line-height:1.4">' + o.hint + '</span>' : '') + '</div><div style="flex:none;max-width:62%;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px">' + c + '</div></div>'; };
+  const R1 = (l, c, o) => { o = o || {}; return '<div' + (o.tip ? ' title="' + String(o.tip).replace(/"/g, '&quot;') + '"' : '') + ' style="display:flex;align-items:center;gap:16px;min-height:44px' + (o.sub ? ';padding-left:14px' : '') + '"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="' + (o.sub ? 'font-size:13px;font-weight:500;color:#9d98c9' : LBL) + (o.wide ? ';white-space:nowrap' : '') + '">' + l + '</span>' + (o.hint ? '<span style="font-size:12px;color:#9d98c9;line-height:1.4">' + o.hint + '</span>' : '') + '</div><div style="flex:none;max-width:' + (o.wide ? 'none' : '62%') + ';display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px">' + c + '</div></div>'; };
   const RF = (l, c, hint) => '<div style="display:flex;flex-direction:column;gap:10px;padding:6px 0 4px">' + (l ? '<div style="display:flex;flex-direction:column;gap:2px"><span style="' + LBL + '">' + l + '</span>' + (hint ? '<span style="font-size:12px;color:#9d98c9;line-height:1.4">' + hint + '</span>' : '') + '</div>' : '') + c + '</div>';
   const CTLRE = /\u0002([\s\S]*?)\u0006([\s\S]*?)\u0006([\s\S]*?)\u0003/g;
   const ctlRows = (t) => String(t).replace(CTLRE, (m, l, c, tip) => R1(l, c, { sub: true, tip: tip }));
@@ -1303,6 +1303,10 @@
   const bgLbl = (t0) => '<span style="font-size:13.5px;font-weight:700;color:#ffffff">' + t0 + '</span>';
   const bgPair = (l, c) => '<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#9d98c9;white-space:nowrap">' + l + c + '</span>';
   const bgRow = (title, sw, right) => '<div style="display:flex;flex-direction:column;gap:10px;padding:8px 0 4px">' + bgLbl(title) + '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px"><div style="display:flex;flex-wrap:wrap;gap:6px">' + sw + '</div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px">' + right + '</div></div></div>';
+  /* Bild/Video: quadratische Vorschau in fester Größe, rechts „hochladen“ und der Papierkorb */
+  const TRASH = '<svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5h10M5.5 3.5V2h3v1.5M3.5 3.5l.6 8.4a1 1 0 0 0 1 .9h3.8a1 1 0 0 0 1-.9l.6-8.4M6 6v4.5M8 6v4.5"/></svg>';
+  const mediaTop = (url, up, del, upTxt) => '<div style="display:flex;align-items:flex-start;gap:16px;padding:6px 0 10px"><div data-act="' + up + '" title="' + (url ? 'Ersetzen' : upTxt.replace(' …', '')) + '" style="width:160px;height:160px;flex:none;border-radius:14px;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;' + (url ? 'background:url(' + url + ') center/cover no-repeat' : 'border:1.5px dashed rgba(255,255,255,.3)') + '">' + (url ? '' : PH) + '</div><div style="flex:1"></div><div style="display:flex;align-items:center;gap:8px"><button type="button" data-act="' + up + '" style="' + btnCss + '">' + upTxt + '</button>' + (url ? '<button type="button" data-act="' + del + '" title="Entfernen" aria-label="Entfernen" style="width:34px;height:34px;padding:0;border-radius:10px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,92,122,.12);color:#ff8fa6">' + TRASH + '</button>' : '') + '</div></div>';
+  const posRow = (S, z, x, y, c) => R1('Position und Größe', bgPair('Größe:', num(z, 50, 300, c[0], '%')) + bgPair('Horizontal:', num(x, -100, 100, c[1])) + bgPair('Vertikal:', num(y, -100, 100, c[2])), { wide: true });
   function bgRows(S, c) {
     const sol = SOLIDS.map((h0) => gTile(h0, c.grad === 's' && String(c.gs).toLowerCase() === h0, 'data-gs="' + h0 + '" title="' + h0 + '"')).join('');
     const grd = GRADS.map((g, i) => gTile('linear-gradient(' + (i % 2 ? '135deg' : '180deg') + ',' + g[1].join(',') + ')', c.grad === i, 'data-gr="' + i + '" title="' + (i + 1) + ' · ' + g[0] + '"')).join('');
@@ -1340,16 +1344,17 @@
         + dayRows(S)
         + row('Streamfrei', chk('id="dsHfree"', c.hfree, 'Tage ohne Stream ausblenden'))
         + note('Ausgeblendete Tage verschwinden aus dem Bild, die anderen rutschen mit ihren Abständen zusammen.')
-        + sec('Hintergrund – Reihenfolge: Verlauf, Bild, Video')
+        + sec('Hintergrund')
+        + note('Ebenen von unten nach oben: Farbe oder Verlauf, Hintergrundbild, Video.')
         + bgRows(S, c)
-        + row('Bild', thumb(S.imgs.bg, c.grad === 's' ? c.gs : 'linear-gradient(' + (GRADS[c.grad] || GRADS[0])[1].join(',') + ')') + nm(S.imgs.bg ? (S.imgs.bgName || 'Eigenes Bild') : 'Kein eigenes Bild') + '<button type="button" data-act="bgup" style="' + btnCss + '">Bild hochladen …</button>' + (S.imgs.bg ? '<button type="button" data-act="bgdel" style="' + btnCss + '">Entfernen</button>' : ''))
-        + (S.imgs.bg ? row('Mischmodus', blendSel('dsIbm', c.ibm || 'normal')) + row('Deckkraft', num('dsIop', 0, 100, c.iop == null ? 100 : c.iop, '%')) + row('Unschärfe', num('dsIbl', 0, 40, c.ibl || 0, 'px')) + row('Lage', inl('Größe', num('dsBgz', 50, 300, c.bgz, '%')) + inl('Horizontal', num('dsBgx', -100, 100, c.bgx)) + inl('Vertikal', num('dsBgy', -100, 100, c.bgy))) : '')
-        + sec('Video-Ebene')
-        + row('Video', thumb(S.imgs.vid, 'rgba(0,0,0,.28)') + nm(S.imgs.vid ? (S.imgs.vidName || 'Video') : 'Kein Video') + '<button type="button" data-act="vdup" style="' + btnCss + '">Video hochladen …</button>' + (S.imgs.vid ? '<button type="button" data-act="vddel" style="' + btnCss + '">Entfernen</button>' : ''))
-        + (S.imgs.vid ? row('Ausschnitt', inl('Start', num('dsVs', 0, dur, Math.round(c.vs), 's', 1, !S.vid)) + inl('Länge', num('dsVl', 10, 60, c.vl, 's')) + chk('id="dsVloop"', c.vloop, 'Wiederholen (Loop)'))
+        + sec('Hintergrundbild')
+        + mediaTop(S.imgs.bg, 'bgup', 'bgdel', 'Bild hochladen …')
+        + (S.imgs.bg ? row('Deckkraft', num('dsIop', 0, 100, c.iop == null ? 100 : c.iop, '%')) + posRow(S, 'dsBgz', 'dsBgx', 'dsBgy', [c.bgz, c.bgx, c.bgy]) + row('Mischmodus', blendSel('dsIbm', c.ibm || 'normal')) + row('Unschärfe', num('dsIbl', 0, 40, c.ibl || 0, 'px')) : '')
+        + sec('Video')
+        + mediaTop(S.imgs.vid, 'vdup', 'vddel', 'Video hochladen …')
+        + (S.imgs.vid ? R1('Ausschnitt', bgPair('Start:', num('dsVs', 0, dur, Math.round(c.vs), 's', 1, !S.vid)) + bgPair('Länge:', num('dsVl', 10, 60, c.vl, 's')) + chk('id="dsVloop"', c.vloop, 'Wiederholen (Loop)'), { wide: true })
           + note('<span id="dsVinfo">' + vidInfo(S) + '</span> Es werden höchstens 60 Sekunden aufgenommen. Das Vorschaubild zeigt die Stelle „Start“.')
-          + row('Mischmodus', blendSel('dsVb', c.vb)) + row('Deckkraft', num('dsVo', 0, 100, c.vo, '%')) + row('Unschärfe', num('dsVbl', 0, 40, c.vbl || 0, 'px'))
-          + row('Lage', inl('Größe', num('dsVz', 50, 300, c.vz, '%')) + inl('Horizontal', num('dsVx', -100, 100, c.vx)) + inl('Vertikal', num('dsVy', -100, 100, c.vy))) : '')
+          + row('Deckkraft', num('dsVo', 0, 100, c.vo, '%')) + posRow(S, 'dsVz', 'dsVx', 'dsVy', [c.vz, c.vx, c.vy]) + row('Mischmodus', blendSel('dsVb', c.vb)) + row('Unschärfe', num('dsVbl', 0, 40, c.vbl || 0, 'px')) : '')
         + sec('Abdunkeln (über allen Ebenen)') + row('Abdunkeln', num('dsDim', 0, 70, c.dim, '%'));
     }
     if (S.tab === 'img') {
