@@ -937,8 +937,10 @@
   /* Vorschau passt sich dem freien Platz an (kein Scrollen): nur die Anzeigegröße ändert sich, die Zeichnung bleibt gleich */
   function fitCss(S) {
     const F = fm(S), cv = S.cv, wr = cv && cv.parentNode && cv.parentNode.parentNode; if (!wr) return; const h = wr.clientHeight; if (!(h > 0)) return;
-    const bx = S.root && S.root.querySelector('#dsBox'); let sc = Math.min(2, h / F.h);
-    if (bx) { const maxCol = Math.max(380, bx.clientWidth - 760); sc = Math.min(sc, (maxCol - 36) / F.w); const col = Math.max(380, Math.ceil(F.w * sc) + 36); if (bx._col !== col) { bx._col = col; bx.style.gridTemplateColumns = 'minmax(0,1fr) ' + col + 'px'; } } /* rechte Fläche genauso breit wie die Vorschau */
+    /* Die rechte Spalte und die Vorschau-Breite richten sich immer nach dem Format 9:16 – bei Beitrag, Quadrat und Eigene bleibt die Breite gleich, das Bild sitzt mittig (nur die Höhe ändert sich) */
+    const bx = S.root && S.root.querySelector('#dsBox'), R = FMT['9:16']; let scR = Math.min(2, h / R.h);
+    if (bx) { const maxCol = Math.max(380, bx.clientWidth - 760); scR = Math.min(scR, (maxCol - 36) / R.w); const col = Math.max(380, Math.ceil(R.w * scR) + 36); if (bx._col !== col) { bx._col = col; bx.style.gridTemplateColumns = 'minmax(0,1fr) ' + col + 'px'; } }
+    const sc = Math.min(scR * R.w / F.w, h / F.h);
     cv.style.width = Math.floor(F.w * sc) + 'px'; cv.style.height = Math.floor(F.h * sc) + 'px';
   }
   function fit2(S) { const F = fm(S), cv = S.cv; fitCss(S); cv.width = F.w * 2; cv.height = Math.ceil(F.h * 2); }
