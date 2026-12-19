@@ -13,7 +13,10 @@ window.BL0KZ_CHANGELOG = [
    "Streamplan Designer › Banner: jede Karte hat links eine quadratische Vorschau (Banner-Fläche, jedes Highlight, Datum, Innerer Glow, Banner-Schatten). Rechts daneben stehen die Formen als quadratische Kacheln (1:1).",
    "Streamplan Designer › Banner: das Kantenleuchten bei Highlights folgt jetzt der Form des Banners (rund, schräg, unruhig …) statt nur einer geraden Linie. Neu: „Rundum“ leuchtet an der ganzen Kante.",
    "Streamplan Designer › Banner und Texte: Einstellungen sind in Zeilen zusammengefasst (zum Beispiel Schrift, Dicke und Größe in einer Zeile; Farbe und Format zusammen; Position X und Y zusammen). Die Schalter für Versatz und Schatten sitzen ganz rechts.",
-   "Streamplan Designer › Texte: die Formen für den Uhrzeit-Kasten sind jetzt ebenfalls quadratische Kacheln."
+   "Streamplan Designer › Texte: die Formen für den Uhrzeit-Kasten sind jetzt ebenfalls quadratische Kacheln.",
+   "Streamplan Designer › Banner: die Formen-Kacheln zeigen nur noch das Formbild, den Namen siehst du beim Darüberfahren. Sie sind kleiner (13 pro Zeile), dafür ist die Vorschau links größer. Die Einstellungen stehen jetzt rechts neben der Vorschau.",
+   "Streamplan Designer › Banner: neue Form „Farbstrich“ (ein breiter Pinselzug mit auslaufenden Borsten). Es gibt jetzt 26 Formen, also zwei volle Zeilen.",
+   "Streamplan Designer › Banner: die Form „Sprechblase“ war kaputt (der Zipfel war hohl) und ist repariert."
   ]
  },
  {

@@ -277,7 +277,7 @@
   /* Drehung der Cover: Standard ist eine feste Reihenfolge; „Neu würfeln“ setzt eine Zufallszahl (cvr), aus der jedes Cover seinen eigenen Winkel (−8° bis 8°) bekommt */
   const covAng = (cfg, di, i, j) => { const sd = cfg.cvr | 0; if (!sd) return COVA[(di + i + j) % COVA.length]; const v = Math.sin(sd * 12.9898 + (di * 7 + i * 3 + j) * 78.233) * 43758.5453; return Math.round(((v - Math.floor(v)) * 2 - 1) * 80) / 10; };
   const SHAPES = [['round', 'Rund'], ['pill', 'Kapsel'], ['slant', 'Schräg'], ['rough', 'Unruhig'], ['chamfer', 'Ecken ab'], ['ticket', 'Ticket'], ['arrow', 'Pfeil'],
-    ['brush', 'Pinselstrich'], ['dry', 'Trockenpinsel'], ['torn', 'Zerrissen'], ['wave', 'Welle'], ['burst', 'Zackig'], ['stamp', 'Briefmarke'], ['hex', 'Sechseck'], ['ribbon', 'Banderole'], ['trap', 'Trapez'], ['slantr', 'Schräg links'], ['notch', 'Ecken innen'], ['bubble', 'Sprechblase'], ['blob', 'Blob'], ['drip', 'Tropfen'], ['cyber', 'Cyber'], ['tech', 'Tech'], ['hud', 'HUD'], ['stairs', 'Stufen']];
+    ['brush', 'Pinselstrich'], ['dry', 'Trockenpinsel'], ['torn', 'Zerrissen'], ['wave', 'Welle'], ['burst', 'Zackig'], ['stamp', 'Briefmarke'], ['hex', 'Sechseck'], ['ribbon', 'Banderole'], ['trap', 'Trapez'], ['slantr', 'Schräg links'], ['notch', 'Ecken innen'], ['bubble', 'Sprechblase'], ['stroke', 'Farbstrich'], ['blob', 'Blob'], ['drip', 'Tropfen'], ['cyber', 'Cyber'], ['tech', 'Tech'], ['hud', 'HUD'], ['stairs', 'Stufen']];
   function shapePath(c, W, H, sh, sd) {
     const poly = (p) => { p.forEach((a, i) => (i ? c.lineTo(a[0], a[1]) : c.moveTo(a[0], a[1]))); c.closePath(); };
     const nz = (i, k) => { const v = Math.sin(((sd || 0) + 1) * 12.9898 + i * 78.233 + (k || 0) * 37.719) * 43758.5453; return v - Math.floor(v); }; /* 0..1, bei gleichem Seed immer gleich */
@@ -307,7 +307,17 @@
     if (sh === 'trap') { poly([[12, 0], [W - 12, 0], [W, H], [0, H]]); return; }
     if (sh === 'slantr') { poly([[0, 0], [W - 12, 0], [W, H], [12, H]]); return; }
     if (sh === 'notch') { const r = Math.min(8, H / 3); c.moveTo(r, 0); c.lineTo(W - r, 0); c.arc(W, 0, r, Math.PI, Math.PI / 2, true); c.lineTo(W, H - r); c.arc(W, H, r, Math.PI * 1.5, Math.PI, true); c.lineTo(r, H); c.arc(0, H, r, 0, -Math.PI / 2, true); c.lineTo(0, r); c.arc(0, 0, r, Math.PI / 2, 0, true); c.closePath(); return; }
-    if (sh === 'bubble') { const tl = Math.min(7, H * 0.3), bh = H - tl; rrectP(c, 0, 0, W, bh, Math.min(10, bh / 2)); c.moveTo(Math.min(16, W * 0.2), bh - 1); c.lineTo(Math.min(11, W * 0.14), H); c.lineTo(Math.min(30, W * 0.34), bh - 1); c.closePath(); return; }
+    if (sh === 'bubble') { /* ein durchgehender Umriss: Rechteck mit abgerundeten Ecken, unten links ein Zipfel */
+      const tl = Math.min(8, H * 0.25), bh = H - tl, r = Math.min(10, bh / 2), tb = Math.min(34, W * 0.3), ta = Math.min(14, W * 0.12), tt = Math.min(7, W * 0.05);
+      c.moveTo(r, 0); c.arcTo(W, 0, W, bh, r); c.arcTo(W, bh, 0, bh, r); c.lineTo(ta + tb, bh); c.lineTo(tt, H); c.lineTo(ta, bh); c.arcTo(0, bh, 0, 0, r); c.arcTo(0, 0, W, 0, r); c.closePath(); return; }
+    if (sh === 'stroke') { /* Farbstrich: ein breiter Pinselzug – runder Anfang, leicht wellige Kanten mit Borstenspuren, rechts in einzelnen Borsten auslaufend */
+      const n = Math.max(10, Math.round(W / 12)), endX = W * 0.9, env = (t) => 1 - 0.16 * t * t, cl = (v) => Math.max(0, Math.min(H, v)), p = [];
+      const yT = (i, t) => cl(H * (1 - env(t)) / 2 + H * 0.07 * Math.sin(t * 6 + (sd || 0)) + hz * 0.55 * nz(i, 1) * (i % 2 ? 1 : 0.45)), yB = (i, t) => cl(H - H * (1 - env(t)) / 2 + H * 0.07 * Math.sin(t * 5 + 1 + (sd || 0)) - hz * 0.55 * nz(i, 3) * (i % 2 ? 1 : 0.45));
+      p.push([W * 0.02, H * 0.78], [0, H * 0.62], [0, H * 0.38], [W * 0.02, H * 0.22]);
+      for (let i = 0; i <= n; i++) p.push([endX * i / n, yT(i, i / n)]);
+      const t0 = yT(n, 1), b0 = yB(n, 1), R = 6; for (let r = 0; r < R; r++) { const ya = t0 + (b0 - t0) * r / R, yb = t0 + (b0 - t0) * (r + 1) / R, xr = endX + (W - endX) * (0.2 + 0.8 * nz(r, 5)), gp = (yb - ya) * 0.16; p.push([xr, ya + gp], [xr, yb - gp], [endX - (W - endX) * 0.25 * nz(r, 6), yb]); }
+      for (let i = n; i >= 0; i--) p.push([endX * i / n, yB(i, i / n)]);
+      poly(p); return; }
     if (sh === 'blob') { const A = Math.min(5, H * 0.18); const q = [[W * 0.1, A * nz(1)], [W * 0.38, A * nz(2) * 0.6], [W * 0.68, A * nz(3)], [W * 0.94, A * nz(4) * 0.8], [W - A * nz(5), H * 0.5], [W * 0.92, H - A * nz(6)], [W * 0.62, H - A * nz(7) * 0.6], [W * 0.3, H - A * nz(8)], [W * 0.05, H - A * nz(9) * 0.8], [A * nz(10), H * 0.5]];
       const m = (a2, b2) => [(a2[0] + b2[0]) / 2, (a2[1] + b2[1]) / 2]; let st = m(q[q.length - 1], q[0]); c.moveTo(st[0], st[1]); for (let i = 0; i < q.length; i++) { const e = m(q[i], q[(i + 1) % q.length]); c.quadraticCurveTo(q[i][0], q[i][1], e[0], e[1]); } c.closePath(); return; }
     if (sh === 'drip') { const base = H * 0.72, p = [[0, 0], [W, 0]]; const n = Math.max(3, Math.round(W / 34)); const xs = []; for (let i = 0; i < n; i++) xs.push(W * (i + 0.2 + 0.6 * nz(i, 5)) / n);
@@ -1211,9 +1221,12 @@
   const segF = (key, on) => tg('data-fl="' + key + '" data-v="' + (on ? '0' : '1') + '"', !!on);
 
   const alBtns = (cur0, key) => '<div style="' + FR + '">' + [['left', 'M3 5h14M3 9h9M3 13h12', 'Linksbündig'], ['center', 'M3 5h14M6 9h8M4 13h12', 'Zentriert'], ['right', 'M3 5h14M8 9h9M5 13h12', 'Rechtsbündig']].map((a) => '<span data-al="' + a[0] + '" data-ak="' + (key || 'hal') + '" title="' + a[2] + '" style="' + fb(cur0 === a[0], 'padding:0;width:28px') + '"><svg width="16" height="14" viewBox="0 0 20 18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="' + a[1] + '"/></svg></span>').join('') + '</div>';
-  const shapeTile = (attr, x, on) => '<span data-' + attr + '="' + x[0] + '" title="' + x[1] + '" style="cursor:pointer;aspect-ratio:1/1;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:4px;border-radius:12px;background:' + (on ? 'var(--hl,#ff0082)' : 'var(--bg1)') + ';color:' + (on ? 'var(--qi,#ffffff)' : '#ffffff') + '"><img src="' + shapeThumb(x[0]) + '" style="width:70%;max-width:46px;height:auto" alt=""><span style="font-size:10.5px;font-weight:600;line-height:1.15;text-align:center">' + x[1] + '</span></span>';
-  const shapeTiles = (attr, cur0) => FULL + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px">' + SHAPES.map((x) => shapeTile(attr, x, cur0 === x[0])).join('') + '</div>';
-  const shapeSq = (attr, cur0) => '<div style="flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;align-content:start">' + SHAPES.map((x) => shapeTile(attr, x, cur0 === x[0])).join('') + '</div>';
+  /* Formen-Kacheln: nur das Formbild (1:1), der Name erscheint beim Darüberfahren; 13 pro Zeile (26 Formen = 2 volle Zeilen) */
+  const NSH = 13;
+  const shapeTile = (attr, x, on, i) => '<span class="dsTile' + (i % NSH < 3 ? ' dsTL' : i % NSH > NSH - 4 ? ' dsTR' : '') + '" data-tip="' + x[1] + '" data-' + attr + '="' + x[0] + '" style="cursor:pointer;aspect-ratio:1/1;min-width:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px;border-radius:10px;background:' + (on ? 'var(--hl,#ff0082)' : 'var(--bg1)') + '"><img src="' + shapeThumb(x[0]) + '" style="width:84%;height:auto;pointer-events:none" alt="' + x[1] + '"></span>';
+  const shGrid = (attr, cur0) => '<div style="display:grid;grid-template-columns:repeat(' + NSH + ',minmax(0,1fr));gap:6px">' + SHAPES.map((x, i) => shapeTile(attr, x, cur0 === x[0], i)).join('') + '</div>';
+  const shapeTiles = (attr, cur0) => FULL + shGrid(attr, cur0);
+  const shapeSq = (attr, cur0) => '<div style="padding-bottom:6px">' + shGrid(attr, cur0) + '</div>';
   const mn2 = (l, c) => '<span style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12.5px;color:#9d98c9">' + l + '</span>' + c + '</span>';
   const btnS = btnCss.replace('padding:7px 12px', 'padding:9px 12px');
   const mini = (l, c) => '<div style="display:flex;align-items:center;gap:8px;min-width:0"><span style="width:62px;flex:none;font-size:12.5px;color:#9d98c9">' + l + '</span>' + c + '</div>';
@@ -1337,14 +1350,14 @@
   }
   function lbDel(S, n) { const re = new RegExp('^lb' + n + '[a-z]$'); Object.keys(S.cfg).forEach((k) => { if (re.test(k)) delete S.cfg[k]; }); S.cfg.lb = (S.cfg.lb || []).filter((m) => m !== n); chg(S); }
   /* Quadratische Vorschau (160 × 160) für Banner-Elemente: Form, Datum, Highlight, Glow, Schatten */
-  const pvBox = (kind, n) => '<canvas data-pv="' + kind + '"' + (n == null ? '' : ' data-n="' + n + '"') + ' width="320" height="320" style="width:160px;height:160px;flex:none;border-radius:14px;background:var(--bg1)"></canvas>';
+  const pvBox = (kind, n) => '<canvas data-pv="' + kind + '"' + (n == null ? '' : ' data-n="' + n + '"') + ' width="400" height="400" style="width:200px;height:200px;flex:none;border-radius:14px;background:var(--bg1)"></canvas>';
   const pvRow = (pv, right) => '<div style="display:flex;align-items:flex-start;gap:16px;padding:6px 0 10px">' + pv + right + '</div>';
   const pvCol = (rows) => '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">' + rows + '</div>';
   function drawPv(S, cv) {
-    const cfg = S.cfg, c = cv.getContext('2d'), kind = cv.dataset.pv, sh = cfg.sh || 'round', w = 132, h = 52;
-    c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 160, 160); c.save();
+    const cfg = S.cfg, c = cv.getContext('2d'), kind = cv.dataset.pv, sh = cfg.sh || 'round', w = 140, h = 54;
+    const zk = cv.width / 160; c.setTransform(zk, 0, 0, zk, 0, 0); c.clearRect(0, 0, 160, 160); c.save();
     if (kind === 'date') {
-      const bw = 96, bh = 34; c.translate(80, 80); if (cfg.ts === 'tilt') c.rotate(-0.05); c.translate(-bw / 2, -bh / 2);
+      const bw = 104, bh = 36; c.translate(80, 80); if (cfg.ts === 'tilt') c.rotate(-0.05); c.translate(-bw / 2, -bh / 2);
       c.beginPath(); shapePath(c, bw, bh, cfg.bs || 'pill', 3); c.globalAlpha = cfg.bo / 100; c.fillStyle = cfg.ac; c.fill(); c.globalAlpha = 1;
       c.fillStyle = cfg.tt; c.font = fnt(S, 'b', Math.min(15, cfg.bz)); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txU(S, 'b', 'Mo 14.12.'), bw / 2, bh / 2 + 0.5); c.restore(); return;
     }
@@ -1487,18 +1500,18 @@
     }
     if (S.tab === 'card') {
       const B = (k, l, mn, mx, u, st) => bgPair(l + ':', num('dsN_' + k, mn, mx, c[k], u, st));
-      let h = secT('Banner-Fläche', true) + pvRow(pvBox('fill'), shapeSq('sh', c.sh))
+      let h = secT('Banner-Fläche', true) + pvRow(pvBox('fill'), pvCol(shapeSq('sh', c.sh)
         + R1('Füllung', seg([['solid', 'Einfarbig'], ['grad', 'Verlauf']], c.kf, 'kf') + bgPair(c.kf === 'grad' ? 'Links:' : 'Farbe:', ctile(S, 'kc')) + (c.kf === 'grad' ? bgPair('Rechts:', ctile(S, 'k2')) : '') + B('ko', 'Deckkraft', 0, 100, '%'), { wide: true })
         + R1('Kontur', bgPair('Farbe:', ctile(S, 'bdc')) + B('bdw', 'Stärke', 0, 6, 'px', 0.5) + B('bdo', 'Deckkraft', 0, 100, '%'), { wide: true })
-        + R1('Versatz', (c.so ? bgPair('Farbe:', ctile(S, 'sc')) + B('soa', 'Winkel', 0, 360, '°', 5) : '') + segF('so', c.so), { wide: true, tip: '0° = nach rechts, 90° = nach unten' });
+        + R1('Versatz', (c.so ? bgPair('Farbe:', ctile(S, 'sc')) + B('soa', 'Winkel', 0, 360, '°', 5) : '') + segF('so', c.so), { wide: true, tip: '0° = nach rechts, 90° = nach unten' })));
       h += secT('Banner-Größe') + R1('Größe', B('kw', 'Breite', 240, 360, 'px') + B('kp', 'Höhe', -12, 30, 'px') + B('zh', 'Höhe je Stream', 8, 60, 'px'), { wide: true })
         + R1('Innenabstand', B('kt', 'Oben', -30, 40, 'px') + B('kb', 'Unten', -30, 40, 'px'), { wide: true })
         + note('Einzelne Banner ziehst du an den seitlichen Griffen breiter (bis zum Bildrand). Höhe = Abstand oben und unten: kleiner = niedrigerer Banner, auch unter 0 (dann ragen Datum und Cover etwas heraus). Höhe je Stream: kleiner = die Streams eines Tages rücken näher zusammen; die Cover dürfen sich dann überlappen. Den Abstand zwischen den Kategorien und den Zeilenabstand findest du unter Texte › Kategorie. Lange Kategorien brechen nach höchstens 2 Zeilen um.');
       h += lbSection(S);
-      h += secT('Datum') + pvRow(pvBox('date'), shapeSq('bsh', c.bs || 'pill'))
+      h += secT('Datum') + pvRow(pvBox('date'), pvCol(shapeSq('bsh', c.bs || 'pill')
         + R1('Farbe', bgPair('Farbe:', ctile(S, 'ac')) + B('bo', 'Deckkraft', 0, 100, '%'), { wide: true, tip: 'Farbe des Datum-Kastens' })
         + R1('Lage', seg([['pill', 'Gerade'], ['tilt', 'Schräg']], c.ts, 'ts') + seg([['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.dl, 'dl'), { wide: true, tip: 'Neigung des Kastens und Anordnung von Tag und Datum' })
-        + R1('Position', B('dtx', 'X', -200, 200, 'px') + B('dty', 'Y', -100, 100, 'px'), { wide: true });
+        + R1('Position', B('dtx', 'X', -200, 200, 'px') + B('dty', 'Y', -100, 100, 'px'), { wide: true })));
       h += secP('Innerer Glow', 'gl', !!c.gl);
       if (c.gl) h += pvRow(pvBox('gl'), pvCol(R1('Farbe', bgPair('Farbe:', ctile(S, 'glc')) + B('glo', 'Deckkraft', 0, 100, '%'), { wide: true })
         + R1('Lage', B('glx', 'Waagerecht', 0, 100, '%') + B('gly', 'Senkrecht', 0, 100, '%'), { wide: true }) + R1('Größe', B('glw', 'Breite', 10, 200, '%') + B('glh', 'Höhe', 10, 300, '%'), { wide: true })
@@ -1516,7 +1529,7 @@
   const TABS = [['gen', 'Allgemein'], ['img', 'Bilder'], ['txt', 'Texte'], ['card', 'Banner'], ['tpl', 'Vorlagen']];
   function html(S) {
     const tabs = TABS;
-    return '<style>#blDesigner #dsTab>*{flex:none}#blDesigner select{color-scheme:dark}#blDesigner input[type=number]{color-scheme:dark}#blDesigner input[type=number]::-webkit-inner-spin-button{margin-left:var(--uw,0px)}#blDesigner .dsw input[type=number]{width:78px !important}#blDesigner input[type=range].dsl{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:#3a3170;outline:none;margin:0;cursor:pointer}#blDesigner input[type=range].dsl::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--hl,#ff0082);border:0;cursor:pointer}</style><div id="dsBox" style="margin:auto;width:min(max(1180px,70vw),100%);height:min(max(880px,80vh),calc(100vh - 32px));flex:none;border-radius:22px;background:var(--bg1);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.6);display:grid;grid-template-columns:minmax(0,1fr) 420px;overflow:hidden">'
+    return '<style>#blDesigner #dsTab>*{flex:none}#blDesigner select{color-scheme:dark}#blDesigner .dsTile{position:relative}#blDesigner .dsTile:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#fff;color:#0b0820;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:8px;white-space:nowrap;z-index:6;pointer-events:none}#blDesigner .dsTL:hover::after{left:0;transform:none}#blDesigner .dsTR:hover::after{left:auto;right:0;transform:none}#blDesigner input[type=number]{color-scheme:dark}#blDesigner input[type=number]::-webkit-inner-spin-button{margin-left:var(--uw,0px)}#blDesigner .dsw input[type=number]{width:78px !important}#blDesigner input[type=range].dsl{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:#3a3170;outline:none;margin:0;cursor:pointer}#blDesigner input[type=range].dsl::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--hl,#ff0082);border:0;cursor:pointer}</style><div id="dsBox" style="margin:auto;width:min(max(1180px,70vw),100%);height:min(max(880px,80vh),calc(100vh - 32px));flex:none;border-radius:22px;background:var(--bg1);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.6);display:grid;grid-template-columns:minmax(0,1fr) 420px;overflow:hidden">'
       + '<div style="padding:18px 22px 16px;display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0"><div style="display:flex;align-items:center"><span style="font-size:19px;font-weight:800;flex:1">Designer</span><button type="button" data-act="close" aria-label="Schließen" style="border:0;background:none;color:#9d98c9;font-size:20px;cursor:pointer">✕</button></div>'
       + '<div id="dsTabs" style="display:flex;gap:4px;padding-bottom:6px">' + tabs.map((t0) => '<span data-tab="' + t0[0] + '" style="padding:7px 13px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700;background:' + (S.tab === t0[0] ? 'var(--hl,#ff0082)' : 'transparent') + ';color:' + (S.tab === t0[0] ? 'var(--qi,#fff)' : '#9d98c9') + '">' + t0[1] + '</span>').join('') + '</div>'
       + '<div id="dsTab" style="display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;overflow-y:auto;padding:6px 10px 30px 0;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent)">' + tabHtml(S) + '</div>'
