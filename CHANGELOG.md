@@ -11,6 +11,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Content Creator: Der Hintergrund ist einfarbig (ohne Farbverläufe), Karten und Knöpfe sind flach, Texte nutzen nur noch Weiß und das gedämpfte Grau.
 - Sound Link: Die Blöcke haben jetzt die flache Farbe wie die Buttons bei Decks. Die Einstellungen eines Blocks erscheinen rechts neben den Blöcken (wie bei Decks), nicht mehr als großer Bereich darunter.
 - Decks: Das Panel rechts („Ausgewählter Button“) sieht jetzt so aus wie bei Sound Link: weiße Überschriften statt kleiner Großbuchstaben, keine Trennlinien, ruhige graue Knöpfe ohne Kontur.
+- Sound Link: „Übernehmen“ heißt jetzt „Speichern“ und geht wie bei Decks über die ganze Breite des Panels.
 - Obere Leiste: Test-Trigger, Aktive Trigger, Event Log und Globale Variablen öffnen sich unterhalb der Leiste und verdecken ihre Knöpfe nicht mehr.
 
 ## Version 0.1.176 – 19.12.2026
