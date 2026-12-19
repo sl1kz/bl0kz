@@ -537,13 +537,52 @@
     c.save(); c.globalAlpha = cfg.glo / 100; c.drawImage(tmp, X0, Y0, tmp.width / sc, tmp.height / sc); c.restore();
   }
   /* Highlights: Lichtstrahl (weiches, schräges Band), Neon-Linie (schmal, mit Leuchten) und Kantenleuchten – alle bleiben in der Banner-Form */
-  const LTYPES = [['beam', 'Lichtstrahl'], ['line', 'Neon-Linie'], ['edge', 'Kantenleuchten']], LSIDES = [['a', 'Rundum'], ['o', 'Oben'], ['u', 'Unten'], ['l', 'Links'], ['r', 'Rechts']];
+  const LTYPES = [['beam', 'Lichtstrahl'], ['line', 'Neon-Linie'], ['edge', 'Kantenleuchten'], ['shine', 'Glanzstreifen'], ['spark', 'Funkeln'], ['dots', 'Punkte'], ['stripes', 'Streifen'], ['spot', 'Lichtfleck'], ['fade', 'Farbschleier'], ['wave', 'Neon-Welle'], ['rim', 'Neon-Rahmen'], ['burst', 'Strahlenkranz']], LSIDES = [['a', 'Rundum'], ['o', 'Oben'], ['u', 'Unten'], ['l', 'Links'], ['r', 'Rechts']];
+  const FSIDES = [['a', 'Überall'], ['o', 'Oben'], ['u', 'Unten'], ['l', 'Links'], ['r', 'Rechts']], SIDES4 = LSIDES.slice(1);
+  /* Standardwerte je Typ (c = Farbe, o = Deckkraft, g = zweite Farbe); wird beim Wechseln des Typs gesetzt */
+  const LDEF = {
+    beam: { w: 50, s: 100, x: 85, a: 20, o: 35 }, line: { w: 3, s: 60, x: 85, a: 0, h: 100, f: 60, o: 100, c: '#8a5cff' }, edge: { w: 40, s: 60, e: 'o', o: 70 },
+    shine: { w: 40, s: 60, x: 70, a: 20, o: 60 }, spark: { n: 14, w: 9, s: 60, o: 90 }, dots: { w: 3, n: 10, s: 80, e: 'r', o: 60 }, stripes: { w: 8, n: 18, a: 35, s: 0, o: 25 },
+    spot: { x: 80, y: 30, w: 90, s: 100, o: 60 }, fade: { e: 'l', w: 55, s: 100, o: 45 }, wave: { w: 3, n: 3, y: 50, h: 30, s: 60, x: 0, o: 90 }, rim: { w: 3, s: 60, o: 90 }, burst: { x: 85, y: 50, n: 18, w: 260, a: 0, s: 100, o: 40 }
+  };
+  const LNEW = { shine: 1, spark: 1, dots: 1, stripes: 1, spot: 1, fade: 1, wave: 1, rim: 1, burst: 1 };
+  /* Neue Highlight-Typen: gezeichnet in der Banner-Form (Clip ist schon gesetzt), Koordinaten 0..W × 0..H */
+  function drawLightNew(S, c, t, p, W, H, sh, k, col) {
+    const cfg = S.cfg, D = LDEF[t], v = (q) => (cfg[p + q] == null ? D[q] : +cfg[p + q]), w = Math.max(0.5, v('w')), sf = Math.max(0, Math.min(100, v('s'))) / 100, nn = v('n'), ln = +p.slice(2) || 1;
+    const gc = cfg[p + 'g'] || '#ff2bd6', rn = (i, q) => { const x = Math.sin(i * 12.9898 + q * 78.233 + ln * 37.719) * 43758.5453; return x - Math.floor(x); };
+    const side = (cfg[p + 'e'] || D.e || 'a'), band = (cx, bw, soft, len) => { /* senkrechtes Band mit weichen Rändern, Mitte bei cx */
+      const f = 0.5 * soft, g = c.createLinearGradient(cx - bw / 2, 0, cx + bw / 2, 0); g.addColorStop(0, rgba(col, 0)); g.addColorStop(Math.max(0.001, f), rgba(col, 1)); g.addColorStop(Math.min(0.999, 1 - f), rgba(col, 1)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g; c.fillRect(cx - bw / 2, -len, bw, len * 2); };
+    if (t === 'shine') { c.translate(W * v('x') / 100, H / 2); c.rotate(v('a') * Math.PI / 180); band(0, w, sf, H * 3); band(w * 0.5 + w * 0.3 + 4, Math.max(2, w * 0.22), sf, H * 3); }
+    else if (t === 'stripes') { c.translate(W / 2, H / 2); c.rotate(v('a') * Math.PI / 180); const step = w + Math.max(1, nn), cnt = Math.ceil((W + H) / step) + 2; for (let i = -cnt; i <= cnt; i++) band(i * step, w, sf, W + H); }
+    else if (t === 'spark') { /* vierzackige Sterne, zufällig verteilt (bei gleicher Nummer immer an derselben Stelle) */
+      const cnt = Math.max(1, Math.round(nn));
+      for (let i = 0; i < cnt; i++) { const x = W * (0.04 + 0.92 * rn(i, 1)), y = H * (0.12 + 0.76 * rn(i, 2)), r = w * (0.45 + 0.75 * rn(i, 3)), q = r * 0.16; c.save(); c.translate(x, y); c.rotate(rn(i, 4) * 0.4 - 0.2);
+        c.globalAlpha = c.globalAlpha * (0.55 + 0.45 * rn(i, 5)); shd(c, true, rgba(col, 1), 0, 0, sf * r * 1.6);
+        c.beginPath(); c.moveTo(0, -r); c.quadraticCurveTo(q, -q, r, 0); c.quadraticCurveTo(q, q, 0, r); c.quadraticCurveTo(-q, q, -r, 0); c.quadraticCurveTo(-q, -q, 0, -r); c.fillStyle = rgba(col, 1); c.fill(); shd(c, false); c.restore(); } }
+    else if (t === 'dots') { const gap = Math.max(w * 1.6, nn), r = w / 2, base = c.globalAlpha;
+      for (let y = gap / 2; y < H + gap; y += gap) for (let x = gap / 2 + ((Math.round(y / gap) % 2) ? gap / 2 : 0); x < W + gap; x += gap) {
+        const tt = side === 'l' ? x / W : side === 'r' ? 1 - x / W : side === 'o' ? y / H : side === 'u' ? 1 - y / H : 0, a = Math.max(0, 1 - tt * sf * 1.15); if (a <= 0.02) continue;
+        c.globalAlpha = base * a; c.beginPath(); c.arc(x, y, r * (0.4 + 0.6 * a), 0, 6.2832); c.fillStyle = rgba(col, 1); c.fill(); } }
+    else if (t === 'spot') { const cx = W * v('x') / 100, cy = H * v('y') / 100, g = c.createRadialGradient(cx, cy, 0, cx, cy, w), h0 = Math.max(0, 1 - sf);
+      g.addColorStop(0, rgba(col, 1)); g.addColorStop(h0 * 0.6, rgba(col, 1)); g.addColorStop(h0 * 0.6 + (1 - h0 * 0.6) * 0.4, rgba(col, 0.45)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+    else if (t === 'fade') { const horiz = side === 'l' || side === 'r', len = (horiz ? W : H) * Math.max(0.02, w / 100), x0 = side === 'r' ? W : 0, y0 = side === 'u' ? H : 0, x1 = side === 'l' ? len : side === 'r' ? W - len : 0, y1 = side === 'o' ? len : side === 'u' ? H - len : 0;
+      const g = c.createLinearGradient(x0, y0, x1, y1), hold = (1 - sf) * 0.6; g.addColorStop(0, rgba(col, 1)); g.addColorStop(hold, rgba(col, 1)); g.addColorStop(hold + (1 - hold) * 0.5, rgba(col, 0.35)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+    else if (t === 'wave' || t === 'rim') {
+      const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, rgba(col, 1)); g.addColorStop(1, rgba(gc, 1)); c.strokeStyle = g; c.lineJoin = 'round'; c.lineCap = 'round';
+      if (t === 'rim') { c.lineWidth = w * 2; shd(c, true, rgba(gc, 1), 0, 0, sf * 24); c.beginPath(); shapePath(c, W, H, sh, dn(k)); c.stroke(); shd(c, false); c.beginPath(); shapePath(c, W, H, sh, dn(k)); c.stroke(); }
+      else { const amp = H * v('h') / 200, cy = H * v('y') / 100, ph = v('x') / 100, cnt = Math.max(0.25, nn); c.lineWidth = w; shd(c, true, rgba(col, 1), 0, 0, sf * 22);
+        for (let pass = 0; pass < 2; pass++) { c.beginPath(); for (let x = -2; x <= W + 2; x += 2) { const y = cy + Math.sin((x / W * cnt + ph) * 6.2832) * amp; if (x === -2) c.moveTo(x, y); else c.lineTo(x, y); } c.stroke(); if (!pass) shd(c, false); } shd(c, false); } }
+    else if (t === 'burst') { const cx = W * v('x') / 100, cy = H * v('y') / 100, cnt = Math.max(2, Math.round(nn)), rot = v('a') * Math.PI / 180, R = Math.max(20, w), g = c.createRadialGradient(cx, cy, 0, cx, cy, R), h0 = Math.max(0, 1 - sf);
+      g.addColorStop(0, rgba(col, 1)); g.addColorStop(h0 * 0.5, rgba(col, 1)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g;
+      for (let i = 0; i < cnt; i++) { const a0 = rot + i * 2 * Math.PI / cnt, a1 = a0 + Math.PI / cnt * 0.8; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a0) * R * 1.5, cy + Math.sin(a0) * R * 1.5); c.lineTo(cx + Math.cos(a1) * R * 1.5, cy + Math.sin(a1) * R * 1.5); c.closePath(); c.fill(); } }
+  }
   function drawLights(S, c, k, L) {
     const cfg = S.cfg, list = cfg.lb || []; if (!list.length) return; const W = L.W, H = L.H, sh = cfg.sh || 'round';
     list.forEach((n) => {
       const p = 'lb' + n, col = cfg[p + 'c'] || '#ffffff', t = cfg[p + 't'] || 'beam', w = Math.max(1, +cfg[p + 'w'] || 20), sf = Math.max(0, Math.min(100, +cfg[p + 's'] || 0)) / 100;
       c.save(); c.beginPath(); shapePath(c, W, H, sh, dn(k)); c.clip(); c.globalAlpha = Math.max(0, Math.min(1, (cfg[p + 'o'] == null ? 70 : +cfg[p + 'o']) / 100));
-      if (t === 'edge') { /* Leuchten innen an der Kante der Form (folgt jeder Form): „Schatten“ eines Rahmens außerhalb, nach innen geworfen */
+      if (LNEW[t]) { drawLightNew(S, c, t, p, W, H, sh, k, col); }
+      else if (t === 'edge') { /* Leuchten innen an der Kante der Form (folgt jeder Form): „Schatten“ eines Rahmens außerhalb, nach innen geworfen */
         const sd = cfg[p + 'e'] || 'o', dir = { o: [0, 1], u: [0, -1], l: [1, 0], r: [-1, 0], a: [0, 0] }[sd] || [0, 1], off = sd === 'a' ? 0 : w * 0.45, big = Math.max(W, H) + w * 4 + 300, ga = c.globalAlpha;
         const frame = () => { c.beginPath(); c.rect(-big, -big, big * 2 + W, big * 2 + H); shapePath(c, W, H, sh, dn(k)); c.fillStyle = '#000'; c.fill('evenodd'); };
         for (let pass = 0; pass < 2; pass++) { shd(c, true, rgba(col, 1), dir[0] * off, dir[1] * off, w); frame(); }
@@ -938,7 +977,7 @@
       if (a === 'lyr') { if (d.k === 'L') S.cfg.lgy = d.v; else S.cfg['u' + d.k.slice(1) + 'y'] = d.v; chg(S); return; }
       if (a === 'lbadd') { lbAdd(S); return; }
       if (a === 'lbdel') { lbDel(S, +d.n); return; }
-      if (a === 'lbt') { const p = 'lb' + d.n; if (d.v) { S.cfg[p + 't'] = d.v; if (d.v === 'line' && S.cfg[p + 'w'] > 12) { S.cfg[p + 'w'] = 3; S.cfg[p + 's'] = 60; S.cfg[p + 'c'] = '#8a5cff'; S.cfg[p + 'o'] = 100; S.cfg[p + 'a'] = 0; } else if (d.v === 'beam' && S.cfg[p + 'w'] < 12) { S.cfg[p + 'w'] = 50; S.cfg[p + 's'] = 100; } else if (d.v === 'edge') S.cfg[p + 'w'] = Math.max(4, S.cfg[p + 'w'] < 12 ? 40 : S.cfg[p + 'w']); } if (d.e) S.cfg[p + 'e'] = d.e; chg(S); return; }
+      if (a === 'lbt') { const p = 'lb' + d.n; if (d.v) { S.cfg[p + 't'] = d.v; const D = LDEF[d.v] || {}; Object.keys(D).forEach((q) => { S.cfg[p + q] = D[q]; }); } if (d.e) S.cfg[p + 'e'] = d.e; chg(S); return; }
       if (a === 'xadd') { xAdd(S); return; }
       if (a === 'xdel') { xDel(S, +d.n); return; }
       if (a === 'xsel') { S.sel = 'x' + d.n; paint(S); controls(S); return; }
@@ -1429,8 +1468,8 @@
     const cfg = S.cfg, c = cv.getContext('2d'), kind = cv.dataset.pv, sh = cfg.sh || 'round', w = 140, h = 54;
     const zk = cv.width / 160; c.setTransform(zk, 0, 0, zk, 0, 0); c.clearRect(0, 0, 160, 160); c.save();
     if (kind === 'lbt') { /* Typ-Kachel: das Highlight mit eigener Farbe, aber typischen Werten dieses Typs */
-      const n = +cv.dataset.n, t = cv.dataset.t, p = 'lb' + n, KS = ['t', 'w', 's', 'o', 'a', 'x', 'e', 'h', 'f', 'g'], bk = {}; KS.forEach((k) => { bk[k] = cfg[p + k]; });
-      const D = t === 'beam' ? { w: 50, s: 100, o: 55, a: 20, x: 85 } : t === 'line' ? { w: 4, s: 70, o: 100, a: 0, g: cfg[p + 'g'] || '#ff2bd6' } : { w: 22, s: 60, o: 95, e: 'a' };
+      const n = +cv.dataset.n, t = cv.dataset.t, p = 'lb' + n, KS = ['t', 'w', 's', 'o', 'a', 'x', 'y', 'n', 'e', 'h', 'f', 'g'], bk = {}; KS.forEach((k) => { bk[k] = cfg[p + k]; });
+      const D = Object.assign({}, LDEF[t], t === 'beam' ? { o: 55 } : t === 'line' ? { w: 4, s: 70 } : t === 'edge' ? { w: 22, o: 95, e: 'a' } : { o: Math.max(LDEF[t].o, 70) }); delete D.c;
       Object.assign(cfg, Object.keys(D).reduce((r, k) => { r[p + k] = D[k]; return r; }, {}), { [p + 't']: t });
       const old = cfg.lb; cfg.lb = [n];
       try { c.translate(80 - 68, 80 - 36); const hw = 136, hh = 72; c.beginPath(); shapePath(c, hw, hh, sh, 2); c.fillStyle = cfg.kc; c.fill(); drawLights(S, c, 'd0', { W: hw, H: hh }); }
@@ -1456,16 +1495,25 @@
   }
   function pvCards(S) { if (!S.root) return; S.root.querySelectorAll('canvas[data-pv]').forEach((cv) => { try { drawPv(S, cv); } catch (e) { /* Vorschau ist nur Beiwerk */ } }); }
   function lbSection(S) {
-    const L = S.cfg.lb || [], c = S.cfg; let h = sec('Highlights') + '<span style="font-size:12px;color:#9d98c9;line-height:1.5">Leuchtende Akzente in der Banner-Fläche: ein schräger Lichtstrahl, eine Neon-Linie oder ein Leuchten an der Kante, das der Form folgt. So viele du willst, alle bleiben in der Banner-Form.</span>';
+    const L = S.cfg.lb || [], c = S.cfg; let h = sec('Highlights') + '<span style="font-size:12px;color:#9d98c9;line-height:1.5">Leuchtende Akzente in der Banner-Fläche: Lichtstrahl, Neon-Linie, Kantenleuchten, Glanzstreifen, Funkeln, Punkte, Streifen, Lichtfleck, Farbschleier, Neon-Welle, Neon-Rahmen oder Strahlenkranz – alles bleibt in der Banner-Form. So viele du willst, auch kombiniert.</span>';
     const B = (p, k, l, mn, mx, u, st) => bgPair(l + ':', num('dsN_' + p + k, mn, mx, c[p + k], u, st));
     L.forEach((n, i) => {
       const p = 'lb' + n, t = c[p + 't'] || 'beam', op = c[p + 'o'] == null ? 70 : c[p + 'o'];
       const rows = '<div style="display:flex;align-items:center;justify-content:space-between;min-height:30px"><span style="font-size:13.5px;font-weight:800;color:#fff">Highlight ' + (i + 1) + '</span><span data-act="lbdel" data-n="' + n + '" title="Highlight löschen" style="width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:var(--btn);color:#9d98c9">' + TRASH + '</span></div>'
-        + R1('Typ', '<div style="display:flex;gap:6px">' + LTYPES.map((a) => '<span class="dsTile" data-tip="' + a[1] + '" data-act="lbt" data-n="' + n + '" data-v="' + a[0] + '" style="cursor:pointer;width:84px;height:84px;flex:none;box-sizing:border-box;padding:4px;border-radius:10px;background:' + (t === a[0] ? 'var(--hl,#ff0082)' : 'var(--bg1)') + '"><canvas data-pv="lbt" data-n="' + n + '" data-t="' + a[0] + '" width="160" height="160" style="width:100%;height:100%;pointer-events:none;border-radius:7px"></canvas></span>').join('') + '</div>', { wide: true })
-        + R1('Farbe', bgPair(t === 'line' ? 'Linie:' : 'Farbe:', ctile(S, p + 'c')) + (t === 'line' ? bgPair('Glow:', ctile(S, p + 'g')) : '') + bgPair('Deckkraft:', num('dsN_' + p + 'o', 0, 100, op, '%')), { wide: true })
+        + R1('Typ', '<div style="display:grid;grid-template-columns:repeat(6,84px);gap:6px">' + LTYPES.map((a, ti) => '<span class="dsTile' + (ti % 6 === 0 ? ' dsTL' : ti % 6 === 5 ? ' dsTR' : '') + '" data-tip="' + a[1] + '" data-act="lbt" data-n="' + n + '" data-v="' + a[0] + '" style="cursor:pointer;width:84px;height:84px;box-sizing:border-box;padding:4px;border-radius:10px;background:' + (t === a[0] ? 'var(--hl,#ff0082)' : 'var(--bg1)') + '"><canvas data-pv="lbt" data-n="' + n + '" data-t="' + a[0] + '" width="160" height="160" style="width:100%;height:100%;pointer-events:none;border-radius:7px"></canvas></span>').join('') + '</div>', { wide: true })
+        + R1('Farbe', bgPair(t === 'line' ? 'Linie:' : t === 'wave' || t === 'rim' ? 'Farbe 1:' : 'Farbe:', ctile(S, p + 'c')) + (t === 'line' ? bgPair('Glow:', ctile(S, p + 'g')) : t === 'wave' || t === 'rim' ? bgPair('Farbe 2:', ctile(S, p + 'g')) : '') + bgPair('Deckkraft:', num('dsN_' + p + 'o', 0, 100, op, '%')), { wide: true })
         + (t === 'edge'
           ? R1('Kante', '<div style="' + FR + '">' + LSIDES.map((a) => '<span data-act="lbt" data-n="' + n + '" data-e="' + a[0] + '" style="' + fb((c[p + 'e'] || 'o') === a[0]) + '">' + a[1] + '</span>').join('') + '</div>', { wide: true }) + R1('Leuchten', B(p, 'w', 'Tiefe', 4, 200, 'px') + B(p, 's', 'Weichheit', 0, 100, '%'), { wide: true })
           : t === 'line' ? R1('Linie', B(p, 'w', 'Dicke', 1, 40, 'px') + B(p, 's', 'Glow', 0, 100, '%') + B(p, 'h', 'Länge', 10, 300, '%') + B(p, 'f', 'Auslaufen', 0, 100, '%'), { wide: true }) + R1('Lage', B(p, 'x', 'Waagerecht', -20, 120, '%') + B(p, 'a', 'Winkel', -80, 80, '°'), { wide: true, tip: 'Winkel: 0° = senkrecht, positiv = oben nach rechts geneigt' })
+          : t === 'shine' ? R1('Streifen', B(p, 'w', 'Breite', 1, 300, 'px') + B(p, 's', 'Weichheit', 0, 100, '%'), { wide: true }) + R1('Lage', B(p, 'x', 'Waagerecht', -20, 120, '%') + B(p, 'a', 'Winkel', -80, 80, '°'), { wide: true, tip: 'Winkel: 0° = senkrecht, positiv = oben nach rechts geneigt' })
+          : t === 'stripes' ? R1('Streifen', B(p, 'w', 'Breite', 1, 120, 'px') + B(p, 'n', 'Abstand', 1, 200, 'px') + B(p, 's', 'Weichheit', 0, 100, '%'), { wide: true }) + R1('Lage', B(p, 'a', 'Winkel', -80, 80, '°'), { wide: true })
+          : t === 'spark' ? R1('Funkeln', B(p, 'n', 'Anzahl', 1, 80, '') + B(p, 'w', 'Größe', 2, 60, 'px') + B(p, 's', 'Glow', 0, 100, '%'), { wide: true })
+          : t === 'dots' ? R1('Punkte', B(p, 'w', 'Größe', 1, 40, 'px') + B(p, 'n', 'Abstand', 2, 80, 'px'), { wide: true }) + R1('Dichte', '<div style="' + FR + '">' + FSIDES.map((a) => '<span data-act="lbt" data-n="' + n + '" data-e="' + a[0] + '" style="' + fb((c[p + 'e'] || 'r') === a[0]) + '">' + a[1] + '</span>').join('') + '</div>', { wide: true }) + R1('Auslaufen', B(p, 's', 'Auslaufen', 0, 100, '%'), { wide: true })
+          : t === 'spot' ? R1('Lichtfleck', B(p, 'w', 'Radius', 5, 800, 'px') + B(p, 's', 'Weichheit', 0, 100, '%'), { wide: true }) + R1('Lage', B(p, 'x', 'Waagerecht', -20, 120, '%') + B(p, 'y', 'Senkrecht', -20, 120, '%'), { wide: true })
+          : t === 'fade' ? R1('Seite', '<div style="' + FR + '">' + SIDES4.map((a) => '<span data-act="lbt" data-n="' + n + '" data-e="' + a[0] + '" style="' + fb((c[p + 'e'] || 'l') === a[0]) + '">' + a[1] + '</span>').join('') + '</div>', { wide: true }) + R1('Schleier', B(p, 'w', 'Länge', 2, 100, '%') + B(p, 's', 'Weichheit', 0, 100, '%'), { wide: true })
+          : t === 'wave' ? R1('Welle', B(p, 'w', 'Dicke', 1, 40, 'px') + B(p, 'n', 'Wellen', 0.5, 20, '', 0.5) + B(p, 'h', 'Ausschlag', 0, 100, '%') + B(p, 's', 'Glow', 0, 100, '%'), { wide: true }) + R1('Lage', B(p, 'y', 'Höhe', -20, 120, '%') + B(p, 'x', 'Verschiebung', 0, 100, '%'), { wide: true })
+          : t === 'rim' ? R1('Rahmen', B(p, 'w', 'Dicke', 1, 60, 'px') + B(p, 's', 'Glow', 0, 100, '%'), { wide: true })
+          : t === 'burst' ? R1('Strahlen', B(p, 'n', 'Anzahl', 2, 80, '') + B(p, 'w', 'Reichweite', 20, 1500, 'px') + B(p, 's', 'Weichheit', 0, 100, '%'), { wide: true }) + R1('Lage', B(p, 'x', 'Waagerecht', -20, 120, '%') + B(p, 'y', 'Senkrecht', -20, 120, '%') + B(p, 'a', 'Drehung', -180, 180, '°'), { wide: true })
           : R1('Strahl', B(p, 'w', 'Breite', 1, 400, 'px') + B(p, 's', 'Weichheit', 0, 100, '%'), { wide: true }) + R1('Lage', B(p, 'x', 'Waagerecht', -20, 120, '%') + B(p, 'a', 'Winkel', -80, 80, '°'), { wide: true, tip: 'Winkel: 0° = senkrecht, positiv = oben nach rechts geneigt' }));
       h += '<div style="margin-top:8px;padding-top:10px">' + pvRow(pvBox('lb', n), pvCol(rows)) + '</div>';
     });
