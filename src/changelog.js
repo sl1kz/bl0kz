@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 178,
+  "title": "0.1.178",
+  "date": "19.12.2026",
+  "items": [
+   "Sound Link: Im Panel rechts sind die Auswahllisten (Richtung, Quelle, Qualität) so breit wie das Panel. Lange Gerätenamen werden mit „…“ gekürzt, und es gibt keinen Scrollbalken mehr."
+  ]
+ },
+ {
   "build": 177,
   "title": "0.1.177",
   "date": "19.12.2026",

@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.178 – 19.12.2026
+- Sound Link: Im Panel rechts sind die Auswahllisten (Richtung, Quelle, Qualität) so breit wie das Panel. Lange Gerätenamen werden mit „…“ gekürzt, und es gibt keinen Scrollbalken mehr.
+
 ## Version 0.1.177 – 19.12.2026
 - Popups (Fenster, Menüs, Test-Trigger, Aktive Trigger, Event Log, Globale Variablen): Popups haben als einzige Ausnahme eine dünne Kontur. Scrollt der Inhalt, blendet er unten in die Hintergrundfarbe des Popups aus, und am Ende bleibt Abstand, z. B. vor „Fertig“. Die Karten im Test-Trigger-Popup sind nicht mehr je nach Plattform eingefärbt.
 - Button-Einstellungen (Optionen, Trigger, Aussehen) und alle anderen Fenster (Twitch verbinden, Extensions, Einrichtung, Neue Version, Beenden …): gleiche Farben, Abstände und Schrift wie in den Einstellungen. Fläche, Karten und Felder nutzen die drei Hintergrund-Töne, keine Konturen und keine eigenen Lila-Töne mehr; die Vorschau des Buttons hat keinen Schatten.
