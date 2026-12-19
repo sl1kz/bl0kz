@@ -1026,7 +1026,7 @@
     { /* Farben des Programms übernehmen (das Fenster hängt außerhalb des Hauptbereichs) */
       const ar = document.querySelector('[data-approot]'); const cs = ar ? getComputedStyle(ar) : null; const g = (n, d) => (cs && cs.getPropertyValue(n).trim()) || d;
       root.style.setProperty('--bg0', '#0b0820'); root.style.setProperty('--bg1', '#14102e'); root.style.setProperty('--bg2', '#1e1941'); root.style.setProperty('--btn', '#2a2358');
-      root.style.setProperty('--hl', g('--hl', '#ff0082')); root.style.setProperty('--qi', g('--qi', '#ffffff')); root.style.setProperty('--hover', g('--hover', '#ff0082'));
+      if (ar && ar.classList.contains('noglowbtn')) root.classList.add('noglowbtn'); root.style.setProperty('--hl', g('--hl', '#ff0082')); root.style.setProperty('--qi', g('--qi', '#ffffff')); root.style.setProperty('--hover', g('--hover', '#ff0082'));
     }
     root.innerHTML = '<style>#blDesigner #dsTab>*{flex:none}</style>' + html(S); document.body.appendChild(root);
     const cv = q(root, '#dsCv'); S.cv = cv; S.c = cv.getContext('2d'); S.redraw = () => paint(S);
