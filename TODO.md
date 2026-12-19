@@ -244,7 +244,6 @@ Besprochen am 08./09.12.2026 am Beispiel Subs. Stand heute: Twitch-Ereignisse (S
 
 ## Streamplan – nächste Schritte (ab Build 146)
 - Streamplan beim Start von bl0kz automatisch mit Twitch abgleichen (heute holt Home den Plan beim Öffnen; Kevin hat noch nicht gesagt, ob es schon beim Programmstart sein soll)
-- Kategorien mit Genre: Twitch liefert kein Genre; ginge nur über IGDB (braucht ein Client Secret, das nur lokal eingetragen werden darf, nie ins Repository)
 
 ## Home-Seite – nächste Schritte (ab Build 148)
 - Vorlagen im Designer: ein Vorlagen-Wechsel pro Woche automatisch (z. B. „Standard“ vorauswählen)

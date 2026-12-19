@@ -6,6 +6,8 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 ## Version 0.1.186 – 20.12.2026
 - Streamplan Designer › Kategorie-Cover: Die Cover werden jetzt in größerer Auflösung von Twitch geladen (vorher nur 52×72 Pixel, das war zu wenig) und in mehreren sauberen Schritten auf die Zielgröße verkleinert. Dadurch sind sie in jeder Größe scharf, ohne zu verwaschen oder zu „zu scharf“ (Treppen/Flimmern) auszusehen.
 - Streamplan Designer › Banner-Bilder: Bilder „Über Banner“ lassen sich jetzt drehen – Bild anklicken und am runden Griff ↻ über dem Bild ziehen (rastet bei 0°/90° ein, mit Strg/Cmd frei), oder unten im Feld „Drehung“ eintippen. „Rotation zurücksetzen“ stellt das Bild wieder gerade. Glow und Lichter folgen der Drehung. Hintergrund-Bilder lassen sich nicht drehen.
+- Streamplan Designer › Kategorie-Cover: Neue Einstellungen für Rahmen (Farbe, Stärke, Rundung der Ecken; Stärke 0 = kein Rahmen), Schatten (Farbe, Abstand, Weichheit, Winkel), Versatz (Kopie des Covers in eigener Farbe, Länge, Winkel) und Glow (Farbe, Weichheit, Stärke). Schatten und Versatz zeigen immer in dieselbe Richtung, auch wenn das Cover gedreht ist. Standard sieht aus wie vorher.
+- Streamplan Designer › Texte: Jeder Text (auch der Streamtitel) hat jetzt zusätzlich einen Glow (Farbe, Weichheit, Stärke), neben Kontur, Versatz und Schatten.
 
 ## Version 0.1.185 – 19.12.2026
 - Streamplan Designer › Vorschau: Beim Wechsel auf Beitrag 4:5, Quadrat 1:1 oder Eigene bleibt die rechte Spalte gleich breit, und das Vorschaubild behält seine Breite und sitzt mittig. Nur die Höhe ändert sich.

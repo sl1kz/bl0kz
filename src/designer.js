@@ -38,7 +38,8 @@
     tk: 0, tkc: '#0c0720', tvf: false, tvc: '#0c0720', tva: 45, tsa: 45,
     ck: 0, ckc: '#0c0720', cvf: false, cvc: '#0c0720', cva: 45, csa: 45,
     kgl: false, kgc: '#ff2bd6', kgb: 18, kgo: 80, bxo: false, bxoc: '#d7ff00', bxoa: 51, bxs: false, bxsc: '#000000', bxsd: 4, bxsb: 8, bxsa: 90, bxg: false, bxgc: '#ff2bd6', bxgb: 16, bxgo: 80, bxw: 0, bxh: 0,
-    soa: 51, ksh: false, ksc: '#000000', ksd: 6, ksb: 10, ksa: 90, dtx: 0, dty: 0, cvx: 0, cvy: 0, cvs: 'r', cvlb: 'f', cvli: 'f', cvld: 'f', cvlt: 'f' };
+    soa: 51, ksh: false, ksc: '#000000', ksd: 6, ksb: 10, ksa: 90, dtx: 0, dty: 0, cvx: 0, cvy: 0, cvs: 'r', cvlb: 'f', cvli: 'f', cvld: 'f', cvlt: 'f',
+    cvbw: 1, cvbc: '#ffffff8c', cvbr: 10, cvsh: true, cvsc: '#00000080', cvsd: 2, cvsb: 6, cvsa: 90, cvo: false, cvoc: '#d7ff00', cvol: 4, cvoa: 45, cvg: false, cvgc: '#ff2bd6', cvgb: 14, cvgo: 80 };
   /* Text-Effekte je Text: h Überschrift, z Zeitraum, b Datum, t Uhrzeit, c Kategorie (Kontur, Versatz, Schatten) */
   const FX = {
     h: { k: 'hk', kc: 'hkc', v: 'hv', vl: 'hvl', vc: 'hvc', va: 'hva', sh: 'hsh', sc: 'hsc', sd: 'hsd', sb: 'hsb', sa: 'hsa' },
@@ -48,6 +49,8 @@
     c: { k: 'ck', kc: 'ckc', v: 'cvf', vl: 'cvl', vc: 'cvc', va: 'cva', sh: 'csh', sc: 'csc', sd: 'csd', sb: 'csb', sa: 'csa' },
     n: { k: 'nk', kc: 'nkc', v: 'nvf', vl: 'nvl', vc: 'nvc', va: 'nva', sh: 'nsh', sc: 'nsc', sd: 'nsd', sb: 'nsb', sa: 'nsa' },
     f: { k: 'fk', kc: 'fkc', v: 'fvf', vl: 'fvl', vc: 'fvc', va: 'fva', sh: 'fsh', sc: 'fsc', sd: 'fsd', sb: 'fsb', sa: 'fsa' } };
+  /* Glow je Text: p+'gw' an/aus, p+'gc' Farbe, p+'gb' Weichheit, p+'go' Stärke */
+  Object.keys(FX).forEach((p) => { DEF[p + 'gw'] = false; DEF[p + 'gc'] = '#ff2bd6'; DEF[p + 'gb'] = 10; DEF[p + 'go'] = 80; });
   /* Ältere Designs/Vorlagen: neue Einstellungen so füllen, dass alles wie vorher aussieht */
   function mig(cfg, src) {
     src = src || {};
@@ -122,6 +125,11 @@
     const m = /([\d.]+)px/.exec(c.font), sz = m ? +m[1] : 16, sup = !!g[p + 'H'], sub = !!g[p + 'T'], mid = c.textBaseline === 'middle', base = sz / ((sup || sub) ? SUPS : 1);
     if (sup) y -= base * (mid ? 0.18 : 0.33); else if (sub) y += base * (mid ? 0.3 : 0.15);
     const sh = g[F.sh] ? { col: g[F.sc], dx: Math.cos(a) * d, dy: Math.sin(a) * d, bl: g[F.sb] } : null, fbw = g[p + 'B'] ? Math.max(0.5, sz * 0.045) : 0;
+    if (g[p + 'gw'] && String(t).trim()) { /* Glow: Kopie des Textes mit weichem Schein, liegt unter dem eigentlichen Text */
+      c.save(); shd(c, true, rgba(g[p + 'gc'], Math.max(0, Math.min(1, g[p + 'go'] / 100))), 0, 0, g[p + 'gb']); c.fillStyle = fill;
+      for (let i = 0; i < 2; i++) { if (g[F.k] > 0) { c.lineJoin = 'round'; c.miterLimit = 2; c.lineWidth = g[F.k] * 2; c.strokeStyle = g[F.kc]; c.strokeText(t, x, y); } c.fillText(t, x, y); }
+      c.restore();
+    }
     txFx(c, t, x, y, fill, g[F.k], g[F.kc], g[F.v], g[F.vc], g[F.va], sh, g[F.vl], fbw);
     if ((g[p + 'u'] || g[p + 'D']) && String(t).trim()) {
       const w = c.measureText(t).width, al = c.textAlign, x0 = al === 'center' ? x - w / 2 : al === 'right' || al === 'end' ? x - w : x, th = Math.max(1, sz / 12), bl = mid ? y + sz * 0.35 : y;
@@ -541,6 +549,18 @@
   }
   /* Ebene des Covers: wie viele der Teile Banner (0) < Banner-Bild (1) < Datum (2) < Titel (3) es überdeckt. 0 = ganz hinten, 4 = ganz vorn */
   function coverSlot(cfg) { return ['cvlb', 'cvli', 'cvld', 'cvlt'].reduce((n, q) => n + (cfg[q] === 'b' ? 0 : 1), 0); }
+  /* Eine Cover-Karte mit Glow, Versatz (Kopie in eigener Farbe), Schatten, Bild und Rahmen. Richtungen (Schatten, Versatz) gelten für die Leinwand, nicht für die gedrehte Karte. */
+  function drawCard(c, cfg, im, cx, cy, ang, w, h) {
+    const rad = Math.max(0, Math.min(w / 2, h / 2, h * (cfg.cvbr == null ? 10 : cfg.cvbr) / 100)), body = () => rrect(c, -w / 2, -h / 2, w, h, rad), rot = ang * Math.PI / 180;
+    const put = (dx, dy) => { c.translate(cx + dx, cy + dy); c.rotate(rot); };
+    if (cfg.cvg) { c.save(); c.translate(cx, cy); shd(c, true, rgba(cfg.cvgc, Math.max(0, Math.min(1, cfg.cvgo / 100))), 0, 0, cfg.cvgb); c.rotate(rot); body(); c.fillStyle = '#2a2447'; c.fill(); c.fill(); c.restore(); }
+    if (cfg.cvo && cfg.cvol > 0) { const a = cfg.cvoa * Math.PI / 180, n = Math.max(1, Math.ceil(cfg.cvol / 0.7)); for (let i = n; i >= 1; i--) { const d = cfg.cvol * i / n; c.save(); put(Math.cos(a) * d, Math.sin(a) * d); body(); c.fillStyle = cfg.cvoc; c.fill(); c.restore(); } }
+    c.save(); c.translate(cx, cy); if (cfg.cvsh) { const a = cfg.cvsa * Math.PI / 180; shd(c, true, cfg.cvsc, Math.cos(a) * cfg.cvsd, Math.sin(a) * cfg.cvsd, cfg.cvsb); } c.rotate(rot);
+    body(); c.fillStyle = '#2a2447'; c.fill(); shd(c, false);
+    if (im) { c.save(); c.clip(); drawCover(c, im, -w / 2, -h / 2, w, h); c.restore(); }
+    if (cfg.cvbw > 0) { body(); c.lineWidth = cfg.cvbw; c.strokeStyle = cfg.cvbc; c.stroke(); }
+    c.restore();
+  }
   /* Die Cover-Karten eines Banners; rechts oder links vom Titel */
   function drawCoverCards(S, c, k, L, redraw) {
     const cfg = S.cfg, W = L.W, H = L.H, di = dn(k), d = S.o.days[di], segs = d.segs || [], left = L.cL > 0, xL = L.x0 + L.tw;
@@ -549,19 +569,13 @@
       const K = L.clu, all = []; segs.forEach((s) => { const ims = s.imgs && s.imgs.length ? s.imgs : [s.img || null]; ims.forEach((u) => all.push(u)); });
       all.forEach((u, idx) => {
         const im = u ? pic(S, u, redraw) : null, rad = Math.max(3, K.h * 0.08), bx = left ? xL + K.w / 2 + (all.length - 1 - idx) * K.step : W - K.w / 2 + over - (all.length - 1 - idx) * K.step;
-        c.save(); c.translate(bx + (cfg.cvx || 0), H / 2 + cvyOff(cfg, H, K.h)); c.rotate(covAng(cfg, di, 0, idx) * Math.PI / 180);
-        shd(c, true, 'rgba(0,0,0,.5)', 0, 2, 6); rrect(c, -K.w / 2, -K.h / 2, K.w, K.h, rad); c.fillStyle = '#2a2447'; c.fill(); shd(c, false);
-        if (im) { c.save(); c.clip(); drawCover(c, im, -K.w / 2, -K.h / 2, K.w, K.h); c.restore(); }
-        rrect(c, -K.w / 2, -K.h / 2, K.w, K.h, rad); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke(); c.restore();
+        drawCard(c, cfg, im, bx + (cfg.cvx || 0), H / 2 + cvyOff(cfg, H, K.h), covAng(cfg, di, 0, idx), K.w, K.h);
       });
     } else if (cfg.cv) segs.forEach((s, i) => {
       const cy = L.rows[i].cy; const ims = s.imgs && s.imgs.length ? s.imgs : [s.img || null];
       for (let j = ims.length - 1; j >= 0; j--) {
         const im = ims[j] ? pic(S, ims[j], redraw) : null, bx = left ? xL + covW / 2 + j * 15 * cs : W - covW / 2 + over - j * 15 * cs;
-        c.save(); c.translate(bx + (cfg.cvx || 0), cy + cvyOff(cfg, H, covH)); c.rotate(covAng(cfg, di, i, j) * Math.PI / 180);
-        shd(c, true, 'rgba(0,0,0,.5)', 0, 2, 6); rrect(c, -covW / 2, -covH / 2, covW, covH, 3); c.fillStyle = '#2a2447'; c.fill(); shd(c, false);
-        if (im) { c.save(); c.clip(); drawCover(c, im, -covW / 2, -covH / 2, covW, covH); c.restore(); }
-        rrect(c, -covW / 2, -covH / 2, covW, covH, 3); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke(); c.restore();
+        drawCard(c, cfg, im, bx + (cfg.cvx || 0), cy + cvyOff(cfg, H, covH), covAng(cfg, di, i, j), covW, covH);
       }
     });
   }
@@ -1495,6 +1509,7 @@
     h += R1('Kontur', bgPair('Farbe:', ctile(S, F.kc)) + bgPair('Stärke:', num('dsN_' + F.k, 0, 12, c[F.k], 'px')), { wide: true });
     h += R1('Versatz', (c[F.v] ? bgPair('Farbe:', ctile(S, F.vc)) + bgPair('Länge:', num('dsN_' + F.vl, 0, 40, c[F.vl], 'px', 0.5)) + bgPair('Winkel:', num('dsN_' + F.va, 0, 360, c[F.va], '°', 5)) : '') + segF(F.v, c[F.v]), { wide: true, tip: 'Eine Kopie des Textes, um die Länge in die Richtung verschoben (0° = nach rechts, 90° = nach unten)' });
     h += R1('Schatten', (c[F.sh] ? bgPair('Farbe:', ctile(S, F.sc)) + bgPair('Abstand:', num('dsN_' + F.sd, 0, 20, c[F.sd], 'px')) + bgPair('Weichheit:', num('dsN_' + F.sb, 0, 30, c[F.sb], 'px')) + bgPair('Winkel:', num('dsN_' + F.sa, 0, 360, c[F.sa], '°', 5)) : '') + segF(F.sh, c[F.sh]), { wide: true, tip: '0° = nach rechts, 90° = nach unten' });
+    h += R1('Glow', (c[p + 'gw'] ? bgPair('Farbe:', ctile(S, p + 'gc')) + bgPair('Weichheit:', num('dsN_' + p + 'gb', 0, 40, c[p + 'gb'], 'px')) + bgPair('Stärke:', num('dsN_' + p + 'go', 0, 100, c[p + 'go'], '%')) : '') + segF(p + 'gw', c[p + 'gw']), { wide: true, tip: 'Weicher Schein in einer Farbe rund um den Text' });
     return h + (o.post || '');
   }
   /* ---------- Streams von Hand ändern (gilt nur im Bild, bei Twitch ändert sich nichts) ----------
@@ -1736,7 +1751,12 @@
           + R1('Seite', segV('cvs', [['r', 'Rechts vom Titel'], ['l', 'Links vom Titel']], c.cvs || 'r'), { hint: (c.cvs === 'l') ? 'Das Cover steht links neben dem Titel, der Titel rückt nach rechts.' : 'Das Cover steht am rechten Rand des Banners.' })
           + R1('Verhalten', segV('cvm', [['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.cvm || 'stack'), { hint: (c.cvm === 'row') ? 'Alle Cover eines Tages liegen als Reihe nebeneinander ' + (c.cvs === 'l' ? 'links vom Titel.' : 'am rechten Rand des Banners.') : 'Die Cover stehen je Stream in der Kategorie-Zeile.' })
           + (c.cvm === 'row' ? R1('Abstand', num('dsN_cva', 10, 150, c.cva == null ? 55 : c.cva, '%'), { hint: 'Wie nah die Cover beieinander liegen: kleiner = sie überlappen stärker, ab 100 % liegen sie ohne Überlappung nebeneinander.' }) : '')
-          + R1('Drehung', '<button type="button" data-act="covrnd" title="Würfelt die Drehung aller Cover neu – so oft du willst" style="' + btnCss + ';display:inline-flex;align-items:center;gap:7px">' + ICO_RE + 'Neu würfeln</button>' + (c.cvr ? '<button type="button" data-act="covrst" title="Zurück zur ursprünglichen Drehung" style="' + btnCss + '">Zurücksetzen</button>' : ''))  + R1('Ebene', '', { hint: 'Liegt das Cover hinter oder vor diesem Teil? Die Schalter passen sich gegenseitig an, damit sie sich nicht widersprechen.' })
+          + R1('Drehung', '<button type="button" data-act="covrnd" title="Würfelt die Drehung aller Cover neu – so oft du willst" style="' + btnCss + ';display:inline-flex;align-items:center;gap:7px">' + ICO_RE + 'Neu würfeln</button>' + (c.cvr ? '<button type="button" data-act="covrst" title="Zurück zur ursprünglichen Drehung" style="' + btnCss + '">Zurücksetzen</button>' : ''))  
+          + R1('Rahmen', bgPair('Farbe:', ctile(S, 'cvbc')) + bgPair('Stärke:', num('dsN_cvbw', 0, 10, c.cvbw, 'px', 0.5)) + bgPair('Rundung:', num('dsN_cvbr', 0, 50, c.cvbr, '%')), { wide: true, tip: 'Stärke 0 = kein Rahmen. Rundung: wie rund die Ecken des Covers sind.' })
+          + R1('Schatten', (c.cvsh ? bgPair('Farbe:', ctile(S, 'cvsc')) + bgPair('Abstand:', num('dsN_cvsd', 0, 30, c.cvsd, 'px')) + bgPair('Weichheit:', num('dsN_cvsb', 0, 40, c.cvsb, 'px')) + bgPair('Winkel:', num('dsN_cvsa', 0, 360, c.cvsa, '°', 5)) : '') + segF('cvsh', c.cvsh), { wide: true, tip: '0° = nach rechts, 90° = nach unten' })
+          + R1('Versatz', (c.cvo ? bgPair('Farbe:', ctile(S, 'cvoc')) + bgPair('Länge:', num('dsN_cvol', 0, 40, c.cvol, 'px', 0.5)) + bgPair('Winkel:', num('dsN_cvoa', 0, 360, c.cvoa, '°', 5)) : '') + segF('cvo', c.cvo), { wide: true, tip: 'Eine Kopie des Covers in eigener Farbe, in die Richtung verschoben (0° = nach rechts, 90° = nach unten)' })
+          + R1('Glow', (c.cvg ? bgPair('Farbe:', ctile(S, 'cvgc')) + bgPair('Weichheit:', num('dsN_cvgb', 0, 50, c.cvgb, 'px')) + bgPair('Stärke:', num('dsN_cvgo', 0, 100, c.cvgo, '%')) : '') + segF('cvg', c.cvg), { wide: true, tip: 'Weicher Schein in einer Farbe rund um das Cover' })
+          + R1('Ebene', '', { hint: 'Liegt das Cover hinter oder vor diesem Teil? Die Schalter passen sich gegenseitig an, damit sie sich nicht widersprechen.' })
           + R1('Banner', segV('cvlb', [['b', 'Hinter'], ['f', 'Vor']], c.cvlb || 'f'), { sub: true })
           + R1('Banner-Bild', segV('cvli', [['b', 'Hinter'], ['f', 'Vor']], c.cvli || 'f'), { sub: true, tip: 'Das Bild unter „Über Banner“' })
           + R1('Datum', segV('cvld', [['b', 'Hinter'], ['f', 'Vor']], c.cvld || 'f'), { sub: true })
