@@ -38,7 +38,7 @@
     tk: 0, tkc: '#0c0720', tvf: false, tvc: '#0c0720', tva: 45, tsa: 45,
     ck: 0, ckc: '#0c0720', cvf: false, cvc: '#0c0720', cva: 45, csa: 45,
     kgl: false, kgc: '#ff2bd6', kgb: 18, kgo: 80, bxo: false, bxoc: '#d7ff00', bxoa: 51, bxs: false, bxsc: '#000000', bxsd: 4, bxsb: 8, bxsa: 90, bxg: false, bxgc: '#ff2bd6', bxgb: 16, bxgo: 80, bxw: 0, bxh: 0,
-    soa: 51, ksh: false, ksc: '#000000', ksd: 6, ksb: 10, ksa: 90, dtx: 0, dty: 0, cvx: 0, cvy: 0 };
+    soa: 51, ksh: false, ksc: '#000000', ksd: 6, ksb: 10, ksa: 90, dtx: 0, dty: 0, cvx: 0, cvy: 0, cvs: 'r', cvlb: 'f', cvli: 'f', cvld: 'f', cvlt: 'f' };
   /* Text-Effekte je Text: h Überschrift, z Zeitraum, b Datum, t Uhrzeit, c Kategorie (Kontur, Versatz, Schatten) */
   const FX = {
     h: { k: 'hk', kc: 'hkc', v: 'hv', vl: 'hvl', vc: 'hvc', va: 'hva', sh: 'hsh', sc: 'hsc', sd: 'hsd', sb: 'hsb', sa: 'hsa' },
@@ -462,7 +462,7 @@
   }
   function layDay(S, k) {
     const cfg = S.cfg, W = Wk(S, k), di = dn(k), d = S.o.days[di], segs = d.segs || [];
-    const sig = [W, cfg.rg, cfg.kt, cfg.kb, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.clh, cfg.kp, cfg.cvm, cfg.cva, ['b', 't', 'c', 'n', 'f'].map((k) => ['B', 'K', 'H', 'T', 'D'].map((x) => cfg[k + x] ? 1 : 0).join('')).join(), cfg.tpos, cfg.dtm, cfg.non, cfg.nz, cfg.nf, cfg.nb, cfg.ni, cfg.nx, cfg.nal, cfg.npos, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bxw, cfg.bxh, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di, S.o.days.map((dd, i) => (hidden(S, 'd' + i) ? '' : dd.name + dd.d + dd.m + ((dd.segs || []).find((x) => !x.cont) || {}).time + '~' + (dd.segs || []).map((x) => [x.time, x.title, x.cat, x.open ? 1 : 0, x.cont ? 1 : 0, x.img ? 1 : 0].join('\u0001')).join('\u0002'))).join(',')].join('|');
+    const sig = [W, cfg.rg, cfg.kt, cfg.kb, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.clh, cfg.kp, cfg.cvm, cfg.cva, cfg.cvs, ['b', 't', 'c', 'n', 'f'].map((k) => ['B', 'K', 'H', 'T', 'D'].map((x) => cfg[k + x] ? 1 : 0).join('')).join(), cfg.tpos, cfg.dtm, cfg.non, cfg.nz, cfg.nf, cfg.nb, cfg.ni, cfg.nx, cfg.nal, cfg.npos, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bxw, cfg.bxh, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di, S.o.days.map((dd, i) => (hidden(S, 'd' + i) ? '' : dd.name + dd.d + dd.m + ((dd.segs || []).find((x) => !x.cont) || {}).time + '~' + (dd.segs || []).map((x) => [x.time, x.title, x.cat, x.open ? 1 : 0, x.cont ? 1 : 0, x.img ? 1 : 0].join('\u0001')).join('\u0002'))).join(',')].join('|');
     S._lay = S._lay || {}; const hv = S._lay[k]; if (hv && hv.sig === sig) return hv;
     const c = mctx(S), RHh = RH(S); const dtm = !!cfg.dtm, p2 = dtm ? ((segs.find((s) => !s.cont) || {}).time || '') : d.d + '.' + d.m + '.'; /* im Kasten: Datum – oder (Schalter) die Uhrzeit */
     const lab = txU(S, 'b', d.name + (p2 ? ' ' + p2 : '')); let bw, bh;
@@ -480,7 +480,8 @@
     const tbp = cfg.tbx ? 14 + (BX[cfg.tbsh] || 0) : 0; /* Platz für den Uhrzeit-Kasten links und rechts vom Text */
     const tw = segs.length && cfg.ton !== false && tMid && !dtm ? Math.max.apply(null, segs.filter((s) => !s.cont).map((s) => c.measureText(tStr(s)).width).concat([0])) + 10 + tbp : 0;
     const tEdge = txU(S, 't', (cfg.tpre || '') + segs.filter((s) => !s.cont).map((s) => s.time).join(' · ') + (cfg.tsuf || ''));
-    const avail = Math.max(30, W - 10 - cov - (x0 + tw)); c.font = fnt(S, 'c', cfg.cz);
+    const covLeft = cfg.cvs === 'l' && cov > 0, cshift = covLeft ? cov + 2 : 0; /* Cover links vom Titel: der Titel rückt um die Cover-Breite nach rechts */
+    const avail = Math.max(30, W - 10 - (covLeft ? 0 : cov) - (x0 + tw + cshift)); c.font = fnt(S, 'c', cfg.cz);
     const rows = []; let tot = 0;
     if (!segs.length) rows.push({ lines: [txU(S, 'c', cfg.frei == null ? 'Frei' : String(cfg.frei))], h: RHh });
     else segs.forEach((s) => { const lines = wrapLines(c, txU(S, 'c', s.cat || s.title || 'Stream'), avail, 2); const r = { lines: lines, h: RHh + (lines.length - 1) * LHh };
@@ -489,7 +490,7 @@
       rows.push(r); });
     const rg = +cfg.rg || 0; rows.forEach((r) => { tot += r.h; }); tot += Math.max(0, rows.length - 1) * rg; const kt = +cfg.kt || 0, kb = +cfg.kb || 0; const H = Math.max(16, cfg.kp * 2 + kt + kb + tot); let y = (H - tot) / 2 + (kt - kb) / 2; /* rg = Abstand zwischen mehreren Streams eines Tages (minus = enger) */
     rows.forEach((r) => { r.cy = y + r.h / 2; y += r.h + rg; });
-    return (S._lay[k] = { sig: sig, p2: p2, tMid: tMid, tbp: tbp, tStr: tStr, tEdge: tEdge, W: W, H: H, bw: bw, bh: bh, bx: bx, x0: x0, tw: tw, avail: avail, cov: cov, clu: clu, rows: rows, lab: lab, lh: LHh });
+    return (S._lay[k] = { sig: sig, p2: p2, tMid: tMid, tbp: tbp, tStr: tStr, tEdge: tEdge, W: W, H: H, bw: bw, bh: bh, bx: bx, x0: x0, tw: tw, avail: avail, cov: covLeft ? 0 : cov, cL: covLeft ? cov : 0, cshift: cshift, clu: clu, rows: rows, lab: lab, lh: LHh });
   }
   /* Wurf nach außen: Schatten (mit Versatz) oder Glow (ohne), nur außerhalb der Form sichtbar */
   function castFx(c, path, W, H, col, dx, dy, bl, al, ps) {
@@ -497,7 +498,7 @@
     for (let i = 0; i < ps; i++) { c.beginPath(); path(); c.fillStyle = '#000'; c.fill(); } shd(c, false); c.restore();
   }
   /* Alle Ebenen eines Banners ohne Text: Schatten, Glow, Versatz, Fläche, Highlights, Bilder, Innerer Glow */
-  function drawBannerLayers(S, c, k, L) {
+  function drawBannerLayers(S, c, k, L, hk) {
     const cfg = S.cfg, W = L.W, H = L.H, di = dn(k), sh = cfg.sh || 'round', path = () => shapePath(c, W, H, sh, di), dir = (a, dd) => [Math.cos(a * Math.PI / 180) * dd, Math.sin(a * Math.PI / 180) * dd];
     if (cfg.ksh) { const o = dir(cfg.ksa, cfg.ksd); castFx(c, path, W, H, cfg.ksc, o[0], o[1], cfg.ksb, 1, 1); }
     if (cfg.kgl) castFx(c, path, W, H, rgba(cfg.kgc, 1), 0, 0, cfg.kgb, Math.max(0, Math.min(1, cfg.kgo / 100)), 2);
@@ -505,7 +506,7 @@
     c.save(); c.beginPath(); path();
     if (cfg.kf === 'grad') { const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, cfg.kc); g.addColorStop(1, cfg.k2); c.fillStyle = g; } else c.fillStyle = cfg.kc;
     c.globalAlpha = cfg.ko / 100; c.fill(); if (cfg.bdw > 0) { c.globalAlpha = cfg.bdo / 100; c.lineWidth = cfg.bdw; c.lineJoin = 'round'; c.strokeStyle = cfg.bdc; c.stroke(); } c.restore();
-    drawLights(S, c, k, L, 'under'); drawBannerBg(S, c, k, L); drawDayImg(S, c, k, L); drawGlow(S, c, k, L); drawLights(S, c, k, L, 'over');
+    drawLights(S, c, k, L, 'under'); drawBannerBg(S, c, k, L); if (hk && hk.mid) hk.mid(); drawDayImg(S, c, k, L); drawGlow(S, c, k, L); drawLights(S, c, k, L, 'over'); if (hk && hk.end) hk.end();
   }
   /* Datum-Kasten samt Text: mittig im Banner, links ein Stück überstehend (Lage frei verschiebbar) */
   function drawDateBox(S, c, k, L) {
@@ -522,13 +523,42 @@
     else { c.font = fnt(S, 'b', cfg.bz); fx(S, c, 'b', L.lab, 0, 0.5, cfg.tt); }
     c.textAlign = 'left'; c.restore();
   }
+  /* Ebene des Covers: wie viele der Teile Banner (0) < Banner-Bild (1) < Datum (2) < Titel (3) es überdeckt. 0 = ganz hinten, 4 = ganz vorn */
+  function coverSlot(cfg) { return ['cvlb', 'cvli', 'cvld', 'cvlt'].reduce((n, q) => n + (cfg[q] === 'b' ? 0 : 1), 0); }
+  /* Die Cover-Karten eines Banners; rechts oder links vom Titel */
+  function drawCoverCards(S, c, k, L, redraw) {
+    const cfg = S.cfg, W = L.W, H = L.H, di = dn(k), d = S.o.days[di], segs = d.segs || [], left = L.cL > 0, xL = L.x0 + L.tw;
+    const cs = cfg.cs / 100, covW = 22 * cs, covH = 30 * cs, over = 3;
+    if (cfg.cv && L.clu) {
+      const K = L.clu, all = []; segs.forEach((s) => { const ims = s.imgs && s.imgs.length ? s.imgs : [s.img || null]; ims.forEach((u) => all.push(u)); });
+      all.forEach((u, idx) => {
+        const im = u ? pic(S, u, redraw) : null, rad = Math.max(3, K.h * 0.08), bx = left ? xL + K.w / 2 + (all.length - 1 - idx) * K.step : W - K.w / 2 + over - (all.length - 1 - idx) * K.step;
+        c.save(); c.translate(bx + (cfg.cvx || 0), H / 2 + cvyOff(cfg, H, K.h)); c.rotate(covAng(cfg, di, 0, idx) * Math.PI / 180);
+        shd(c, true, 'rgba(0,0,0,.5)', 0, 2, 6); rrect(c, -K.w / 2, -K.h / 2, K.w, K.h, rad); c.fillStyle = '#2a2447'; c.fill(); shd(c, false);
+        if (im) { c.save(); c.clip(); drawCover(c, im, -K.w / 2, -K.h / 2, K.w, K.h); c.restore(); }
+        rrect(c, -K.w / 2, -K.h / 2, K.w, K.h, rad); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke(); c.restore();
+      });
+    } else if (cfg.cv) segs.forEach((s, i) => {
+      const cy = L.rows[i].cy; const ims = s.imgs && s.imgs.length ? s.imgs : [s.img || null];
+      for (let j = ims.length - 1; j >= 0; j--) {
+        const im = ims[j] ? pic(S, ims[j], redraw) : null, bx = left ? xL + covW / 2 + j * 15 * cs : W - covW / 2 + over - j * 15 * cs;
+        c.save(); c.translate(bx + (cfg.cvx || 0), cy + cvyOff(cfg, H, covH)); c.rotate(covAng(cfg, di, i, j) * Math.PI / 180);
+        shd(c, true, 'rgba(0,0,0,.5)', 0, 2, 6); rrect(c, -covW / 2, -covH / 2, covW, covH, 3); c.fillStyle = '#2a2447'; c.fill(); shd(c, false);
+        if (im) { c.save(); c.clip(); drawCover(c, im, -covW / 2, -covH / 2, covW, covH); c.restore(); }
+        rrect(c, -covW / 2, -covH / 2, covW, covH, 3); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke(); c.restore();
+      }
+    });
+  }
   /* Cover-Position Y: in % des Wegs bis zum Banner-Rand (100 % = Cover schließt unten bündig mit dem Banner ab, −100 % = oben). So liegt es bei jedem Banner – egal wie hoch – an derselben Stelle. */
   function cvyOff(cfg, H, covH) { return (+cfg.cvy || 0) / 100 * Math.max(6, H / 2 - covH / 2); }
   function drawDay(S, c, k) {
     const cfg = S.cfg, L = layDay(S, k), W = L.W, H = L.H, di = dn(k), d = S.o.days[di]; const redraw = S.redraw;
     const sh = cfg.sh || 'round'; const dir = (a, dd) => [Math.cos(a * Math.PI / 180) * dd, Math.sin(a * Math.PI / 180) * dd];
-    drawBannerLayers(S, c, k, L);
+    const slot = coverSlot(cfg), drawCovers = () => drawCoverCards(S, c, k, L, redraw);
+    if (slot === 0) drawCovers();
+    drawBannerLayers(S, c, k, L, { mid: () => { if (slot === 1) drawCovers(); }, end: () => { if (slot === 2) drawCovers(); } });
     drawDateBox(S, c, k, L);
+    if (slot === 3) drawCovers();
     c.textBaseline = 'middle'; const x0 = L.x0; const segs = d.segs || [];
     if (!segs.length) { if (cfg.fon === false) return; c.font = fnt(S, 'f', cfg.fz); const ft = txU(S, 'f', cfg.frei == null ? 'Frei' : String(cfg.frei)), fxp = x0 + (cfg.fpx || 0), fyp = L.rows[0].cy + (cfg.fpy || 0); if (ft) { fx(S, c, 'f', ft, fxp, fyp, cfg.fc); } return; }
     /* Uhrzeit (mit Kasten, Davor/Danach-Text) */
@@ -537,7 +567,7 @@
       if (cfg.tbx) { c.save(); c.translate(x, y - bhei / 2); c.beginPath(); shapePath(c, bwid, bhei, cfg.tbsh || 'pill', di + 5); c.globalAlpha = cfg.tbo / 100; c.fillStyle = cfg.tbc; c.fill(); c.restore(); }
       const tx = cfg.tbx ? x + (bwid - w) / 2 : x; c.font = fnt(S, 't', cfg.tz); fx(S, c, 't', str, tx, y, cfg.tc);
     };
-    const cx0 = x0 + L.tw + (cfg.cpx || 0), cyo = cfg.cpy || 0;
+    const cx0 = x0 + L.tw + L.cshift + (cfg.cpx || 0), cyo = cfg.cpy || 0;
     if (cfg.ton !== false && !cfg.dtm && !L.tMid && segs.some((s) => !s.cont)) drawTime(L.tEdge, x0 + (cfg.tpx || 0), (cfg.tpos === 'bot' ? H : 0) + (cfg.tpy || 0));
     segs.forEach((s, i) => {
       const R = L.rows[i];
@@ -545,33 +575,14 @@
       c.font = fnt(S, 'c', cfg.cz);
       const tH = cfg.con !== false ? R.lines.length * L.lh : 0, nH = R.tl ? R.nh : 0, top = R.cy - (tH + nH) / 2, over = (cfg.npos || 'over') !== 'under', l0 = top + (over ? nH : 0);
       if (cfg.con !== false) R.lines.forEach((ln, j) => { const ly = l0 + (j + 0.5) * L.lh + cyo; fx(S, c, 'c', ln, cx0, ly, cfg.cc); });
-      if (R.tl) { const ny = (over ? top : top + tH) + nH / 2 + (cfg.npy || 0), al = cfg.nal || 'left', aw = L.avail; c.font = fnt(S, 'n', cfg.nz); const w = c.measureText(R.tl).width, nx = x0 + L.tw + (cfg.npx || 0) + (al === 'center' ? (aw - w) / 2 : al === 'right' ? aw - w : 0); fx(S, c, 'n', R.tl, nx, ny, cfg.nc); c.font = fnt(S, 'c', cfg.cz); }
+      if (R.tl) { const ny = (over ? top : top + tH) + nH / 2 + (cfg.npy || 0), al = cfg.nal || 'left', aw = L.avail; c.font = fnt(S, 'n', cfg.nz); const w = c.measureText(R.tl).width, nx = x0 + L.tw + L.cshift + (cfg.npx || 0) + (al === 'center' ? (aw - w) / 2 : al === 'right' ? aw - w : 0); fx(S, c, 'n', R.tl, nx, ny, cfg.nc); c.font = fnt(S, 'c', cfg.cz); }
     });
-    const cs = cfg.cs / 100, covW = 22 * cs, covH = 30 * cs, over = 3;
-    if (cfg.cv && L.clu) {
-      const K = L.clu, all = []; segs.forEach((s, i) => { const ims = s.imgs && s.imgs.length ? s.imgs : [s.img || null]; ims.forEach((u) => all.push(u)); });
-      all.forEach((u, idx) => {
-        const im = u ? pic(S, u, redraw) : null, rad = Math.max(3, K.h * 0.08);
-        c.save(); c.translate(W - K.w / 2 + over - (all.length - 1 - idx) * K.step + (cfg.cvx || 0), H / 2 + cvyOff(cfg, H, K.h)); c.rotate(covAng(cfg, di, 0, idx) * Math.PI / 180);
-        shd(c, true, 'rgba(0,0,0,.5)', 0, 2, 6); rrect(c, -K.w / 2, -K.h / 2, K.w, K.h, rad); c.fillStyle = '#2a2447'; c.fill(); shd(c, false);
-        if (im) { c.save(); c.clip(); drawCover(c, im, -K.w / 2, -K.h / 2, K.w, K.h); c.restore(); }
-        rrect(c, -K.w / 2, -K.h / 2, K.w, K.h, rad); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke(); c.restore();
-      });
-    } else if (cfg.cv) segs.forEach((s, i) => {
-      const cy = L.rows[i].cy; const ims = s.imgs && s.imgs.length ? s.imgs : [s.img || null];
-      for (let j = ims.length - 1; j >= 0; j--) {
-        const im = ims[j] ? pic(S, ims[j], redraw) : null;
-        c.save(); c.translate(W - covW / 2 + over - j * 15 * cs + (cfg.cvx || 0), cy + cvyOff(cfg, H, covH)); c.rotate(covAng(cfg, di, i, j) * Math.PI / 180);
-        shd(c, true, 'rgba(0,0,0,.5)', 0, 2, 6); rrect(c, -covW / 2, -covH / 2, covW, covH, 3); c.fillStyle = '#2a2447'; c.fill(); shd(c, false);
-        if (im) { c.save(); c.clip(); drawCover(c, im, -covW / 2, -covH / 2, covW, covH); c.restore(); }
-        rrect(c, -covW / 2, -covH / 2, covW, covH, 3); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke(); c.restore();
-      }
-    });
+    if (slot === 4) drawCovers();
   }
   /* Tagesbild: liegt im Banner (wandert, dreht und wächst mit), über der Fläche, unter Text und Covern; unten am Banner abgeschnitten, oben darf es herausragen */
   function dimgBox(S, L, im, dk) {
     const H = L.H, W = L.W, ar = im.width / im.height; let h0 = Math.max(H, 60) * 1.35, w0 = h0 * ar; if (w0 > W * 0.4) { w0 = W * 0.4; h0 = w0 / ar; }
-    const p = dpOf(S, 'i' + dn(dk)), w = w0 * p.s, h = h0 * p.s, cx = W - 6 - L.cov - w0 / 2 + p.x, cy = H + 0.1 * h0 - h0 / 2 + p.y;
+    const p = dpOf(S, 'i' + dn(dk)), w = w0 * p.s, h = h0 * p.s, cx = W - 6 - 30 - w0 / 2 + p.x, /* feste Grundposition: unabhängig von Größe, Abstand und Seite der Cover */ cy = H + 0.1 * h0 - h0 / 2 + p.y;
     return { cx: cx, cy: cy, w: w, h: h, x: cx - w / 2, y: cy - h / 2 };
   }
   /* Farben sind „#rrggbb“ oder mit Deckkraft „#rrggbbaa“ (Canvas und CSS verstehen beides) */
@@ -1011,6 +1022,13 @@
     { const box = q(r, '#dsCv').parentNode; const mv = () => { S.pvHov = true; S.pvMv = Date.now(); pvUi(S); clearTimeout(S._pvHt); S._pvHt = setTimeout(() => pvUi(S), 2050); }; box.addEventListener('mouseenter', mv); box.addEventListener('mousemove', mv); box.addEventListener('mouseleave', () => { S.pvHov = false; clearTimeout(S._pvHt); pvUi(S); }); }
     { const bar = q(r, '#dsPvBar'); if (bar) { let dn = false; const go = (e) => { const b = bar.getBoundingClientRect(); pvSeek(S, (e.clientX - b.left) / Math.max(1, b.width)); }; bar.addEventListener('pointerdown', (e) => { dn = true; try { bar.setPointerCapture(e.pointerId); } catch (x) { /* egal */ } go(e); e.preventDefault(); }); bar.addEventListener('pointermove', (e) => { if (dn) go(e); }); bar.addEventListener('pointerup', () => { dn = false; }); bar.addEventListener('pointercancel', () => { dn = false; }); } }
     r.addEventListener('mousedown', (e) => { const ip = q(r, '#dsInfoPop'); if (ip && ip.style.display === 'block' && !e.target.closest('#dsInfoPop') && !e.target.closest('[data-act=info]')) ip.style.display = 'none'; });
+    /* Mausrad über einem Zahlenfeld ändert den Wert (Umschalt = ×10, Alt/Strg = fein) */
+    r.addEventListener('wheel', (e) => {
+      const inp = e.target.closest && e.target.closest('input[type=number]'); if (!inp || inp.disabled || inp.readOnly || !e.deltaY) return; e.preventDefault();
+      const st = +inp.step || 1, mn = inp.min === '' ? -Infinity : +inp.min, mx = inp.max === '' ? Infinity : +inp.max, dec = (String(st).split('.')[1] || '').length, fine = e.altKey || e.ctrlKey ? 0.1 : e.shiftKey ? 10 : 1;
+      let v = (parseFloat(inp.value) || 0) + (e.deltaY < 0 ? 1 : -1) * st * fine; v = +Math.max(mn, Math.min(mx, v)).toFixed(Math.max(dec, fine === 0.1 ? 1 : 0)); if (parseFloat(inp.value) === v) return;
+      const id = inp.id; inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); const cur = id ? document.getElementById(id) : inp; if (cur) cur.dispatchEvent(new Event('change', { bubbles: true }));
+    }, { passive: false });
     /* Werte wie in Photoshop ziehen: auf den Feldnamen drücken, halten und die Maus nach links/rechts bewegen */
     r.addEventListener('pointerdown', (e) => {
       const lab = e.target.closest && e.target.closest('[data-sc]'); if (!lab || e.button) return;
@@ -1034,7 +1052,7 @@
       if (d.act === 'pvplay') { pvPlay(S); return; }
       if (d.act === 'info') { const ip = q(r, '#dsInfoPop'); if (ip) ip.style.display = ip.style.display === 'block' ? 'none' : 'block'; return; }
       if (d.tab) { S.tab = d.tab; controls(S); return; }
-      if (d.sw) { S.cfg[d.sw] = d.v; chg(S); return; }
+      if (d.sw) { S.cfg[d.sw] = d.v; const Z = ['cvlb', 'cvli', 'cvld', 'cvlt'], zp = Z.indexOf(d.sw); if (zp >= 0) Z.forEach((q, zi) => { if (d.v === 'f' && zi < zp) S.cfg[q] = 'f'; if (d.v === 'b' && zi > zp) S.cfg[q] = 'b'; }); /* hinter einem Teil = auch hinter allem, was darüber liegt; davor = auch vor allem darunter */ chg(S); return; }
       if (d.al) { S.cfg[d.ak || 'hal'] = d.al; chg(S); return; }
       if (d.gs) { S.cfg.gs = d.gs; S.cfg.grad = 's'; chg(S); return; }
       if (d.gr) { S.cfg.grad = d.gr === 'c' ? 'c' : +d.gr; chg(S); return; }
@@ -1349,7 +1367,7 @@
      Mehrere Werte in einer Zeile (Farbe, Größe …) werden zu eigenen Zeilen darunter. Abschnitte werden zu Karten. */
   const HDEND = '\u0007', SEC = '\u0001', CTL0 = '\u0002', CTL1 = '\u0003', FULL = '\u0004', SEP = '\u0006';
   const LBL = 'font-size:13.5px;font-weight:600;color:#ffffff';
-  const R1 = (l, c, o) => { o = o || {}; return '<div' + (o.tip ? ' title="' + String(o.tip).replace(/"/g, '&quot;') + '"' : '') + ' style="display:flex;align-items:center;gap:' + (o.wide ? 10 : 16) + 'px;min-height:44px' + (o.sub ? ';padding-left:14px' : '') + '"><div style="' + (o.wide ? 'flex:1 0 auto' : 'flex:1;min-width:0') + ';display:flex;flex-direction:column;gap:2px"><span style="' + (o.sub ? 'font-size:13px;font-weight:500;color:#9d98c9' : LBL) + (o.wide ? ';white-space:nowrap' : '') + '"' + ((c.match(/type="number"/g) || []).length === 1 ? ' class="dsSc" data-sc="1" title="Zum Ändern gedrückt halten und die Maus bewegen"' : '') + '>' + l + '</span>' + (o.hint ? '<span style="font-size:12px;color:#9d98c9;line-height:1.4">' + o.hint + '</span>' : '') + '</div><div class="' + (o.wide ? 'dsw' : '') + '" style="' + (o.wide ? 'flex:0 1 auto;min-width:0' : 'flex:none') + ';max-width:' + (o.wide ? 'none' : '62%') + ';display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px">' + c + '</div></div>'; };
+  const R1 = (l, c, o) => { o = o || {}; return '<div' + (o.tip ? ' title="' + String(o.tip).replace(/"/g, '&quot;') + '"' : '') + ' style="display:flex;align-items:center;gap:' + (o.wide ? 10 : 16) + 'px;min-height:44px' + (o.sub ? ';padding-left:14px' : '') + '"><div style="' + (o.wide ? 'flex:1 0 auto' : 'flex:1;min-width:0') + ';display:flex;flex-direction:column;gap:2px"><span style="' + (o.sub ? 'font-size:13px;font-weight:500;color:#9d98c9' : LBL) + (o.wide ? ';white-space:nowrap' : '') + '">' + l + '</span>' + (o.hint ? '<span style="font-size:12px;color:#9d98c9;line-height:1.4">' + o.hint + '</span>' : '') + '</div><div class="' + (o.wide ? 'dsw' : '') + '" style="' + (o.wide ? 'flex:0 1 auto;min-width:0' : 'flex:none') + ';max-width:' + (o.wide ? 'none' : '62%') + ';display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px">' + c + '</div></div>'; };
   const RF = (l, c, hint) => '<div style="display:flex;flex-direction:column;gap:10px;padding:6px 0 4px">' + (l ? '<div style="display:flex;flex-direction:column;gap:2px"><span style="' + LBL + '">' + l + '</span>' + (hint ? '<span style="font-size:12px;color:#9d98c9;line-height:1.4">' + hint + '</span>' : '') + '</div>' : '') + c + '</div>';
   const CTLRE = /\u0002([\s\S]*?)\u0006([\s\S]*?)\u0006([\s\S]*?)\u0003/g;
   const ctlRows = (t) => String(t).replace(CTLRE, (m, l, c, tip) => R1(l, c, { sub: true, tip: tip }));
@@ -1685,11 +1703,16 @@
           + (S.imgs.logo ? ln('Ebene', lyrSeg(S, 'L') + '<span style="font-size:11.5px;color:#9d98c9;align-self:center">Unter oder über Überschrift und Bannern</span>') : '') : '')
         + dayImgsHtml(S)
         + secT('Kategorie-Cover', false, pwA('data-cv="' + (con ? '0' : '1') + '"', con))
-        + (con ? R1('Cover', bgPair('Größe:', num('dsN_cs', 60, 180, c.cs, '%')) + bgPair('Position X:', num('dsN_cvx', -60, 60, c.cvx || 0, 'px')) + bgPair('Y:', num('dsN_cvy', -500, 500, c.cvy || 0, '%')), { wide: true, tip: 'Y: 0 % = mittig, 100 % = bündig am unteren Banner-Rand, −100 % = oben' })
-          + R1('Y-Position', '', { hint: '0 % = mittig, 100 % = Cover schließt unten bündig mit dem Banner ab, −100 % = oben. Gilt bei jedem Banner gleich, egal wie hoch er ist. Mehr als 100 % ragt heraus.' })
-          + R1('Verhalten', segV('cvm', [['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.cvm || 'stack'), { hint: (c.cvm === 'row') ? 'Alle Cover eines Tages liegen als Reihe nebeneinander am rechten Rand des Banners.' : 'Die Cover stehen je Stream in der Kategorie-Zeile.' })
+        + (con ? R1('Cover', bgPair('Größe:', num('dsN_cs', 60, 180, c.cs, '%')) + bgPair('Position X:', num('dsN_cvx', -400, 400, c.cvx || 0, 'px')) + bgPair('Y:', num('dsN_cvy', -500, 500, c.cvy || 0, '%')), { wide: true, tip: 'X: Verschiebung in px (plus = nach rechts). Y: 0 % = mittig, 100 % = bündig am unteren Banner-Rand, −100 % = oben' })
+          + R1('Position', '', { hint: 'X: Verschiebung in px, plus = nach rechts. Y: 0 % = mittig, 100 % = Cover schließt unten bündig mit dem Banner ab, −100 % = oben. Gilt bei jedem Banner gleich, egal wie hoch er ist.' })
+          + R1('Seite', segV('cvs', [['r', 'Rechts vom Titel'], ['l', 'Links vom Titel']], c.cvs || 'r'), { hint: (c.cvs === 'l') ? 'Das Cover steht links neben dem Titel, der Titel rückt nach rechts.' : 'Das Cover steht am rechten Rand des Banners.' })
+          + R1('Verhalten', segV('cvm', [['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.cvm || 'stack'), { hint: (c.cvm === 'row') ? 'Alle Cover eines Tages liegen als Reihe nebeneinander ' + (c.cvs === 'l' ? 'links vom Titel.' : 'am rechten Rand des Banners.') : 'Die Cover stehen je Stream in der Kategorie-Zeile.' })
           + (c.cvm === 'row' ? R1('Abstand', num('dsN_cva', 10, 150, c.cva == null ? 55 : c.cva, '%'), { hint: 'Wie nah die Cover beieinander liegen: kleiner = sie überlappen stärker, ab 100 % liegen sie ohne Überlappung nebeneinander.' }) : '')
-          + R1('Drehung', '<button type="button" data-act="covrnd" title="Würfelt die Drehung aller Cover neu – so oft du willst" style="' + btnCss + ';display:inline-flex;align-items:center;gap:7px">' + ICO_RE + 'Neu würfeln</button>' + (c.cvr ? '<button type="button" data-act="covrst" title="Zurück zur ursprünglichen Drehung" style="' + btnCss + '">Zurücksetzen</button>' : '')) : '');
+          + R1('Drehung', '<button type="button" data-act="covrnd" title="Würfelt die Drehung aller Cover neu – so oft du willst" style="' + btnCss + ';display:inline-flex;align-items:center;gap:7px">' + ICO_RE + 'Neu würfeln</button>' + (c.cvr ? '<button type="button" data-act="covrst" title="Zurück zur ursprünglichen Drehung" style="' + btnCss + '">Zurücksetzen</button>' : ''))  + R1('Ebene', '', { hint: 'Liegt das Cover hinter oder vor diesem Teil? Die Schalter passen sich gegenseitig an, damit sie sich nicht widersprechen.' })
+          + R1('Banner', segV('cvlb', [['b', 'Hinter'], ['f', 'Vor']], c.cvlb || 'f'), { sub: true })
+          + R1('Banner-Bild', segV('cvli', [['b', 'Hinter'], ['f', 'Vor']], c.cvli || 'f'), { sub: true, tip: 'Das Bild unter „Über Banner“' })
+          + R1('Datum', segV('cvld', [['b', 'Hinter'], ['f', 'Vor']], c.cvld || 'f'), { sub: true })
+          + R1('Titel', segV('cvlt', [['b', 'Hinter'], ['f', 'Vor']], c.cvlt || 'f'), { sub: true }): '');
     }
     if (S.tab === 'txt') {
       const kn = 'Der Versatz schiebt eine Kopie des Textes (mit Kontur) um die eingestellte Länge in die gewählte Richtung (0° = nach rechts, 90° = nach unten). Mit dem Schalter oben rechts blendest du einen Text ganz aus.';

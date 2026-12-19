@@ -13,6 +13,12 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Streamplan Designer › Banner: 13 weitere Formen – Farbklecks, Farbspritzer, Farbläufer, Retro Ticket, Retro Kapsel, Sprühfarbe, Grunge, Aquarell, Linse, Schwung, Klebeband, Aufkleber und Eingedellt. Es sind jetzt 52 Formen (4 Reihen).
 - Streamplan Designer: jede Überschrift (Datum, Zeitraum, …) hat jetzt einen eigenen Balken mit etwas Abstand zum Inhalt. Mit dem Pfeil links neben dem Power-Knopf lässt sich der Abschnitt ein- und ausklappen.
 - Streamplan Designer › Kategorie-Cover: die Position Y gilt jetzt relativ zum jeweiligen Banner (in %): 0 % = mittig, 100 % = Cover schließt unten bündig mit dem Banner ab, −100 % = oben. Dadurch sitzt das Cover bei hohen und niedrigen Bannern an derselben Stelle. Position X ist jetzt bei allen Bannern der gleiche Abstand in px zum rechten Rand. Alte Y-Werte (früher px) müssen einmal neu eingestellt werden.
+- Streamplan Designer › Kategorie-Cover: neu „Seite“ – das Cover steht rechts vom Titel (wie bisher) oder links davon; dann rückt der Titel nach rechts.
+- Streamplan Designer › Kategorie-Cover: neu „Ebene“ – für Banner, Banner-Bild, Datum und Titel einzeln einstellbar, ob das Cover dahinter oder davor liegt. Die Schalter passen sich gegenseitig an, damit sie sich nicht widersprechen.
+- Streamplan Designer › Kategorie-Cover: Position X geht jetzt von −400 bis 400 px, Position Y von −500 bis 500 %.
+- Streamplan Designer › Banner-Bild: die Position hängt nicht mehr von den Cover-Einstellungen (Abstand, Größe, Seite) ab.
+- Streamplan Designer: in Zahlenfeldern lässt sich der Wert wieder mit dem Mausrad ändern (Umschalt = 10er-Schritte, Alt oder Strg = fein).
+- Streamplan Designer: Werte ziehen geht nur noch am Wort direkt neben einem Feld (z. B. „Deckkraft:“), nicht mehr an der Beschriftung der Zeile links.
 - Streamplan Designer: bei Zeilen mit vielen Feldern (z. B. Schatten) überdeckt die Beschriftung die Felder nicht mehr.
 
 ## Version 0.1.183 – 19.12.2026
