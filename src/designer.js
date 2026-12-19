@@ -472,17 +472,18 @@
     c.save(); c.globalAlpha = cfg.glo / 100; c.drawImage(tmp, X0, Y0, tmp.width / sc, tmp.height / sc); c.restore();
   }
   /* Highlights: Lichtstrahl (weiches, schräges Band), Neon-Linie (schmal, mit Leuchten) und Kantenleuchten – alle bleiben in der Banner-Form */
-  const LTYPES = [['beam', 'Lichtstrahl'], ['line', 'Neon-Linie'], ['edge', 'Kantenleuchten']], LSIDES = [['o', 'Oben'], ['u', 'Unten'], ['l', 'Links'], ['r', 'Rechts']];
+  const LTYPES = [['beam', 'Lichtstrahl'], ['line', 'Neon-Linie'], ['edge', 'Kantenleuchten']], LSIDES = [['a', 'Rundum'], ['o', 'Oben'], ['u', 'Unten'], ['l', 'Links'], ['r', 'Rechts']];
   function drawLights(S, c, k, L) {
     const cfg = S.cfg, list = cfg.lb || []; if (!list.length) return; const W = L.W, H = L.H, sh = cfg.sh || 'round';
     list.forEach((n) => {
       const p = 'lb' + n, col = cfg[p + 'c'] || '#ffffff', t = cfg[p + 't'] || 'beam', w = Math.max(1, +cfg[p + 'w'] || 20), sf = Math.max(0, Math.min(100, +cfg[p + 's'] || 0)) / 100;
       c.save(); c.beginPath(); shapePath(c, W, H, sh, dn(k)); c.clip(); c.globalAlpha = Math.max(0, Math.min(1, (cfg[p + 'o'] == null ? 70 : +cfg[p + 'o']) / 100));
-      if (t === 'edge') {
-        const sd = cfg[p + 'e'] || 'o', hz = sd === 'o' || sd === 'u', len = hz ? H : W, a0 = sd === 'o' || sd === 'l' ? 0 : len, a1 = sd === 'o' || sd === 'l' ? Math.min(len, w) : Math.max(0, len - w);
-        const g = hz ? c.createLinearGradient(0, a0, 0, a1) : c.createLinearGradient(a0, 0, a1, 0);
-        g.addColorStop(0, rgba(col, 1)); g.addColorStop(0.35 * (1 - sf) + 0.05, rgba(col, 0.55)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g; c.fillRect(0, 0, W, H);
-        c.fillStyle = rgba(col, 1); if (hz) c.fillRect(0, sd === 'o' ? 0 : H - 1.5, W, 1.5); else c.fillRect(sd === 'l' ? 0 : W - 1.5, 0, 1.5, H);
+      if (t === 'edge') { /* Leuchten innen an der Kante der Form (folgt jeder Form): „Schatten“ eines Rahmens außerhalb, nach innen geworfen */
+        const sd = cfg[p + 'e'] || 'o', dir = { o: [0, 1], u: [0, -1], l: [1, 0], r: [-1, 0], a: [0, 0] }[sd] || [0, 1], off = sd === 'a' ? 0 : w * 0.45, big = Math.max(W, H) + w * 4 + 300, ga = c.globalAlpha;
+        const frame = () => { c.beginPath(); c.rect(-big, -big, big * 2 + W, big * 2 + H); shapePath(c, W, H, sh, dn(k)); c.fillStyle = '#000'; c.fill('evenodd'); };
+        for (let pass = 0; pass < 2; pass++) { shd(c, true, rgba(col, 1), dir[0] * off, dir[1] * off, w); frame(); }
+        shd(c, false);
+        if (sf < 0.95) { c.globalAlpha = ga * (1 - sf); shd(c, true, rgba(col, 1), dir[0] * 2, dir[1] * 2, 2); frame(); shd(c, false); c.globalAlpha = ga; }
       } else {
         if (t !== 'line') { c.translate(W * (+cfg[p + 'x'] || 0) / 100, H / 2); c.rotate((+cfg[p + 'a'] || 0) * Math.PI / 180); }
         if (t === 'line') { /* Kern + Schein in eigenen Farben, oben und unten weich auslaufend (auf eigener Fläche, dann als Maske) */
@@ -746,7 +747,7 @@
     cv.style.width = Math.floor(F.w * sc) + 'px'; cv.style.height = Math.floor(F.h * sc) + 'px';
   }
   function fit2(S) { const F = fm(S), cv = S.cv; fitCss(S); cv.width = F.w * 2; cv.height = Math.ceil(F.h * 2); }
-  function paint(S) { if (!S.cv || cur !== S) return; const c = S.c; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, S.cv.width, S.cv.height); draw(S, c, 2, true); info(S); pvUi(S); if (S.lupeRefresh) S.lupeRefresh(); }
+  function paint(S) { if (!S.cv || cur !== S) return; const c = S.c; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, S.cv.width, S.cv.height); draw(S, c, 2, true); info(S); pvUi(S); pvCards(S); if (S.lupeRefresh) S.lupeRefresh(); }
   const selName = (r, t) => { const el = q(r, '#dsSelName'); el.textContent = t || 'nichts angeklickt'; el.style.cssText = t ? 'color:#fff;background:var(--hl,#ff0082);padding:3px 10px;border-radius:8px;letter-spacing:0;text-transform:none;font-size:12.5px;font-weight:800' : 'color:#9d98c9;letter-spacing:0;text-transform:none;font-size:12px;font-weight:600'; };
   function info(S) {
     const k = S.sel, isi = isI(k), b = isi ? null : bset(S)[k]; const r = S.root; const on = !!b && isD(k); const sb = q(r, '#dsSameBtn'); if (sb) { sb.disabled = !on; sb.style.opacity = on ? '1' : '.45'; sb.style.cursor = on ? 'pointer' : 'default'; q(r, '#dsSameTx').textContent = on ? 'Überträgt Größe, Breite, Drehung und waagerechte Lage von „' + nameOf(S, k) + '“ auf alle anderen Tage.' : 'Banner anklicken – dann kannst du seine Einstellungen auf alle anderen Tage übertragen.'; }
@@ -1174,7 +1175,7 @@
   const pwA = (attrs, on) => '<span role="switch" aria-checked="' + (on ? 'true' : 'false') + '" ' + attrs + ' title="' + (on ? 'Ausblenden' : 'Einblenden') + '" style="width:30px;height:30px;border-radius:9px;flex:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;background:' + (on ? 'var(--hl,#ff0082)' : 'var(--btn)') + ';color:' + (on ? 'var(--qi,#ffffff)' : '#9d98c9') + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></span>';
   const pw = (key, on) => pwA('data-fl="' + key + '" data-v="' + (on ? '0' : '1') + '"', on);
   const secP = (t0, key, on) => secT(t0, false, pw(key, !!on));
-  const secT = (t0, first, right) => SEC + '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;min-height:30px"><span style="font-size:15px;font-weight:800;color:#ffffff">' + t0 + '</span>' + right + '</div>';
+  const secT = (t0, first, right) => SEC + '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;min-height:30px"><span style="font-size:15px;font-weight:800;color:#ffffff">' + t0 + '</span>' + (right || '') + '</div>';
 
   const note = (t0) => '<span style="font-size:12px;color:#9d98c9;line-height:1.5;padding:2px 0 6px">' + t0 + '</span>';
   const sel = (id, opts, v) => '<select id="' + id + '" style="' + inpCss + ';width:200px">' + opts.map((o) => { const a = Array.isArray(o) ? o : [o, o]; return '<option value="' + a[0] + '"' + (a[0] === v ? ' selected' : '') + '>' + a[1] + '</option>'; }).join('') + '</select>';
@@ -1210,7 +1211,9 @@
   const segF = (key, on) => tg('data-fl="' + key + '" data-v="' + (on ? '0' : '1') + '"', !!on);
 
   const alBtns = (cur0, key) => '<div style="' + FR + '">' + [['left', 'M3 5h14M3 9h9M3 13h12', 'Linksbündig'], ['center', 'M3 5h14M6 9h8M4 13h12', 'Zentriert'], ['right', 'M3 5h14M8 9h9M5 13h12', 'Rechtsbündig']].map((a) => '<span data-al="' + a[0] + '" data-ak="' + (key || 'hal') + '" title="' + a[2] + '" style="' + fb(cur0 === a[0], 'padding:0;width:28px') + '"><svg width="16" height="14" viewBox="0 0 20 18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="' + a[1] + '"/></svg></span>').join('') + '</div>';
-  const shapeTiles = (attr, cur0) => FULL + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px">' + SHAPES.map((x) => { const on = cur0 === x[0]; return '<span data-' + attr + '="' + x[0] + '" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px 7px;border-radius:12px;background:' + (on ? 'var(--hl,#ff0082)' : 'var(--bg1)') + ';color:' + (on ? 'var(--qi,#ffffff)' : '#ffffff') + '"><img src="' + shapeThumb(x[0]) + '" width="46" height="22" alt=""><span style="font-size:11px;font-weight:600">' + x[1] + '</span></span>'; }).join('') + '</div>';
+  const shapeTile = (attr, x, on) => '<span data-' + attr + '="' + x[0] + '" title="' + x[1] + '" style="cursor:pointer;aspect-ratio:1/1;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:4px;border-radius:12px;background:' + (on ? 'var(--hl,#ff0082)' : 'var(--bg1)') + ';color:' + (on ? 'var(--qi,#ffffff)' : '#ffffff') + '"><img src="' + shapeThumb(x[0]) + '" style="width:70%;max-width:46px;height:auto" alt=""><span style="font-size:10.5px;font-weight:600;line-height:1.15;text-align:center">' + x[1] + '</span></span>';
+  const shapeTiles = (attr, cur0) => FULL + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px">' + SHAPES.map((x) => shapeTile(attr, x, cur0 === x[0])).join('') + '</div>';
+  const shapeSq = (attr, cur0) => '<div style="flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;align-content:start">' + SHAPES.map((x) => shapeTile(attr, x, cur0 === x[0])).join('') + '</div>';
   const mn2 = (l, c) => '<span style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12.5px;color:#9d98c9">' + l + '</span>' + c + '</span>';
   const btnS = btnCss.replace('padding:7px 12px', 'padding:9px 12px');
   const mini = (l, c) => '<div style="display:flex;align-items:center;gap:8px;min-width:0"><span style="width:62px;flex:none;font-size:12.5px;color:#9d98c9">' + l + '</span>' + c + '</div>';
@@ -1228,17 +1231,19 @@
   const FONTID = { h: 'dsHf', z: 'dsZf', b: 'dsBf', t: 'dsTf', c: 'dsCf', n: 'dsNf', f: 'dsFf' }, FONTK = { h: 'hf', z: 'zf', b: 'bf', t: 'tf', c: 'cf', n: 'nf', f: 'ff' }, COLK = { h: 'hc', z: 'zc', b: 'tt', t: 'tc', c: 'cc', n: 'nc', f: 'fc' }, SZK = { h: 'hz', z: 'zz', b: 'bz', t: 'tz', c: 'cz', n: 'nz', f: 'fz' };
   /* Ein Text-Element: Kopfzeile mit An/Aus-Schalter, dann Schrift, Stil (Farbe, Größe), Format (kursiv/unterstrichen/GROSS + Ausrichtung), Kontur, Versatz, Schatten – bei allen gleich */
   const ONK = { h: 'hon', z: 'zon', b: 'bon', t: 'ton', c: 'con', n: 'non', f: 'fon' };
+  /* Zahlenfelder in einer Zeile: pr(S, 'Position', [['X', 'cpx', -200, 200, 1, 'px'], ['Y', 'cpy', -60, 60]]) – Beschriftung, Schlüssel, Min, Max, Schritt, Einheit */
+  const pr = (S, label, items, o) => R1(label, items.map((a) => bgPair(a[0] + ':', num('dsN_' + a[1], a[2], a[3], S.cfg[a[1]], a[5] || '', a[4]))).join(''), Object.assign({ wide: true }, o || {}));
   function txtBlock(S, p, title, o) {
     o = o || {}; const c = S.cfg, F = FX[p], on = c[ONK[p]] !== false && !(p === 'z' && c.ds === 'none');
     let h = secP(title, ONK[p], on);
     if (!on) return h;
     h += (o.extra || '');
-    h += ln('Schrift', selF(FONTID[p], c[FONTK[p]]) + wSel(S, p));
-    h += ln('Stil', ci('Farbe', S, COLK[p]) + (o.size || ni('Größe', S, SZK[p], o.mn || 8, o.mx || 30)));
-    h += ln('Format', styBtns(S, p, true, true) + (o.al ? alBtns(c[o.al], o.al) : ''));
-    h += ln('Kontur', ci('Farbe', S, F.kc) + ni('Stärke', S, F.k, 0, 12));
-    h += ln('Versatz', segF(F.v, c[F.v]) + (c[F.v] ? ci('Farbe', S, F.vc, 'Farbe des Versatzes') + ni('Länge', S, F.vl, 0, 40, 0.5, 'So weit ist die Kopie des Textes verschoben') + ni('Winkel', S, F.va, 0, 360, 5, '0° = nach rechts, 90° = nach unten') : ''));
-    h += ln('Schatten', segF(F.sh, c[F.sh]) + (c[F.sh] ? ci('Farbe', S, F.sc) + ni('Abstand', S, F.sd, 0, 20) + ni('Weichheit', S, F.sb, 0, 30) + ni('Winkel', S, F.sa, 0, 360, 5, '0° = nach rechts, 90° = nach unten') : ''));
+    const sz = o.sz || [['Größe', SZK[p], o.mn || 8, o.mx || 30, 1]];
+    h += R1('Schrift', selF(FONTID[p], c[FONTK[p]]) + wSel(S, p) + sz.map((a) => bgPair(a[0] + ':', num('dsN_' + a[1], a[2], a[3], c[a[1]], 'px', a[4]))).join(''), { wide: true });
+    h += R1('Format', bgPair('Farbe:', ctile(S, COLK[p])) + styBtns(S, p) + (o.al ? alBtns(c[o.al], o.al) : ''), { wide: true });
+    h += R1('Kontur', bgPair('Farbe:', ctile(S, F.kc)) + bgPair('Stärke:', num('dsN_' + F.k, 0, 12, c[F.k], 'px')), { wide: true });
+    h += R1('Versatz', (c[F.v] ? bgPair('Farbe:', ctile(S, F.vc)) + bgPair('Länge:', num('dsN_' + F.vl, 0, 40, c[F.vl], 'px', 0.5)) + bgPair('Winkel:', num('dsN_' + F.va, 0, 360, c[F.va], '°', 5)) : '') + segF(F.v, c[F.v]), { wide: true, tip: 'Eine Kopie des Textes, um die Länge in die Richtung verschoben (0° = nach rechts, 90° = nach unten)' });
+    h += R1('Schatten', (c[F.sh] ? bgPair('Farbe:', ctile(S, F.sc)) + bgPair('Abstand:', num('dsN_' + F.sd, 0, 20, c[F.sd], 'px')) + bgPair('Weichheit:', num('dsN_' + F.sb, 0, 30, c[F.sb], 'px')) + bgPair('Winkel:', num('dsN_' + F.sa, 0, 360, c[F.sa], '°', 5)) : '') + segF(F.sh, c[F.sh]), { wide: true, tip: '0° = nach rechts, 90° = nach unten' });
     return h + (o.post || '');
   }
   /* ---------- Streams von Hand ändern (gilt nur im Bild, bei Twitch ändert sich nichts) ----------
@@ -1318,7 +1323,7 @@
     let h = secT('Eigene Texte', false, '') + '<span style="font-size:12px;color:#9d98c9;line-height:1.5">Freie Texte, so viele du willst – jeder mit eigener Schrift, Farbe, Kontur und Schatten. Im Bild verschiebst du ihn per Ziehen, drehst ihn am Griff oben und änderst die Größe an den Ecken.</span>';
     L.forEach((n, i) => {
       const p = 'u' + n;
-      h += '<span id="dsUs_' + n + '"></span>' + txtBlock(S, p, 'Eigener Text ' + (i + 1), { size: ni('Größe', S, p + 'z', 6, 300, 0.5), al: p + 'al',
+      h += '<span id="dsUs_' + n + '"></span>' + txtBlock(S, p, 'Eigener Text ' + (i + 1), { sz: [['Größe', p + 'z', 6, 300, 0.5]], al: p + 'al',
         extra: ln('Text', '<textarea id="dsUt_' + n + '" rows="2" maxlength="300" title="Enter = neue Zeile" style="' + inpCss + ';width:260px;height:54px;resize:vertical;line-height:1.3;font-family:inherit">' + esc(S.cfg[p + 't'] == null ? '' : S.cfg[p + 't']) + '</textarea>'),
         post: ln('Ebene', lyrSeg(S, 'x' + n)) + ln('Im Bild', '<button type="button" data-act="xsel" data-n="' + n + '" style="' + btnCss + '">Auswählen</button><button type="button" data-act="xdel" data-n="' + n + '" style="' + btnCss + ';color:#ffc2cd">Text löschen</button>') });
       if (S.cfg[p + 'on'] === false) h += ln('Im Bild', '<button type="button" data-act="xdel" data-n="' + n + '" style="' + btnCss + ';color:#ffc2cd">Text löschen</button>');
@@ -1331,19 +1336,46 @@
     Object.assign(c, { lbn: n, [p + 't']: 'beam', [p + 'c']: '#ffffff', [p + 'o']: 35, [p + 'x']: 85, [p + 'a']: 20, [p + 'w']: 50, [p + 's']: 100, [p + 'e']: 'o', [p + 'g']: '#ff2bd6', [p + 'h']: 100, [p + 'f']: 60 }); c.lb = (c.lb || []).concat([n]); chg(S);
   }
   function lbDel(S, n) { const re = new RegExp('^lb' + n + '[a-z]$'); Object.keys(S.cfg).forEach((k) => { if (re.test(k)) delete S.cfg[k]; }); S.cfg.lb = (S.cfg.lb || []).filter((m) => m !== n); chg(S); }
+  /* Quadratische Vorschau (160 × 160) für Banner-Elemente: Form, Datum, Highlight, Glow, Schatten */
+  const pvBox = (kind, n) => '<canvas data-pv="' + kind + '"' + (n == null ? '' : ' data-n="' + n + '"') + ' width="320" height="320" style="width:160px;height:160px;flex:none;border-radius:14px;background:var(--bg1)"></canvas>';
+  const pvRow = (pv, right) => '<div style="display:flex;align-items:flex-start;gap:16px;padding:6px 0 10px">' + pv + right + '</div>';
+  const pvCol = (rows) => '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">' + rows + '</div>';
+  function drawPv(S, cv) {
+    const cfg = S.cfg, c = cv.getContext('2d'), kind = cv.dataset.pv, sh = cfg.sh || 'round', w = 132, h = 52;
+    c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 160, 160); c.save();
+    if (kind === 'date') {
+      const bw = 96, bh = 34; c.translate(80, 80); if (cfg.ts === 'tilt') c.rotate(-0.05); c.translate(-bw / 2, -bh / 2);
+      c.beginPath(); shapePath(c, bw, bh, cfg.bs || 'pill', 3); c.globalAlpha = cfg.bo / 100; c.fillStyle = cfg.ac; c.fill(); c.globalAlpha = 1;
+      c.fillStyle = cfg.tt; c.font = fnt(S, 'b', Math.min(15, cfg.bz)); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txU(S, 'b', 'Mo 14.12.'), bw / 2, bh / 2 + 0.5); c.restore(); return;
+    }
+    c.translate((160 - w) / 2, (160 - h) / 2);
+    const base = (alpha) => { c.beginPath(); shapePath(c, w, h, sh, 2); if (cfg.kf === 'grad') { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, cfg.kc); g.addColorStop(1, cfg.k2); c.fillStyle = g; } else c.fillStyle = cfg.kc; c.globalAlpha = alpha; c.fill();
+      if (cfg.bdw > 0) { c.globalAlpha = alpha * cfg.bdo / 100; c.lineWidth = cfg.bdw; c.lineJoin = 'round'; c.strokeStyle = cfg.bdc; c.stroke(); } c.globalAlpha = 1; };
+    if (kind === 'ks') { /* Schatten: erst die Form, darunter der Wurf */
+      const a = cfg.ksa * Math.PI / 180, d = cfg.ksd; c.save(); c.beginPath(); c.rect(-140, -140, w + 280, h + 280); shapePath(c, w, h, sh, 2); c.clip('evenodd');
+      shd(c, true, cfg.ksc, Math.cos(a) * d, Math.sin(a) * d, cfg.ksb); c.beginPath(); shapePath(c, w, h, sh, 2); c.fillStyle = '#000'; c.fill(); shd(c, false); c.restore(); base(1);
+    } else if (kind === 'fill') base(Math.max(0.08, cfg.ko / 100));
+    else base(1);
+    if (kind === 'gl' && cfg.gl) drawGlow(S, c, 'dpv', { W: w, H: h });
+    if (kind === 'lb') { const old = cfg.lb; cfg.lb = [+cv.dataset.n]; try { drawLights(S, c, 'd0', { W: w, H: h }); } finally { cfg.lb = old; } }
+    c.restore();
+  }
+  function pvCards(S) { if (!S.root) return; S.root.querySelectorAll('canvas[data-pv]').forEach((cv) => { try { drawPv(S, cv); } catch (e) { /* Vorschau ist nur Beiwerk */ } }); }
   function lbSection(S) {
-    const L = S.cfg.lb || [], c = S.cfg; let h = sec('Highlights') + '<span style="font-size:12px;color:#9d98c9;line-height:1.5">Leuchtende Akzente in der Banner-Fläche: ein schräger Lichtstrahl, eine Neon-Linie oder ein Leuchten an einer Kante. So viele du willst, alle bleiben in der Banner-Form.</span>';
+    const L = S.cfg.lb || [], c = S.cfg; let h = sec('Highlights') + '<span style="font-size:12px;color:#9d98c9;line-height:1.5">Leuchtende Akzente in der Banner-Fläche: ein schräger Lichtstrahl, eine Neon-Linie oder ein Leuchten an der Kante, das der Form folgt. So viele du willst, alle bleiben in der Banner-Form.</span>';
+    const B = (p, k, l, mn, mx, u, st) => bgPair(l + ':', num('dsN_' + p + k, mn, mx, c[p + k], u, st));
     L.forEach((n, i) => {
-      const p = 'lb' + n, t = c[p + 't'] || 'beam';
-      h += '<div style="margin-top:8px;padding:12px 14px;border-radius:12px;background:var(--bg1);display:flex;flex-direction:column;gap:4px"><span style="font-size:12.5px;font-weight:800;color:#fff">Highlight ' + (i + 1) + '</span>'
-        + ln('Typ', '<div style="' + FR + '">' + LTYPES.map((a) => '<span data-act="lbt" data-n="' + n + '" data-v="' + a[0] + '" style="' + fb(t === a[0]) + '">' + a[1] + '</span>').join('') + '</div>' + ci(t === 'line' ? 'Linien-Farbe' : 'Farbe', S, p + 'c') + ni('Deckkraft', S, p + 'o', 0, 100))
+      const p = 'lb' + n, t = c[p + 't'] || 'beam', op = c[p + 'o'] == null ? 70 : c[p + 'o'];
+      const rows = '<div style="display:flex;align-items:center;justify-content:space-between;min-height:30px"><span style="font-size:13.5px;font-weight:800;color:#fff">Highlight ' + (i + 1) + '</span><span data-act="lbdel" data-n="' + n + '" title="Highlight löschen" style="width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:var(--btn);color:#9d98c9">' + TRASH + '</span></div>'
+        + R1('Typ', '<div style="' + FR + '">' + LTYPES.map((a) => '<span data-act="lbt" data-n="' + n + '" data-v="' + a[0] + '" style="' + fb(t === a[0]) + '">' + a[1] + '</span>').join('') + '</div>', { wide: true })
+        + R1('Farbe', bgPair(t === 'line' ? 'Linie:' : 'Farbe:', ctile(S, p + 'c')) + (t === 'line' ? bgPair('Glow:', ctile(S, p + 'g')) : '') + bgPair('Deckkraft:', num('dsN_' + p + 'o', 0, 100, op, '%')), { wide: true })
         + (t === 'edge'
-          ? ln('Kante', '<div style="' + FR + '">' + LSIDES.map((a) => '<span data-act="lbt" data-n="' + n + '" data-e="' + a[0] + '" style="' + fb((c[p + 'e'] || 'o') === a[0]) + '">' + a[1] + '</span>').join('') + '</div>' + ni('Tiefe', S, p + 'w', 4, 200) + ni('Weichheit', S, p + 's', 0, 100))
-          : t === 'line' ? ln('Linie', ci('Glow-Farbe', S, p + 'g') + ni('Glow-Größe', S, p + 's', 0, 100)) + ln('Lage', ni('Waagerecht %', S, p + 'x', -20, 120) + ni('Winkel', S, p + 'a', -80, 80, 1, '0° = senkrecht, positiv = oben nach rechts geneigt') + ni('Dicke', S, p + 'w', 1, 40) + ni('Länge %', S, p + 'h', 10, 300) + ni('Auslaufen %', S, p + 'f', 0, 100))
-          : ln('Lage', ni('Waagerecht %', S, p + 'x', -20, 120) + ni('Winkel', S, p + 'a', -80, 80, 1, '0° = senkrecht, positiv = oben nach rechts geneigt') + ni('Breite', S, p + 'w', 1, 400) + ni('Weichheit', S, p + 's', 0, 100)))
-        + ln('', '<button type="button" data-act="lbdel" data-n="' + n + '" style="' + btnCss + ';color:#ffc2cd">Highlight löschen</button>') + '</div>';
+          ? R1('Kante', '<div style="' + FR + '">' + LSIDES.map((a) => '<span data-act="lbt" data-n="' + n + '" data-e="' + a[0] + '" style="' + fb((c[p + 'e'] || 'o') === a[0]) + '">' + a[1] + '</span>').join('') + '</div>', { wide: true }) + R1('Leuchten', B(p, 'w', 'Tiefe', 4, 200, 'px') + B(p, 's', 'Weichheit', 0, 100, '%'), { wide: true })
+          : t === 'line' ? R1('Linie', B(p, 'w', 'Dicke', 1, 40, 'px') + B(p, 's', 'Glow', 0, 100, '%') + B(p, 'h', 'Länge', 10, 300, '%') + B(p, 'f', 'Auslaufen', 0, 100, '%'), { wide: true }) + R1('Lage', B(p, 'x', 'Waagerecht', -20, 120, '%') + B(p, 'a', 'Winkel', -80, 80, '°'), { wide: true, tip: 'Winkel: 0° = senkrecht, positiv = oben nach rechts geneigt' })
+          : R1('Strahl', B(p, 'w', 'Breite', 1, 400, 'px') + B(p, 's', 'Weichheit', 0, 100, '%'), { wide: true }) + R1('Lage', B(p, 'x', 'Waagerecht', -20, 120, '%') + B(p, 'a', 'Winkel', -80, 80, '°'), { wide: true, tip: 'Winkel: 0° = senkrecht, positiv = oben nach rechts geneigt' }));
+      h += '<div style="margin-top:8px;padding-top:10px">' + pvRow(pvBox('lb', n), pvCol(rows)) + '</div>';
     });
-    return h + '<div data-act="lbadd" title="Neues Highlight hinzufügen" style="margin-top:' + (L.length ? 12 : 8) + 'px;border:1.5px dashed rgba(255,255,255,.3);border-radius:12px;padding:13px;text-align:center;cursor:pointer;font-size:13.5px;font-weight:800;color:#9d98c9;background:transparent">＋ Highlight hinzufügen</div>';
+    return h + '<div data-act="lbadd" title="Neues Highlight hinzufügen" style="margin-top:' + (L.length ? 6 : 8) + 'px;border:1.5px dashed rgba(255,255,255,.3);border-radius:12px;padding:13px;text-align:center;cursor:pointer;font-size:13.5px;font-weight:800;color:#9d98c9;background:transparent">＋ Highlight hinzufügen</div>';
   }
   const kprev = (c) => (c.kf === 'grad' ? 'linear-gradient(90deg,' + c.kc + ',' + c.k2 + ')' : c.kc);
   const thumb = (url, fb0) => '<div style="width:30px;height:40px;border-radius:6px;flex:none;background:' + (url ? 'url(' + url + ') center/cover' : fb0) + '"></div>';
@@ -1441,34 +1473,40 @@
       const kn = 'Der Versatz schiebt eine Kopie des Textes (mit Kontur) um die eingestellte Länge in die gewählte Richtung (0° = nach rechts, 90° = nach unten). Mit dem Schalter oben rechts blendest du einen Text ganz aus.';
       return txtBlock(S, 'h', 'Überschrift', { first: 1, mn: 10, mx: 60, al: 'hal', extra: ln('Text', '<textarea id="dsHt" rows="2" maxlength="120" title="Enter = neue Zeile" style="' + inpCss + ';width:260px;height:54px;resize:vertical;line-height:1.3;font-family:inherit">' + String(c.ht == null ? '' : c.ht).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</textarea>') })
         + txtBlock(S, 'z', 'Zeitraum', { mn: 7, mx: 30, al: 'zal', post: ln('Platz', segV('zpos', [['under', 'Unter der Überschrift'], ['over', 'Über der Überschrift']], c.zpos || 'under')), extra: ln('Anzeige', sel('dsDs', [['long', '14. – 20. Dezember'], ['short', '14.12. – 20.12.'], ['kw', 'KW 51'], ['kwlong', 'KW 51 · 14. – 20. Dezember'], ], c.ds)) })
-        + txtBlock(S, 'b', 'Datum', { size: c.dl === 'stack' ? ni('Tag', S, 'dz1', 8, 30) + ni('Datum', S, 'dz2', 7, 24) : ni('Größe', S, 'bz', 7, 24, 0.5), post: ln('Inhalt', segF('dtm', c.dtm) + '<span style="font-size:11.5px;color:#9d98c9;align-self:center">Uhrzeit statt Datum im Kasten, z. B. „MO 21:00“ – die Uhrzeit neben dem Banner entfällt</span>') + ln('Zeilenhöhe', ni('Höhe', S, 'dlh', -12, 30, 1, c.dl === 'stack' ? 'Mehr Abstand zwischen Tag und Datum (und höherer Kasten)' : 'Höhe des Datum-Kastens') ) })
+        + txtBlock(S, 'b', 'Datum', { sz: c.dl === 'stack' ? [['Tag', 'dz1', 8, 30, 1], ['Datum', 'dz2', 7, 24, 1]] : [['Größe', 'bz', 7, 24, 0.5]], post: ln('Inhalt', segF('dtm', c.dtm) + '<span style="font-size:11.5px;color:#9d98c9;align-self:center">Uhrzeit statt Datum im Kasten, z. B. „MO 21:00“ – die Uhrzeit neben dem Banner entfällt</span>') + pr(S, 'Zeilenhöhe', [['Höhe', 'dlh', -12, 30, 1, 'px']], { tip: c.dl === 'stack' ? 'Mehr Abstand zwischen Tag und Datum (und höherer Kasten)' : 'Höhe des Datum-Kastens' }) })
         + txtBlock(S, 't', 'Uhrzeit', { post: ln('Platz', segV('tpos', [['top', 'Oben'], ['mid', 'Mitte'], ['bot', 'Unten']], c.tpos || 'mid') + '<span style="font-size:11.5px;color:#9d98c9;align-self:center">Oben/Unten = am Rand des Banners; die Kategorie rückt dann an die Stelle der Uhrzeit</span>')
-          + ln('Position', ni('X', S, 'tpx', -200, 200) + ni('Y', S, 'tpy', -60, 60))
+          + pr(S, 'Position', [['X', 'tpx', -200, 200, 1, 'px'], ['Y', 'tpy', -60, 60, 1, 'px']])
           + ln('Text', '<span style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12px;color:#9d98c9">Davor</span><input id="dsTpre" value="' + String(c.tpre || '').replace(/"/g, '&quot;') + '" maxlength="20" placeholder="z. B. Beginn:" style="' + inpCss + ';width:104px"></span><span style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12px;color:#9d98c9">Danach</span><input id="dsTsuf" value="' + String(c.tsuf || '').replace(/"/g, '&quot;') + '" maxlength="20" placeholder="z. B. Uhr" style="' + inpCss + ';width:84px"></span>')
-          + ln('Kasten', segF('tbx', c.tbx) + (c.tbx ? ci('Farbe', S, 'tbc', 'Farbe des Uhrzeit-Kastens') + ni('Deckkraft', S, 'tbo', 0, 100) : ''))
+          + R1('Kasten', (c.tbx ? bgPair('Farbe:', ctile(S, 'tbc')) + bgPair('Deckkraft:', num('dsN_tbo', 0, 100, c.tbo, '%')) : '') + segF('tbx', c.tbx), { wide: true, tip: 'Farbe des Uhrzeit-Kastens' })
           + (c.tbx ? ln('Form', shapeTiles('tbsh', c.tbsh || 'pill')) : '') })
-        + txtBlock(S, 'c', 'Kategorie', { post: ln('Abstand', ni('Zeilenabstand', S, 'clh', -12, 24, 1, 'Abstand zwischen den Zeilen, wenn ein Kategoriename umbricht (0 = automatisch)') + ni('Abstand Kategorien', S, 'rg', -60, 40, 1, 'Abstand zwischen mehreren Kategorien an einem Tag – kleiner = der Inhalt rückt zusammen und der Banner wird niedriger')) + ln('Position', ni('X', S, 'cpx', -200, 200) + ni('Y', S, 'cpy', -60, 60)) })
-        + txtBlock(S, 'f', '„Frei“ (Tage ohne Stream)', { size: ni('Größe', S, 'fz', 6, 40, 0.5), extra: ln('Text', '<input id="dsFrei" value="' + String(c.frei == null ? 'Frei' : c.frei).replace(/"/g, '&quot;') + '" maxlength="30" placeholder="Frei" style="' + inpCss + ';width:190px"><span style="font-size:11.5px;color:#9d98c9;align-self:center">Steht an Tagen ohne Stream. Leer = nichts</span>'), post: ln('Position', ni('X', S, 'fpx', -200, 200) + ni('Y', S, 'fpy', -60, 60)) })
-        + txtBlock(S, 'n', 'Streamtitel', { size: ni('Größe', S, 'nz', 6, 20, 0.5), al: 'nal', post: ln('Platz', segV('npos', [['over', 'Über der Kategorie'], ['under', 'Unter der Kategorie']], c.npos || 'over') + '<span style="font-size:11.5px;color:#9d98c9;align-self:center">Nur bei Streams mit eigenem Titel</span>') + ln('Position', ni('X', S, 'npx', -200, 200) + ni('Y', S, 'npy', -60, 60)) })
+        + txtBlock(S, 'c', 'Kategorie', { post: pr(S, 'Abstand', [['Zeilenabstand', 'clh', -12, 24, 1, 'px'], ['Abstand Kategorien', 'rg', -60, 40, 1, 'px']], { tip: 'Zeilenabstand: wenn ein Kategoriename umbricht (0 = automatisch). Abstand Kategorien: mehrere Kategorien an einem Tag – kleiner = der Inhalt rückt zusammen und der Banner wird niedriger.' }) + pr(S, 'Position', [['X', 'cpx', -200, 200, 1, 'px'], ['Y', 'cpy', -60, 60, 1, 'px']]) })
+        + txtBlock(S, 'f', '„Frei“ (Tage ohne Stream)', { sz: [['Größe', 'fz', 6, 40, 0.5]], extra: ln('Text', '<input id="dsFrei" value="' + String(c.frei == null ? 'Frei' : c.frei).replace(/"/g, '&quot;') + '" maxlength="30" placeholder="Frei" style="' + inpCss + ';width:190px"><span style="font-size:11.5px;color:#9d98c9;align-self:center">Steht an Tagen ohne Stream. Leer = nichts</span>'), post: pr(S, 'Position', [['X', 'fpx', -200, 200, 1, 'px'], ['Y', 'fpy', -60, 60, 1, 'px']]) })
+        + txtBlock(S, 'n', 'Streamtitel', { sz: [['Größe', 'nz', 6, 20, 0.5]], al: 'nal', post: ln('Platz', segV('npos', [['over', 'Über der Kategorie'], ['under', 'Unter der Kategorie']], c.npos || 'over') + '<span style="font-size:11.5px;color:#9d98c9;align-self:center">Nur bei Streams mit eigenem Titel</span>') + pr(S, 'Position', [['X', 'npx', -200, 200, 1, 'px'], ['Y', 'npy', -60, 60, 1, 'px']]) })
         + xSection(S)
         + note(kn);
     }
-    if (S.tab === 'card') return sec('Datum', true)
-      + ln('Form', shapeTiles('bsh', c.bs || 'pill') + ci('Farbe', S, 'ac', 'Farbe des Datum-Kastens') + ni('Deckkraft', S, 'bo', 0, 100))
-      + ln('Lage', inl('Neigung', seg([['pill', 'Gerade'], ['tilt', 'Schräg']], c.ts, 'ts')) + inl('Anordnung', seg([['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.dl, 'dl')) + ni('Position X', S, 'dtx', -200, 200) + ni('Y', S, 'dty', -100, 100))
-      + sec('Banner-Form') + ln('Form', shapeTiles('sh', c.sh))
-      + sec('Banner-Größe') + ln('Größe', ni('Breite', S, 'kw', 240, 360) + ni('Höhe', S, 'kp', -12, 30) + ni('Höhe je Stream', S, 'zh', 8, 60)) + ln('Innenabstand', ni('Oben', S, 'kt', -30, 40) + ni('Unten', S, 'kb', -30, 40))
-      + note('Einzelne Banner ziehst du an den seitlichen Griffen breiter (bis zum Bildrand). Höhe = Abstand oben und unten: kleiner = niedrigerer Banner, auch unter 0 (dann ragen Datum und Cover etwas heraus). Höhe je Stream: kleiner = die Streams eines Tages rücken näher zusammen; die Cover dürfen sich dann überlappen. Den Abstand zwischen den Kategorien und den Zeilenabstand findest du unter Texte › Kategorie. Lange Kategorien brechen nach höchstens 2 Zeilen um.')
-      + sec('Banner-Fläche')
-      + ln('Füllung', seg([['solid', 'Einfarbig'], ['grad', 'Verlauf']], c.kf, 'kf') + ci(c.kf === 'grad' ? 'Farbe links' : 'Farbe', S, 'kc') + (c.kf === 'grad' ? ci('Farbe rechts', S, 'k2') : '') + '<span title="Farb-Vorschau" id="dsKprev" style="width:70px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.3);box-sizing:border-box;background:' + kprev(c) + ';opacity:' + (Math.max(8, c.ko) / 100) + '"></span>' + ni('Deckkraft', S, 'ko', 0, 100))
-      + ln('Kontur', ci('Farbe', S, 'bdc') + ni('Stärke', S, 'bdw', 0, 6, 0.5) + ni('Deckkraft', S, 'bdo', 0, 100) + inl('Versatz', segF('so', c.so)) + (c.so ? ci('Farbe', S, 'sc', 'Farbe des Versatzes') + ni('Winkel', S, 'soa', 0, 360, 5, '0° = nach rechts, 90° = nach unten') : ''))
-      + sec('Innerer Glow')
-      + ln('Glow', segF('gl', c.gl) + (c.gl ? ci('Farbe', S, 'glc') + ni('Deckkraft', S, 'glo', 0, 100) : ''))
-      + (c.gl ? ln('Lage', ni('Waagerecht %', S, 'glx', 0, 100) + ni('Senkrecht %', S, 'gly', 0, 100) + ni('Breite %', S, 'glw', 10, 200) + ni('Höhe %', S, 'glh', 10, 300))
-        + note('Der Glow strahlt von diesem Punkt (0 % = links/oben, 100 % = rechts/unten) nach außen und wird dabei durchsichtig. Er liegt über dem Tagesbild, unter Text und Covern und bleibt in der Banner-Form.') : '')
-      + lbSection(S)
-      + sec('Banner-Schatten')
-      + ln('Schatten', segF('ksh', c.ksh) + (c.ksh ? ci('Farbe', S, 'ksc') + ni('Abstand', S, 'ksd', 0, 30) + ni('Weichheit', S, 'ksb', 0, 40) + ni('Winkel', S, 'ksa', 0, 360, 5, '0° = nach rechts, 90° = nach unten') : ''));
+    if (S.tab === 'card') {
+      const B = (k, l, mn, mx, u, st) => bgPair(l + ':', num('dsN_' + k, mn, mx, c[k], u, st));
+      let h = secT('Banner-Fläche', true) + pvRow(pvBox('fill'), shapeSq('sh', c.sh))
+        + R1('Füllung', seg([['solid', 'Einfarbig'], ['grad', 'Verlauf']], c.kf, 'kf') + bgPair(c.kf === 'grad' ? 'Links:' : 'Farbe:', ctile(S, 'kc')) + (c.kf === 'grad' ? bgPair('Rechts:', ctile(S, 'k2')) : '') + B('ko', 'Deckkraft', 0, 100, '%'), { wide: true })
+        + R1('Kontur', bgPair('Farbe:', ctile(S, 'bdc')) + B('bdw', 'Stärke', 0, 6, 'px', 0.5) + B('bdo', 'Deckkraft', 0, 100, '%'), { wide: true })
+        + R1('Versatz', (c.so ? bgPair('Farbe:', ctile(S, 'sc')) + B('soa', 'Winkel', 0, 360, '°', 5) : '') + segF('so', c.so), { wide: true, tip: '0° = nach rechts, 90° = nach unten' });
+      h += secT('Banner-Größe') + R1('Größe', B('kw', 'Breite', 240, 360, 'px') + B('kp', 'Höhe', -12, 30, 'px') + B('zh', 'Höhe je Stream', 8, 60, 'px'), { wide: true })
+        + R1('Innenabstand', B('kt', 'Oben', -30, 40, 'px') + B('kb', 'Unten', -30, 40, 'px'), { wide: true })
+        + note('Einzelne Banner ziehst du an den seitlichen Griffen breiter (bis zum Bildrand). Höhe = Abstand oben und unten: kleiner = niedrigerer Banner, auch unter 0 (dann ragen Datum und Cover etwas heraus). Höhe je Stream: kleiner = die Streams eines Tages rücken näher zusammen; die Cover dürfen sich dann überlappen. Den Abstand zwischen den Kategorien und den Zeilenabstand findest du unter Texte › Kategorie. Lange Kategorien brechen nach höchstens 2 Zeilen um.');
+      h += lbSection(S);
+      h += secT('Datum') + pvRow(pvBox('date'), shapeSq('bsh', c.bs || 'pill'))
+        + R1('Farbe', bgPair('Farbe:', ctile(S, 'ac')) + B('bo', 'Deckkraft', 0, 100, '%'), { wide: true, tip: 'Farbe des Datum-Kastens' })
+        + R1('Lage', seg([['pill', 'Gerade'], ['tilt', 'Schräg']], c.ts, 'ts') + seg([['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.dl, 'dl'), { wide: true, tip: 'Neigung des Kastens und Anordnung von Tag und Datum' })
+        + R1('Position', B('dtx', 'X', -200, 200, 'px') + B('dty', 'Y', -100, 100, 'px'), { wide: true });
+      h += secP('Innerer Glow', 'gl', !!c.gl);
+      if (c.gl) h += pvRow(pvBox('gl'), pvCol(R1('Farbe', bgPair('Farbe:', ctile(S, 'glc')) + B('glo', 'Deckkraft', 0, 100, '%'), { wide: true })
+        + R1('Lage', B('glx', 'Waagerecht', 0, 100, '%') + B('gly', 'Senkrecht', 0, 100, '%'), { wide: true }) + R1('Größe', B('glw', 'Breite', 10, 200, '%') + B('glh', 'Höhe', 10, 300, '%'), { wide: true })
+        + note('Der Glow strahlt von diesem Punkt (0 % = links/oben, 100 % = rechts/unten) nach außen und wird dabei durchsichtig. Er liegt über dem Tagesbild, unter Text und Covern und bleibt in der Banner-Form.')));
+      h += secP('Banner-Schatten', 'ksh', !!c.ksh);
+      if (c.ksh) h += pvRow(pvBox('ks'), pvCol(R1('Farbe', bgPair('Farbe:', ctile(S, 'ksc')), { wide: true }) + R1('Wurf', B('ksd', 'Abstand', 0, 30, 'px') + B('ksb', 'Weichheit', 0, 40, 'px') + B('ksa', 'Winkel', 0, 360, '°', 5), { wide: true, tip: '0° = nach rechts, 90° = nach unten' })));
+      return h;
+    }
     const L = S.tpls || [];
     return sec('Vorlagen') + '<span style="font-size:12px;color:#9d98c9;line-height:1.5">Eine Vorlage merkt sich alle Einstellungen dieses Designers (Farben, Schriften, Positionen, Größen, Verlauf, Hintergrundbild, Video-Bild und Logo). So sieht jede Woche gleich aus.</span>'
       + row('Name', '<input id="dsTn" maxlength="40" placeholder="z. B. Standard" style="' + inpCss + ';width:190px"><button type="button" data-tpl="save" style="' + btnCss + '">Als Vorlage speichern</button>')
@@ -1495,7 +1533,7 @@
       + '<div id="dsRec" style="display:none;position:absolute;inset:0;z-index:5;background:rgba(10,6,28,.9);flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center"><span id="dsRecT" style="font-size:14px;font-weight:800"></span><div style="width:100%;height:10px;border-radius:6px;background:#2a2252;overflow:hidden"><div id="dsRecB" style="height:100%;width:0;background:var(--hl,#ff0082)"></div></div><button type="button" data-act="reccancel" style="' + btnCss + '">Abbrechen</button></div></div></div>';
   }
   function controls(S) {
-    const r = S.root; q(r, '#dsTab').innerHTML = tabHtml(S);
+    const r = S.root; q(r, '#dsTab').innerHTML = tabHtml(S); pvCards(S);
     q(r, '#dsTabs').querySelectorAll('[data-tab]').forEach((t0) => { const on = t0.dataset.tab === S.tab; t0.style.background = on ? 'var(--hl,#ff0082)' : 'transparent'; t0.style.color = on ? 'var(--qi,#fff)' : '#9d98c9'; });
     const fcard = (a, xs) => '<span data-fmt="' + a[0] + '" style="' + (xs || '') + 'display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 4px;border-radius:10px;cursor:pointer;font-size:12.5px;font-weight:700;border:0;color:' + (S.cfg.fmt === a[0] ? 'var(--qi,#fff)' : '#fff') + ';background:' + (S.cfg.fmt === a[0] ? 'var(--hl,#ff0082)' : 'var(--btn)') + '"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="flex:none"><rect x="' + (10 - a[2][0] / 2) + '" y="' + (10 - a[2][1] / 2) + '" width="' + a[2][0] + '" height="' + a[2][1] + '" rx="2.2"' + (a[0] === 'custom' ? ' stroke-dasharray="3 2.4"' : '') + '/></svg>' + a[1] + '</span>';
     q(r, '#dsFmt').innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' + [['9:16', 'Story 9:16', [10, 18]], ['4:5', 'Beitrag 4:5', [13, 16]], ['1:1', 'Quadrat 1:1', [15, 15]]].map((a) => fcard(a)).join('') + '</div>'

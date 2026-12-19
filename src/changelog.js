@@ -8,7 +8,12 @@ window.BL0KZ_CHANGELOG = [
    "Streamplan Designer: Kategorie-Cover bei „Nebeneinander“: ein einzelnes Cover ist wieder so groß wie vorher, nur mehrere Cover nebeneinander sind jetzt kleiner.",
    "Streamplan Designer: Cover bei „Nebeneinander“: Position X und Y wachsen mit der Cover-Größe mit, damit kleine und große Cover im gleichen Verhältnis zum Banner sitzen.",
    "Streamplan Designer: Texte › Kategorie hat jetzt die Zeile „Abstand“ mit „Zeilenabstand“ (wenn ein Kategoriename umbricht) und „Abstand Kategorien“ (mehrere Kategorien an einem Tag). Wird der Abstand kleiner, rückt der Inhalt zusammen und der Banner wird niedriger. „Abstand Kategorien“ ist von Banner › Banner-Größe hierher gezogen und kann jetzt bis −60.",
-   "Streamplan Designer: Banner › Banner-Größe: „Zeilenabstand“ heißt jetzt „Höhe je Stream“ und geht bis 8 herunter."
+   "Streamplan Designer: Banner › Banner-Größe: „Zeilenabstand“ heißt jetzt „Höhe je Stream“ und geht bis 8 herunter.",
+   "Streamplan Designer › Banner: neue Reihenfolge – Banner-Fläche, Banner-Größe, Highlights, Datum, danach Innerer Glow und Banner-Schatten. Die „Banner-Form“ ist jetzt Teil der Banner-Fläche.",
+   "Streamplan Designer › Banner: jede Karte hat links eine quadratische Vorschau (Banner-Fläche, jedes Highlight, Datum, Innerer Glow, Banner-Schatten). Rechts daneben stehen die Formen als quadratische Kacheln (1:1).",
+   "Streamplan Designer › Banner: das Kantenleuchten bei Highlights folgt jetzt der Form des Banners (rund, schräg, unruhig …) statt nur einer geraden Linie. Neu: „Rundum“ leuchtet an der ganzen Kante.",
+   "Streamplan Designer › Banner und Texte: Einstellungen sind in Zeilen zusammengefasst (zum Beispiel Schrift, Dicke und Größe in einer Zeile; Farbe und Format zusammen; Position X und Y zusammen). Die Schalter für Versatz und Schatten sitzen ganz rechts.",
+   "Streamplan Designer › Texte: die Formen für den Uhrzeit-Kasten sind jetzt ebenfalls quadratische Kacheln."
   ]
  },
  {
