@@ -12,6 +12,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Streamplan Designer › Datum: neu sind Breite und Höhe des Kastens sowie Versatz, Schatten und Glow.
 - Streamplan Designer › Banner: 13 weitere Formen – Farbklecks, Farbspritzer, Farbläufer, Retro Ticket, Retro Kapsel, Sprühfarbe, Grunge, Aquarell, Linse, Schwung, Klebeband, Aufkleber und Eingedellt. Es sind jetzt 52 Formen (4 Reihen).
 - Streamplan Designer: jede Überschrift (Datum, Zeitraum, …) hat jetzt einen eigenen Balken mit etwas Abstand zum Inhalt. Mit dem Pfeil links neben dem Power-Knopf lässt sich der Abschnitt ein- und ausklappen.
+- Streamplan Designer › Kategorie-Cover: die Position Y gilt jetzt relativ zum jeweiligen Banner (in %): 0 % = mittig, 100 % = Cover schließt unten bündig mit dem Banner ab, −100 % = oben. Dadurch sitzt das Cover bei hohen und niedrigen Bannern an derselben Stelle. Position X ist jetzt bei allen Bannern der gleiche Abstand in px zum rechten Rand. Alte Y-Werte (früher px) müssen einmal neu eingestellt werden.
 - Streamplan Designer: bei Zeilen mit vielen Feldern (z. B. Schatten) überdeckt die Beschriftung die Felder nicht mehr.
 
 ## Version 0.1.183 – 19.12.2026

@@ -522,6 +522,8 @@
     else { c.font = fnt(S, 'b', cfg.bz); fx(S, c, 'b', L.lab, 0, 0.5, cfg.tt); }
     c.textAlign = 'left'; c.restore();
   }
+  /* Cover-Position Y: in % des Wegs bis zum Banner-Rand (100 % = Cover schließt unten bündig mit dem Banner ab, −100 % = oben). So liegt es bei jedem Banner – egal wie hoch – an derselben Stelle. */
+  function cvyOff(cfg, H, covH) { return (+cfg.cvy || 0) / 100 * Math.max(6, H / 2 - covH / 2); }
   function drawDay(S, c, k) {
     const cfg = S.cfg, L = layDay(S, k), W = L.W, H = L.H, di = dn(k), d = S.o.days[di]; const redraw = S.redraw;
     const sh = cfg.sh || 'round'; const dir = (a, dd) => [Math.cos(a * Math.PI / 180) * dd, Math.sin(a * Math.PI / 180) * dd];
@@ -550,7 +552,7 @@
       const K = L.clu, all = []; segs.forEach((s, i) => { const ims = s.imgs && s.imgs.length ? s.imgs : [s.img || null]; ims.forEach((u) => all.push(u)); });
       all.forEach((u, idx) => {
         const im = u ? pic(S, u, redraw) : null, rad = Math.max(3, K.h * 0.08);
-        c.save(); c.translate(W - K.w / 2 + over - (all.length - 1 - idx) * K.step + (cfg.cvx || 0) * K.f, H / 2 + (cfg.cvy || 0) * K.f); c.rotate(covAng(cfg, di, 0, idx) * Math.PI / 180);
+        c.save(); c.translate(W - K.w / 2 + over - (all.length - 1 - idx) * K.step + (cfg.cvx || 0), H / 2 + cvyOff(cfg, H, K.h)); c.rotate(covAng(cfg, di, 0, idx) * Math.PI / 180);
         shd(c, true, 'rgba(0,0,0,.5)', 0, 2, 6); rrect(c, -K.w / 2, -K.h / 2, K.w, K.h, rad); c.fillStyle = '#2a2447'; c.fill(); shd(c, false);
         if (im) { c.save(); c.clip(); drawCover(c, im, -K.w / 2, -K.h / 2, K.w, K.h); c.restore(); }
         rrect(c, -K.w / 2, -K.h / 2, K.w, K.h, rad); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke(); c.restore();
@@ -559,7 +561,7 @@
       const cy = L.rows[i].cy; const ims = s.imgs && s.imgs.length ? s.imgs : [s.img || null];
       for (let j = ims.length - 1; j >= 0; j--) {
         const im = ims[j] ? pic(S, ims[j], redraw) : null;
-        c.save(); c.translate(W - covW / 2 + over - j * 15 * cs + (cfg.cvx || 0), cy + (cfg.cvy || 0)); c.rotate(covAng(cfg, di, i, j) * Math.PI / 180);
+        c.save(); c.translate(W - covW / 2 + over - j * 15 * cs + (cfg.cvx || 0), cy + cvyOff(cfg, H, covH)); c.rotate(covAng(cfg, di, i, j) * Math.PI / 180);
         shd(c, true, 'rgba(0,0,0,.5)', 0, 2, 6); rrect(c, -covW / 2, -covH / 2, covW, covH, 3); c.fillStyle = '#2a2447'; c.fill(); shd(c, false);
         if (im) { c.save(); c.clip(); drawCover(c, im, -covW / 2, -covH / 2, covW, covH); c.restore(); }
         rrect(c, -covW / 2, -covH / 2, covW, covH, 3); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke(); c.restore();
@@ -1683,7 +1685,8 @@
           + (S.imgs.logo ? ln('Ebene', lyrSeg(S, 'L') + '<span style="font-size:11.5px;color:#9d98c9;align-self:center">Unter oder über Überschrift und Bannern</span>') : '') : '')
         + dayImgsHtml(S)
         + secT('Kategorie-Cover', false, pwA('data-cv="' + (con ? '0' : '1') + '"', con))
-        + (con ? R1('Cover', bgPair('Größe:', num('dsN_cs', 60, 180, c.cs, '%')) + bgPair('Position X:', num('dsN_cvx', -60, 60, c.cvx || 0)) + bgPair('Y:', num('dsN_cvy', -60, 60, c.cvy || 0)), { wide: true })
+        + (con ? R1('Cover', bgPair('Größe:', num('dsN_cs', 60, 180, c.cs, '%')) + bgPair('Position X:', num('dsN_cvx', -60, 60, c.cvx || 0, 'px')) + bgPair('Y:', num('dsN_cvy', -500, 500, c.cvy || 0, '%')), { wide: true, tip: 'Y: 0 % = mittig, 100 % = bündig am unteren Banner-Rand, −100 % = oben' })
+          + R1('Y-Position', '', { hint: '0 % = mittig, 100 % = Cover schließt unten bündig mit dem Banner ab, −100 % = oben. Gilt bei jedem Banner gleich, egal wie hoch er ist. Mehr als 100 % ragt heraus.' })
           + R1('Verhalten', segV('cvm', [['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.cvm || 'stack'), { hint: (c.cvm === 'row') ? 'Alle Cover eines Tages liegen als Reihe nebeneinander am rechten Rand des Banners.' : 'Die Cover stehen je Stream in der Kategorie-Zeile.' })
           + (c.cvm === 'row' ? R1('Abstand', num('dsN_cva', 10, 150, c.cva == null ? 55 : c.cva, '%'), { hint: 'Wie nah die Cover beieinander liegen: kleiner = sie überlappen stärker, ab 100 % liegen sie ohne Überlappung nebeneinander.' }) : '')
           + R1('Drehung', '<button type="button" data-act="covrnd" title="Würfelt die Drehung aller Cover neu – so oft du willst" style="' + btnCss + ';display:inline-flex;align-items:center;gap:7px">' + ICO_RE + 'Neu würfeln</button>' + (c.cvr ? '<button type="button" data-act="covrst" title="Zurück zur ursprünglichen Drehung" style="' + btnCss + '">Zurücksetzen</button>' : '')) : '');
