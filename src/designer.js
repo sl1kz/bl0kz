@@ -1618,6 +1618,15 @@
       finally { cfg.lb = old; KS.forEach((k) => { if (bk[k] === undefined) delete cfg[p + k]; else cfg[p + k] = bk[k]; }); }
       c.restore(); return;
     }
+    if (kind === 'cov') { /* Cover-Vorschau: zwei Karten mit allen Einstellungen (Rahmen, Schatten, Versatz, Glow), Bilder aus dem Plan oder Platzhalter */
+      const cs = cfg.cs / 100, cw = 22 * cs, ch = 30 * cs, f = 96 / ch, urls = [];
+      (S.o.days || []).forEach((d) => (d.segs || []).forEach((sg) => (sg.imgs && sg.imgs.length ? sg.imgs : [sg.img]).forEach((u) => { if (u && urls.indexOf(u) < 0) urls.push(u); })));
+      const ph = (i) => { const k = '_cvph' + i; if (!S[k]) { const q2 = document.createElement('canvas'); q2.width = 285; q2.height = 380; const g = q2.getContext('2d'), gr = g.createLinearGradient(0, 0, 285, 380); gr.addColorStop(0, i ? '#2f7bff' : '#ff7a2f'); gr.addColorStop(1, i ? '#7a2fff' : '#ff2f8a'); g.fillStyle = gr; g.fillRect(0, 0, 285, 380); g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '800 46px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i ? 'JC' : 'GTA', 142, 190); S[k] = q2; } return S[k]; };
+      const im = (i) => (urls[i] ? pic(S, urls[i], S.redraw) : null) || (urls[i] ? null : ph(i));
+      c.translate(80, 80); c.scale(f, f);
+      drawCard(c, cfg, im(1), -cw * 0.3, 0, 5, cw, ch); drawCard(c, cfg, im(0), cw * 0.3, 0, -6, cw, ch);
+      c.restore(); return;
+    }
     /* Ab hier zeigen die Vorschauen den echten Banner / das echte Datum eines Tages mit allen aktuellen Einstellungen */
     const pk = pvDay(S), L = layDay(S, pk);
     if (kind === 'date') {
@@ -1746,16 +1755,16 @@
           + (S.imgs.logo ? ln('Ebene', lyrSeg(S, 'L') + '<span style="font-size:11.5px;color:#9d98c9;align-self:center">Unter oder über Überschrift und Bannern</span>') : '') : '')
         + dayImgsHtml(S)
         + secT('Kategorie-Cover', false, pwA('data-cv="' + (con ? '0' : '1') + '"', con))
-        + (con ? R1('Cover', bgPair('Größe:', num('dsN_cs', 60, 180, c.cs, '%')) + bgPair('Position X:', num('dsN_cvx', -400, 400, c.cvx || 0, 'px')) + bgPair('Y:', num('dsN_cvy', -500, 500, c.cvy || 0, '%')), { wide: true, tip: 'X: Verschiebung in px (plus = nach rechts). Y: 0 % = mittig, 100 % = bündig am unteren Banner-Rand, −100 % = oben' })
+        + (con ? pvRow(pvBox('cov'), pvCol(R1('Rahmen', bgPair('Farbe:', ctile(S, 'cvbc')) + bgPair('Stärke:', num('dsN_cvbw', 0, 10, c.cvbw, 'px', 0.5)) + bgPair('Rundung:', num('dsN_cvbr', 0, 50, c.cvbr, '%')), { wide: true, tip: 'Stärke 0 = kein Rahmen. Rundung: wie rund die Ecken des Covers sind.' })
+          + R1('Schatten', (c.cvsh ? bgPair('Farbe:', ctile(S, 'cvsc')) + bgPair('Abstand:', num('dsN_cvsd', 0, 30, c.cvsd, 'px')) + bgPair('Weichheit:', num('dsN_cvsb', 0, 40, c.cvsb, 'px')) + bgPair('Winkel:', num('dsN_cvsa', 0, 360, c.cvsa, '°', 5)) : '') + segF('cvsh', c.cvsh), { wide: true, tip: '0° = nach rechts, 90° = nach unten' })
+          + R1('Versatz', (c.cvo ? bgPair('Farbe:', ctile(S, 'cvoc')) + bgPair('Länge:', num('dsN_cvol', 0, 40, c.cvol, 'px', 0.5)) + bgPair('Winkel:', num('dsN_cvoa', 0, 360, c.cvoa, '°', 5)) : '') + segF('cvo', c.cvo), { wide: true, tip: 'Eine Kopie des Covers in eigener Farbe, in die Richtung verschoben (0° = nach rechts, 90° = nach unten)' })
+          + R1('Glow', (c.cvg ? bgPair('Farbe:', ctile(S, 'cvgc')) + bgPair('Weichheit:', num('dsN_cvgb', 0, 50, c.cvgb, 'px')) + bgPair('Stärke:', num('dsN_cvgo', 0, 100, c.cvgo, '%')) : '') + segF('cvg', c.cvg), { wide: true, tip: 'Weicher Schein in einer Farbe rund um das Cover' })))
+          + R1('Cover', bgPair('Größe:', num('dsN_cs', 60, 180, c.cs, '%')) + bgPair('Position X:', num('dsN_cvx', -400, 400, c.cvx || 0, 'px')) + bgPair('Y:', num('dsN_cvy', -500, 500, c.cvy || 0, '%')), { wide: true, tip: 'X: Verschiebung in px (plus = nach rechts). Y: 0 % = mittig, 100 % = bündig am unteren Banner-Rand, −100 % = oben' })
           + R1('Position', '', { hint: 'X: Verschiebung in px, plus = nach rechts. Y: 0 % = mittig, 100 % = Cover schließt unten bündig mit dem Banner ab, −100 % = oben. Gilt bei jedem Banner gleich, egal wie hoch er ist.' })
           + R1('Seite', segV('cvs', [['r', 'Rechts vom Titel'], ['l', 'Links vom Titel']], c.cvs || 'r'), { hint: (c.cvs === 'l') ? 'Das Cover steht links neben dem Titel, der Titel rückt nach rechts.' : 'Das Cover steht am rechten Rand des Banners.' })
           + R1('Verhalten', segV('cvm', [['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.cvm || 'stack'), { hint: (c.cvm === 'row') ? 'Alle Cover eines Tages liegen als Reihe nebeneinander ' + (c.cvs === 'l' ? 'links vom Titel.' : 'am rechten Rand des Banners.') : 'Die Cover stehen je Stream in der Kategorie-Zeile.' })
           + (c.cvm === 'row' ? R1('Abstand', num('dsN_cva', 10, 150, c.cva == null ? 55 : c.cva, '%'), { hint: 'Wie nah die Cover beieinander liegen: kleiner = sie überlappen stärker, ab 100 % liegen sie ohne Überlappung nebeneinander.' }) : '')
           + R1('Drehung', '<button type="button" data-act="covrnd" title="Würfelt die Drehung aller Cover neu – so oft du willst" style="' + btnCss + ';display:inline-flex;align-items:center;gap:7px">' + ICO_RE + 'Neu würfeln</button>' + (c.cvr ? '<button type="button" data-act="covrst" title="Zurück zur ursprünglichen Drehung" style="' + btnCss + '">Zurücksetzen</button>' : ''))  
-          + R1('Rahmen', bgPair('Farbe:', ctile(S, 'cvbc')) + bgPair('Stärke:', num('dsN_cvbw', 0, 10, c.cvbw, 'px', 0.5)) + bgPair('Rundung:', num('dsN_cvbr', 0, 50, c.cvbr, '%')), { wide: true, tip: 'Stärke 0 = kein Rahmen. Rundung: wie rund die Ecken des Covers sind.' })
-          + R1('Schatten', (c.cvsh ? bgPair('Farbe:', ctile(S, 'cvsc')) + bgPair('Abstand:', num('dsN_cvsd', 0, 30, c.cvsd, 'px')) + bgPair('Weichheit:', num('dsN_cvsb', 0, 40, c.cvsb, 'px')) + bgPair('Winkel:', num('dsN_cvsa', 0, 360, c.cvsa, '°', 5)) : '') + segF('cvsh', c.cvsh), { wide: true, tip: '0° = nach rechts, 90° = nach unten' })
-          + R1('Versatz', (c.cvo ? bgPair('Farbe:', ctile(S, 'cvoc')) + bgPair('Länge:', num('dsN_cvol', 0, 40, c.cvol, 'px', 0.5)) + bgPair('Winkel:', num('dsN_cvoa', 0, 360, c.cvoa, '°', 5)) : '') + segF('cvo', c.cvo), { wide: true, tip: 'Eine Kopie des Covers in eigener Farbe, in die Richtung verschoben (0° = nach rechts, 90° = nach unten)' })
-          + R1('Glow', (c.cvg ? bgPair('Farbe:', ctile(S, 'cvgc')) + bgPair('Weichheit:', num('dsN_cvgb', 0, 50, c.cvgb, 'px')) + bgPair('Stärke:', num('dsN_cvgo', 0, 100, c.cvgo, '%')) : '') + segF('cvg', c.cvg), { wide: true, tip: 'Weicher Schein in einer Farbe rund um das Cover' })
           + R1('Ebene', '', { hint: 'Liegt das Cover hinter oder vor diesem Teil? Die Schalter passen sich gegenseitig an, damit sie sich nicht widersprechen.' })
           + R1('Banner', segV('cvlb', [['b', 'Hinter'], ['f', 'Vor']], c.cvlb || 'f'), { sub: true })
           + R1('Banner-Bild', segV('cvli', [['b', 'Hinter'], ['f', 'Vor']], c.cvli || 'f'), { sub: true, tip: 'Das Bild unter „Über Banner“' })
