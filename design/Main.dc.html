@@ -56,9 +56,9 @@ input.gnum[type=number]::-webkit-inner-spin-button,input.gnum[type=number]::-web
 .fld{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#ffffff;padding:6px 9px;font-size:13px;outline:none;box-sizing:border-box}
 .fld:focus{border-color:#8b7bff}
 .sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
-.menu{background:var(--bg2);border:0;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.menu{background:var(--bg2);border:1px solid var(--pc,rgba(255,255,255,.14));box-shadow:0 16px 40px rgba(0,0,0,.45)}
 .ovl{background:rgba(7,5,18,.76)}
-.dlg{background:var(--bg2);border-color:transparent !important}
+.dlg{background:var(--bg2)}
 .panel{animation:fadein .2s ease-out}
 .noanim .panel{animation:none}
 .tools .tb,.qbar .tb{width:24px;height:24px;border-radius:6px}.tools .tb svg,.qbar .tb svg{width:11px;height:11px}.qbar .tb span{font-size:9px !important}.tools .tb:not(:disabled):hover,.qbar .tb:not(:disabled):hover{background:var(--hl,#ff0082) !important;color:var(--qi,#ffffff) !important}
@@ -117,6 +117,11 @@ button.hchip:hover{background:color-mix(in srgb,var(--hover,#ff0082) 14%,transpa
 .vsw:hover{color:#fff;background:color-mix(in srgb,var(--hover,#ff0082) 16%,transparent)}
 .vsw[aria-checked=true],.vsw[aria-checked=true]:hover{background:var(--hl,#ff0082);color:var(--qi,#ffffff)}
 .ibtn{background:transparent !important;border-color:transparent !important;color:#9d98c9 !important;transition:background .15s,color .15s}.ibtn:hover{background:color-mix(in srgb,var(--hover,#ff0082) 16%,transparent) !important;color:#fff !important}
+/* Popups dürfen eine Kontur haben (einzige Ausnahme von der Flächenregel) */
+div.dlg.panel[style][role=dialog],div.menu.panel[style]{border-color:var(--pc,rgba(255,255,255,.14)) !important}
+/* Scrollt der Inhalt eines Popups, blendet er unten in die Popup-Farbe aus; ein Abstand am Ende hält den letzten Eintrag frei */
+:is(.dlg,.menu) [style*="overflow-y:auto"]:not([style*="display:grid"]){-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 32px),transparent)}
+:is(.dlg,.menu) [style*="overflow-y:auto"]:not([style*="display:grid"])::after{content:"";display:block;flex:none;height:32px}
 /* Dialoge und große Panels wie die Einstellungen: Fläche bg1, Karten bg0, Felder bg1 */
 :is(.dlg,.menu[role=dialog]){background:var(--bg1) !important}
 :is(.dlg,.menu[role=dialog]) [style*="background:rgba(0,0,0,.2)"],:is(.dlg,.menu[role=dialog]) [style*="background:rgba(0,0,0,.22)"],:is(.dlg,.menu[role=dialog]) [style*="background:rgba(0,0,0,.25)"],:is(.dlg,.menu[role=dialog]) [style*="background:rgba(0,0,0,.26)"],:is(.dlg,.menu[role=dialog]) [style*="background:rgba(0,0,0,.28)"],:is(.dlg,.menu[role=dialog]) [style*="background:rgba(0,0,0,.30)"],:is(.dlg,.menu[role=dialog]) [style*="background:rgba(0,0,0,.34)"],:is(.dlg,.menu[role=dialog]) [style*="background:#06081f"],:is(.dlg,.menu[role=dialog]) [style*="background:#0e0a22"],:is(.dlg,.menu[role=dialog]) [style*="background:#0c0822"],:is(.dlg,.menu[role=dialog]) [style*="background:#0b0820"]{background:var(--bg0) !important}
@@ -2715,7 +2720,7 @@ Icon-Bild auswählen (PNG mit transparentem Hintergrund ideal)
 <div role="tablist" aria-label="Plattform" style="display:flex;gap:4px;padding:3px;border-radius:11px;background:#06081f;border:1px solid rgba(255,255,255,.1)"><sc-for list="{{ttPlats}}" as="tp" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{tp.on}}" onClick="{{tp.pick}}" style="display:flex;align-items:center;gap:7px;padding:7px 14px;border-radius:8px;border:0;background:{{tp.bg}};color:{{tp.col}};font-size:13px;font-weight:700;cursor:pointer"><span style="width:8px;height:8px;border-radius:50%;background:{{tp.dot}}"></span>{{tp.name}}</button></sc-for></div>
 <span style="font-size:12px;color:#9d98c9">{{ttCount}}</span>
 <span style="flex:1"></span>
-<button type="button" class="bbtn" onClick="{{ttReset}}" style="padding:7px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#c9c4ef;font-size:12px;font-weight:700;cursor:pointer">Felder leeren</button>
+<button type="button" class="bbtn" onClick="{{ttReset}}" style="padding:7px 12px;border-radius:9px;border:0;background:rgba(255,255,255,.09);color:#ffffff;font-size:12px;font-weight:700;cursor:pointer">Felder leeren</button>
 <button class="tb" onClick="{{ttClose}}" aria-label="Schließen"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg></button></div>
 <div style="flex:1;min-height:0;overflow-y:auto;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px">
 <sc-for list="{{ttCards}}" as="tc" hint-placeholder-count="5"><div style="display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid {{tc.border}};background:{{tc.bg}}">
@@ -9635,7 +9640,7 @@ openUpdates: () => this.guard(() => this.setState({ view: 'settings', setTab: 'u
 logOpen: s.logOpen, varsOpen: s.varsOpen,
 ...(() => { const plat = s.ttPlat || 'tw'; const PL = { tw: ['Twitch', '#a970ff', '169,112,255'], se: ['StreamElements', '#3fd0c9', '63,208,201'], yt: ['YouTube', '#ff4e45', '255,78,69'], kick: ['Kick', '#53fc18', '83,252,24'] }; const seOn = this.extRunning('streamelements'); const V = s.ttVals || {}; const pins = s.ttPins || [];
 const setV = (t, k, v) => this.setState((st) => { const all = Object.assign({}, st.ttVals || {}); all[t] = Object.assign({}, all[t] || {}, { [k]: v }); return { ttVals: all }; });
-const mk = (c) => { const P = PL[c.plat]; const pinned = pins.some((p) => p.t === c.t); return { name: c.name, platName: P[0], dot: P[1], border: 'rgba(' + P[2] + ',.55)', bg: 'linear-gradient(90deg, rgba(' + P[2] + ',.16), rgba(' + P[2] + ',.05))', fire: () => this.ttFire(c),
+const mk = (c) => { const P = PL[c.plat]; const pinned = pins.some((p) => p.t === c.t); return { name: c.name, platName: P[0], dot: P[1], border: 'transparent', bg: 'var(--bg0)', fire: () => this.ttFire(c),
 pinOn: pinned ? 'true' : 'false', pinLabel: pinned ? 'Fixierung lösen' : 'Fixieren', pinTitle: pinned ? 'Fixiert – klicken zum Lösen' : 'Als eigenes Fenster fixieren – bleibt in der ganzen App offen', pinBg: pinned ? 'rgba(' + P[2] + ',.25)' : 'transparent', pinBorder: pinned ? P[1] : '#43356f',
 pin: () => this.setState((st) => { const ps = st.ttPins || []; if (ps.some((p) => p.t === c.t)) return { ttPins: ps.filter((p) => p.t !== c.t) }; const n = ps.length; return { ttPins: ps.concat([{ id: 'tp' + (this.uid++), t: c.t, plat: c.plat, x: 90 + 28 * n, y: 120 + 28 * n, w: 760 }]) }; }),
 fields: c.fields.map((f) => { const raw = (V[c.t] || {})[f.k]; const cur = raw !== undefined ? raw : f.def; return { label: f.label, value: String(cur), ph: f.def && f.type !== 'sel' && f.type !== 'check' ? 'z. B. ' + f.def : '', on: !!cur && cur !== '0', isText: f.type === 'text' || f.type === 'area', isNum: f.type === 'num', isSel: f.type === 'sel', isCheck: f.type === 'check', options: f.options || [], flex: f.type === 'check' ? '0 0 auto' : f.type === 'area' ? '2 1 240px' : f.type === 'num' ? '1 1 90px' : f.type === 'sel' ? '1 1 130px' : '1 1 160px', set: (e) => setV(c.t, f.k, e.target.value), flip: (e) => setV(c.t, f.k, e.target.checked ? '1' : '') }; }) }; };
