@@ -3364,6 +3364,12 @@ if (d.is_sent === false) throw new Error((d.drop_reason && d.drop_reason.message
 this.log('Twitch', 'Im Chat gesendet' + (S !== T ? ' (als ' + (S.user.display_name || S.user.login) + ')' : '') + ': ' + msg);
 } catch (e) { this.log('Twitch', 'Senden fehlgeschlagen: ' + e.message); this.notify('Twitch: ' + e.message); }
 }
+async dsgCats() { /* Echte Twitch-Kategorien (Top 30) als Beispiele für die Cover-Vorschau im Streamplan-Designer; eine Abfrage, eine Stunde lang gemerkt */
+  if (this._dsgCats && Date.now() - this._dsgCats.at < 3600000) return this._dsgCats.list;
+  const T = this.planTconn(); if (!T) return []; const H = this.twHelper(T); const g = await H.get('/games/top', { first: '30' });
+  const list = (g.data || []).filter((x) => x.box_art_url).map((x) => ({ name: x.name, img: String(x.box_art_url).replace('{width}', '285').replace('{height}', '380') }));
+  this._dsgCats = { at: Date.now(), list: list }; return list;
+}
 async twTopCats() { const T = (this.tw || {})[this.state.activePid]; if (!T) return; this.setState((st) => ({ topCats: Object.assign({}, st.topCats || {}, { status: 'loading' }) }));
 try { const H = this.twHelper(T); const g = await H.get('/games/top', { first: '20' }); const list = [];
 for (const x of (g.data || []).slice(0, 20)) { let v = 0, more = false; try { const r = await H.get('/streams', { game_id: x.id, first: '100' }); (r.data || []).forEach((st) => { v += st.viewer_count || 0; }); more = !!(r.pagination && r.pagination.cursor); } catch (e) { /* weiter */ } list.push({ name: x.name, img: String(x.box_art_url || '').replace('{width}', '285').replace('{height}', '380'), viewers: v, more: more }); }
@@ -3566,6 +3572,7 @@ planDesign() {
   if (!window.BL0KZ_Designer) { this.notify('Designer ist nicht geladen'); return; }
   const days = DN.map((nm, i) => { const d0 = new Date(mon); d0.setDate(d0.getDate() + i); const d1 = new Date(d0); d1.setDate(d1.getDate() + 1); return { name: nm, d: d0.getDate(), m: d0.getMonth() + 1, segs: segs.filter((x) => x.s >= d0.getTime() && x.s < d1.getTime()).sort((a, b) => a.s - b.s).map((x, i) => ({ time: this.planHM(x.s), open: !!x.o, title: x.t, cat: x.c ? x.c.name : '', img: x.c && P.cats[x.c.id] ? String(P.cats[x.c.id].img || '').replace(/-52x72(\.\w+)$/, '-285x380$1') : '', cont: !!(x.m && i > 0) })) }; });
   window.BL0KZ_Designer.open({ days: days, week: { mon: mon.getTime(), kw: this.planKw(mon), key: key }, imgs: this.state.planImg || {}, design: this.state.planDsg || null,
+    cats: (((this.state.topCats || {}).list) || []).filter((x) => x.img).map((x) => ({ name: x.name, img: x.img })), loadCats: () => this.dsgCats(),
     tpls: this.state.planTpl || [], onTpl: (l) => this.setState({ planTpl: l }), onDesign: (d) => this.setState({ planDsg: d }), onImg: (p) => this.setState((st) => ({ planImg: Object.assign({}, st.planImg || {}, p) })), onSave: (n, b64, bl, say) => this.planSaveImg(n, b64, bl, say) });
 }
 async planSaveImg(name, b64, bl, say) {

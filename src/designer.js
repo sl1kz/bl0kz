@@ -964,11 +964,13 @@
     wire(S); fit2(S); controls(S); try { if (window.ResizeObserver) { S.ro = new ResizeObserver(() => { if (S.cv && S.cv.isConnected) fitCss(S); }); S.ro.observe(cv.parentNode.parentNode); } } catch (e) { /* egal */ }
     fonts(S.cfg).forEach((f) => loadFont(f).then(() => refont(S)));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => refont(S));
+    S._cvTm = setInterval(() => covTick(S), 10000);
+    if (!(o.cats && o.cats.length) && typeof o.loadCats === 'function') { try { Promise.resolve(o.loadCats()).then((l) => { if (cur === S && l && l.length) { S.o.cats = l; covRedraw(S); } }).catch(() => { /* ohne Twitch bleiben Plan-Cover bzw. Platzhalter */ }); } catch (e) { /* egal */ } }
     paint(S);
     S._anim = setInterval(() => { if (cur !== S || S.rec || S.drag || !hasGif(S) || (S.pv && (S.pv.live || S.pv.gpaused))) return; S.clk = (performance.now() - S.t0) / 1000; paint(S); }, 100);
   }
   function logoAR(S, cb) { const im = new Image(); im.onload = () => { S.logoAR = im.width / im.height; cb && cb(); }; im.src = S.imgs.logo; }
-  function close() { if (!cur) return; const S = cur; cur = null; clearTimeout(S._t); clearInterval(S._anim); if (S.keyFn) document.removeEventListener('keydown', S.keyFn); if (S.rec) { S.rec.cancel = true; try { if (S.rec.mr.state !== 'inactive') S.rec.mr.stop(); } catch (e) { /* egal */ } } if (S.vid) { try { S.vid.el.pause(); URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } } S.o.onDesign && S.o.onDesign(dsg(S)); if (S.root.parentNode) S.root.parentNode.removeChild(S.root); S.o.onClose && S.o.onClose(); }
+  function close() { if (!cur) return; const S = cur; cur = null; clearTimeout(S._t); clearInterval(S._anim); clearInterval(S._cvTm); if (S.keyFn) document.removeEventListener('keydown', S.keyFn); if (S.rec) { S.rec.cancel = true; try { if (S.rec.mr.state !== 'inactive') S.rec.mr.stop(); } catch (e) { /* egal */ } } if (S.vid) { try { S.vid.el.pause(); URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } } S.o.onDesign && S.o.onDesign(dsg(S)); if (S.root.parentNode) S.root.parentNode.removeChild(S.root); S.o.onClose && S.o.onClose(); }
 
   /* Vorschau passt sich dem freien Platz an (kein Scrollen): nur die Anzeigegröße ändert sich, die Zeichnung bleibt gleich */
   function fitCss(S) {
@@ -1606,6 +1608,22 @@
   const pvBox = (kind, n) => '<canvas data-pv="' + kind + '"' + (n == null ? '' : ' data-n="' + n + '"') + ' width="400" height="400" style="width:200px;height:200px;flex:none;border-radius:14px;background:var(--bg1)"></canvas>';
   const pvRow = (pv, right) => '<div style="display:flex;align-items:flex-start;gap:16px;padding:6px 0 10px">' + pv + right + '</div>';
   const pvCol = (rows) => '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">' + rows + '</div>';
+  /* Bilder für die Cover-Vorschau: echte Twitch-Kategorien (vom Programm geliefert), sonst die Cover aus dem Plan, sonst Platzhalter */
+  function covPool(S) {
+    const l = (S.o.cats || []).map((x) => x && x.img).filter(Boolean); if (l.length) return l;
+    const u = []; (S.o.days || []).forEach((d) => (d.segs || []).forEach((sg) => (sg.imgs && sg.imgs.length ? sg.imgs : [sg.img]).forEach((x) => { if (x && u.indexOf(x) < 0) u.push(x); }))); return u;
+  }
+  const covRedraw = (S) => { if (cur !== S || !S.root) return; S.root.querySelectorAll('canvas[data-pv="cov"]').forEach((cv) => { try { cv.style.background = pvBg(S.cfg); drawPv(S, cv); } catch (e) { /* Vorschau ist nur Beiwerk */ } }); };
+  /* alle 10 s: nächstes Bilderpaar laden (sobald es da ist) und 1,5 s weich einblenden */
+  function covTick(S) {
+    if (cur !== S || !S.root || !S.root.isConnected) { clearInterval(S._cvTm); return; }
+    const pool = covPool(S), n = pool.length; if (n < 3) return;
+    const I = (S._cvI || 0) + 1, ok = [0, 1].map((sl) => pic(S, pool[(2 * I + sl) % n], S.redraw)); if (!ok[0] || !ok[1]) { if ((S._cvRe = (S._cvRe || 0) + 1) <= 8) setTimeout(() => covTick(S), 1000); return; } S._cvRe = 0;
+    const cv = S.root.querySelector('canvas[data-pv="cov"]'); if (!cv || !cv.offsetParent) { S._cvI = I; S._cvT = 1; return; }
+    S._cvI = I; S._cvT = 0; const t0 = performance.now();
+    const step = () => { if (cur !== S) return; const x = Math.min(1, (performance.now() - t0) / 1500); S._cvT = x * x * (3 - 2 * x); covRedraw(S); if (x < 1) requestAnimationFrame(step); else { S._cvT = 1; covRedraw(S); [0, 1].forEach((sl) => pic(S, pool[(2 * (I + 1) + sl) % n], S.redraw)); } };
+    requestAnimationFrame(step);
+  }
   function drawPv(S, cv) {
     const cfg = S.cfg, c = cv.getContext('2d'), kind = cv.dataset.pv, sh = cfg.sh || 'round', w = 140, h = 54;
     const zk = cv.width / 160; c.setTransform(zk, 0, 0, zk, 0, 0); c.clearRect(0, 0, 160, 160); c.save();
@@ -1618,11 +1636,16 @@
       finally { cfg.lb = old; KS.forEach((k) => { if (bk[k] === undefined) delete cfg[p + k]; else cfg[p + k] = bk[k]; }); }
       c.restore(); return;
     }
-    if (kind === 'cov') { /* Cover-Vorschau: zwei Karten mit allen Einstellungen (Rahmen, Schatten, Versatz, Glow), Bilder aus dem Plan oder Platzhalter */
-      const cs = cfg.cs / 100, cw = 22 * cs, ch = 30 * cs, f = 96 / ch, urls = [];
-      (S.o.days || []).forEach((d) => (d.segs || []).forEach((sg) => (sg.imgs && sg.imgs.length ? sg.imgs : [sg.img]).forEach((u) => { if (u && urls.indexOf(u) < 0) urls.push(u); })));
+    if (kind === 'cov') { /* Cover-Vorschau: zwei Karten mit allen Einstellungen; die Bilder (echte Twitch-Kategorien) wechseln alle 10 s mit weichem Übergang, die Effekte bleiben stehen */
+      const cs = cfg.cs / 100, cw = 22 * cs, ch = 30 * cs, f = 96 / ch, pool = covPool(S), n = pool.length;
       const ph = (i) => { const k = '_cvph' + i; if (!S[k]) { const q2 = document.createElement('canvas'); q2.width = 285; q2.height = 380; const g = q2.getContext('2d'), gr = g.createLinearGradient(0, 0, 285, 380); gr.addColorStop(0, i ? '#2f7bff' : '#ff7a2f'); gr.addColorStop(1, i ? '#7a2fff' : '#ff2f8a'); g.fillStyle = gr; g.fillRect(0, 0, 285, 380); g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '800 46px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i ? 'JC' : 'GTA', 142, 190); S[k] = q2; } return S[k]; };
-      const im = (i) => (urls[i] ? pic(S, urls[i], S.redraw) : null) || (urls[i] ? null : ph(i));
+      const get = (I, slot) => (n ? pic(S, pool[(((2 * I + slot) % n) + n) % n], S.redraw) : ph(slot));
+      const I = S._cvI || 0, t = S._cvT == null ? 1 : S._cvT;
+      const im = (slot) => {
+        const nw = get(I, slot); if (t >= 1 || !n) return nw; const od = get(I - 1, slot); if (!od || !nw) return nw || od;
+        const k = '_cvb' + slot; if (!S[k]) { S[k] = document.createElement('canvas'); S[k].width = 285; S[k].height = 380; }
+        const g = S[k].getContext('2d'); g.clearRect(0, 0, 285, 380); g.globalAlpha = 1; g.drawImage(od, 0, 0, 285, 380); g.globalAlpha = t; g.drawImage(nw, 0, 0, 285, 380); g.globalAlpha = 1; return S[k];
+      };
       c.translate(80, 80); c.scale(f, f);
       drawCard(c, cfg, im(1), -cw * 0.3, 0, 5, cw, ch); drawCard(c, cfg, im(0), cw * 0.3, 0, -6, cw, ch);
       c.restore(); return;
