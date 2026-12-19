@@ -4,6 +4,10 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.178 – 19.12.2026
+- Streamplan Designer: komplett im ruhigen Stil der Einstellungen neu aufgebaut – jede Gruppe ist eine eigene Karte, Beschriftung immer links, Bedienelement immer rechts an derselben Stelle, keine Trennlinien, keine Verläufe oder Leuchteffekte mehr
+- Streamplan Designer: Abschnitte (Überschrift, Uhrzeit, Titel …) schaltest du jetzt mit einem Power-Knopf vor dem Titel an und aus; An/Aus-Auswahlen sind echte Schalter wie in den Einstellungen
+- Streamplan Designer: Formen (Datum, Banner) füllen die ganze Breite statt links halb leere Reihen; die gewählte Form ist pink gefüllt
+- Streamplan Designer: nur noch zwei Textfarben (Weiß und Grau-Violett), Menü-Überschriften nicht mehr in Großbuchstaben, „Ausgewähltes Objekt“ ohne pinke Umrandung, Reiter und Formatkarten pink gefüllt wenn aktiv, Knöpfe in der Knopffarbe der Einstellungen
 - Farben: Die grauen Knöpfe und Flächen im ganzen Programm (Block-Editor, Deck-Panel, Einstellungen, Statistiken, Sound Link, Fenster und Popups) haben jetzt einen festen Violett-Ton aus dem bl0kz-Design statt Grau. Schalter im „Aus“-Zustand, Regler-Leisten und Cover-Platzhalter ebenfalls.
 - Content Creator: Die grauen Flächen (Zeilen, Zähler, Zeitleisten-Abschnitte) sind violett, der aktive Umschalter ist pink, Hover ist dunkles Pink.
 - Einstellungen › Profile und Accounts, OBS verbinden, Kanalpunkte-Belohnungen: Aufklappbare Karten behalten eine dünne Standard-Kontur. Die pinke Kontur beim aktiven Profil und die blaue beim Hinweis sind weg, die Karten haben den normalen Flächen-Ton.
