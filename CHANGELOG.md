@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.187 – 20.12.2026
+- Streamplan Designer › Vorschau: Der Player steht ganz oben. Darunter sitzen in einer Reihe Info (links), Zurück und Wiederholen (Mitte, nur Symbole) und die Lupe (rechts). Zwischen dieser Reihe und den Format-Buttons gibt es eine Trennlinie.
+- Streamplan Designer › Formate: Die Buttons zeigen nur noch das Symbol und die Auflösung (9:16, 4:5, 1:1). „Story“, „Beitrag“ und „Quadrat“ stehen nur noch als Hinweis beim Drüberfahren.
+- Streamplan Designer › Ausgewähltes Objekt: „Größe“ und „Drehung“ lassen sich jetzt wie die anderen Felder ändern, indem man auf den Namen drückt, hält und die Maus nach links/rechts zieht.
+
 ## Version 0.1.186 – 20.12.2026
 - Streamplan Designer › Zurück/Wiederholen: Neue Buttons „Zurück“ und „Wiederholen“ (auch Strg+Z und Strg+Y). Alle Schritte werden gemerkt, bis der Designer geschlossen wird.
 - Streamplan Designer › Speichern/Verwerfen: Unten rechts steht jetzt „Ungespeicherte Änderungen“ (oder „Alles gespeichert“) mit den Buttons „Verwerfen“ und „Speichern“. Änderungen werden erst mit „Speichern“ übernommen; „Verwerfen“ geht auf den Stand beim Öffnen zurück (und lässt sich mit „Zurück“ rückgängig machen).

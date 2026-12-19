@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 187,
+  "title": "0.1.187",
+  "date": "20.12.2026",
+  "items": [
+   "Streamplan Designer › Vorschau: Der Player steht ganz oben. Darunter sitzen in einer Reihe Info (links), Zurück und Wiederholen (Mitte, nur Symbole) und die Lupe (rechts). Zwischen dieser Reihe und den Format-Buttons gibt es eine Trennlinie.",
+   "Streamplan Designer › Formate: Die Buttons zeigen nur noch das Symbol und die Auflösung (9:16, 4:5, 1:1). „Story“, „Beitrag“ und „Quadrat“ stehen nur noch als Hinweis beim Drüberfahren.",
+   "Streamplan Designer › Ausgewähltes Objekt: „Größe“ und „Drehung“ lassen sich jetzt wie die anderen Felder ändern, indem man auf den Namen drückt, hält und die Maus nach links/rechts zieht."
+  ]
+ },
+ {
   "build": 186,
   "title": "0.1.186",
   "date": "20.12.2026",
