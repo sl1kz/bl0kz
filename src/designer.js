@@ -967,11 +967,60 @@
     else if (sy) { ny += sy.d; S.guides.push({ v: sy.t[0], h: true, c: sy.t[1] ? '#00e5ff' : '#ff4fa8' }); }
     return [nx, ny, (!!sx && !!sy) && !ds];
   }
-  function save(S) { clearTimeout(S._t); S._t = setTimeout(() => { S.o.onDesign && S.o.onDesign(dsg(S)); }, 250); }
+  /* ---------- Verlauf (Zurück / Wiederholen) und Speichern / Verwerfen ----------
+     Änderungen werden erst mit „Speichern“ ins Programm übernommen. Jeder Schritt landet im Verlauf, bis der Designer geschlossen wird. */
+  const VIDK = { vid: 1, vidName: 1 };
+  const nImgs = (o) => { const r = {}; Object.keys(o || {}).forEach((k) => { if (!VIDK[k] && o[k]) r[k] = (typeof o[k] === 'object' ? JSON.parse(JSON.stringify(o[k])) : o[k]); }); return r; };
+  const sameI = (a, b) => { const ka = Object.keys(a), kb = Object.keys(b); return ka.length === kb.length && ka.every((k) => (typeof a[k] === 'object' ? JSON.stringify(a[k]) === JSON.stringify(b[k]) : a[k] === b[k])); };
+  const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((r, kk) => { r[kk] = x[kk]; return r; }, {}) : x)); /* Reihenfolge der Einträge egal */
+  const snapOf = (S) => ({ d: canon(dsg(S)), i: nImgs(S.imgs) });
+  const sameSnap = (a, b) => !!a && !!b && a.d === b.d && sameI(a.i, b.i);
+  const isDirty = (S) => !!S.H && !sameSnap(S.H.st[S.H.i], S.sv);
+  function persist(S) { /* Bilder (nur was sich geändert hat) und Gestaltung wirklich ins Programm schreiben */
+    const a = nImgs(S.imgs), b = S._svImgs || {}, patch = {}; Object.keys(a).concat(Object.keys(b)).forEach((k) => { const x = a[k], y = b[k]; if (typeof x === 'object' || typeof y === 'object' ? JSON.stringify(x) !== JSON.stringify(y) : x !== y) patch[k] = x || null; });
+    S._svImgs = a; if (Object.keys(patch).length && S.real.onImg) S.real.onImg(patch); S.real.onDesign && S.real.onDesign(dsg(S));
+  }
+  function dirtyUi(S) {
+    const r = S.root; if (!r || !S.H) return; const d = isDirty(S);
+    const set = (id, dis) => { const e = q(r, id); if (e) { e.disabled = dis; e.style.opacity = dis ? '.4' : '1'; e.style.cursor = dis ? 'default' : 'pointer'; } };
+    set('#dsUndo', S.H.i <= 0); set('#dsRedo', S.H.i >= S.H.st.length - 1); set('#dsDiscard', !d); set('#dsSave', !d);
+    const t = q(r, '#dsDirty'); if (t) { t.textContent = d ? '● Ungespeicherte Änderungen' : 'Alles gespeichert'; t.style.color = d ? '#ffb86b' : '#9d98c9'; }
+  }
+  function hPush(S) {
+    if (!S.H) return; const sn = snapOf(S), top = S.H.st[S.H.i], now = performance.now();
+    if (now < (S._warm || 0)) { S.H = { st: [sn], i: 0 }; S.sv = sn; persist(S); dirtyUi(S); return; } /* gleich nach dem Öffnen (Bild-Maße laden, Logo übernehmen …): kein echter Schritt */
+    if (sameSnap(top, sn)) { dirtyUi(S); return; }
+    if (S.H.i === S.H.st.length - 1 && S.H.i > 0 && S._hLast && now - S._hLast < 700) S.H.st[S.H.i] = sn; /* schnelle Folge (z. B. Regler ziehen) = ein Schritt */
+    else { S.H.st.length = S.H.i + 1; S.H.st.push(sn); S.H.i++; if (S.H.st.length > 200) { S.H.st.shift(); S.H.i--; } }
+    S._hLast = now; dirtyUi(S);
+  }
+  function save(S) { clearTimeout(S._t); S._t = setTimeout(() => { S._t = 0; hPush(S); }, 250); }
+  const flushSave = (S) => { if (S._t) { clearTimeout(S._t); S._t = 0; hPush(S); } };
+  function applySnap(S, sn) {
+    const d = JSON.parse(sn.d); S.cfg = Object.assign({}, DEF, d.cfg); S.B = d.B || {}; S.dp = d.dp || {}; S.gp = d.gp || {};
+    const keep = {}; Object.keys(S.imgs).forEach((k) => { if (VIDK[k]) keep[k] = S.imgs[k]; }); S.imgs = Object.assign(keep, JSON.parse(JSON.stringify(sn.i)));
+    applyOv(S); regAll(S); S._lay = {}; S._mt = {}; S.pics = S.pics || {};
+    if (S.sel && S.sel[0] === 'm' && mKeys(S).indexOf(S.sel) < 0) S.sel = null; if (S.sel && S.sel[0] === 'x' && xKeys(S).indexOf(S.sel) < 0) S.sel = null;
+    fonts(S.cfg).forEach((f) => loadFont(f).then(() => refont(S)));
+    mLoadAR(S); fit2(S); paint(S); controls(S); dirtyUi(S);
+  }
+  function hGo(S, di) {
+    flushSave(S); const j = S.H.i + di; if (j < 0 || j >= S.H.st.length) return; S.H.i = j; S._hLast = 0; applySnap(S, S.H.st[j]); toast(S, di < 0 ? 'Schritt zurück' : 'Schritt wiederholt');
+  }
+  function doSave(S) { flushSave(S); persist(S); S.sv = S.H.st[S.H.i]; dirtyUi(S); toast(S, 'Gespeichert'); }
+  function doDiscard(S) { flushSave(S); if (!isDirty(S)) return; S.H.st.length = S.H.i + 1; S.H.st.push(S.sv); S.H.i++; S._hLast = 0; applySnap(S, S.sv); toast(S, 'Änderungen verworfen – mit „Zurück“ kannst du sie wiederholen'); }
+  function tryClose(S) {
+    flushSave(S); if (!isDirty(S)) { close(); return; }
+    toast(S, 'Du hast ungespeicherte Änderungen – bitte „Speichern“ oder „Verwerfen“ wählen.');
+    ['#dsSave', '#dsDiscard'].forEach((id) => { const e = q(S.root, id); if (e && e.animate) e.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 700 }); });
+  }
 
   function open(o) {
     close();
-    const S = mk(o); S.tpls = JSON.parse(JSON.stringify(o.tpls || [])); cur = S; const lg0 = !!S.imgs.logo; if (lg0) { logoAR(S, () => { migrateLogo(S); ensure(S); paint(S); controls(S); save(S); }); } mLoadAR(S); ensure(S); restoreVid(S);
+    const S = mk(o); S.tpls = JSON.parse(JSON.stringify(o.tpls || [])); cur = S;
+    S.real = { onImg: o.onImg, onDesign: o.onDesign }; S._svImgs = nImgs(S.imgs); S._warm = performance.now() + 2500;
+    S.o.onDesign = null; S.o.onImg = (pp) => { const q2 = {}; Object.keys(pp || {}).forEach((k) => { if (VIDK[k]) q2[k] = pp[k]; }); if (Object.keys(q2).length && S.real.onImg) S.real.onImg(q2); }; /* Video-Standbild sofort, alles andere erst mit „Speichern“ */
+    S.H = { st: [snapOf(S)], i: 0 }; S.sv = S.H.st[0]; const lg0 = !!S.imgs.logo; if (lg0) { logoAR(S, () => { migrateLogo(S); ensure(S); paint(S); controls(S); save(S); }); } mLoadAR(S); ensure(S); restoreVid(S);
     const root = document.createElement('div'); S.root = root; root.id = 'blDesigner';
     root.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(8,5,22,.82);display:flex;padding:16px;overflow:auto;font-family:Inter,sans-serif;color:#ffffff';
     { /* Farben des Programms übernehmen (das Fenster hängt außerhalb des Hauptbereichs) */
@@ -981,17 +1030,20 @@
     }
     root.innerHTML = '<style>#blDesigner #dsTab>*{flex:none}</style>' + html(S); document.body.appendChild(root);
     const cv = q(root, '#dsCv'); S.cv = cv; S.c = cv.getContext('2d'); S.redraw = () => paint(S);
-    root.addEventListener('mousedown', (e) => { if (e.target === root) close(); });
+    root.addEventListener('mousedown', (e) => { if (e.target === root) tryClose(S); });
+    S.hkFn = (e) => { if (cur !== S || !(e.ctrlKey || e.metaKey)) return; const tg = e.target; if (tg && /^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName)) return; const k = String(e.key).toLowerCase(); if (k === 'z' && !e.shiftKey) { hGo(S, -1); e.preventDefault(); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { hGo(S, 1); e.preventDefault(); } };
+    document.addEventListener('keydown', S.hkFn);
     wire(S); fit2(S); controls(S); try { if (window.ResizeObserver) { S.ro = new ResizeObserver(() => { if (S.cv && S.cv.isConnected) fitCss(S); }); S.ro.observe(cv.parentNode.parentNode); } } catch (e) { /* egal */ }
     fonts(S.cfg).forEach((f) => loadFont(f).then(() => refont(S)));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => refont(S));
     S._cvTm = setInterval(() => covTick(S), 10000);
     if (!(o.cats && o.cats.length) && typeof o.loadCats === 'function') { try { Promise.resolve(o.loadCats()).then((l) => { if (cur === S && l && l.length) { S.o.cats = l; covRedraw(S); } }).catch(() => { /* ohne Twitch bleiben Plan-Cover bzw. Platzhalter */ }); } catch (e) { /* egal */ } }
     paint(S);
+    S.H = { st: [snapOf(S)], i: 0 }; S.sv = S.H.st[0]; dirtyUi(S); /* Ausgangszustand: erst jetzt sind alle Banner angeordnet */
     S._anim = setInterval(() => { if (cur !== S || S.rec || S.drag || !hasGif(S) || (S.pv && (S.pv.live || S.pv.gpaused))) return; S.clk = (performance.now() - S.t0) / 1000; paint(S); }, 100);
   }
   function logoAR(S, cb) { const im = new Image(); im.onload = () => { S.logoAR = im.width / im.height; cb && cb(); }; im.src = S.imgs.logo; }
-  function close() { if (!cur) return; const S = cur; cur = null; clearTimeout(S._t); clearInterval(S._anim); clearInterval(S._cvTm); if (S.keyFn) document.removeEventListener('keydown', S.keyFn); if (S.rec) { S.rec.cancel = true; try { if (S.rec.mr.state !== 'inactive') S.rec.mr.stop(); } catch (e) { /* egal */ } } if (S.vid) { try { S.vid.el.pause(); URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } } S.o.onDesign && S.o.onDesign(dsg(S)); if (S.root.parentNode) S.root.parentNode.removeChild(S.root); S.o.onClose && S.o.onClose(); }
+  function close() { if (!cur) return; const S = cur; cur = null; clearTimeout(S._t); clearInterval(S._anim); clearInterval(S._cvTm); if (S.keyFn) document.removeEventListener('keydown', S.keyFn); if (S.rec) { S.rec.cancel = true; try { if (S.rec.mr.state !== 'inactive') S.rec.mr.stop(); } catch (e) { /* egal */ } } if (S.vid) { try { S.vid.el.pause(); URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } } if (S.hkFn) document.removeEventListener('keydown', S.hkFn); if (S.root.parentNode) S.root.parentNode.removeChild(S.root); S.o.onClose && S.o.onClose(); }
 
   /* Vorschau passt sich dem freien Platz an (kein Scrollen): nur die Anzeigegröße ändert sich, die Zeichnung bleibt gleich */
   function fitCss(S) {
@@ -1149,7 +1201,11 @@
       if (a === 'xsel') { S.sel = 'x' + d.n; paint(S); controls(S); return; }
       if (a === 'covrnd') { S.cfg.cvr = 1 + Math.floor(Math.random() * 99999); chg(S); return; }
       if (a === 'covrst') { S.cfg.cvr = 0; chg(S); return; }
-      if (a === 'close') close();
+      if (a === 'close') tryClose(S);
+      else if (a === 'undo') hGo(S, -1);
+      else if (a === 'redo') hGo(S, 1);
+      else if (a === 'dgsave') doSave(S);
+      else if (a === 'discard') doDiscard(S);
       else if (a === 'lupe') S.lupeToggle();
       else if (a === 'dimg') { const kd = d.kd || 'i', mp = kd === 'g' ? 'dbg' : 'dimg'; if (S.imgs[mp] && S.imgs[mp][d.k]) { S.sel = kd + dn(d.k); chg(S); } else upDay(S, d.k, kd); }
       else if (a === 'dimgup') upDay(S, d.k, d.kd || 'i');
@@ -1926,8 +1982,8 @@
       + '<div id="dsTab" style="display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;overflow-y:auto;overflow-anchor:none;padding:6px 10px 30px 0;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent)">' + tabHtml(S) + '</div>'
       + '<div style="flex:none;margin-top:6px;padding:16px 18px 18px;border-radius:16px;background:var(--bg0);display:flex;flex-direction:column;gap:14px">'
       + '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-size:14px;font-weight:800;color:#fff">Ausgewähltes Objekt</span><span id="dsSelName"></span><span style="flex:1"></span><span style="font-size:11.5px;color:#9d98c9">Das, was du in der Vorschau angeklickt hast</span></div>'
-      + '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' + mn2('Größe', num('dsSz', 30, 150, 100, '%')) + mn2('Drehung', num('dsRt', -180, 180, 0, '°')) + '<button type="button" data-act="straight" style="' + btnS + ';flex:1 1 auto">Rotation zurücksetzen</button><button type="button" data-act="center" style="' + btnS + ';flex:1 1 auto">Mittig</button><button type="button" data-act="auto" style="' + btnS + ';flex:1 1 auto">Automatisch anordnen</button></div>'
-      + '<div id="dsSameBox" style="display:flex;align-items:center;gap:14px;padding:0"><button type="button" id="dsSameBtn" data-act="same" style="flex:none;padding:10px 16px;border-radius:10px;border:0;background:var(--hl,#ff0082);color:var(--qi,#fff);font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Auf alle Tage übernehmen</button><span id="dsSameTx" style="flex:1;min-width:0;font-size:12px;color:#9d98c9;line-height:1.4"></span></div></div></div>'
+      + '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' + mn2('Größe', num('dsSz', 30, 150, 100, '%')) + mn2('Drehung', num('dsRt', -180, 180, 0, '°')) + '<button type="button" data-act="straight" style="' + btnS + ';flex:1 1 auto">Rotation zurücksetzen</button><button type="button" data-act="center" title="Setzt das angeklickte Objekt in die Mitte des Plakats" style="' + btnS + ';flex:1 1 auto">Vertikal zentrieren</button><button type="button" data-act="auto" title="Ordnet Überschrift und Banner automatisch an und zentriert alles" style="' + btnS + ';flex:1 1 auto">Alles mittig zentrieren</button><button type="button" id="dsUndo" data-act="undo" title="Schritt zurück (Strg+Z)" style="' + btnS + ';flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:7px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Zurück</button><button type="button" id="dsRedo" data-act="redo" title="Schritt wiederholen (Strg+Y)" style="' + btnS + ';flex:none;display:inline-flex;align-items:center;gap:7px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>Wiederholen</button></div>'
+      + '<div id="dsSameBox" style="display:flex;align-items:center;gap:14px;padding:0"><button type="button" id="dsSameBtn" data-act="same" style="flex:none;padding:10px 16px;border-radius:10px;border:0;background:var(--hl,#ff0082);color:var(--qi,#fff);font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Auf alle Tage übernehmen</button><span id="dsSameTx" style="flex:1;min-width:0;font-size:12px;color:#9d98c9;line-height:1.4"></span><span id="dsDirty" style="flex:none;font-size:12px;font-weight:700;color:#9d98c9;white-space:nowrap"></span><button type="button" id="dsDiscard" data-act="discard" title="Alle Änderungen seit dem letzten Speichern zurücknehmen" style="' + btnS + ';flex:none">Verwerfen</button><button type="button" id="dsSave" data-act="dgsave" title="Änderungen übernehmen" style="flex:none;padding:10px 18px;border-radius:10px;border:0;background:var(--hl,#ff0082);color:var(--qi,#fff);font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Speichern</button></div></div></div>'
       + '<div style="position:relative;padding:16px 18px;background:var(--bg0);display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0;overflow:hidden">'
       + '<div style="display:flex;align-items:center;gap:10px;width:100%"><button type="button" id="dsInfo" data-act="info" title="Bedienung der Vorschau" aria-label="Bedienung der Vorschau" style="flex:none;width:36px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;color:#fff;border:0;background:var(--btn)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="0.6" fill="currentColor"/></svg></button><span style="flex:1"></span><div id="dsInfoPop" style="display:none;position:absolute;z-index:6;left:18px;top:56px;right:18px;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid rgba(255,255,255,.14);font-size:12.5px;line-height:1.6;color:#9d98c9"><b style="display:block;margin-bottom:4px;color:#fff">So bedienst du die Vorschau</b>Ziehen · Ecken vergrößern · Seitengriffe = Breite (Überschrift auch Höhe) · ↻ drehen · <b>Strg</b> = ohne Einrasten · Pfeiltasten = 1 px</div><button type="button" id="dsLupe" data-act="lupe" title="Lupe an/aus – mit der Maus über die Vorschau fahren, Mausrad = Zoom" style="flex:none;width:36px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;color:#fff;border:0;background:var(--btn)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>'
       + '<div id="dsCvWrap" style="flex:1 1 0;min-height:140px;width:100%;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center"><div style="position:relative;display:flex;flex:none"><canvas id="dsCv" style="border-radius:16px;touch-action:none;cursor:default"></canvas><span id="dsToast" style="position:absolute;left:8px;right:8px;top:4px;z-index:3;pointer-events:none;font-size:12.5px;font-weight:700;color:#7fe3a3;background:rgba(12,7,32,.88);padding:6px 10px;border-radius:10px;opacity:0;transition:opacity .2s;text-align:center"></span><div id=\"dsPv\" style=\"display:none;position:absolute;left:0;right:0;bottom:0;z-index:4;align-items:center;gap:12px;padding:38px 16px 12px;border-radius:0 0 16px 16px;background:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,0));opacity:0;transition:opacity .25s;pointer-events:none\"><button type=\"button\" id=\"dsPvBtn\" data-act=\"pvplay\" title=\"Abspielen / anhalten\" aria-label=\"Abspielen\" style=\"flex:none;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:rgba(255,255,255,.9);cursor:pointer;padding:0\"></button><div id=\"dsPvBar\" title=\"Klicken oder ziehen zum Spulen\" style=\"flex:1;min-width:0;height:20px;display:flex;align-items:center;cursor:pointer;touch-action:none\"><div style=\"position:relative;width:100%;height:4px;border-radius:2px;background:rgba(0,0,0,.9)\"><div id=\"dsPvFill\" style=\"position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;background:#fff\"></div></div></div><span id=\"dsPvT\" style=\"flex:none;font-size:11px;font-weight:700;color:rgba(255,255,255,.9);text-shadow:0 1px 3px rgba(0,0,0,.8);font-variant-numeric:tabular-nums;text-align:right;min-width:58px\"></span></div></div></div>'

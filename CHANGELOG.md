@@ -4,6 +4,10 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.186 – 20.12.2026
+- Streamplan Designer › Zurück/Wiederholen: Neue Buttons „Zurück“ und „Wiederholen“ (auch Strg+Z und Strg+Y). Alle Schritte werden gemerkt, bis der Designer geschlossen wird.
+- Streamplan Designer › Speichern/Verwerfen: Unten rechts steht jetzt „Ungespeicherte Änderungen“ (oder „Alles gespeichert“) mit den Buttons „Verwerfen“ und „Speichern“. Änderungen werden erst mit „Speichern“ übernommen; „Verwerfen“ geht auf den Stand beim Öffnen zurück (und lässt sich mit „Zurück“ rückgängig machen).
+- Streamplan Designer › Schließen: Ein Klick neben den Designer oder auf das ✕ schließt ihn nicht mehr, solange ungespeicherte Änderungen da sind – stattdessen blinken „Speichern“ und „Verwerfen“.
+- Streamplan Designer › Buttons umbenannt: „Mittig“ heißt jetzt „Vertikal zentrieren“, „Automatisch anordnen“ heißt „Alles mittig zentrieren“.
 - Streamplan Designer › Kategorie-Cover: Die Cover werden jetzt in größerer Auflösung von Twitch geladen (vorher nur 52×72 Pixel, das war zu wenig) und in mehreren sauberen Schritten auf die Zielgröße verkleinert. Dadurch sind sie in jeder Größe scharf, ohne zu verwaschen oder zu „zu scharf“ (Treppen/Flimmern) auszusehen.
 - Streamplan Designer › Banner-Bilder: Bilder „Über Banner“ lassen sich jetzt drehen – Bild anklicken und am runden Griff ↻ über dem Bild ziehen (rastet bei 0°/90° ein, mit Strg/Cmd frei), oder unten im Feld „Drehung“ eintippen. „Rotation zurücksetzen“ stellt das Bild wieder gerade. Glow und Lichter folgen der Drehung. Hintergrund-Bilder lassen sich nicht drehen.
 - Streamplan Designer › Kategorie-Cover: Neue Einstellungen für Rahmen (Farbe, Stärke, Rundung der Ecken; Stärke 0 = kein Rahmen), Schatten (Farbe, Abstand, Weichheit, Winkel), Versatz (Kopie des Covers in eigener Farbe, Länge, Winkel) und Glow (Farbe, Weichheit, Stärke). Schatten und Versatz zeigen immer in dieselbe Richtung, auch wenn das Cover gedreht ist. Standard sieht aus wie vorher.
