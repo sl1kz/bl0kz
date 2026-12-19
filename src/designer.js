@@ -709,7 +709,7 @@
 
   function open(o) {
     close();
-    const S = mk(o); S.tpls = JSON.parse(JSON.stringify(o.tpls || [])); cur = S; ensure(S); if (S.imgs.logo) logoAR(S, () => { ensure(S); paint(S); });
+    const S = mk(o); S.tpls = JSON.parse(JSON.stringify(o.tpls || [])); cur = S; ensure(S); restoreVid(S); if (S.imgs.logo) logoAR(S, () => { ensure(S); paint(S); });
     const root = document.createElement('div'); S.root = root; root.id = 'blDesigner';
     root.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(8,5,22,.82);display:flex;padding:16px;overflow:auto;font-family:Inter,sans-serif;color:#ffffff';
     { /* Farben des Programms übernehmen (das Fenster hängt außerhalb des Hauptbereichs) */
@@ -864,7 +864,7 @@
       else if (a === 'same') { const k = S.sel; if (k && isD(k)) { const b0 = bset(S)[k]; DK.forEach((x) => { if (x !== k) { const o = bset(S)[x]; o.s = b0.s; o.w = b0.w; o.r = b0.r; o.x = b0.x; } }); S.cfg.auto = false; chg(S); toast(S, 'Auf alle Tage übernommen: Größe, Breite, Drehung und Lage'); } }
       else if (a === 'auto') { autoKeep(S); chg(S); toast(S, S.note); S.note = ''; }
       else if (a === 'vdup') uploadVid(S);
-      else if (a === 'vddel') { pvEnd(S, true); S.cfg.vbl = 0; delete S.imgs.vid; delete S.imgs.vidName; if (S.vid) { try { S.vid.el.pause(); URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } } S.vid = null; S.o.onImg && S.o.onImg({ vid: null, vidName: null }); chg(S); }
+      else if (a === 'vddel') { pvEnd(S, true); VDB.del('vid').catch(() => { /* egal */ }); S.cfg.vbl = 0; delete S.imgs.vid; delete S.imgs.vidName; if (S.vid) { try { S.vid.el.pause(); URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } } S.vid = null; S.o.onImg && S.o.onImg({ vid: null, vidName: null }); chg(S); }
       else if (a === 'bgup' || a === 'lgup') upload(S, a === 'bgup' ? 'bg' : 'logo');
       else if (a === 'bgdel') { delete S.imgs.bg; S.cfg.bgz = 100; S.cfg.bgx = 0; S.cfg.bgy = 0; S.cfg.ibm = 'normal'; S.cfg.iop = 100; S.cfg.ibl = 0; S.o.onImg && S.o.onImg({ bg: null }); chg(S); controls(S); }
       else if (a === 'lgdel') { delete S.imgs.logo; if (S.sel === 'L') S.sel = null; S.o.onImg && S.o.onImg({ logo: null }); chg(S); controls(S); }
@@ -934,6 +934,15 @@
   function chg(S) { if (S.sel && S.sel[0] === 'x' && xKeys(S).indexOf(S.sel) < 0) S.sel = null; if (S.cfg.auto) auto(S); paint(S); controls(S); save(S); }
   function refont(S) { if (cur !== S) return; S.ftick = (S.ftick || 0) + 1; if (S.cfg.auto) auto(S); paint(S); const ae = document.activeElement; if (!(ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) && S.root && q(S.root, '#dsTab')) controls(S); }
 
+  /* Die Videodatei selbst bleibt im Speicher der App (IndexedDB), damit der Player nach dem erneuten Öffnen wieder bereit ist; gespeichert im Plan ist sonst nur das Standbild */
+  const VDB = {
+    db: null,
+    open() { return new Promise((ok, no) => { if (VDB.db) { ok(VDB.db); return; } try { const r = indexedDB.open('bl0kz-designer', 1); r.onupgradeneeded = () => { r.result.createObjectStore('files'); }; r.onsuccess = () => { VDB.db = r.result; ok(VDB.db); }; r.onerror = () => no(r.error); } catch (e) { no(e); } }); },
+    tx(mode, fn) { return VDB.open().then((db) => new Promise((ok, no) => { const t = db.transaction('files', mode); const rq = fn(t.objectStore('files')); t.oncomplete = () => ok(rq ? rq.result : undefined); t.onerror = () => no(t.error); t.onabort = () => no(t.error); })); },
+    put(k, v) { return VDB.tx('readwrite', (st) => st.put(v, k)); },
+    get(k) { return VDB.tx('readonly', (st) => st.get(k)); },
+    del(k) { return VDB.tx('readwrite', (st) => st.delete(k)); },
+  };
   function vidGrab(S) {
     const V = S.vid; if (!V) return; const v = V.el; const k = Math.min(1, 1080 / Math.max(v.videoWidth, v.videoHeight)); const cv = document.createElement('canvas'); cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k); cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
     if (S.imgs.vid) delete S.pics[S.imgs.vid]; S.imgs.vid = cv.toDataURL('image/jpeg', 0.88); paint(S); clearTimeout(S._vt); S._vt = setTimeout(() => { S.o.onImg && S.o.onImg({ vid: S.imgs.vid, vidName: S.imgs.vidName }); }, 500);
@@ -990,18 +999,29 @@
     const dur = V.el.duration, c = S.cfg, want = clamp(c.vl, 10, 60), avail = Math.max(0.1, dur - c.vs); const len = c.vloop ? want : Math.min(want, avail);
     return 'Das Video ist ' + r1(dur) + ' s lang. Gespeichert werden ' + r1(len) + ' s' + (c.vloop && avail < want ? ' (mit Wiederholung)' : '') + '.';
   }
+  /* Video einhängen: neu hochgeladen (fresh) oder aus dem Speicher der App wiederhergestellt */
+  function attachVid(S, f, fresh) {
+    if (S.vid) { try { URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } }
+    const url = URL.createObjectURL(f); const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
+    const V = { el: v, url: url, busy: true, pending: null, skip: !fresh };
+    V.onseek = () => { if (cur !== S) return; if (!V.skip) vidGrab(S); V.skip = false; V.busy = false; if (V.pending != null) { const tm = V.pending; V.pending = null; V.busy = true; v.currentTime = tm; } else if (!V.shown) { V.shown = true; controls(S); paint(S); pvUi(S); } };
+    v.onerror = () => { if (fresh) toast(S, 'Dieses Video lässt sich hier nicht lesen (am besten MP4 oder WebM)'); };
+    v.onloadedmetadata = () => { if (cur !== S) { try { URL.revokeObjectURL(url); } catch (e) { /* egal */ } return; } S.vid = V; if (fresh) { S.imgs.vidName = f.name; S.cfg.vs = 0; v.currentTime = 0.01; } else v.currentTime = Math.max(0.01, +S.cfg.vs || 0); };
+    v.onseeked = V.onseek; v.src = url;
+  }
   function uploadVid(S) {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'video/*';
     inp.onchange = () => {
-      const f = inp.files && inp.files[0]; if (!f) return; pvEnd(S, true); if (S.vid) { try { URL.revokeObjectURL(S.vid.url); } catch (e) { /* egal */ } }
-      const url = URL.createObjectURL(f); const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
-      const V = { el: v, url: url, busy: true, pending: null };
-      V.onseek = () => { vidGrab(S); V.busy = false; if (V.pending != null) { const tm = V.pending; V.pending = null; V.busy = true; v.currentTime = tm; } else if (!V.shown) { V.shown = true; controls(S); } };
-      v.onerror = () => { toast(S, 'Dieses Video lässt sich hier nicht lesen (am besten MP4 oder WebM)'); };
-      v.onloadedmetadata = () => { S.vid = V; S.imgs.vidName = f.name; S.cfg.vs = 0; v.currentTime = 0.01; };
-      v.onseeked = V.onseek; v.src = url;
+      const f = inp.files && inp.files[0]; if (!f) return; pvEnd(S, true);
+      VDB.put('vid', { blob: f, name: f.name }).catch(() => { /* ohne Ablage geht es trotzdem, nur nach dem Schließen nicht mehr */ });
+      attachVid(S, f, true);
     };
     inp.click();
+  }
+  /* Beim Öffnen: gehört zum gespeicherten Standbild noch die Videodatei? Dann wieder einhängen. */
+  function restoreVid(S) {
+    if (!S.imgs.vid || S.vid) return;
+    VDB.get('vid').then((rec) => { if (!rec || !rec.blob || cur !== S || S.vid || !S.imgs.vid) return; if (S.imgs.vidName && rec.name && S.imgs.vidName !== rec.name) return; attachVid(S, rec.blob, false); }).catch(() => { /* egal */ });
   }
   function recUi(S, on, frac, txt) {
     pvUi(S);

@@ -4,6 +4,7 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.180 – 19.12.2026
+- Streamplan Designer: ein geladenes Video bleibt jetzt gespeichert – nach dem erneuten Öffnen des Designers ist der Player wieder bereit und erscheint beim Darüberfahren; vorher war nur das Standbild gespeichert
 - Streamplan Designer: die Farb- und Verlaufs-Vorschläge füllen jetzt immer die ganze Breite bis zum rechten Rand und bleiben dabei quadratisch
 - Streamplan Designer: „Eigene Farbe“ hat links daneben eine Vorschau wie „Eigener Verlauf“
 
