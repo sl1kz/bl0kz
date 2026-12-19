@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 179,
+  "title": "0.1.179",
+  "date": "19.12.2026",
+  "items": [
+   "Streamplan Designer: neue Reihe „Farbe“ mit 20 einfarbigen Vorschlägen für den Hintergrund und rechts „Eigene Farbe“ mit Farbwähler",
+   "Streamplan Designer: Hintergrund-Karte wie im Entwurf – Vorschläge in einer Reihe, rechts daneben „Eigener Verlauf“ und „Winkel“",
+   "Streamplan Designer: die Einheit (%, °, px, s) steht jetzt direkt hinter dem Wert im Zahlenfeld, die Felder sitzen dadurch überall ganz rechts"
+  ]
+ },
+ {
   "build": 178,
   "title": "0.1.178",
   "date": "19.12.2026",

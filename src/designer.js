@@ -25,7 +25,7 @@
     const L = Object.keys(set).map(Number).sort((x, y) => x - y); return found && L.length ? L : [100, 200, 300, 400, 500, 600, 700, 800, 900];
   }
   const FMT = { '9:16': { w: 360, h: 640, ex: 1080, ey: 1920, safe: 127 / 1456 }, '4:5': { w: 360, h: 450, ex: 1080, ey: 1350, safe: 0 }, '1:1': { w: 360, h: 360, ex: 1080, ey: 1080, safe: 0 } };
-  const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100, hz: 25, zz: 12, zb: true, zi: false, zx: false, hx: false, tu: false, tx: false, cu: false, cx: false, tsh: false, tsc: '#000000', tsd: 2, tsb: 3, csh: false, csc: '#000000', csd: 2, csb: 3, gl: false, glc: '#2f7bff', glo: 60, glx: 88, gly: 100, glw: 45, glh: 140, hk: 0, hkc: '#0c0720', hv: false, zk: 0, zkc: '#0c0720', zv: false, bk: 0, bkc: '#0c0720', bv: false, zc: '#ffffff', bgw: 60, bgf: 75, bgo: 100,
+  const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, gs: '#6a4cff', bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100, hz: 25, zz: 12, zb: true, zi: false, zx: false, hx: false, tu: false, tx: false, cu: false, cx: false, tsh: false, tsc: '#000000', tsd: 2, tsb: 3, csh: false, csc: '#000000', csd: 2, csb: 3, gl: false, glc: '#2f7bff', glo: 60, glx: 88, gly: 100, glw: 45, glh: 140, hk: 0, hkc: '#0c0720', hv: false, zk: 0, zkc: '#0c0720', zv: false, bk: 0, bkc: '#0c0720', bv: false, zc: '#ffffff', bgw: 60, bgf: 75, bgo: 100,
     zf: '', zal: '', zu: false, bu: false, bx: true, bz: 10.5,
     xl: [], un: 0, lb: [], lbn: 0, ov: {}, rg: 0, kt: 0, kb: 0, tpx: 0, tpy: 0, cpx: 0, cpy: 0, dlh: 0, tpos: 'mid', dtm: false, frei: 'Frei', tbx: false, tbsh: 'pill', tbc: '#ff0082', tbo: 100, tpre: '', tsuf: '', cw: 1080, ch: 1350,
     ibm: 'normal', iop: 100, ibl: 0, vbl: 0, zpos: 'under',
@@ -577,13 +577,14 @@
   function coverZoom(c, im, F, z, px, py) { const w0 = im.videoWidth || im.width, h0 = im.videoHeight || im.height; const r = Math.max(F.w / w0, F.h / h0) * (z / 100); const iw = w0 * r, ih = h0 * r; const ox = Math.abs(iw - F.w) / 2, oy = Math.abs(ih - F.h) / 2; c.drawImage(im, (F.w - iw) / 2 + ox * px / 100, (F.h - ih) / 2 + oy * py / 100, iw, ih); }
   function mkc(w, h) { const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w)); cv.height = Math.max(1, Math.round(h)); return cv; }
   function gradFor(c, cfg, F) {
+    if (cfg.grad === 's') return cfg.gs || '#6a4cff';
     if (cfg.grad === 'c') { const a = cfg.ga * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a), len = Math.abs(F.w * dx) + Math.abs(F.h * dy), mx = F.w / 2, my = F.h / 2; const g = c.createLinearGradient(mx - dx * len / 2, my - dy * len / 2, mx + dx * len / 2, my + dy * len / 2); g.addColorStop(0, cfg.gc1); g.addColorStop(1, cfg.gc2); return g; }
     const G = GRADS[cfg.grad] || GRADS[0]; const gr = cfg.grad % 2 ? c.createLinearGradient(0, 0, F.w, F.h) : c.createLinearGradient(0, 0, 0, F.h); G[1].forEach((col, i) => gr.addColorStop(i / (G[1].length - 1), col)); return gr;
   }
   /* Verlauf + eigenes Hintergrundbild (ohne Video) */
   function bgBase(S, F, k, keep) {
     const cfg = S.cfg; const bgI = pic(S, S.imgs.bg, S.redraw);
-    const sig = [F.w, F.h, k, cfg.grad, cfg.gc1, cfg.gc2, cfg.ga, cfg.bgz, cfg.bgx, cfg.bgy, cfg.ibm, cfg.iop, cfg.ibl, bgI ? S.imgs.bg.length : 0].join('|');
+    const sig = [F.w, F.h, k, cfg.grad, cfg.gs, cfg.gc1, cfg.gc2, cfg.ga, cfg.bgz, cfg.bgx, cfg.bgy, cfg.ibm, cfg.iop, cfg.ibl, bgI ? S.imgs.bg.length : 0].join('|');
     if (keep && S._bb && S._bb.sig === sig) return S._bb.cv;
     const cv = mkc(F.w * k, F.h * k), c = cv.getContext('2d'); c.scale(k, k); c.fillStyle = gradFor(c, cfg, F); c.fillRect(0, 0, F.w, F.h);
     if (bgI) { /* Reihenfolge der Ebenen: Verlauf → Bild (mit Mischmodus und Deckkraft) → Video */
@@ -802,13 +803,14 @@
     { const bar = q(r, '#dsPvBar'); if (bar) { let dn = false; const go = (e) => { const b = bar.getBoundingClientRect(); pvSeek(S, (e.clientX - b.left) / Math.max(1, b.width)); }; bar.addEventListener('pointerdown', (e) => { dn = true; try { bar.setPointerCapture(e.pointerId); } catch (x) { /* egal */ } go(e); e.preventDefault(); }); bar.addEventListener('pointermove', (e) => { if (dn) go(e); }); bar.addEventListener('pointerup', () => { dn = false; }); bar.addEventListener('pointercancel', () => { dn = false; }); } }
     r.addEventListener('mousedown', (e) => { const ip = q(r, '#dsInfoPop'); if (ip && ip.style.display === 'block' && !e.target.closest('#dsInfoPop') && !e.target.closest('[data-act=info]')) ip.style.display = 'none'; });
     r.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-tab],[data-sw],[data-al],[data-fmt],[data-cv],[data-gr],[data-sh],[data-kf],[data-so],[data-ts],[data-dl],[data-st],[data-bsh],[data-tbsh],[data-fl],[data-tpl],[data-act]'); if (!t) return; const d = t.dataset;
+      const t = e.target.closest('[data-tab],[data-sw],[data-al],[data-fmt],[data-cv],[data-gr],[data-gs],[data-sh],[data-kf],[data-so],[data-ts],[data-dl],[data-st],[data-bsh],[data-tbsh],[data-fl],[data-tpl],[data-act]'); if (!t) return; const d = t.dataset;
       { const ip = q(r, '#dsInfoPop'); if (ip && d.act !== 'info') ip.style.display = 'none'; }
       if (d.act === 'pvplay') { pvPlay(S); return; }
       if (d.act === 'info') { const ip = q(r, '#dsInfoPop'); if (ip) ip.style.display = ip.style.display === 'block' ? 'none' : 'block'; return; }
       if (d.tab) { S.tab = d.tab; controls(S); return; }
       if (d.sw) { S.cfg[d.sw] = d.v; chg(S); return; }
       if (d.al) { S.cfg[d.ak || 'hal'] = d.al; chg(S); return; }
+      if (d.gs) { S.cfg.gs = d.gs; S.cfg.grad = 's'; chg(S); return; }
       if (d.gr) { S.cfg.grad = d.gr === 'c' ? 'c' : +d.gr; chg(S); return; }
       if (d.dl) { S.cfg.dl = d.dl; chg(S); return; }
       if (d.st) { S.cfg[d.st] = d.st.length === 2 && d.st[1] === 'b' ? S.cfg[d.st] === false : !S.cfg[d.st]; chg(S); return; }
@@ -853,7 +855,7 @@
       else if (a === 'reccancel') { if (S.rec) S.rec.cancel = true; }
     });
     const NUM = { dsKo: ['ko', 0, 100], dsBw: ['bdw', 0, 6], dsBo: ['bdo', 0, 100], dsCs: ['cs', 60, 180], dsVo: ['vo', 0, 100], dsVz: ['vz', 50, 300], dsVx: ['vx', -100, 100], dsVy: ['vy', -100, 100], dsIop: ['iop', 0, 100], dsIbl: ['ibl', 0, 40], dsVbl: ['vbl', 0, 40], dsBgz: ['bgz', 50, 300], dsBgx: ['bgx', -100, 100], dsBgy: ['bgy', -100, 100], dsDim: ['dim', 0, 70], dsKw: ['kw', 240, 360], dsGa: ['ga', 0, 360], dsDz1: ['dz1', 8, 30], dsDz2: ['dz2', 7, 24], dsTz: ['tz', 8, 30], dsCz: ['cz', 8, 30], dsKp: ['kp', -12, 30], dsZh: ['zh', 14, 60], dsAo: ['bo', 0, 100], dsHz: ['hz', 10, 60], dsZz: ['zz', 7, 30], dsTsd: ['tsd', 0, 12], dsTsb: ['tsb', 0, 20], dsCsd: ['csd', 0, 12], dsCsb: ['csb', 0, 20], dsGlo: ['glo', 0, 100], dsGlx: ['glx', 0, 100], dsGly: ['gly', 0, 100], dsGlw: ['glw', 10, 200], dsGlh: ['glh', 10, 300], dsHk: ['hk', 0, 12], dsZk: ['zk', 0, 12], dsBk: ['bk', 0, 6], dsBgw: ['bgw', 20, 100], dsBgf: ['bgf', 10, 100], dsBgo: ['bgo', 0, 100] };
-    const rings = () => { r.querySelectorAll('[data-gr]').forEach((el) => { el.style.boxShadow = String(S.cfg.grad) === el.dataset.gr ? '0 0 0 2px #17113a,0 0 0 4px #fff' : 'none'; }); };
+    const RG = '0 0 0 2px var(--bg0),0 0 0 4px #fff'; const rings = () => { r.querySelectorAll('[data-gr]').forEach((el) => { el.style.boxShadow = String(S.cfg.grad) === el.dataset.gr ? RG : 'none'; }); r.querySelectorAll('[data-gs]').forEach((el) => { el.style.boxShadow = S.cfg.grad === 's' && String(S.cfg.gs).toLowerCase() === el.dataset.gs ? RG : 'none'; }); const t0 = q(r, '#dsGsT'); if (t0) t0.style.boxShadow = S.cfg.grad === 's' ? RG : 'none'; };
     const gcTile = () => { const el = q(r, '#dsGcT'); if (el) el.style.background = 'linear-gradient(' + S.cfg.ga + 'deg,' + S.cfg.gc1 + ',' + S.cfg.gc2 + ')'; };
     const vInfo = () => { const el = q(r, '#dsVinfo'); if (el) el.textContent = vidInfo(S); };
     r.addEventListener('input', (e) => {
@@ -873,7 +875,7 @@
       else if (/^dsUt_/.test(id)) S.cfg['u' + id.slice(5) + 't'] = t.value; else if (id === 'dsHt') S.cfg.ht = t.value; else if (id === 'dsDs') S.cfg.ds = t.value;
       else if (id === 'dsSz') { if (isI(S.sel)) { dpRef(S, S.sel).s = clamp(+t.value, 10, 400) / 100; } else { if (!S.sel || !bset(S)[S.sel]) return; bset(S)[S.sel].s = clamp(+t.value, 30, S.sel[0] === 'x' ? 1000 : 150) / 100; S.cfg.auto = false; } }
       else if (id === 'dsRt') { if (!S.sel || !bset(S)[S.sel]) return; bset(S)[S.sel].r = clamp(+t.value, -180, 180); S.cfg.auto = false; }
-      else if (/^dsCol_/.test(id)) { const key = id.slice(6); S.cfg[key] = withA(t.value, t.dataset.a !== undefined ? (+t.dataset.a) / 100 : alphaOf(S.cfg[key])); const lab = t.parentNode; const dot = lab && lab.firstElementChild; if (dot && dot.tagName === 'SPAN') dot.style.background = S.cfg[key]; if (lab) lab.title = S.cfg[key] + ' · Deckkraft ' + Math.round(alphaOf(S.cfg[key]) * 100) + ' %'; const kp = q(r, '#dsKprev'); if (kp && (key === 'kc' || key === 'k2')) kp.style.background = kprev(S.cfg); if (key === 'gc1' || key === 'gc2') { S.cfg.grad = 'c'; rings(); gcTile(); } }
+      else if (/^dsCol_/.test(id)) { const key = id.slice(6); S.cfg[key] = withA(t.value, t.dataset.a !== undefined ? (+t.dataset.a) / 100 : alphaOf(S.cfg[key])); const lab = t.parentNode; const dot = lab && lab.firstElementChild; if (dot && dot.tagName === 'SPAN') dot.style.background = S.cfg[key]; if (lab) lab.title = S.cfg[key] + ' · Deckkraft ' + Math.round(alphaOf(S.cfg[key]) * 100) + ' %'; const kp = q(r, '#dsKprev'); if (kp && (key === 'kc' || key === 'k2')) kp.style.background = kprev(S.cfg); if (key === 'gc1' || key === 'gc2') { S.cfg.grad = 'c'; rings(); gcTile(); } if (key === 'gs') { S.cfg.grad = 's'; rings(); } }
       else return;
       if (S.cfg.auto) auto(S);
       paint(S); save(S);
@@ -1130,10 +1132,14 @@
   const note = (t0) => '<span style="font-size:12px;color:#9d98c9;line-height:1.5;padding:2px 0 6px">' + t0 + '</span>';
   const sel = (id, opts, v) => '<select id="' + id + '" style="' + inpCss + ';width:200px">' + opts.map((o) => { const a = Array.isArray(o) ? o : [o, o]; return '<option value="' + a[0] + '"' + (a[0] === v ? ' selected' : '') + '>' + a[1] + '</option>'; }).join('') + '</select>';
   /* Zahlenfeld mit Pfeilen hoch/runter (statt Regler) */
-  const num = (id, mn, mx, v, u, st, dis) => '<span style="display:inline-flex;align-items:center;gap:6px"><input type="number" id="' + id + '" min="' + mn + '" max="' + mx + '" step="' + (st || 1) + '" value="' + v + '"' + (dis ? ' disabled' : '') + ' style="' + inpCss + ';width:84px"><span style="font-size:12px;color:#9d98c9">' + (u || '') + '</span></span>';
+  /* Zahlenfeld: Einheit steht direkt hinter dem Wert im Feld, das Feld sitzt so immer ganz rechts */
+  const UNIT_W = { '%': 14, '°': 10, 'px': 19, 's': 10 };
+  const numF = (idAttr, mn, mx, st, v, u, dis) => '<span style="position:relative;display:inline-flex;align-items:center;flex:none"><input type="number" ' + idAttr + ' min="' + mn + '" max="' + mx + '" step="' + (st || 1) + '" value="' + v + '"' + (dis ? ' disabled' : '') + ' style="' + inpCss + ';width:92px;text-align:right;--uw:' + (u ? (UNIT_W[u] || 14) : 0) + 'px">' + (u ? '<span style="position:absolute;right:26px;top:50%;transform:translateY(-50%);font-size:13px;color:#9d98c9;pointer-events:none">' + u + '</span>' : '') + '</span>';
+  const num = (id, mn, mx, v, u, st, dis) => numF('id="' + id + '"', mn, mx, st, v, u, dis);
+
   const inl = (l, c) => CTL0 + l + SEP + c + SEP + CTL1;
   const chk = (attr, on, label) => '<label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;white-space:nowrap"><input type="checkbox" ' + attr + (on ? ' checked' : '') + ' style="width:16px;height:16px;accent-color:var(--hl,#ff0082);cursor:pointer">' + label + '</label>';
-  const RING = '0 0 0 2px #17113a,0 0 0 4px #fff';
+  const RING = '0 0 0 2px var(--bg0),0 0 0 4px #fff';
   /* Farbkachel mit eigenem Farbwähler (Hex-Code) */
   /* Farbwähler: eine Kachel in der aktuellen Farbe, Klick öffnet den Farbwähler (mit Hex-Code) */
   const CHK = 'repeating-conic-gradient(#8f8bad 0 25%,#f2f1fa 0 50%) 0 0/8px 8px';
@@ -1164,7 +1170,8 @@
     const G = [['Normal', [['normal', 'Normal']]], ['Abdunkeln', [['darken', 'Abdunkeln'], ['multiply', 'Multiplizieren'], ['color-burn', 'Farbig nachbelichten'], ['linear-burn', 'Linear nachbelichten'], ['darker-color', 'Dunklere Farbe']]], ['Aufhellen', [['lighten', 'Aufhellen'], ['screen', 'Negativ multiplizieren'], ['color-dodge', 'Farbig abwedeln'], ['linear-dodge', 'Linear abwedeln (Add.)'], ['lighter-color', 'Hellere Farbe']]], ['Kontrast', [['overlay', 'Ineinanderkopieren'], ['soft-light', 'Weiches Licht'], ['hard-light', 'Hartes Licht'], ['vivid-light', 'Strahlendes Licht'], ['linear-light', 'Lineares Licht'], ['pin-light', 'Lichtpunkt'], ['hard-mix', 'Hart mischen']]], ['Differenz', [['difference', 'Differenz'], ['exclusion', 'Ausschluss'], ['subtract', 'Subtrahieren'], ['divide', 'Dividieren']]], ['Farbe', [['hue', 'Farbton'], ['saturation', 'Sättigung'], ['color', 'Farbe'], ['luminosity', 'Luminanz']]]];
     return '<select id="' + id + '" style="' + inpCss + ';width:210px">' + G.map((g) => '<optgroup label="' + g[0] + '">' + g[1].map((o) => '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</optgroup>').join('') + '</select>';
   }
-  const ni = (l, S, key, mn, mx, st, tip) => CTL0 + l + SEP + '<input type="number" id="dsN_' + key + '" min="' + mn + '" max="' + mx + '" step="' + (st || 1) + '" value="' + S.cfg[key] + '" style="' + inpCss + ';width:84px">' + SEP + (tip || '') + CTL1;
+  const ni = (l, S, key, mn, mx, st, tip) => { let u = ''; const m = /^(.*\S)\s+(%|px|s|°)$/.exec(l); if (m) { l = m[1]; u = m[2]; } else if (/^(Winkel|Drehung)$/.test(l)) u = '°'; else if (l === 'Deckkraft') u = '%'; return CTL0 + l + SEP + numF('id="dsN_' + key + '"', mn, mx, st, S.cfg[key], u) + SEP + (tip || '') + CTL1; };
+
   const ci = (l, S, key, tip) => CTL0 + l + SEP + ctile(S, key) + SEP + (tip || '') + CTL1;
   const FONTID = { h: 'dsHf', z: 'dsZf', b: 'dsBf', t: 'dsTf', c: 'dsCf', n: 'dsNf', f: 'dsFf' }, FONTK = { h: 'hf', z: 'zf', b: 'bf', t: 'tf', c: 'cf', n: 'nf', f: 'ff' }, COLK = { h: 'hc', z: 'zc', b: 'tt', t: 'tc', c: 'cc', n: 'nc', f: 'fc' }, SZK = { h: 'hz', z: 'zz', b: 'bz', t: 'tz', c: 'cz', n: 'nz', f: 'fz' };
   /* Ein Text-Element: Kopfzeile mit An/Aus-Schalter, dann Schrift, Stil (Farbe, Größe), Format (kursiv/unterstrichen/GROSS + Ausrichtung), Kontur, Versatz, Schatten – bei allen gleich */
@@ -1291,6 +1298,17 @@
   const thumb = (url, fb0) => '<div style="width:30px;height:40px;border-radius:6px;flex:none;background:' + (url ? 'url(' + url + ') center/cover' : fb0) + '"></div>';
   const nm = (t0) => '<span style="font-size:12px;color:#9d98c9;flex:1;min-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + t0 + '</span>';
   const gTile = (bg, on, attr) => '<span ' + attr + ' style="width:22px;height:22px;border-radius:7px;flex:none;cursor:pointer;background:' + bg + ';box-shadow:' + (on ? RING : 'none') + '"></span>';
+  /* Hintergrund-Farben: wie im Entwurf – links die Vorschläge in einer Reihe, rechts die eigene Wahl */
+  const SOLIDS = ['#ff0082','#ff4d6d','#ff7a45','#ffb400','#ffe14a','#c1f23d','#3fae1c','#00c389','#00d4c8','#2bb7ff','#2b6fe0','#6a4cff','#9b5cff','#d13aff','#ff6fb5','#ffffff','#9aa0b4','#4a4f63','#14102e','#000000'];
+  const bgLbl = (t0) => '<span style="font-size:13.5px;font-weight:700;color:#ffffff">' + t0 + '</span>';
+  const bgPair = (l, c) => '<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#9d98c9;white-space:nowrap">' + l + c + '</span>';
+  const bgRow = (title, sw, right) => '<div style="display:flex;flex-direction:column;gap:10px;padding:8px 0 4px">' + bgLbl(title) + '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px"><div style="display:flex;flex-wrap:wrap;gap:6px">' + sw + '</div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px">' + right + '</div></div></div>';
+  function bgRows(S, c) {
+    const sol = SOLIDS.map((h0) => gTile(h0, c.grad === 's' && String(c.gs).toLowerCase() === h0, 'data-gs="' + h0 + '" title="' + h0 + '"')).join('');
+    const grd = GRADS.map((g, i) => gTile('linear-gradient(' + (i % 2 ? '135deg' : '180deg') + ',' + g[1].join(',') + ')', c.grad === i, 'data-gr="' + i + '" title="' + (i + 1) + ' · ' + g[0] + '"')).join('');
+    return bgRow('Farbe', sol, bgPair('Eigene Farbe:', ctile(S, 'gs')))
+      + bgRow('Farbverlauf', grd, gTile('linear-gradient(' + c.ga + 'deg,' + c.gc1 + ',' + c.gc2 + ')', c.grad === 'c', 'data-gr="c" id="dsGcT" title="Eigener Verlauf"') + bgPair('Eigener Verlauf:', ctile(S, 'gc1') + '<span>+</span>' + ctile(S, 'gc2')) + bgPair('Winkel:', num('dsGa', 0, 360, c.ga, '°')));
+  }
 
   /* Tagesbilder: je angezeigtem Tag ein Platzhalter zum Einfügen */
   const PH = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9d98c9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="14" rx="2.5"/><circle cx="8" cy="9" r="1.5"/><path d="M3 15l4-4 4 4 3-3 3 3"/><path d="M19 3v6M16 6h6"/></svg>';
@@ -1323,9 +1341,8 @@
         + row('Streamfrei', chk('id="dsHfree"', c.hfree, 'Tage ohne Stream ausblenden'))
         + note('Ausgeblendete Tage verschwinden aus dem Bild, die anderen rutschen mit ihren Abständen zusammen.')
         + sec('Hintergrund – Reihenfolge: Verlauf, Bild, Video')
-        + row('Farbverlauf', FULL + '<div style="display:flex;flex-wrap:wrap;gap:8px">' + GRADS.map((g, i) => gTile('linear-gradient(' + (i % 2 ? '135deg' : '180deg') + ',' + g[1].join(',') + ')', c.grad === i, 'data-gr="' + i + '" title="' + (i + 1) + ' · ' + g[0] + '"')).join('') + '</div>')
-        + row('Eigener Verlauf', gTile('linear-gradient(' + c.ga + 'deg,' + c.gc1 + ',' + c.gc2 + ')', c.grad === 'c', 'data-gr="c" id="dsGcT" title="Eigener Verlauf"') + inl('Farbe 1', ctile(S, 'gc1')) + inl('Farbe 2', ctile(S, 'gc2')) + inl('Drehung', num('dsGa', 0, 360, c.ga, '°')))
-        + row('Bild', thumb(S.imgs.bg, 'linear-gradient(' + (GRADS[c.grad] || GRADS[0])[1].join(',') + ')') + nm(S.imgs.bg ? (S.imgs.bgName || 'Eigenes Bild') : 'Kein eigenes Bild') + '<button type="button" data-act="bgup" style="' + btnCss + '">Bild hochladen …</button>' + (S.imgs.bg ? '<button type="button" data-act="bgdel" style="' + btnCss + '">Entfernen</button>' : ''))
+        + bgRows(S, c)
+        + row('Bild', thumb(S.imgs.bg, c.grad === 's' ? c.gs : 'linear-gradient(' + (GRADS[c.grad] || GRADS[0])[1].join(',') + ')') + nm(S.imgs.bg ? (S.imgs.bgName || 'Eigenes Bild') : 'Kein eigenes Bild') + '<button type="button" data-act="bgup" style="' + btnCss + '">Bild hochladen …</button>' + (S.imgs.bg ? '<button type="button" data-act="bgdel" style="' + btnCss + '">Entfernen</button>' : ''))
         + (S.imgs.bg ? row('Mischmodus', blendSel('dsIbm', c.ibm || 'normal')) + row('Deckkraft', num('dsIop', 0, 100, c.iop == null ? 100 : c.iop, '%')) + row('Unschärfe', num('dsIbl', 0, 40, c.ibl || 0, 'px')) + row('Lage', inl('Größe', num('dsBgz', 50, 300, c.bgz, '%')) + inl('Horizontal', num('dsBgx', -100, 100, c.bgx)) + inl('Vertikal', num('dsBgy', -100, 100, c.bgy))) : '')
         + sec('Video-Ebene')
         + row('Video', thumb(S.imgs.vid, 'rgba(0,0,0,.28)') + nm(S.imgs.vid ? (S.imgs.vidName || 'Video') : 'Kein Video') + '<button type="button" data-act="vdup" style="' + btnCss + '">Video hochladen …</button>' + (S.imgs.vid ? '<button type="button" data-act="vddel" style="' + btnCss + '">Entfernen</button>' : ''))
@@ -1385,7 +1402,7 @@
   const TABS = [['gen', 'Allgemein'], ['img', 'Bilder'], ['txt', 'Texte'], ['card', 'Banner'], ['tpl', 'Vorlagen']];
   function html(S) {
     const tabs = TABS;
-    return '<style>#blDesigner #dsTab>*{flex:none}#blDesigner select{color-scheme:dark}#blDesigner input[type=number]{color-scheme:dark}</style><div id="dsBox" style="margin:auto;width:min(max(1180px,70vw),100%);height:min(max(880px,80vh),calc(100vh - 32px));flex:none;border-radius:22px;background:var(--bg1);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.6);display:grid;grid-template-columns:minmax(0,1fr) 420px;overflow:hidden">'
+    return '<style>#blDesigner #dsTab>*{flex:none}#blDesigner select{color-scheme:dark}#blDesigner input[type=number]{color-scheme:dark}#blDesigner input[type=number]::-webkit-inner-spin-button{margin-left:var(--uw,0px)}</style><div id="dsBox" style="margin:auto;width:min(max(1180px,70vw),100%);height:min(max(880px,80vh),calc(100vh - 32px));flex:none;border-radius:22px;background:var(--bg1);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.6);display:grid;grid-template-columns:minmax(0,1fr) 420px;overflow:hidden">'
       + '<div style="padding:18px 22px 16px;display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0"><div style="display:flex;align-items:center"><span style="font-size:19px;font-weight:800;flex:1">Designer</span><button type="button" data-act="close" aria-label="Schließen" style="border:0;background:none;color:#9d98c9;font-size:20px;cursor:pointer">✕</button></div>'
       + '<div id="dsTabs" style="display:flex;gap:4px;padding-bottom:6px">' + tabs.map((t0) => '<span data-tab="' + t0[0] + '" style="padding:7px 13px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700;background:' + (S.tab === t0[0] ? 'var(--hl,#ff0082)' : 'transparent') + ';color:' + (S.tab === t0[0] ? 'var(--qi,#fff)' : '#9d98c9') + '">' + t0[1] + '</span>').join('') + '</div>'
       + '<div id="dsTab" style="display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;overflow-y:auto;padding:6px 10px 30px 0;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent)">' + tabHtml(S) + '</div>'

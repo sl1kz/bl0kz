@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.179 – 19.12.2026
+- Streamplan Designer: neue Reihe „Farbe“ mit 20 einfarbigen Vorschlägen für den Hintergrund und rechts „Eigene Farbe“ mit Farbwähler
+- Streamplan Designer: Hintergrund-Karte wie im Entwurf – Vorschläge in einer Reihe, rechts daneben „Eigener Verlauf“ und „Winkel“
+- Streamplan Designer: die Einheit (%, °, px, s) steht jetzt direkt hinter dem Wert im Zahlenfeld, die Felder sitzen dadurch überall ganz rechts
+
 ## Version 0.1.178 – 19.12.2026
 - Streamplan Designer: komplett im ruhigen Stil der Einstellungen neu aufgebaut – jede Gruppe ist eine eigene Karte, Beschriftung immer links, Bedienelement immer rechts an derselben Stelle, keine Trennlinien, keine Verläufe oder Leuchteffekte mehr
 - Streamplan Designer: Abschnitte (Überschrift, Uhrzeit, Titel …) schaltest du jetzt mit einem Power-Knopf vor dem Titel an und aus; An/Aus-Auswahlen sind echte Schalter wie in den Einstellungen
