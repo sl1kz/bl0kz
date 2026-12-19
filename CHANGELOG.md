@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.182 – 19.12.2026
+- Streamplan Designer: Zahlenfelder – zwischen Wert und Einheit (%, px, °, s) ist jetzt Abstand, der Wert läuft nicht mehr über die Einheit. Die kleinen Pfeile an den Feldern sind weg.
+- Streamplan Designer: Werte ziehen wie in Photoshop – auf den Namen eines Feldes (z. B. „Deckkraft“, „Breite“) drücken, gedrückt halten und die Maus nach links oder rechts bewegen. Mit Shift geht es in großen, mit Alt oder Strg in ganz feinen Schritten.
+- Streamplan Designer › Highlights: der Typ (Lichtstrahl, Neon-Linie, Kantenleuchten) wird jetzt mit Vorschau-Kacheln gewählt statt mit Schaltern. Der Name erscheint beim Darüberfahren.
+- Streamplan Designer › Banner: 13 neue wilde Formen – Tarnfleck, Tarn eckig, Tribal, Tribal Haken, Dornen, Flammen, Blitz, Säge, Bogenkante, Wolke, Zinnen, Rauten und Pixel. Es sind jetzt 39 Formen (3 volle Reihen).
+
 ## Version 0.1.181 – 19.12.2026
 - Streamplan Designer: Kategorie-Cover bei „Nebeneinander“: ein einzelnes Cover ist wieder so groß wie vorher, nur mehrere Cover nebeneinander sind jetzt kleiner.
 - Streamplan Designer: Cover bei „Nebeneinander“: Position X und Y wachsen mit der Cover-Größe mit, damit kleine und große Cover im gleichen Verhältnis zum Banner sitzen.

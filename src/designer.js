@@ -277,7 +277,8 @@
   /* Drehung der Cover: Standard ist eine feste Reihenfolge; „Neu würfeln“ setzt eine Zufallszahl (cvr), aus der jedes Cover seinen eigenen Winkel (−8° bis 8°) bekommt */
   const covAng = (cfg, di, i, j) => { const sd = cfg.cvr | 0; if (!sd) return COVA[(di + i + j) % COVA.length]; const v = Math.sin(sd * 12.9898 + (di * 7 + i * 3 + j) * 78.233) * 43758.5453; return Math.round(((v - Math.floor(v)) * 2 - 1) * 80) / 10; };
   const SHAPES = [['round', 'Rund'], ['pill', 'Kapsel'], ['slant', 'Schräg'], ['rough', 'Unruhig'], ['chamfer', 'Ecken ab'], ['ticket', 'Ticket'], ['arrow', 'Pfeil'],
-    ['brush', 'Pinselstrich'], ['dry', 'Trockenpinsel'], ['torn', 'Zerrissen'], ['wave', 'Welle'], ['burst', 'Zackig'], ['stamp', 'Briefmarke'], ['hex', 'Sechseck'], ['ribbon', 'Banderole'], ['trap', 'Trapez'], ['slantr', 'Schräg links'], ['notch', 'Ecken innen'], ['bubble', 'Sprechblase'], ['stroke', 'Farbstrich'], ['blob', 'Blob'], ['drip', 'Tropfen'], ['cyber', 'Cyber'], ['tech', 'Tech'], ['hud', 'HUD'], ['stairs', 'Stufen']];
+    ['brush', 'Pinselstrich'], ['dry', 'Trockenpinsel'], ['torn', 'Zerrissen'], ['wave', 'Welle'], ['burst', 'Zackig'], ['stamp', 'Briefmarke'], ['hex', 'Sechseck'], ['ribbon', 'Banderole'], ['trap', 'Trapez'], ['slantr', 'Schräg links'], ['notch', 'Ecken innen'], ['bubble', 'Sprechblase'], ['stroke', 'Farbstrich'], ['blob', 'Blob'], ['drip', 'Tropfen'], ['cyber', 'Cyber'], ['tech', 'Tech'], ['hud', 'HUD'], ['stairs', 'Stufen'],
+    ['camo', 'Tarnfleck'], ['camoa', 'Tarn eckig'], ['tribal', 'Tribal'], ['tribal2', 'Tribal Haken'], ['thorn', 'Dornen'], ['flame', 'Flammen'], ['bolt', 'Blitz'], ['saw', 'Säge'], ['scallop', 'Bogenkante'], ['cloud', 'Wolke'], ['castle', 'Zinnen'], ['diamond', 'Rauten'], ['pixel', 'Pixel']];
   function shapePath(c, W, H, sh, sd) {
     const poly = (p) => { p.forEach((a, i) => (i ? c.lineTo(a[0], a[1]) : c.moveTo(a[0], a[1]))); c.closePath(); };
     const nz = (i, k) => { const v = Math.sin(((sd || 0) + 1) * 12.9898 + i * 78.233 + (k || 0) * 37.719) * 43758.5453; return v - Math.floor(v); }; /* 0..1, bei gleichem Seed immer gleich */
@@ -307,6 +308,60 @@
     if (sh === 'trap') { poly([[12, 0], [W - 12, 0], [W, H], [0, H]]); return; }
     if (sh === 'slantr') { poly([[0, 0], [W - 12, 0], [W, H], [12, H]]); return; }
     if (sh === 'notch') { const r = Math.min(8, H / 3); c.moveTo(r, 0); c.lineTo(W - r, 0); c.arc(W, 0, r, Math.PI, Math.PI / 2, true); c.lineTo(W, H - r); c.arc(W, H, r, Math.PI * 1.5, Math.PI, true); c.lineTo(r, H); c.arc(0, H, r, 0, -Math.PI / 2, true); c.lineTo(0, r); c.arc(0, 0, r, Math.PI / 2, 0, true); c.closePath(); return; }
+    /* ---- Wilde Formen: Tarnmuster, Tribal, Flammen, Blitz, Säge, Wolke, Zinnen, Rauten, Pixel ---- */
+    if (['camo', 'camoa', 'tribal', 'tribal2', 'thorn', 'flame', 'bolt', 'saw', 'scallop', 'cloud', 'castle', 'diamond', 'pixel'].indexOf(sh) >= 0) {
+      const A = Math.max(3, Math.min(H * 0.2, 8)), p = [], m = Math.max(4, Math.round(W / (sh === 'thorn' ? 20 : sh === 'flame' ? 22 : sh === 'castle' || sh === 'diamond' ? 16 : 26))), w1 = W / m;
+      const bumps = (ax, ay, bx, by, nb, amp) => { const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, nx = dy / L, ny = -dx / L; for (let j = 0; j < nb; j++) for (let k = 0; k <= 6; k++) { const t = (j + k / 6) / nb, v = Math.sin(Math.PI * k / 6) * amp; p.push([ax + dx * t + nx * v, ay + dy * t + ny * v]); } };
+      if (sh === 'camo') { /* Tarnfleck: weiche, unregelmäßige Lappen */
+        const A2 = A * 1.7, n = Math.max(24, Math.round(W / 5)), f = (t, k) => { let v = 0; [[2, 0.55], [5, 0.3], [9, 0.15]].forEach((a, j) => { v += a[1] * Math.sin(t * a[0] * 6.2832 + nz(j, k) * 6.2832); }); return 0.5 + 0.5 * v; };
+        for (let i = 0; i <= n; i++) p.push([W * i / n, A2 * f(i / n, 1)]);
+        p.push([W - A2 * f(0.3, 2), H * 0.3], [W - A2 * f(0.7, 2), H * 0.7]);
+        for (let i = n; i >= 0; i--) p.push([W * i / n, H - A2 * f(i / n, 3)]);
+        p.push([A2 * f(0.7, 4), H * 0.7], [A2 * f(0.3, 4), H * 0.3]);
+      } else if (sh === 'camoa') { /* Tarn eckig: wie ein digitales Tarnmuster, Kanten in unterschiedlich hohen Stufen */
+        const q = Math.max(6, Math.round(W / 14));
+        for (let i = 0; i < q; i++) { const y = A * 1.1 * nz(i, 1); p.push([W * i / q, y], [W * (i + 1) / q, y]); }
+        for (let i = q - 1; i >= 0; i--) { const y = H - A * 1.1 * nz(i, 2); p.push([W * (i + 1) / q, y], [W * i / q, y]); }
+      } else if (sh === 'tribal' || sh === 'tribal2' || sh === 'thorn') { /* Tribal: geschwungene Dornen oben und unten, Enden laufen spitz zu */
+        const AA = sh === 'thorn' ? Math.min(H * 0.28, 11) : Math.min(H * 0.26, 10);
+        for (let k = 0; k < m; k++) { const x = w1 * k;
+          if (sh === 'tribal') p.push([x, AA], [x + w1 * 0.35, AA * 0.5], [x + w1 * 0.9, 0], [x + w1 * 0.72, AA * 0.62]);
+          else if (sh === 'tribal2') p.push([x, AA], [x + w1 * 0.3, AA * 0.72], [x + w1 * 0.82, 0], [x + w1 * 0.55, AA * 0.55]);
+          else p.push([x, AA], [x + w1 * 0.5, 0]); }
+        p.push([W, AA], [W - A * 1.5, H * 0.3], [W, H / 2], [W - A * 1.5, H * 0.7], [W, H - AA]);
+        for (let k = m - 1; k >= 0; k--) { const x = w1 * k;
+          if (sh === 'tribal') p.push([x + w1, H - AA], [x + w1 * 0.65, H - AA * 0.5], [x + w1 * 0.1, H], [x + w1 * 0.28, H - AA * 0.62]);
+          else if (sh === 'tribal2') p.push([x + w1, H - AA], [x + w1 * 0.7, H - AA * 0.72], [x + w1 * 0.18, H], [x + w1 * 0.45, H - AA * 0.55]);
+          else p.push([x + w1, H - AA], [x + w1 * 0.5, H]); }
+        p.push([0, H - AA], [A * 1.5, H * 0.7], [0, H / 2], [A * 1.5, H * 0.3]);
+      } else if (sh === 'flame') { /* Flammen: züngelnde Spitzen am oberen Rand */
+        const AA = Math.min(H * 0.34, 13); p.push([0, H]);
+        for (let k = 0; k < m; k++) { const x = w1 * k, hv = 0.45 + 0.55 * nz(k, 1); p.push([x, AA], [x + w1 * 0.3, AA * 0.5], [x + w1 * 0.8, AA * (1 - hv)], [x + w1 * 0.62, AA * 0.7]); }
+        p.push([W, AA], [W, H]);
+      } else if (sh === 'bolt') { /* Blitz: Enden als Zickzack */
+        p.push([A * 2, 0], [W - A * 2, 0], [W, H * 0.2], [W - A * 1.4, H * 0.4], [W, H * 0.6], [W - A * 1.4, H * 0.8], [W - A * 2, H], [A * 2, H], [0, H * 0.8], [A * 1.4, H * 0.6], [0, H * 0.4], [A * 1.4, H * 0.2]);
+      } else if (sh === 'saw') { /* Säge: Sägezähne oben und unten */
+        const AA = Math.min(H * 0.24, 9);
+        for (let k = 0; k < m; k++) p.push([w1 * k, AA], [w1 * (k + 1), 0], [w1 * (k + 1), AA]);
+        for (let k = m - 1; k >= 0; k--) p.push([w1 * (k + 1), H - AA], [w1 * k, H], [w1 * k, H - AA]);
+      } else if (sh === 'scallop') { /* Bogenkante: Halbkreise oben und unten */
+        const am = Math.min(H * 0.17, 7); p.push([0, am]); bumps(0, am, W, am, Math.max(4, Math.round(W / 22)), am); p.push([W, am], [W, H - am]); bumps(W, H - am, 0, H - am, Math.max(4, Math.round(W / 22)), am); p.push([0, H - am]);
+      } else if (sh === 'cloud') { /* Wolke: Wölbungen rundherum */
+        const am = Math.min(H * 0.2, 9), nb = Math.max(3, Math.round(W / 34)); p.push([am, am]); bumps(am, am, W - am, am, nb, am); bumps(W - am, am, W - am, H - am, 2, am); bumps(W - am, H - am, am, H - am, nb, am); bumps(am, H - am, am, am, 2, am);
+      } else if (sh === 'castle') { /* Zinnen */
+        const AA = Math.min(H * 0.22, 9); p.push([0, H]);
+        for (let k = 0; k < m; k++) { const x = w1 * k; if (k % 2 === 0) p.push([x, AA], [x, 0], [x + w1, 0], [x + w1, AA]); else p.push([x, AA], [x + w1, AA]); }
+        p.push([W, H]);
+      } else if (sh === 'diamond') { /* Rauten: Zickzack-Kanten */
+        const AA = Math.min(H * 0.24, 9);
+        for (let k = 0; k < m; k++) p.push([w1 * k, AA], [w1 * (k + 0.5), 0]); p.push([W, AA], [W, H - AA]);
+        for (let k = m - 1; k >= 0; k--) p.push([w1 * (k + 1), H - AA], [w1 * (k + 0.5), H]); p.push([0, H - AA]);
+      } else { /* Pixel: Kanten in klobigen Stufen */
+        const u = Math.max(3, Math.round(H / 9)), q = Math.max(8, Math.round(W / (u * 2.2)));
+        for (let i = 0; i < q; i++) { const y = u * Math.floor(nz(i, 1) * 3); p.push([W * i / q, y], [W * (i + 1) / q, y]); }
+        for (let i = q - 1; i >= 0; i--) { const y = H - u * Math.floor(nz(i, 2) * 3); p.push([W * (i + 1) / q, y], [W * i / q, y]); }
+      }
+      poly(p); return; }
     if (sh === 'bubble') { /* ein durchgehender Umriss: Rechteck mit abgerundeten Ecken, unten links ein Zipfel */
       const tl = Math.min(8, H * 0.25), bh = H - tl, r = Math.min(10, bh / 2), tb = Math.min(34, W * 0.3), ta = Math.min(14, W * 0.12), tt = Math.min(7, W * 0.05);
       c.moveTo(r, 0); c.arcTo(W, 0, W, bh, r); c.arcTo(W, bh, 0, bh, r); c.lineTo(ta + tb, bh); c.lineTo(tt, H); c.lineTo(ta, bh); c.arcTo(0, bh, 0, 0, r); c.arcTo(0, 0, W, 0, r); c.closePath(); return; }
@@ -839,6 +894,23 @@
     { const box = q(r, '#dsCv').parentNode; const mv = () => { S.pvHov = true; S.pvMv = Date.now(); pvUi(S); clearTimeout(S._pvHt); S._pvHt = setTimeout(() => pvUi(S), 2050); }; box.addEventListener('mouseenter', mv); box.addEventListener('mousemove', mv); box.addEventListener('mouseleave', () => { S.pvHov = false; clearTimeout(S._pvHt); pvUi(S); }); }
     { const bar = q(r, '#dsPvBar'); if (bar) { let dn = false; const go = (e) => { const b = bar.getBoundingClientRect(); pvSeek(S, (e.clientX - b.left) / Math.max(1, b.width)); }; bar.addEventListener('pointerdown', (e) => { dn = true; try { bar.setPointerCapture(e.pointerId); } catch (x) { /* egal */ } go(e); e.preventDefault(); }); bar.addEventListener('pointermove', (e) => { if (dn) go(e); }); bar.addEventListener('pointerup', () => { dn = false; }); bar.addEventListener('pointercancel', () => { dn = false; }); } }
     r.addEventListener('mousedown', (e) => { const ip = q(r, '#dsInfoPop'); if (ip && ip.style.display === 'block' && !e.target.closest('#dsInfoPop') && !e.target.closest('[data-act=info]')) ip.style.display = 'none'; });
+    /* Werte wie in Photoshop ziehen: auf den Feldnamen drücken, halten und die Maus nach links/rechts bewegen */
+    r.addEventListener('pointerdown', (e) => {
+      const lab = e.target.closest && e.target.closest('[data-sc]'); if (!lab || e.button) return;
+      let box = lab, inp = null; for (let i = 0; i < 4 && box && !inp; i++) { box = box.parentElement; const f = box && box.querySelectorAll('input[type=number]'); if (f && f.length === 1) inp = f[0]; else if (f && f.length > 1) break; }
+      if (!inp || inp.disabled) return; e.preventDefault();
+      const id = inp.id, mn = +inp.min, mx = +inp.max, st = +inp.step || 1, x0 = e.clientX, v0 = parseFloat(inp.value) || 0, range = mx - mn, per = range <= 40 ? 6 : range <= 150 ? 3 : 1.5, dec = (String(st).split('.')[1] || '').length;
+      const prev = document.body.style.cursor; document.body.style.cursor = 'ew-resize'; let moved = false;
+      const mv = (ev) => {
+        const cur = id ? document.getElementById(id) : inp; if (!cur) return; moved = true;
+        const fine = ev.altKey || ev.ctrlKey ? 0.1 : ev.shiftKey ? 10 : 1;
+        let v = v0 + Math.round((ev.clientX - x0) / per * fine) * st; if (fine === 0.1) v = v0 + (ev.clientX - x0) / per * 0.1 * st;
+        v = Math.max(mn, Math.min(mx, v)); v = +v.toFixed(dec); if (parseFloat(cur.value) === v) return;
+        cur.value = v; cur.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); document.body.style.cursor = prev; if (moved) { const cur = id ? document.getElementById(id) : inp; if (cur) cur.dispatchEvent(new Event('change', { bubbles: true })); } };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    });
     r.addEventListener('click', (e) => {
       const t = e.target.closest('[data-tab],[data-sw],[data-al],[data-fmt],[data-cv],[data-gr],[data-gs],[data-sh],[data-kf],[data-so],[data-ts],[data-dl],[data-st],[data-bsh],[data-tbsh],[data-fl],[data-tpl],[data-act]'); if (!t) return; const d = t.dataset;
       { const ip = q(r, '#dsInfoPop'); if (ip && d.act !== 'info') ip.style.display = 'none'; }
@@ -1159,7 +1231,7 @@
      Mehrere Werte in einer Zeile (Farbe, Größe …) werden zu eigenen Zeilen darunter. Abschnitte werden zu Karten. */
   const SEC = '\u0001', CTL0 = '\u0002', CTL1 = '\u0003', FULL = '\u0004', SEP = '\u0006';
   const LBL = 'font-size:13.5px;font-weight:600;color:#ffffff';
-  const R1 = (l, c, o) => { o = o || {}; return '<div' + (o.tip ? ' title="' + String(o.tip).replace(/"/g, '&quot;') + '"' : '') + ' style="display:flex;align-items:center;gap:16px;min-height:44px' + (o.sub ? ';padding-left:14px' : '') + '"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="' + (o.sub ? 'font-size:13px;font-weight:500;color:#9d98c9' : LBL) + (o.wide ? ';white-space:nowrap' : '') + '">' + l + '</span>' + (o.hint ? '<span style="font-size:12px;color:#9d98c9;line-height:1.4">' + o.hint + '</span>' : '') + '</div><div class="' + (o.wide ? 'dsw' : '') + '" style="flex:none;max-width:' + (o.wide ? 'none' : '62%') + ';display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px">' + c + '</div></div>'; };
+  const R1 = (l, c, o) => { o = o || {}; return '<div' + (o.tip ? ' title="' + String(o.tip).replace(/"/g, '&quot;') + '"' : '') + ' style="display:flex;align-items:center;gap:16px;min-height:44px' + (o.sub ? ';padding-left:14px' : '') + '"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="' + (o.sub ? 'font-size:13px;font-weight:500;color:#9d98c9' : LBL) + (o.wide ? ';white-space:nowrap' : '') + '"' + ((c.match(/type="number"/g) || []).length === 1 ? ' class="dsSc" data-sc="1" title="Zum Ändern gedrückt halten und die Maus bewegen"' : '') + '>' + l + '</span>' + (o.hint ? '<span style="font-size:12px;color:#9d98c9;line-height:1.4">' + o.hint + '</span>' : '') + '</div><div class="' + (o.wide ? 'dsw' : '') + '" style="flex:none;max-width:' + (o.wide ? 'none' : '62%') + ';display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px">' + c + '</div></div>'; };
   const RF = (l, c, hint) => '<div style="display:flex;flex-direction:column;gap:10px;padding:6px 0 4px">' + (l ? '<div style="display:flex;flex-direction:column;gap:2px"><span style="' + LBL + '">' + l + '</span>' + (hint ? '<span style="font-size:12px;color:#9d98c9;line-height:1.4">' + hint + '</span>' : '') + '</div>' : '') + c + '</div>';
   const CTLRE = /\u0002([\s\S]*?)\u0006([\s\S]*?)\u0006([\s\S]*?)\u0003/g;
   const ctlRows = (t) => String(t).replace(CTLRE, (m, l, c, tip) => R1(l, c, { sub: true, tip: tip }));
@@ -1191,8 +1263,8 @@
   const sel = (id, opts, v) => '<select id="' + id + '" style="' + inpCss + ';width:200px">' + opts.map((o) => { const a = Array.isArray(o) ? o : [o, o]; return '<option value="' + a[0] + '"' + (a[0] === v ? ' selected' : '') + '>' + a[1] + '</option>'; }).join('') + '</select>';
   /* Zahlenfeld mit Pfeilen hoch/runter (statt Regler) */
   /* Zahlenfeld: Einheit steht direkt hinter dem Wert im Feld, das Feld sitzt so immer ganz rechts */
-  const UNIT_W = { '%': 14, '°': 10, 'px': 19, 's': 10 };
-  const numF = (idAttr, mn, mx, st, v, u, dis) => '<span style="position:relative;display:inline-flex;align-items:center;flex:none"><input type="number" ' + idAttr + ' min="' + mn + '" max="' + mx + '" step="' + (st || 1) + '" value="' + v + '"' + (dis ? ' disabled' : '') + ' style="' + inpCss + ';width:92px;text-align:right;--uw:' + (u ? (UNIT_W[u] || 14) : 0) + 'px">' + (u ? '<span style="position:absolute;right:26px;top:50%;transform:translateY(-50%);font-size:13px;color:#9d98c9;pointer-events:none">' + u + '</span>' : '') + '</span>';
+  const UNIT_W = { '%': 22, '°': 14, 'px': 24, 's': 14 };
+  const numF = (idAttr, mn, mx, st, v, u, dis) => '<span style="position:relative;display:inline-flex;align-items:center;flex:none"><input type="number" ' + idAttr + ' min="' + mn + '" max="' + mx + '" step="' + (st || 1) + '" value="' + v + '"' + (dis ? ' disabled' : '') + ' style="' + inpCss + ';width:92px;text-align:right;padding-right:' + (u ? 12 + (UNIT_W[u] || 18) : 10) + 'px">' + (u ? '<span style="position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:13px;color:#9d98c9;pointer-events:none">' + u + '</span>' : '') + '</span>';
   const num = (id, mn, mx, v, u, st, dis) => numF('id="' + id + '"', mn, mx, st, v, u, dis);
 
   const inl = (l, c) => CTL0 + l + SEP + c + SEP + CTL1;
@@ -1356,6 +1428,15 @@
   function drawPv(S, cv) {
     const cfg = S.cfg, c = cv.getContext('2d'), kind = cv.dataset.pv, sh = cfg.sh || 'round', w = 140, h = 54;
     const zk = cv.width / 160; c.setTransform(zk, 0, 0, zk, 0, 0); c.clearRect(0, 0, 160, 160); c.save();
+    if (kind === 'lbt') { /* Typ-Kachel: das Highlight mit eigener Farbe, aber typischen Werten dieses Typs */
+      const n = +cv.dataset.n, t = cv.dataset.t, p = 'lb' + n, KS = ['t', 'w', 's', 'o', 'a', 'x', 'e', 'h', 'f', 'g'], bk = {}; KS.forEach((k) => { bk[k] = cfg[p + k]; });
+      const D = t === 'beam' ? { w: 50, s: 100, o: 55, a: 20, x: 85 } : t === 'line' ? { w: 4, s: 70, o: 100, a: 0, g: cfg[p + 'g'] || '#ff2bd6' } : { w: 22, s: 60, o: 95, e: 'a' };
+      Object.assign(cfg, Object.keys(D).reduce((r, k) => { r[p + k] = D[k]; return r; }, {}), { [p + 't']: t });
+      const old = cfg.lb; cfg.lb = [n];
+      try { c.translate(80 - 68, 80 - 36); const hw = 136, hh = 72; c.beginPath(); shapePath(c, hw, hh, sh, 2); c.fillStyle = cfg.kc; c.fill(); drawLights(S, c, 'd0', { W: hw, H: hh }); }
+      finally { cfg.lb = old; KS.forEach((k) => { if (bk[k] === undefined) delete cfg[p + k]; else cfg[p + k] = bk[k]; }); }
+      c.restore(); return;
+    }
     if (kind === 'date') {
       const bw = 104, bh = 36; c.translate(80, 80); if (cfg.ts === 'tilt') c.rotate(-0.05); c.translate(-bw / 2, -bh / 2);
       c.beginPath(); shapePath(c, bw, bh, cfg.bs || 'pill', 3); c.globalAlpha = cfg.bo / 100; c.fillStyle = cfg.ac; c.fill(); c.globalAlpha = 1;
@@ -1380,7 +1461,7 @@
     L.forEach((n, i) => {
       const p = 'lb' + n, t = c[p + 't'] || 'beam', op = c[p + 'o'] == null ? 70 : c[p + 'o'];
       const rows = '<div style="display:flex;align-items:center;justify-content:space-between;min-height:30px"><span style="font-size:13.5px;font-weight:800;color:#fff">Highlight ' + (i + 1) + '</span><span data-act="lbdel" data-n="' + n + '" title="Highlight löschen" style="width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:var(--btn);color:#9d98c9">' + TRASH + '</span></div>'
-        + R1('Typ', '<div style="' + FR + '">' + LTYPES.map((a) => '<span data-act="lbt" data-n="' + n + '" data-v="' + a[0] + '" style="' + fb(t === a[0]) + '">' + a[1] + '</span>').join('') + '</div>', { wide: true })
+        + R1('Typ', '<div style="display:flex;gap:6px">' + LTYPES.map((a) => '<span class="dsTile" data-tip="' + a[1] + '" data-act="lbt" data-n="' + n + '" data-v="' + a[0] + '" style="cursor:pointer;width:84px;height:84px;flex:none;box-sizing:border-box;padding:4px;border-radius:10px;background:' + (t === a[0] ? 'var(--hl,#ff0082)' : 'var(--bg1)') + '"><canvas data-pv="lbt" data-n="' + n + '" data-t="' + a[0] + '" width="160" height="160" style="width:100%;height:100%;pointer-events:none;border-radius:7px"></canvas></span>').join('') + '</div>', { wide: true })
         + R1('Farbe', bgPair(t === 'line' ? 'Linie:' : 'Farbe:', ctile(S, p + 'c')) + (t === 'line' ? bgPair('Glow:', ctile(S, p + 'g')) : '') + bgPair('Deckkraft:', num('dsN_' + p + 'o', 0, 100, op, '%')), { wide: true })
         + (t === 'edge'
           ? R1('Kante', '<div style="' + FR + '">' + LSIDES.map((a) => '<span data-act="lbt" data-n="' + n + '" data-e="' + a[0] + '" style="' + fb((c[p + 'e'] || 'o') === a[0]) + '">' + a[1] + '</span>').join('') + '</div>', { wide: true }) + R1('Leuchten', B(p, 'w', 'Tiefe', 4, 200, 'px') + B(p, 's', 'Weichheit', 0, 100, '%'), { wide: true })
@@ -1398,7 +1479,7 @@
   /* Hintergrund-Farben: wie im Entwurf – links die Vorschläge in einer Reihe, rechts die eigene Wahl */
   const SOLIDS = ['#ff0082','#ff4d6d','#ff7a45','#ffb400','#ffe14a','#c1f23d','#3fae1c','#00c389','#00d4c8','#2bb7ff','#2b6fe0','#6a4cff','#9b5cff','#d13aff','#ff6fb5','#ffffff','#9aa0b4','#4a4f63','#14102e','#000000'];
   const bgLbl = (t0) => '<span style="font-size:13.5px;font-weight:700;color:#ffffff">' + t0 + '</span>';
-  const bgPair = (l, c) => '<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#9d98c9;white-space:nowrap">' + l + c + '</span>';
+  const bgPair = (l, c) => '<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#9d98c9;white-space:nowrap">' + (/type="number"/.test(c) ? '<span class="dsSc" data-sc="1" title="Zum Ändern gedrückt halten und die Maus bewegen">' + l + '</span>' : l) + c + '</span>';
   const bgRow = (title, sw, right) => '<div style="display:flex;flex-direction:column;gap:10px;padding:8px 0 4px">' + bgLbl(title) + '<div style="display:flex;flex-direction:column;gap:12px"><div style="display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:6px;padding:2px 4px 2px 2px">' + sw + '</div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px">' + right + '</div></div></div>';
   /* Bild/Video: quadratische Vorschau in fester Größe, rechts „hochladen“ und der Papierkorb */
   const TRASH = '<svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5h10M5.5 3.5V2h3v1.5M3.5 3.5l.6 8.4a1 1 0 0 0 1 .9h3.8a1 1 0 0 0 1-.9l.6-8.4M6 6v4.5M8 6v4.5"/></svg>';
@@ -1529,7 +1610,7 @@
   const TABS = [['gen', 'Allgemein'], ['img', 'Bilder'], ['txt', 'Texte'], ['card', 'Banner'], ['tpl', 'Vorlagen']];
   function html(S) {
     const tabs = TABS;
-    return '<style>#blDesigner #dsTab>*{flex:none}#blDesigner select{color-scheme:dark}#blDesigner .dsTile{position:relative}#blDesigner .dsTile:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#fff;color:#0b0820;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:8px;white-space:nowrap;z-index:6;pointer-events:none}#blDesigner .dsTL:hover::after{left:0;transform:none}#blDesigner .dsTR:hover::after{left:auto;right:0;transform:none}#blDesigner input[type=number]{color-scheme:dark}#blDesigner input[type=number]::-webkit-inner-spin-button{margin-left:var(--uw,0px)}#blDesigner .dsw input[type=number]{width:78px !important}#blDesigner input[type=range].dsl{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:#3a3170;outline:none;margin:0;cursor:pointer}#blDesigner input[type=range].dsl::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--hl,#ff0082);border:0;cursor:pointer}</style><div id="dsBox" style="margin:auto;width:min(max(1180px,70vw),100%);height:min(max(880px,80vh),calc(100vh - 32px));flex:none;border-radius:22px;background:var(--bg1);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.6);display:grid;grid-template-columns:minmax(0,1fr) 420px;overflow:hidden">'
+    return '<style>#blDesigner #dsTab>*{flex:none}#blDesigner select{color-scheme:dark}#blDesigner .dsTile{position:relative}#blDesigner .dsTile:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#fff;color:#0b0820;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:8px;white-space:nowrap;z-index:6;pointer-events:none}#blDesigner .dsTL:hover::after{left:0;transform:none}#blDesigner .dsTR:hover::after{left:auto;right:0;transform:none}#blDesigner input[type=number]{color-scheme:dark}#blDesigner input[type=number]::-webkit-inner-spin-button,#blDesigner input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;appearance:none;display:none;width:0;margin:0;background:none}#blDesigner input[type=number]{-moz-appearance:textfield}#blDesigner .dsSc{cursor:ew-resize;user-select:none;-webkit-user-select:none}#blDesigner .dsw input[type=number]{width:78px !important}#blDesigner input[type=range].dsl{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:#3a3170;outline:none;margin:0;cursor:pointer}#blDesigner input[type=range].dsl::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--hl,#ff0082);border:0;cursor:pointer}</style><div id="dsBox" style="margin:auto;width:min(max(1180px,70vw),100%);height:min(max(880px,80vh),calc(100vh - 32px));flex:none;border-radius:22px;background:var(--bg1);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.6);display:grid;grid-template-columns:minmax(0,1fr) 420px;overflow:hidden">'
       + '<div style="padding:18px 22px 16px;display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0"><div style="display:flex;align-items:center"><span style="font-size:19px;font-weight:800;flex:1">Designer</span><button type="button" data-act="close" aria-label="Schließen" style="border:0;background:none;color:#9d98c9;font-size:20px;cursor:pointer">✕</button></div>'
       + '<div id="dsTabs" style="display:flex;gap:4px;padding-bottom:6px">' + tabs.map((t0) => '<span data-tab="' + t0[0] + '" style="padding:7px 13px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700;background:' + (S.tab === t0[0] ? 'var(--hl,#ff0082)' : 'transparent') + ';color:' + (S.tab === t0[0] ? 'var(--qi,#fff)' : '#9d98c9') + '">' + t0[1] + '</span>').join('') + '</div>'
       + '<div id="dsTab" style="display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;overflow-y:auto;padding:6px 10px 30px 0;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent)">' + tabHtml(S) + '</div>'
