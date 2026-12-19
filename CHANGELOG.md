@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.180 – 19.12.2026
+- Streamplan Designer: die Farb- und Verlaufs-Vorschläge füllen jetzt immer die ganze Breite bis zum rechten Rand und bleiben dabei quadratisch
+- Streamplan Designer: „Eigene Farbe“ hat links daneben eine Vorschau wie „Eigener Verlauf“
+
 ## Version 0.1.179 – 19.12.2026
 - Streamplan Designer: Hintergrundbild, Video und Abdunkeln liegen jetzt ganz oben im Reiter „Bilder“ (in dieser Reihenfolge); „Allgemein“ enthält nur noch Farbe und Verlauf
 - Streamplan Designer: „Eigene Farbe“ steht – wie „Eigener Verlauf“ – in der Zeile unter den Vorschlägen

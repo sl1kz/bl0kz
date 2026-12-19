@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 180,
+  "title": "0.1.180",
+  "date": "19.12.2026",
+  "items": [
+   "Streamplan Designer: die Farb- und Verlaufs-Vorschläge füllen jetzt immer die ganze Breite bis zum rechten Rand und bleiben dabei quadratisch",
+   "Streamplan Designer: „Eigene Farbe“ hat links daneben eine Vorschau wie „Eigener Verlauf“"
+  ]
+ },
+ {
   "build": 179,
   "title": "0.1.179",
   "date": "19.12.2026",
