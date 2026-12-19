@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.189 – 20.12.2026
+- Themes: Jedes Theme bringt jetzt auch eigene Textfarben (Haupt-, gedämpfter Text, Links) und eine eigene Tönung mit. Dadurch sind Schrift, Links, die obere Leiste (Test-Trigger, Event Log …) und alle getönten Flächen nicht mehr lila, sondern passen zum Theme. Gilt auch im Designer und im Content Creator.
+- Theme „Wald“: Jetzt Anthrazit mit kräftigem Mint als Highlight, dunkler Schrift auf Mint und feinem Rauschen (3 %).
+- Einstellungen › Interface › Rauschen: Neue Auswahl Aus / Fein (2 %) / Mittel (3 %) / Stark (6 %). Feine Körnung über dem ganzen Fenster; die Themes bringen ihre eigene Stärke mit.
+
 ## Version 0.1.188 – 20.12.2026
 - Einstellungen › Interface › Theme: Sechs fertige Themes zum Anklicken – Standard, Mitternacht, Wald, Sonnenuntergang, Graphit und Hoher Kontrast. Ein Klick ändert die Flächen, die Highlight-Farbe, die Hover-Farbe und die Schrift auf Highlight im ganzen Programm (auch im Designer und im Content Creator).
 - Einstellungen › Interface › Flächen: Neue Farbfelder für Hintergrund, Karten und Seitenleisten, Menüs und Pop-ups sowie Buttons. Linien und Schalter-Schienen leiten sich automatisch von der Button-Farbe ab.

@@ -17,6 +17,8 @@
     if (col(Q.get('qi'))) rs.setProperty('--qi', Q.get('qi'));
     // Flächenfarben (Theme): Hintergrund, Karten, Menüs, Buttons
     const sf = { b0: ['--bg', '--bg0'], b1: ['--bg1', '--panel'], b2: ['--bg2', '--panel2', '--ctl'], bt: ['--ctl-h'] };
+    if (col(Q.get('mu'))) { rs.setProperty('--sub', Q.get('mu')); rs.setProperty('--mut', Q.get('mu')); }
+    if (col(Q.get('dm'))) { rs.setProperty('--dim', Q.get('dm')); }
     Object.keys(sf).forEach((k) => { if (col(Q.get(k))) sf[k].forEach((v) => rs.setProperty(v, Q.get(k))); });
     if (Q.get('anim') === '0') document.documentElement.classList.add('noanim');
   } catch (e) { /* egal */ }

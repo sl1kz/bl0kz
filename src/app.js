@@ -14,7 +14,7 @@
     'decks', 'deckId', 'profiles', 'activePid', 'lastPid', 'setup',
     'cmdGroups', 'cgId', 'sideGrp', 'catColors', 'handleColor', 'hoverColor', 'hlColor', 'qiColor',
     'handleColorHex', 'hoverColorHex', 'hlColorHex', 'qiColorHex',
-    'bg0Color', 'bg1Color', 'bg2Color', 'btnColor', 'bg0ColorHex', 'bg1ColorHex', 'bg2ColorHex', 'btnColorHex',
+    'bg0Color', 'bg1Color', 'bg2Color', 'btnColor', 'thMut', 'thMut2', 'thDim', 'thLnk', 'thTint', 'noise', 'bg0ColorHex', 'bg1ColorHex', 'bg2ColorHex', 'btnColorHex',
     'sideW', 'vars', 'tg', 'val', 'seTok', 'pkeys', 'pvars', 'cmdCounts', 'cmdUCounts', 'cdStore',
     'stats', 'obsConns', 'favs0', 'knobVals', 'knobMuted', 'knobTgt', 'logFilter',
     'extRemoved', 'secOpen', 'ccLive', 'ccTpl', 'ccKv', 'obsCfg', 'view', 'trigTab', 'setTab', 'libMini', 'dashShow', 'ttPins', 'updDone', 'extInst', 'extSet', 'extStore', 'extKnown', 'extKnownTrig', 'bvSize', 'extPh', 'lgHide', 'chatEver', 'remoteDecks', 'rdSel', 'plan', 'planDsg', 'planImg', 'planTpl'

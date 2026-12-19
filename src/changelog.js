@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 189,
+  "title": "0.1.189",
+  "date": "20.12.2026",
+  "items": [
+   "Themes: Jedes Theme bringt jetzt auch eigene Textfarben (Haupt-, gedämpfter Text, Links) und eine eigene Tönung mit. Dadurch sind Schrift, Links, die obere Leiste (Test-Trigger, Event Log …) und alle getönten Flächen nicht mehr lila, sondern passen zum Theme. Gilt auch im Designer und im Content Creator.",
+   "Theme „Wald“: Jetzt Anthrazit mit kräftigem Mint als Highlight, dunkler Schrift auf Mint und feinem Rauschen (3 %).",
+   "Einstellungen › Interface › Rauschen: Neue Auswahl Aus / Fein (2 %) / Mittel (3 %) / Stark (6 %). Feine Körnung über dem ganzen Fenster; die Themes bringen ihre eigene Stärke mit."
+  ]
+ },
+ {
   "build": 188,
   "title": "0.1.188",
   "date": "20.12.2026",
