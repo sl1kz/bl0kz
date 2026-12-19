@@ -6,6 +6,8 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 ## Version 0.1.181 – 19.12.2026
 - Streamplan Designer: Kategorie-Cover bei „Nebeneinander“: ein einzelnes Cover ist wieder so groß wie vorher, nur mehrere Cover nebeneinander sind jetzt kleiner.
 - Streamplan Designer: Cover bei „Nebeneinander“: Position X und Y wachsen mit der Cover-Größe mit, damit kleine und große Cover im gleichen Verhältnis zum Banner sitzen.
+- Streamplan Designer: Texte › Kategorie hat jetzt die Zeile „Abstand“ mit „Zeilenabstand“ (wenn ein Kategoriename umbricht) und „Abstand Kategorien“ (mehrere Kategorien an einem Tag). Wird der Abstand kleiner, rückt der Inhalt zusammen und der Banner wird niedriger. „Abstand Kategorien“ ist von Banner › Banner-Größe hierher gezogen und kann jetzt bis −60.
+- Streamplan Designer: Banner › Banner-Größe: „Zeilenabstand“ heißt jetzt „Höhe je Stream“ und geht bis 8 herunter.
 
 ## Version 0.1.180 – 19.12.2026
 - Streamplan Designer: die Format-Knöpfe bei allen Texten gibt es jetzt wie in Photoshop: Fett, Kursiv, Großbuchstaben, Kapitälchen, Hochgestellt, Tiefgestellt, Unterstrichen und Durchgestrichen. Hoch- und Tiefgestellt sowie Großbuchstaben und Kapitälchen schließen sich gegenseitig aus. „Fett“ verdickt die Schrift zusätzlich zur Schriftdicke.

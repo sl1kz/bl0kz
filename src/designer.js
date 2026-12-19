@@ -163,7 +163,7 @@
   const fm = (S) => { if (S.cfg.fmt === 'custom') { const cw = clamp(Math.round(+S.cfg.cw || 1080), 100, 4096), ch = clamp(Math.round(+S.cfg.ch || 1350), 100, 4096); return { w: 360, h: Math.round(360 * ch / cw * 100) / 100, ex: cw, ey: ch, safe: 0 }; } return FMT[S.cfg.fmt] || FMT['9:16']; };
   const TOP = (S) => fm(S).h * fm(S).safe;
   const BOT = (S) => fm(S).h - fm(S).h * fm(S).safe;
-  const RH = (S) => Math.max(14, S.cfg.zh);
+  const RH = (S) => Math.max(8, S.cfg.zh);
   const LB = 56;
   const lAR = (S) => S.logoAR || 1;
   const lw = (S) => (lAR(S) >= 1 ? LB : LB * lAR(S));
@@ -353,13 +353,13 @@
   }
   function layDay(S, k) {
     const cfg = S.cfg, W = Wk(S, k), di = dn(k), d = S.o.days[di], segs = d.segs || [];
-    const sig = [W, cfg.rg, cfg.kt, cfg.kb, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.cvm, cfg.cva, ['b', 't', 'c', 'n', 'f'].map((k) => ['B', 'K', 'H', 'T', 'D'].map((x) => cfg[k + x] ? 1 : 0).join('')).join(), cfg.tpos, cfg.dtm, cfg.non, cfg.nz, cfg.nf, cfg.nb, cfg.ni, cfg.nx, cfg.nal, cfg.npos, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di, S.o.days.map((dd, i) => (hidden(S, 'd' + i) ? '' : dd.name + dd.d + dd.m + ((dd.segs || []).find((x) => !x.cont) || {}).time + '~' + (dd.segs || []).map((x) => [x.time, x.title, x.cat, x.open ? 1 : 0, x.cont ? 1 : 0, x.img ? 1 : 0].join('\u0001')).join('\u0002'))).join(',')].join('|');
+    const sig = [W, cfg.rg, cfg.kt, cfg.kb, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.clh, cfg.kp, cfg.cvm, cfg.cva, ['b', 't', 'c', 'n', 'f'].map((k) => ['B', 'K', 'H', 'T', 'D'].map((x) => cfg[k + x] ? 1 : 0).join('')).join(), cfg.tpos, cfg.dtm, cfg.non, cfg.nz, cfg.nf, cfg.nb, cfg.ni, cfg.nx, cfg.nal, cfg.npos, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di, S.o.days.map((dd, i) => (hidden(S, 'd' + i) ? '' : dd.name + dd.d + dd.m + ((dd.segs || []).find((x) => !x.cont) || {}).time + '~' + (dd.segs || []).map((x) => [x.time, x.title, x.cat, x.open ? 1 : 0, x.cont ? 1 : 0, x.img ? 1 : 0].join('\u0001')).join('\u0002'))).join(',')].join('|');
     S._lay = S._lay || {}; const hv = S._lay[k]; if (hv && hv.sig === sig) return hv;
     const c = mctx(S), RHh = RH(S); const dtm = !!cfg.dtm, p2 = dtm ? ((segs.find((s) => !s.cont) || {}).time || '') : d.d + '.' + d.m + '.'; /* im Kasten: Datum – oder (Schalter) die Uhrzeit */
     const lab = txU(S, 'b', d.name + (p2 ? ' ' + p2 : '')); let bw, bh;
     if (cfg.dl === 'stack') bh = cfg.dz1 + cfg.dz2 + 12 + (cfg.dlh || 0); else bh = Math.round(Math.max(20, cfg.bz * 1.9)) + (cfg.dlh || 0);
     bw = badgeW(S, c, di); S.o.days.forEach((dd, i) => { if (i !== di && !hidden(S, 'd' + i)) bw = Math.max(bw, badgeW(S, c, i)); }); /* alle Datum-Kästen gleich breit → Texte stehen untereinander bündig */
-    const LHh = Math.round(cfg.cz * 1.17 * 10) / 10;
+    const LHh = Math.max(4, Math.round((cfg.cz * 1.17 + (+cfg.clh || 0)) * 10) / 10); /* Zeilenabstand der Kategorie (clh = Zusatz in px) */
     const bx = -TAGOV + bw / 2, x0 = -TAGOV + bw + 10;
     const cs = cfg.cs / 100, covW = 22 * cs; const nImg = (s) => (s.imgs && s.imgs.length ? s.imgs.length : 1);
     /* Verhalten „Nebeneinander“: alle Cover des Tages liegen als überlappende Reihe am rechten Rand, mittig im Banner */
@@ -1447,7 +1447,7 @@
           + ln('Text', '<span style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12px;color:#9d98c9">Davor</span><input id="dsTpre" value="' + String(c.tpre || '').replace(/"/g, '&quot;') + '" maxlength="20" placeholder="z. B. Beginn:" style="' + inpCss + ';width:104px"></span><span style="display:inline-flex;align-items:center;gap:6px"><span style="font-size:12px;color:#9d98c9">Danach</span><input id="dsTsuf" value="' + String(c.tsuf || '').replace(/"/g, '&quot;') + '" maxlength="20" placeholder="z. B. Uhr" style="' + inpCss + ';width:84px"></span>')
           + ln('Kasten', segF('tbx', c.tbx) + (c.tbx ? ci('Farbe', S, 'tbc', 'Farbe des Uhrzeit-Kastens') + ni('Deckkraft', S, 'tbo', 0, 100) : ''))
           + (c.tbx ? ln('Form', shapeTiles('tbsh', c.tbsh || 'pill')) : '') })
-        + txtBlock(S, 'c', 'Kategorie', { post: ln('Position', ni('X', S, 'cpx', -200, 200) + ni('Y', S, 'cpy', -60, 60)) })
+        + txtBlock(S, 'c', 'Kategorie', { post: ln('Abstand', ni('Zeilenabstand', S, 'clh', -12, 24, 1, 'Abstand zwischen den Zeilen, wenn ein Kategoriename umbricht (0 = automatisch)') + ni('Abstand Kategorien', S, 'rg', -60, 40, 1, 'Abstand zwischen mehreren Kategorien an einem Tag – kleiner = der Inhalt rückt zusammen und der Banner wird niedriger')) + ln('Position', ni('X', S, 'cpx', -200, 200) + ni('Y', S, 'cpy', -60, 60)) })
         + txtBlock(S, 'f', '„Frei“ (Tage ohne Stream)', { size: ni('Größe', S, 'fz', 6, 40, 0.5), extra: ln('Text', '<input id="dsFrei" value="' + String(c.frei == null ? 'Frei' : c.frei).replace(/"/g, '&quot;') + '" maxlength="30" placeholder="Frei" style="' + inpCss + ';width:190px"><span style="font-size:11.5px;color:#9d98c9;align-self:center">Steht an Tagen ohne Stream. Leer = nichts</span>'), post: ln('Position', ni('X', S, 'fpx', -200, 200) + ni('Y', S, 'fpy', -60, 60)) })
         + txtBlock(S, 'n', 'Streamtitel', { size: ni('Größe', S, 'nz', 6, 20, 0.5), al: 'nal', post: ln('Platz', segV('npos', [['over', 'Über der Kategorie'], ['under', 'Unter der Kategorie']], c.npos || 'over') + '<span style="font-size:11.5px;color:#9d98c9;align-self:center">Nur bei Streams mit eigenem Titel</span>') + ln('Position', ni('X', S, 'npx', -200, 200) + ni('Y', S, 'npy', -60, 60)) })
         + xSection(S)
@@ -1457,8 +1457,8 @@
       + ln('Form', shapeTiles('bsh', c.bs || 'pill') + ci('Farbe', S, 'ac', 'Farbe des Datum-Kastens') + ni('Deckkraft', S, 'bo', 0, 100))
       + ln('Lage', inl('Neigung', seg([['pill', 'Gerade'], ['tilt', 'Schräg']], c.ts, 'ts')) + inl('Anordnung', seg([['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.dl, 'dl')) + ni('Position X', S, 'dtx', -200, 200) + ni('Y', S, 'dty', -100, 100))
       + sec('Banner-Form') + ln('Form', shapeTiles('sh', c.sh))
-      + sec('Banner-Größe') + ln('Größe', ni('Breite', S, 'kw', 240, 360) + ni('Höhe', S, 'kp', -12, 30) + ni('Zeilenabstand', S, 'zh', 14, 60) + ni('Abstand Streams', S, 'rg', -30, 40)) + ln('Innenabstand', ni('Oben', S, 'kt', -30, 40) + ni('Unten', S, 'kb', -30, 40))
-      + note('Einzelne Banner ziehst du an den seitlichen Griffen breiter (bis zum Bildrand). Höhe = Abstand oben und unten: kleiner = niedrigerer Banner, auch unter 0 (dann ragen Datum und Cover etwas heraus). Zeilenabstand: kleiner = Kategorien rücken näher zusammen; die Cover dürfen sich dann überlappen. Lange Kategorien brechen nach höchstens 2 Zeilen um.')
+      + sec('Banner-Größe') + ln('Größe', ni('Breite', S, 'kw', 240, 360) + ni('Höhe', S, 'kp', -12, 30) + ni('Höhe je Stream', S, 'zh', 8, 60)) + ln('Innenabstand', ni('Oben', S, 'kt', -30, 40) + ni('Unten', S, 'kb', -30, 40))
+      + note('Einzelne Banner ziehst du an den seitlichen Griffen breiter (bis zum Bildrand). Höhe = Abstand oben und unten: kleiner = niedrigerer Banner, auch unter 0 (dann ragen Datum und Cover etwas heraus). Höhe je Stream: kleiner = die Streams eines Tages rücken näher zusammen; die Cover dürfen sich dann überlappen. Den Abstand zwischen den Kategorien und den Zeilenabstand findest du unter Texte › Kategorie. Lange Kategorien brechen nach höchstens 2 Zeilen um.')
       + sec('Banner-Fläche')
       + ln('Füllung', seg([['solid', 'Einfarbig'], ['grad', 'Verlauf']], c.kf, 'kf') + ci(c.kf === 'grad' ? 'Farbe links' : 'Farbe', S, 'kc') + (c.kf === 'grad' ? ci('Farbe rechts', S, 'k2') : '') + '<span title="Farb-Vorschau" id="dsKprev" style="width:70px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.3);box-sizing:border-box;background:' + kprev(c) + ';opacity:' + (Math.max(8, c.ko) / 100) + '"></span>' + ni('Deckkraft', S, 'ko', 0, 100))
       + ln('Kontur', ci('Farbe', S, 'bdc') + ni('Stärke', S, 'bdw', 0, 6, 0.5) + ni('Deckkraft', S, 'bdo', 0, 100) + inl('Versatz', segF('so', c.so)) + (c.so ? ci('Farbe', S, 'sc', 'Farbe des Versatzes') + ni('Winkel', S, 'soa', 0, 360, 5, '0° = nach rechts, 90° = nach unten') : ''))
