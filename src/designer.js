@@ -341,7 +341,7 @@
   }
   function layDay(S, k) {
     const cfg = S.cfg, W = Wk(S, k), di = dn(k), d = S.o.days[di], segs = d.segs || [];
-    const sig = [W, cfg.rg, cfg.kt, cfg.kb, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.cvm, cfg.tpos, cfg.dtm, cfg.non, cfg.nz, cfg.nf, cfg.nb, cfg.ni, cfg.nx, cfg.nal, cfg.npos, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di, S.o.days.map((dd, i) => (hidden(S, 'd' + i) ? '' : dd.name + dd.d + dd.m + ((dd.segs || []).find((x) => !x.cont) || {}).time + '~' + (dd.segs || []).map((x) => [x.time, x.title, x.cat, x.open ? 1 : 0, x.cont ? 1 : 0, x.img ? 1 : 0].join('\u0001')).join('\u0002'))).join(',')].join('|');
+    const sig = [W, cfg.rg, cfg.kt, cfg.kb, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.cvm, cfg.cva, cfg.tpos, cfg.dtm, cfg.non, cfg.nz, cfg.nf, cfg.nb, cfg.ni, cfg.nx, cfg.nal, cfg.npos, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di, S.o.days.map((dd, i) => (hidden(S, 'd' + i) ? '' : dd.name + dd.d + dd.m + ((dd.segs || []).find((x) => !x.cont) || {}).time + '~' + (dd.segs || []).map((x) => [x.time, x.title, x.cat, x.open ? 1 : 0, x.cont ? 1 : 0, x.img ? 1 : 0].join('\u0001')).join('\u0002'))).join(',')].join('|');
     S._lay = S._lay || {}; const hv = S._lay[k]; if (hv && hv.sig === sig) return hv;
     const c = mctx(S), RHh = RH(S); const dtm = !!cfg.dtm, p2 = dtm ? ((segs.find((s) => !s.cont) || {}).time || '') : d.d + '.' + d.m + '.'; /* im Kasten: Datum – oder (Schalter) die Uhrzeit */
     const lab = txU(S, 'b', d.name + (p2 ? ' ' + p2 : '')); let bw, bh;
@@ -352,7 +352,7 @@
     const cs = cfg.cs / 100, covW = 22 * cs; const nImg = (s) => (s.imgs && s.imgs.length ? s.imgs.length : 1);
     /* Verhalten „Nebeneinander“: alle Cover des Tages liegen als überlappende Reihe am rechten Rand, mittig im Banner */
     let clu = null;
-    if (cfg.cv && cfg.cvm === 'row' && segs.length) { const nC = segs.reduce((n, s) => n + nImg(s), 0), rgv = +cfg.rg || 0, Hest = Math.max(16, cfg.kp * 2 + (+cfg.kt || 0) + (+cfg.kb || 0) + segs.length * RHh + (segs.length - 1) * rgv), cH = Math.max(24, Hest * 0.78) * cs, cW = cH * 22 / 30; clu = { n: nC, h: cH, w: cW, step: cW * 0.55 }; }
+    if (cfg.cv && cfg.cvm === 'row' && segs.length) { const nC = segs.reduce((n, s) => n + nImg(s), 0), rgv = +cfg.rg || 0, Hest = Math.max(16, cfg.kp * 2 + (+cfg.kt || 0) + (+cfg.kb || 0) + segs.length * RHh + (segs.length - 1) * rgv), cH = Math.max(24, Hest * 0.6) * cs, cW = cH * 22 / 30; clu = { n: nC, h: cH, w: cW, step: cW * (cfg.cva == null ? 55 : +cfg.cva) / 100 }; }
     const cov = clu ? clu.w - 3 + 6 + (clu.n - 1) * clu.step : (cfg.cv && segs.length ? covW - 3 + 6 + (Math.max.apply(null, segs.map(nImg)) - 1) * 15 * cs : 0);
     const tMid = (cfg.tpos || 'mid') === 'mid', tStr = (s) => txU(S, 't', (cfg.tpre || '') + s.time + (cfg.tsuf || '')); c.font = fnt(S, 't', cfg.tz);
     const tbp = cfg.tbx ? 14 + (BX[cfg.tbsh] || 0) : 0; /* Platz für den Uhrzeit-Kasten links und rechts vom Text */
@@ -1421,6 +1421,7 @@
         + secT('Kategorie-Cover', false, pwA('data-cv="' + (con ? '0' : '1') + '"', con))
         + (con ? R1('Cover', bgPair('Größe:', num('dsN_cs', 60, 180, c.cs, '%')) + bgPair('Position X:', num('dsN_cvx', -60, 60, c.cvx || 0)) + bgPair('Y:', num('dsN_cvy', -60, 60, c.cvy || 0)), { wide: true })
           + R1('Verhalten', segV('cvm', [['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.cvm || 'stack'), { hint: (c.cvm === 'row') ? 'Alle Cover eines Tages liegen als Reihe nebeneinander am rechten Rand des Banners.' : 'Die Cover stehen je Stream in der Kategorie-Zeile.' })
+          + (c.cvm === 'row' ? R1('Abstand', num('dsN_cva', 10, 150, c.cva == null ? 55 : c.cva, '%'), { hint: 'Wie nah die Cover beieinander liegen: kleiner = sie überlappen stärker, ab 100 % liegen sie ohne Überlappung nebeneinander.' }) : '')
           + R1('Drehung', '<button type="button" data-act="covrnd" title="Würfelt die Drehung aller Cover neu – so oft du willst" style="' + btnCss + ';display:inline-flex;align-items:center;gap:7px">' + ICO_RE + 'Neu würfeln</button>' + (c.cvr ? '<button type="button" data-act="covrst" title="Zurück zur ursprünglichen Drehung" style="' + btnCss + '">Zurücksetzen</button>' : '')) : '');
     }
     if (S.tab === 'txt') {

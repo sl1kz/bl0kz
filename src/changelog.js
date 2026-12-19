@@ -5,6 +5,9 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.180",
   "date": "19.12.2026",
   "items": [
+   "Streamplan Designer: bei „Nebeneinander“ sind die Cover jetzt kleiner (vorher bei 100 % zu groß, vor allem bei mehreren Streams an einem Tag).",
+   "Streamplan Designer: neues Feld „Abstand“ bei Kategorie-Cover › Verhalten „Nebeneinander“ – damit rückst du die Cover näher zusammen oder weiter auseinander.",
+   "Streamplan Designer: Kategorie-Cover werden jetzt in hoher Auflösung von Twitch geladen und sind nicht mehr verschwommen (gilt auch für bereits gespeicherte Cover).",
    "Streamplan Designer: ein geladenes Video bleibt jetzt gespeichert – nach dem erneuten Öffnen des Designers ist der Player wieder bereit und erscheint beim Darüberfahren; vorher war nur das Standbild gespeichert",
    "Streamplan Designer: die Farb- und Verlaufs-Vorschläge füllen jetzt immer die ganze Breite bis zum rechten Rand und bleiben dabei quadratisch",
    "Streamplan Designer: „Eigene Farbe“ hat links daneben eine Vorschau wie „Eigener Verlauf“"
