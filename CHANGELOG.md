@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.185 – 19.12.2026
+- Streamplan Designer: beim Umschalten von Einstellungen (z. B. Cover › Ebene) bleibt die Scroll-Leiste jetzt an ihrer Stelle und wandert nicht mehr mit jedem Klick.
+
 ## Version 0.1.184 – 19.12.2026
 - Streamplan: der Button „Streamplan Designer“ sitzt jetzt mittig unter dem Kalender und ist ein Highlight-Button (pink).
 - Streamplan Designer: die Vorschau-Felder im Banner-Tab zeigen jetzt wirklich, wie es im Streamplan aussieht – echter Banner (Form, Fläche, Versatz, Schatten, Glow, Highlights, Innerer Glow) und echter Datum-Kasten (Schrift, Schräg/Gestapelt, Größe, Effekte) auf dem Hintergrund deines Streamplans.

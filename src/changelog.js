@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 185,
+  "title": "0.1.185",
+  "date": "19.12.2026",
+  "items": [
+   "Streamplan Designer: beim Umschalten von Einstellungen (z. B. Cover › Ebene) bleibt die Scroll-Leiste jetzt an ihrer Stelle und wandert nicht mehr mit jedem Klick."
+  ]
+ },
+ {
   "build": 184,
   "title": "0.1.184",
   "date": "19.12.2026",
