@@ -5,6 +5,12 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.179",
   "date": "19.12.2026",
   "items": [
+   "Streamplan Designer: Hintergrundbild, Video und Abdunkeln liegen jetzt ganz oben im Reiter „Bilder“ (in dieser Reihenfolge); „Allgemein“ enthält nur noch Farbe und Verlauf",
+   "Streamplan Designer: „Eigene Farbe“ steht – wie „Eigener Verlauf“ – in der Zeile unter den Vorschlägen",
+   "Streamplan Designer: Abdunkeln hat jetzt einen Regler von 0 (durchsichtig) bis 100 (schwarz) statt eines Zahlenfelds",
+   "Streamplan Designer: Tagesbilder (Über Banner, Hintergrund) sind quadratisch; „Einstellung“ der Banner-Bilder in einer Zeile: Deckkraft, Breite, Fade Out (vorher Verblassen), neu Blur",
+   "Streamplan Designer: jeder Abschnitt im Reiter „Bilder“ (Hintergrundbild, Video, Abdunkeln, Logo, Banner-Bilder, Kategorie-Cover) hat oben rechts einen An/Aus-Schalter; alle Abschnitts-Schalter sitzen jetzt rechts, auch bei den Texten",
+   "Streamplan Designer: Kategorie-Cover mit neuer Eigenschaft „Verhalten“: „Gestapelt“ wie bisher in der Kategorie-Zeile, „Nebeneinander“ legt alle Cover eines Tages als überlappende Reihe an den rechten Rand des Banners; „Cover“ mit Größe und Position in einer Zeile",
    "Streamplan Designer: Hintergrundbild und Video haben jetzt eigene Karten – quadratische Vorschau in fester Größe, rechts „Hochladen“ und ein Papierkorb-Symbol zum Entfernen",
    "Streamplan Designer: Reihenfolge der Einstellungen bei Bild und Video: Deckkraft, Position und Größe (Größe, Horizontal, Vertikal in einer Zeile), Mischmodus, Unschärfe; „Lage“ heißt jetzt „Position und Größe“",
    "Streamplan Designer: neue Reihe „Farbe“ mit 20 einfarbigen Vorschlägen für den Hintergrund und rechts „Eigene Farbe“ mit Farbwähler",

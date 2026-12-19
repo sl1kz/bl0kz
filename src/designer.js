@@ -25,7 +25,7 @@
     const L = Object.keys(set).map(Number).sort((x, y) => x - y); return found && L.length ? L : [100, 200, 300, 400, 500, 600, 700, 800, 900];
   }
   const FMT = { '9:16': { w: 360, h: 640, ex: 1080, ey: 1920, safe: 127 / 1456 }, '4:5': { w: 360, h: 450, ex: 1080, ey: 1350, safe: 0 }, '1:1': { w: 360, h: 360, ex: 1080, ey: 1080, safe: 0 } };
-  const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, gs: '#6a4cff', bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100, hz: 25, zz: 12, zb: true, zi: false, zx: false, hx: false, tu: false, tx: false, cu: false, cx: false, tsh: false, tsc: '#000000', tsd: 2, tsb: 3, csh: false, csc: '#000000', csd: 2, csb: 3, gl: false, glc: '#2f7bff', glo: 60, glx: 88, gly: 100, glw: 45, glh: 140, hk: 0, hkc: '#0c0720', hv: false, zk: 0, zkc: '#0c0720', zv: false, bk: 0, bkc: '#0c0720', bv: false, zc: '#ffffff', bgw: 60, bgf: 75, bgo: 100,
+  const DEF = { fmt: '9:16', ht: 'STREAMPLAN', hf: 'Montserrat', hc: '#ffffff', hal: 'left', ds: 'long', bf: 'Inter', bc: '#ffffff', ac: '#ff0082', kc: '#0c0720', kw: 320, dim: 30, auto: true, grad: 0, gs: '#6a4cff', bgz: 100, bgx: 0, bgy: 0, tf: 'Inter', tc: '#ffffff', cf: 'Inter', cc: '#ffffff', cv: true, ko: 68, bdw: 1, bdc: '#ffffff', bdo: 18, sh: 'round', kf: 'solid', k2: '#3a0b2e', so: false, sc: '#d7ff00', ts: 'pill', tt: '#ffffff', cs: 100, vb: 'normal', vo: 70, vz: 100, vx: 0, vy: 0, vs: 0, vl: 60, vloop: false, hid: null, hfree: false, dl: 'row', dz1: 13, dz2: 10, gc1: '#ff0082', gc2: '#6a4cff', ga: 180, hb: true, hi: false, hu: false, bb: true, bi: false, tb: true, ti: false, cb: true, ci: false, tz: 13, cz: 12, kp: 8, zh: 36, bs: 'pill', bo: 100, hz: 25, zz: 12, zb: true, zi: false, zx: false, hx: false, tu: false, tx: false, cu: false, cx: false, tsh: false, tsc: '#000000', tsd: 2, tsb: 3, csh: false, csc: '#000000', csd: 2, csb: 3, gl: false, glc: '#2f7bff', glo: 60, glx: 88, gly: 100, glw: 45, glh: 140, hk: 0, hkc: '#0c0720', hv: false, zk: 0, zkc: '#0c0720', zv: false, bk: 0, bkc: '#0c0720', bv: false, zc: '#ffffff', bgw: 60, bgf: 75, bgo: 100, bgb: 0, cvm: 'stack',
     zf: '', zal: '', zu: false, bu: false, bx: true, bz: 10.5,
     xl: [], un: 0, lb: [], lbn: 0, ov: {}, rg: 0, kt: 0, kb: 0, tpx: 0, tpy: 0, cpx: 0, cpy: 0, dlh: 0, tpos: 'mid', dtm: false, frei: 'Frei', tbx: false, tbsh: 'pill', tbc: '#ff0082', tbo: 100, tpre: '', tsuf: '', cw: 1080, ch: 1350,
     ibm: 'normal', iop: 100, ibl: 0, vbl: 0, zpos: 'under',
@@ -69,8 +69,9 @@
   const xKeys = (S) => (S.cfg.xl || []).filter((n) => S.cfg['u' + n + 'on'] !== false).map((n) => 'x' + n);
   /* Ebene von Logo und eigenen Texten: 'u' = unter Überschrift und Banner, 'o' = darüber (Logo normal unter, Texte normal darüber) */
   const lay = (S, k) => (k === 'L' ? S.cfg.lgy || 'u' : S.cfg['u' + k.slice(1) + 'y'] || 'o');
-  const ik = (S) => { const lo = [], hi = []; (S.imgs.logo ? ['L'] : []).concat(xKeys(S)).forEach((k) => (lay(S, k) === 'u' ? lo : hi).push(k)); return lo.concat(['T'], vis(S), hi); };
-  const ikAll = (S) => (S.imgs.logo ? ['T', 'L'] : ['T']).concat(DK).concat(xKeys(S));
+  const logoOn = (S) => !!S.imgs.logo && S.cfg.lgon !== false;
+  const ik = (S) => { const lo = [], hi = []; (logoOn(S) ? ['L'] : []).concat(xKeys(S)).forEach((k) => (lay(S, k) === 'u' ? lo : hi).push(k)); return lo.concat(['T'], vis(S), hi); };
+  const ikAll = (S) => (logoOn(S) ? ['T', 'L'] : ['T']).concat(DK).concat(xKeys(S));
   const SIDE = 20, GAP = 8, ROW = 34, PAD = 8;
   let cur = null;
 
@@ -340,7 +341,7 @@
   }
   function layDay(S, k) {
     const cfg = S.cfg, W = Wk(S, k), di = dn(k), d = S.o.days[di], segs = d.segs || [];
-    const sig = [W, cfg.rg, cfg.kt, cfg.kb, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.tpos, cfg.dtm, cfg.non, cfg.nz, cfg.nf, cfg.nb, cfg.ni, cfg.nx, cfg.nal, cfg.npos, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di, S.o.days.map((dd, i) => (hidden(S, 'd' + i) ? '' : dd.name + dd.d + dd.m + ((dd.segs || []).find((x) => !x.cont) || {}).time + '~' + (dd.segs || []).map((x) => [x.time, x.title, x.cat, x.open ? 1 : 0, x.cont ? 1 : 0, x.img ? 1 : 0].join('\u0001')).join('\u0002'))).join(',')].join('|');
+    const sig = [W, cfg.rg, cfg.kt, cfg.kb, cfg.cs, cfg.cv, cfg.ton, cfg.cf, cfg.tf, cfg.bf, cfg.dl, cfg.dz1, cfg.dz2, cfg.tz, cfg.cz, cfg.kp, cfg.cvm, cfg.tpos, cfg.dtm, cfg.non, cfg.nz, cfg.nf, cfg.nb, cfg.ni, cfg.nx, cfg.nal, cfg.npos, cfg.tbx, cfg.tbsh, cfg.tpre, cfg.tsuf, cfg.dlh, cfg.zh, cfg.bs, cfg.bb, cfg.bi, cfg.tb, cfg.ti, cfg.cb, cfg.ci, cfg.wb, cfg.wt, cfg.wc, cfg.bz, cfg.bx, cfg.tx, cfg.cx, cfg.tu, cfg.cu, S.ftick || 0, di, S.o.days.map((dd, i) => (hidden(S, 'd' + i) ? '' : dd.name + dd.d + dd.m + ((dd.segs || []).find((x) => !x.cont) || {}).time + '~' + (dd.segs || []).map((x) => [x.time, x.title, x.cat, x.open ? 1 : 0, x.cont ? 1 : 0, x.img ? 1 : 0].join('\u0001')).join('\u0002'))).join(',')].join('|');
     S._lay = S._lay || {}; const hv = S._lay[k]; if (hv && hv.sig === sig) return hv;
     const c = mctx(S), RHh = RH(S); const dtm = !!cfg.dtm, p2 = dtm ? ((segs.find((s) => !s.cont) || {}).time || '') : d.d + '.' + d.m + '.'; /* im Kasten: Datum – oder (Schalter) die Uhrzeit */
     const lab = txU(S, 'b', d.name + (p2 ? ' ' + p2 : '')); let bw, bh;
@@ -349,7 +350,10 @@
     const LHh = Math.round(cfg.cz * 1.17 * 10) / 10;
     const bx = -TAGOV + bw / 2, x0 = -TAGOV + bw + 10;
     const cs = cfg.cs / 100, covW = 22 * cs; const nImg = (s) => (s.imgs && s.imgs.length ? s.imgs.length : 1);
-    const cov = cfg.cv && segs.length ? covW - 3 + 6 + (Math.max.apply(null, segs.map(nImg)) - 1) * 15 * cs : 0;
+    /* Verhalten „Nebeneinander“: alle Cover des Tages liegen als überlappende Reihe am rechten Rand, mittig im Banner */
+    let clu = null;
+    if (cfg.cv && cfg.cvm === 'row' && segs.length) { const nC = segs.reduce((n, s) => n + nImg(s), 0), rgv = +cfg.rg || 0, Hest = Math.max(16, cfg.kp * 2 + (+cfg.kt || 0) + (+cfg.kb || 0) + segs.length * RHh + (segs.length - 1) * rgv), cH = Math.max(24, Hest * 0.78) * cs, cW = cH * 22 / 30; clu = { n: nC, h: cH, w: cW, step: cW * 0.55 }; }
+    const cov = clu ? clu.w - 3 + 6 + (clu.n - 1) * clu.step : (cfg.cv && segs.length ? covW - 3 + 6 + (Math.max.apply(null, segs.map(nImg)) - 1) * 15 * cs : 0);
     const tMid = (cfg.tpos || 'mid') === 'mid', tStr = (s) => txU(S, 't', (cfg.tpre || '') + s.time + (cfg.tsuf || '')); c.font = fnt(S, 't', cfg.tz);
     const tbp = cfg.tbx ? 14 + (BX[cfg.tbsh] || 0) : 0; /* Platz für den Uhrzeit-Kasten links und rechts vom Text */
     const tw = segs.length && cfg.ton !== false && tMid && !dtm ? Math.max.apply(null, segs.filter((s) => !s.cont).map((s) => c.measureText(tStr(s)).width).concat([0])) + 10 + tbp : 0;
@@ -363,7 +367,7 @@
       rows.push(r); });
     const rg = +cfg.rg || 0; rows.forEach((r) => { tot += r.h; }); tot += Math.max(0, rows.length - 1) * rg; const kt = +cfg.kt || 0, kb = +cfg.kb || 0; const H = Math.max(16, cfg.kp * 2 + kt + kb + tot); let y = (H - tot) / 2 + (kt - kb) / 2; /* rg = Abstand zwischen mehreren Streams eines Tages (minus = enger) */
     rows.forEach((r) => { r.cy = y + r.h / 2; y += r.h + rg; });
-    return (S._lay[k] = { sig: sig, p2: p2, tMid: tMid, tbp: tbp, tStr: tStr, tEdge: tEdge, W: W, H: H, bw: bw, bh: bh, bx: bx, x0: x0, tw: tw, avail: avail, cov: cov, rows: rows, lab: lab, lh: LHh });
+    return (S._lay[k] = { sig: sig, p2: p2, tMid: tMid, tbp: tbp, tStr: tStr, tEdge: tEdge, W: W, H: H, bw: bw, bh: bh, bx: bx, x0: x0, tw: tw, avail: avail, cov: cov, clu: clu, rows: rows, lab: lab, lh: LHh });
   }
   function drawDay(S, c, k) {
     const cfg = S.cfg, L = layDay(S, k), W = L.W, H = L.H, di = dn(k), d = S.o.days[di]; const redraw = S.redraw;
@@ -403,7 +407,16 @@
       if (R.tl) { const ny = (over ? top : top + tH) + nH / 2 + (cfg.npy || 0), al = cfg.nal || 'left', aw = L.avail; c.font = fnt(S, 'n', cfg.nz); const w = c.measureText(R.tl).width, nx = x0 + L.tw + (cfg.npx || 0) + (al === 'center' ? (aw - w) / 2 : al === 'right' ? aw - w : 0); fx(S, c, 'n', R.tl, nx, ny, cfg.nc); if (cfg.nu) c.fillRect(nx, ny + cfg.nz * 0.42, w, Math.max(1, cfg.nz / 13)); c.font = fnt(S, 'c', cfg.cz); }
     });
     const cs = cfg.cs / 100, covW = 22 * cs, covH = 30 * cs, over = 3;
-    if (cfg.cv) segs.forEach((s, i) => {
+    if (cfg.cv && L.clu) {
+      const K = L.clu, all = []; segs.forEach((s, i) => { const ims = s.imgs && s.imgs.length ? s.imgs : [s.img || null]; ims.forEach((u) => all.push(u)); });
+      all.forEach((u, idx) => {
+        const im = u ? pic(S, u, redraw) : null, rad = Math.max(3, K.h * 0.08);
+        c.save(); c.translate(W - K.w / 2 + over - (all.length - 1 - idx) * K.step + (cfg.cvx || 0), H / 2 + (cfg.cvy || 0)); c.rotate(covAng(cfg, di, 0, idx) * Math.PI / 180);
+        shd(c, true, 'rgba(0,0,0,.5)', 0, 2, 6); rrect(c, -K.w / 2, -K.h / 2, K.w, K.h, rad); c.fillStyle = '#2a2447'; c.fill(); shd(c, false);
+        if (im) { c.save(); c.clip(); drawCover(c, im, -K.w / 2, -K.h / 2, K.w, K.h); c.restore(); }
+        rrect(c, -K.w / 2, -K.h / 2, K.w, K.h, rad); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke(); c.restore();
+      });
+    } else if (cfg.cv) segs.forEach((s, i) => {
       const cy = L.rows[i].cy; const ims = s.imgs && s.imgs.length ? s.imgs : [s.img || null];
       for (let j = ims.length - 1; j >= 0; j--) {
         const im = ims[j] ? pic(S, ims[j], redraw) : null;
@@ -485,9 +498,10 @@
     return { x: cx - w / 2, y: cy - h / 2, w: w, h: h, x0: L.W - rw, rw: rw };
   }
   function drawBannerBg(S, c, dk, L) {
+    if (S.cfg.imon === false) return;
     const src = S.imgs.dbg && S.imgs.dbg[dk]; if (!src) return; const im = pic(S, src, S.redraw); if (!im) return;
     const cfg = S.cfg, b = bgBox(S, L, im, dk), m = c.getTransform(), sc = Math.max(0.5, Math.hypot(m.a, m.b));
-    const tmp = mkc(Math.ceil(L.W * sc), Math.ceil(L.H * sc)), t = tmp.getContext('2d'); t.scale(sc, sc); t.imageSmoothingQuality = 'high'; t.drawImage(im, b.x, b.y, b.w, b.h);
+    const tmp = mkc(Math.ceil(L.W * sc), Math.ceil(L.H * sc)), t = tmp.getContext('2d'); t.scale(sc, sc); t.imageSmoothingQuality = 'high'; if (cfg.bgb > 0) t.filter = 'blur(' + (cfg.bgb * sc) + 'px)'; t.drawImage(im, b.x, b.y, b.w, b.h); t.filter = 'none';
     t.globalCompositeOperation = 'destination-in'; const g = t.createLinearGradient(b.x0, 0, b.x0 + Math.max(1, b.rw * cfg.bgf / 100), 0);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.35, 'rgba(0,0,0,.22)'); g.addColorStop(0.7, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,1)'); t.fillStyle = g; t.fillRect(0, 0, L.W, L.H);
     c.save(); c.beginPath(); shapePath(c, L.W, L.H, cfg.sh || 'round', dn(dk)); c.clip(); c.globalAlpha = cfg.bgo / 100; c.drawImage(tmp, 0, 0, L.W, L.H); c.restore();
@@ -517,6 +531,7 @@
     for (let y = Math.min(M.xr.length - 1, M.yBR - 1); y >= ys; y -= 1) c.lineTo(xo(y), y); c.closePath();
   }
   function drawDayImg(S, c, dk, L) {
+    if (S.cfg.imon === false) return;
     const src = S.imgs.dimg && S.imgs.dimg[dk]; if (!src) return; const im = pic(S, src, S.redraw); if (!im) return;
     const b = dimgBox(S, L, im, dk); c.save(); c.beginPath(); shapePath(c, L.W, L.H, S.cfg.sh || 'round', dn(dk)); maskRects(c, L, S, dk); c.clip(); c.imageSmoothingQuality = 'high'; c.drawImage(im, b.x, b.y, b.w, b.h); c.restore();
   }
@@ -528,11 +543,13 @@
     if (!a.w) return 255; const x = clamp(Math.floor(u * a.w), 0, a.w - 1), y = clamp(Math.floor(v * a.h), 0, a.h - 1); return a.d[(y * a.w + x) * 4 + 3];
   }
   function imgHit(S, dk, px, py) {
+    if (S.cfg.imon === false) return false;
     const src = S.imgs.dimg && S.imgs.dimg[dk]; if (!src || !bset(S)[dk]) return false; const im = picNow(S, src); if (!im) return false;
     const L = layDay(S, dk), b = dimgBox(S, L, im, dk), l = cv2loc(S, dk, px, py); if (l[0] < b.x || l[0] > b.x + b.w || l[1] < b.y || l[1] > b.y + b.h || l[1] > L.H) return false;
     return alphaAt(S, src, im, (l[0] - b.x) / b.w, (l[1] - b.y) / b.h) > 40;
   }
   function imgHandles(S, k) {
+    if (S.cfg.imon === false) return null;
     if (k[0] === 'g') { const dk = dkOf(k); if (!(S.imgs.dbg && S.imgs.dbg[dk]) || !bset(S)[dk]) return null; const L = layDay(S, dk), rw = L.W * S.cfg.bgw / 100, x0 = L.W - rw;
       return { corners: [loc2cv(S, dk, x0, 0), loc2cv(S, dk, L.W, 0), loc2cv(S, dk, L.W, L.H), loc2cv(S, dk, x0, L.H)], center: loc2cv(S, dk, L.W - rw / 2, L.H / 2), region: [x0, 0, L.W, L.H] }; }
     const dk = dkOf(k), src = S.imgs.dimg && S.imgs.dimg[dk]; if (!src || !bset(S)[dk]) return null; const im = picNow(S, src); if (!im) return null;
@@ -583,7 +600,7 @@
   }
   /* Verlauf + eigenes Hintergrundbild (ohne Video) */
   function bgBase(S, F, k, keep) {
-    const cfg = S.cfg; const bgI = pic(S, S.imgs.bg, S.redraw);
+    const cfg = S.cfg; const bgI = cfg.bion === false ? null : pic(S, S.imgs.bg, S.redraw);
     const sig = [F.w, F.h, k, cfg.grad, cfg.gs, cfg.gc1, cfg.gc2, cfg.ga, cfg.bgz, cfg.bgx, cfg.bgy, cfg.ibm, cfg.iop, cfg.ibl, bgI ? S.imgs.bg.length : 0].join('|');
     if (keep && S._bb && S._bb.sig === sig) return S._bb.cv;
     const cv = mkc(F.w * k, F.h * k), c = cv.getContext('2d'); c.scale(k, k); c.fillStyle = gradFor(c, cfg, F); c.fillRect(0, 0, F.w, F.h);
@@ -596,12 +613,12 @@
   }
   /* Hintergrund (Verlauf, Bild, Video-Bild mit Mischmodus, Abdunkeln) – wird zwischengespeichert, damit das Ziehen flüssig bleibt */
   function bgLayer(S, F, k, keep) {
-    const cfg = S.cfg; const vI = S.liveVid || pic(S, S.imgs.vid, S.redraw); const base = bgBase(S, F, k, keep);
-    const sig = [F.w, F.h, k, cfg.dim, cfg.vb, cfg.vo, cfg.vbl, cfg.vz, cfg.vx, cfg.vy, S.liveVid ? 'L' + (S.liveN || 0) : (vI ? S.imgs.vid.length + S.imgs.vid.slice(-20) : 0), S._bb && S._bb.sig].join('|');
+    const cfg = S.cfg; const vI = cfg.vion === false ? null : (S.liveVid || pic(S, S.imgs.vid, S.redraw)); const dm = cfg.dmon === false ? 0 : cfg.dim; const base = bgBase(S, F, k, keep);
+    const sig = [F.w, F.h, k, dm, cfg.vb, cfg.vo, cfg.vbl, cfg.vz, cfg.vx, cfg.vy, S.liveVid ? 'L' + (S.liveN || 0) : (vI ? S.imgs.vid.length + S.imgs.vid.slice(-20) : 0), S._bb && S._bb.sig].join('|');
     if (keep && S._bg && S._bg.sig === sig) return S._bg.cv;
     const cv = mkc(F.w * k, F.h * k), c = cv.getContext('2d'); c.drawImage(base, 0, 0);
     if (vI) { const L = mkc(cv.width, cv.height), lc = L.getContext('2d'); lc.scale(k, k); drawLayer(lc, vI, F, k, cfg.vz, cfg.vx, cfg.vy, cfg.vbl); blendOnto(cv, L, cfg.vb, cfg.vo / 100); }
-    c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = 'rgba(8,4,24,' + (cfg.dim / 100) + ')'; c.fillRect(0, 0, F.w, F.h);
+    c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = 'rgba(8,4,24,' + (dm / 100) + ')'; c.fillRect(0, 0, F.w, F.h);
     if (keep) S._bg = { sig: sig, cv: cv }; return cv;
   }
   function drawBg(S, c, F, k, keep) { c.drawImage(bgLayer(S, F, k, keep), 0, 0, F.w, F.h); }
@@ -851,10 +868,10 @@
       else if (a === 'bgup' || a === 'lgup') upload(S, a === 'bgup' ? 'bg' : 'logo');
       else if (a === 'bgdel') { delete S.imgs.bg; S.cfg.bgz = 100; S.cfg.bgx = 0; S.cfg.bgy = 0; S.cfg.ibm = 'normal'; S.cfg.iop = 100; S.cfg.ibl = 0; S.o.onImg && S.o.onImg({ bg: null }); chg(S); controls(S); }
       else if (a === 'lgdel') { delete S.imgs.logo; if (S.sel === 'L') S.sel = null; S.o.onImg && S.o.onImg({ logo: null }); chg(S); controls(S); }
-      else if (a === 'png') { if (S.vid) recordVid(S); else if (hasGif(S)) recordGif(S); else render(S, 'save'); } else if (a === 'copy') render(S, 'copy');
+      else if (a === 'png') { if (S.vid && S.cfg.vion !== false) recordVid(S); else if (hasGif(S)) recordGif(S); else render(S, 'save'); } else if (a === 'copy') render(S, 'copy');
       else if (a === 'reccancel') { if (S.rec) S.rec.cancel = true; }
     });
-    const NUM = { dsKo: ['ko', 0, 100], dsBw: ['bdw', 0, 6], dsBo: ['bdo', 0, 100], dsCs: ['cs', 60, 180], dsVo: ['vo', 0, 100], dsVz: ['vz', 50, 300], dsVx: ['vx', -100, 100], dsVy: ['vy', -100, 100], dsIop: ['iop', 0, 100], dsIbl: ['ibl', 0, 40], dsVbl: ['vbl', 0, 40], dsBgz: ['bgz', 50, 300], dsBgx: ['bgx', -100, 100], dsBgy: ['bgy', -100, 100], dsDim: ['dim', 0, 70], dsKw: ['kw', 240, 360], dsGa: ['ga', 0, 360], dsDz1: ['dz1', 8, 30], dsDz2: ['dz2', 7, 24], dsTz: ['tz', 8, 30], dsCz: ['cz', 8, 30], dsKp: ['kp', -12, 30], dsZh: ['zh', 14, 60], dsAo: ['bo', 0, 100], dsHz: ['hz', 10, 60], dsZz: ['zz', 7, 30], dsTsd: ['tsd', 0, 12], dsTsb: ['tsb', 0, 20], dsCsd: ['csd', 0, 12], dsCsb: ['csb', 0, 20], dsGlo: ['glo', 0, 100], dsGlx: ['glx', 0, 100], dsGly: ['gly', 0, 100], dsGlw: ['glw', 10, 200], dsGlh: ['glh', 10, 300], dsHk: ['hk', 0, 12], dsZk: ['zk', 0, 12], dsBk: ['bk', 0, 6], dsBgw: ['bgw', 20, 100], dsBgf: ['bgf', 10, 100], dsBgo: ['bgo', 0, 100] };
+    const NUM = { dsKo: ['ko', 0, 100], dsBw: ['bdw', 0, 6], dsBo: ['bdo', 0, 100], dsCs: ['cs', 60, 180], dsVo: ['vo', 0, 100], dsVz: ['vz', 50, 300], dsVx: ['vx', -100, 100], dsVy: ['vy', -100, 100], dsIop: ['iop', 0, 100], dsIbl: ['ibl', 0, 40], dsVbl: ['vbl', 0, 40], dsBgz: ['bgz', 50, 300], dsBgx: ['bgx', -100, 100], dsBgy: ['bgy', -100, 100], dsDim: ['dim', 0, 100], dsBgb: ['bgb', 0, 40], dsKw: ['kw', 240, 360], dsGa: ['ga', 0, 360], dsDz1: ['dz1', 8, 30], dsDz2: ['dz2', 7, 24], dsTz: ['tz', 8, 30], dsCz: ['cz', 8, 30], dsKp: ['kp', -12, 30], dsZh: ['zh', 14, 60], dsAo: ['bo', 0, 100], dsHz: ['hz', 10, 60], dsZz: ['zz', 7, 30], dsTsd: ['tsd', 0, 12], dsTsb: ['tsb', 0, 20], dsCsd: ['csd', 0, 12], dsCsb: ['csb', 0, 20], dsGlo: ['glo', 0, 100], dsGlx: ['glx', 0, 100], dsGly: ['gly', 0, 100], dsGlw: ['glw', 10, 200], dsGlh: ['glh', 10, 300], dsHk: ['hk', 0, 12], dsZk: ['zk', 0, 12], dsBk: ['bk', 0, 6], dsBgw: ['bgw', 20, 100], dsBgf: ['bgf', 10, 100], dsBgo: ['bgo', 0, 100] };
     const RG = '0 0 0 2px var(--bg0),0 0 0 4px #fff'; const rings = () => { r.querySelectorAll('[data-gr]').forEach((el) => { el.style.boxShadow = String(S.cfg.grad) === el.dataset.gr ? RG : 'none'; }); r.querySelectorAll('[data-gs]').forEach((el) => { el.style.boxShadow = S.cfg.grad === 's' && String(S.cfg.gs).toLowerCase() === el.dataset.gs ? RG : 'none'; }); const t0 = q(r, '#dsGsT'); if (t0) t0.style.boxShadow = S.cfg.grad === 's' ? RG : 'none'; };
     const gcTile = () => { const el = q(r, '#dsGcT'); if (el) el.style.background = 'linear-gradient(' + S.cfg.ga + 'deg,' + S.cfg.gc1 + ',' + S.cfg.gc2 + ')'; };
     const vInfo = () => { const el = q(r, '#dsVinfo'); if (el) el.textContent = vidInfo(S); };
@@ -869,7 +886,7 @@
       if (/^dsN_/.test(id)) { const key = id.slice(4); S.cfg[key] = clamp(+t.value, +t.min, +t.max); if (key === 'kw') { S.cfg.auto = true; ensure(S); } if (key === 'cw' || key === 'ch') { S.cfg.auto = true; fit2(S); } if (S.cfg.auto) auto(S); if (key === 'ko') { const kp = q(r, '#dsKprev'); if (kp) kp.style.opacity = Math.max(8, S.cfg.ko) / 100; } paint(S); save(S); return; }
       const N = NUM[id]; const FK = { dsHf: 'hf', dsZf: 'zf', dsBf: 'bf', dsTf: 'tf', dsCf: 'cf', dsNf: 'nf', dsFf: 'ff' }; if (/^dsUf_/.test(id)) FK[id] = 'u' + id.slice(5) + 'f';
       if (FK[id]) { S.cfg[FK[id]] = t.value; loadFont(t.value).then(() => refont(S)); }
-      else if (N) { S.cfg[N[0]] = clamp(+t.value, N[1], N[2]); if (id === 'dsKw') { S.cfg.auto = true; ensure(S); } if (id === 'dsGa') { S.cfg.grad = 'c'; rings(); gcTile(); } }
+      else if (N) { S.cfg[N[0]] = clamp(+t.value, N[1], N[2]); if (id === 'dsKw') { S.cfg.auto = true; ensure(S); } if (id === 'dsGa') { S.cfg.grad = 'c'; rings(); gcTile(); } if (id === 'dsDim') { const dv = q(r, '#dsDimV'); if (dv) dv.textContent = S.cfg.dim + ' %'; } }
       else if (id === 'dsFrei') S.cfg.frei = t.value; else if (id === 'dsTpre') S.cfg.tpre = t.value; else if (id === 'dsTsuf') S.cfg.tsuf = t.value;
       else if (/^dsO[vx]_/.test(id)) { if (id[3] === 'x') { const m2 = /^dsOx_(\d+)_(\d+)_([tnc])$/.exec(id); if (m2) { const W2 = ovWeek(S, true), L2 = (W2.x[+m2[1]] = W2.x[+m2[1]] || []); if (L2[+m2[2]]) L2[+m2[2]][{ t: 'time', n: 'title', c: 'cat' }[m2[3]]] = t.value; applyOv(S); } } else ovInput(S, t); }
       else if (/^dsUt_/.test(id)) S.cfg['u' + id.slice(5) + 't'] = t.value; else if (id === 'dsHt') S.cfg.ht = t.value; else if (id === 'dsDs') S.cfg.ds = t.value;
@@ -1015,7 +1032,7 @@
         const cc = R.cc.getContext('2d'); cc.setTransform(1, 0, 0, 1, 0, 0); cc.globalCompositeOperation = 'source-over'; cc.globalAlpha = 1; cc.drawImage(R.base, 0, 0);
         const lc = R.L.getContext('2d'); lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, R.L.width, R.L.height); lc.scale(kb, kb); drawLayer(lc, v, F, kb, cfg.vz, cfg.vx, cfg.vy, cfg.vbl);
         blendOnto(R.cc, R.L, cfg.vb, cfg.vo / 100);
-        cc.setTransform(kb, 0, 0, kb, 0, 0); cc.fillStyle = 'rgba(8,4,24,' + (cfg.dim / 100) + ')'; cc.fillRect(0, 0, F.w, F.h);
+        cc.setTransform(kb, 0, 0, kb, 0, 0); cc.fillStyle = 'rgba(8,4,24,' + ((cfg.dmon === false ? 0 : cfg.dim) / 100) + ')'; cc.fillRect(0, 0, F.w, F.h);
         oc.setTransform(1, 0, 0, 1, 0, 0); oc.drawImage(R.cc, 0, 0, out.width, out.height); oc.save(); oc.scale(k, k); drawItems(S, oc, false); oc.restore();
       };
       const stop = () => { try { if (mr.state !== 'inactive') mr.stop(); } catch (e) { /* egal */ } };
@@ -1102,7 +1119,7 @@
      Mehrere Werte in einer Zeile (Farbe, Größe …) werden zu eigenen Zeilen darunter. Abschnitte werden zu Karten. */
   const SEC = '\u0001', CTL0 = '\u0002', CTL1 = '\u0003', FULL = '\u0004', SEP = '\u0006';
   const LBL = 'font-size:13.5px;font-weight:600;color:#ffffff';
-  const R1 = (l, c, o) => { o = o || {}; return '<div' + (o.tip ? ' title="' + String(o.tip).replace(/"/g, '&quot;') + '"' : '') + ' style="display:flex;align-items:center;gap:16px;min-height:44px' + (o.sub ? ';padding-left:14px' : '') + '"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="' + (o.sub ? 'font-size:13px;font-weight:500;color:#9d98c9' : LBL) + (o.wide ? ';white-space:nowrap' : '') + '">' + l + '</span>' + (o.hint ? '<span style="font-size:12px;color:#9d98c9;line-height:1.4">' + o.hint + '</span>' : '') + '</div><div style="flex:none;max-width:' + (o.wide ? 'none' : '62%') + ';display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px">' + c + '</div></div>'; };
+  const R1 = (l, c, o) => { o = o || {}; return '<div' + (o.tip ? ' title="' + String(o.tip).replace(/"/g, '&quot;') + '"' : '') + ' style="display:flex;align-items:center;gap:16px;min-height:44px' + (o.sub ? ';padding-left:14px' : '') + '"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="' + (o.sub ? 'font-size:13px;font-weight:500;color:#9d98c9' : LBL) + (o.wide ? ';white-space:nowrap' : '') + '">' + l + '</span>' + (o.hint ? '<span style="font-size:12px;color:#9d98c9;line-height:1.4">' + o.hint + '</span>' : '') + '</div><div class="' + (o.wide ? 'dsw' : '') + '" style="flex:none;max-width:' + (o.wide ? 'none' : '62%') + ';display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px">' + c + '</div></div>'; };
   const RF = (l, c, hint) => '<div style="display:flex;flex-direction:column;gap:10px;padding:6px 0 4px">' + (l ? '<div style="display:flex;flex-direction:column;gap:2px"><span style="' + LBL + '">' + l + '</span>' + (hint ? '<span style="font-size:12px;color:#9d98c9;line-height:1.4">' + hint + '</span>' : '') + '</div>' : '') + c + '</div>';
   const CTLRE = /\u0002([\s\S]*?)\u0006([\s\S]*?)\u0006([\s\S]*?)\u0003/g;
   const ctlRows = (t) => String(t).replace(CTLRE, (m, l, c, tip) => R1(l, c, { sub: true, tip: tip }));
@@ -1126,8 +1143,8 @@
   /* Schalter (wie in den Einstellungen) und Power-Symbol für ganze Abschnitte */
   const tg = (attrs, on) => '<span role="switch" aria-checked="' + (on ? 'true' : 'false') + '" ' + attrs + ' style="position:relative;width:46px;height:26px;border-radius:999px;flex:none;cursor:pointer;display:inline-block;background:' + (on ? 'var(--hl,#ff0082)' : '#43356f') + '"><span style="position:absolute;top:3px;left:' + (on ? '23px' : '3px') + ';width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s"></span></span>';
   const pw = (key, on) => '<span role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-fl="' + key + '" data-v="' + (on ? '0' : '1') + '" title="' + (on ? 'Ausblenden' : 'Einblenden') + '" style="width:30px;height:30px;border-radius:9px;flex:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;background:' + (on ? 'var(--hl,#ff0082)' : 'var(--btn)') + ';color:' + (on ? 'var(--qi,#ffffff)' : '#9d98c9') + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></span>';
-  const secP = (t0, key, on) => SEC + '<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">' + pw(key, on) + '<span style="font-size:15px;font-weight:800;color:#ffffff">' + t0 + '</span></div>';
-  const secT = (t0, first, right) => SEC + '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px"><span style="font-size:15px;font-weight:800;color:#ffffff">' + t0 + '</span>' + right + '</div>';
+  const secP = (t0, key, on) => secT(t0, false, tg('data-fl="' + key + '" data-v="' + (on ? '0' : '1') + '"', !!on));
+  const secT = (t0, first, right) => SEC + '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;min-height:30px"><span style="font-size:15px;font-weight:800;color:#ffffff">' + t0 + '</span>' + right + '</div>';
 
   const note = (t0) => '<span style="font-size:12px;color:#9d98c9;line-height:1.5;padding:2px 0 6px">' + t0 + '</span>';
   const sel = (id, opts, v) => '<select id="' + id + '" style="' + inpCss + ';width:200px">' + opts.map((o) => { const a = Array.isArray(o) ? o : [o, o]; return '<option value="' + a[0] + '"' + (a[0] === v ? ' selected' : '') + '>' + a[1] + '</option>'; }).join('') + '</select>';
@@ -1302,7 +1319,7 @@
   const SOLIDS = ['#ff0082','#ff4d6d','#ff7a45','#ffb400','#ffe14a','#c1f23d','#3fae1c','#00c389','#00d4c8','#2bb7ff','#2b6fe0','#6a4cff','#9b5cff','#d13aff','#ff6fb5','#ffffff','#9aa0b4','#4a4f63','#14102e','#000000'];
   const bgLbl = (t0) => '<span style="font-size:13.5px;font-weight:700;color:#ffffff">' + t0 + '</span>';
   const bgPair = (l, c) => '<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#9d98c9;white-space:nowrap">' + l + c + '</span>';
-  const bgRow = (title, sw, right) => '<div style="display:flex;flex-direction:column;gap:10px;padding:8px 0 4px">' + bgLbl(title) + '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px"><div style="display:flex;flex-wrap:wrap;gap:6px">' + sw + '</div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px">' + right + '</div></div></div>';
+  const bgRow = (title, sw, right) => '<div style="display:flex;flex-direction:column;gap:10px;padding:8px 0 4px">' + bgLbl(title) + '<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;flex-wrap:wrap;gap:6px">' + sw + '</div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px">' + right + '</div></div></div>';
   /* Bild/Video: quadratische Vorschau in fester Größe, rechts „hochladen“ und der Papierkorb */
   const TRASH = '<svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5h10M5.5 3.5V2h3v1.5M3.5 3.5l.6 8.4a1 1 0 0 0 1 .9h3.8a1 1 0 0 0 1-.9l.6-8.4M6 6v4.5M8 6v4.5"/></svg>';
   const mediaTop = (url, up, del, upTxt) => '<div style="display:flex;align-items:flex-start;gap:16px;padding:6px 0 10px"><div data-act="' + up + '" title="' + (url ? 'Ersetzen' : upTxt.replace(' …', '')) + '" style="width:160px;height:160px;flex:none;border-radius:14px;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;' + (url ? 'background:url(' + url + ') center/cover no-repeat' : 'border:1.5px dashed rgba(255,255,255,.3)') + '">' + (url ? '' : PH) + '</div><div style="flex:1"></div><div style="display:flex;align-items:center;gap:8px"><button type="button" data-act="' + up + '" style="' + btnCss + '">' + upTxt + '</button>' + (url ? '<button type="button" data-act="' + del + '" title="Entfernen" aria-label="Entfernen" style="width:34px;height:34px;padding:0;border-radius:10px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,92,122,.12);color:#ff8fa6">' + TRASH + '</button>' : '') + '</div></div>';
@@ -1321,24 +1338,48 @@
     const vd = vis(S), pill = 'width:30px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border-radius:7px;cursor:pointer;border:0;background:var(--btn)';
     const grid = (kd, mp) => vd.length ? FULL + '<div style="min-width:0;display:grid;grid-template-columns:repeat(' + vd.length + ',minmax(0,1fr));gap:8px">' + vd.map((k) => {
       const n = dn(k), d = S.o.days[n], u = S.imgs[mp] && S.imgs[mp][k], on = S.sel === kd + n;
-      return '<div style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0"><div data-act="dimg" data-k="' + k + '" data-kd="' + kd + '" title="' + (u ? 'Bild in der Vorschau auswählen' : 'Bild oder GIF einfügen') + '" style="width:100%;height:72px;border-radius:12px;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;border:' + (u ? '1px solid ' + (on ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.2)') : '1.5px dashed rgba(255,255,255,.3)') + ';background:' + (u ? 'url(' + u + ') center/' + (kd === 'g' ? 'cover' : 'contain') + ' no-repeat,rgba(0,0,0,.3)' : 'rgba(0,0,0,.2)') + ';box-shadow:' + (on ? RING : 'none') + '">' + (u ? '' : PH) + '</div>'
+      return '<div style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0"><div data-act="dimg" data-k="' + k + '" data-kd="' + kd + '" title="' + (u ? 'Bild in der Vorschau auswählen' : 'Bild oder GIF einfügen') + '" style="width:100%;aspect-ratio:1/1;border-radius:12px;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;border:' + (u ? '1px solid ' + (on ? 'var(--hl,#ff0082)' : 'rgba(255,255,255,.2)') : '1.5px dashed rgba(255,255,255,.3)') + ';background:' + (u ? 'url(' + u + ') center/' + (kd === 'g' ? 'cover' : 'contain') + ' no-repeat,rgba(0,0,0,.3)' : 'rgba(0,0,0,.2)') + ';box-shadow:' + (on ? RING : 'none') + '">' + (u ? '' : PH) + '</div>'
         + '<span style="font-size:11px;font-weight:600;color:#9d98c9;white-space:nowrap">' + (d.name + ' ' + d.d + '.' + d.m + '.') + '</span>'
         + (u ? '<div style="display:flex;gap:4px"><span data-act="dimgup" data-k="' + k + '" data-kd="' + kd + '" title="Ersetzen" style="' + pill + '">' + ICO_RE + '</span><span data-act="dimgdel" data-k="' + k + '" data-kd="' + kd + '" title="Entfernen" style="' + pill + '">✕</span></div>' : '<span style="height:22px"></span>') + '</div>';
     }).join('') + '</div>' : '<span style="font-size:12px;color:#9d98c9">Alle Tage sind ausgeblendet.</span>';
     const c = S.cfg;
-    return sec('Banner-Bilder') + '<span id="dsImgSec"></span>'
+    const on = c.imon !== false;
+    if (!on) return secP('Banner-Bilder', 'imon', false) + '<span id="dsImgSec"></span>';
+    return secP('Banner-Bilder', 'imon', true) + '<span id="dsImgSec"></span>'
       + row('Über Banner', grid('i', 'dimg'))
       + note('Liegt über dem Hintergrund, unter Text und Covern. Oben darf es herausragen. GIFs gehen auch (dann wird als Video gespeichert).')
       + row('Hintergrund', grid('g', 'dbg'))
-      + row('Einstellung', inl('Breite', num('dsBgw', 20, 100, c.bgw, '%')) + inl('Verblassen', num('dsBgf', 10, 100, c.bgf, '%')) + inl('Deckkraft', num('dsBgo', 0, 100, c.bgo, '%')))
+      + R1('Einstellung', bgPair('Deckkraft:', num('dsBgo', 0, 100, c.bgo, '%')) + bgPair('Breite:', num('dsBgw', 20, 100, c.bgw, '%')) + bgPair('Fade Out:', num('dsBgf', 10, 100, c.bgf, '%')) + bgPair('Blur:', num('dsBgb', 0, 40, c.bgb || 0, 'px')), { wide: true })
       + note('Füllt die rechte Banner-Seite und verblasst nach links. Kachel anklicken, dann in der Vorschau ziehen (Ecken = Zoom).')
       + row('Position', '<button type="button" data-act="dimgreset" style="' + btnCss + '">Ausgewähltes Bild zurücksetzen</button>');
+  }
+
+  const CHECK_SW = 'width:30px;height:30px;border-radius:9px;flex:none;box-sizing:border-box;border:1px solid rgba(255,255,255,.34);';
+  function bgCard(S, c) {
+    const on = c.bion !== false; let h = secP('Hintergrundbild', 'bion', on); if (!on) return h;
+    h += mediaTop(S.imgs.bg, 'bgup', 'bgdel', 'Bild hochladen …');
+    if (S.imgs.bg) h += row('Deckkraft', num('dsIop', 0, 100, c.iop == null ? 100 : c.iop, '%')) + posRow(S, 'dsBgz', 'dsBgx', 'dsBgy', [c.bgz, c.bgx, c.bgy]) + row('Mischmodus', blendSel('dsIbm', c.ibm || 'normal')) + row('Unschärfe', num('dsIbl', 0, 40, c.ibl || 0, 'px'));
+    return h;
+  }
+  function vidCard(S, c) {
+    const on = c.vion !== false; let h = secP('Video', 'vion', on); if (!on) return h;
+    const dur = S.vid ? Math.floor(S.vid.el.duration * 10) / 10 : 0;
+    h += mediaTop(S.imgs.vid, 'vdup', 'vddel', 'Video hochladen …');
+    if (S.imgs.vid) h += R1('Ausschnitt', bgPair('Start:', num('dsVs', 0, dur, Math.round(c.vs), 's', 1, !S.vid)) + bgPair('Länge:', num('dsVl', 10, 60, c.vl, 's')) + chk('id="dsVloop"', c.vloop, 'Wiederholen (Loop)'), { wide: true })
+      + note('<span id="dsVinfo">' + vidInfo(S) + '</span> Es werden höchstens 60 Sekunden aufgenommen. Das Vorschaubild zeigt die Stelle „Start“.')
+      + row('Deckkraft', num('dsVo', 0, 100, c.vo, '%')) + posRow(S, 'dsVz', 'dsVx', 'dsVy', [c.vz, c.vx, c.vy]) + row('Mischmodus', blendSel('dsVb', c.vb)) + row('Unschärfe', num('dsVbl', 0, 40, c.vbl || 0, 'px'));
+    return h;
+  }
+  function dimCard(S, c) {
+    const on = c.dmon !== false; let h = secP('Abdunkeln (über allen Ebenen)', 'dmon', on); if (!on) return h;
+    return h + '<div style="display:flex;flex-direction:column;gap:8px;padding:8px 0 4px"><div style="display:flex;align-items:center;justify-content:space-between"><span title="Durchsichtig" style="' + CHECK_SW + 'background:' + CHK + '"></span><span id="dsDimV" style="font-size:13.5px;font-weight:700;color:#ffffff">' + c.dim + ' %</span><span title="Schwarz" style="' + CHECK_SW + 'background:#000000"></span></div>'
+      + '<input type="range" class="dsl" id="dsDim" min="0" max="100" step="1" value="' + c.dim + '"><div style="display:flex;justify-content:space-between;font-size:13px;color:#9d98c9"><span>0</span><span>100</span></div></div>';
   }
 
   function tabHtml0(S) {
     const c = S.cfg;
     if (S.tab === 'gen') {
-      const dur = S.vid ? Math.floor(S.vid.el.duration * 10) / 10 : 0; const hd = c.hid || {};
+      const hd = c.hid || {};
       return sec('Angezeigte Tage und Streams', true)
         + note('Häkchen = Tag im Bild. Uhrzeit, Titel und Kategorie kannst du für das Bild von Hand ändern (z. B. eine Kategorie, die es bei Twitch nicht gibt) – bei Twitch ändert sich dadurch nichts. Mehrere Streams eines Tages stehen untereinander.')
         + dayRows(S)
@@ -1346,25 +1387,19 @@
         + note('Ausgeblendete Tage verschwinden aus dem Bild, die anderen rutschen mit ihren Abständen zusammen.')
         + sec('Hintergrund')
         + note('Ebenen von unten nach oben: Farbe oder Verlauf, Hintergrundbild, Video.')
-        + bgRows(S, c)
-        + sec('Hintergrundbild')
-        + mediaTop(S.imgs.bg, 'bgup', 'bgdel', 'Bild hochladen …')
-        + (S.imgs.bg ? row('Deckkraft', num('dsIop', 0, 100, c.iop == null ? 100 : c.iop, '%')) + posRow(S, 'dsBgz', 'dsBgx', 'dsBgy', [c.bgz, c.bgx, c.bgy]) + row('Mischmodus', blendSel('dsIbm', c.ibm || 'normal')) + row('Unschärfe', num('dsIbl', 0, 40, c.ibl || 0, 'px')) : '')
-        + sec('Video')
-        + mediaTop(S.imgs.vid, 'vdup', 'vddel', 'Video hochladen …')
-        + (S.imgs.vid ? R1('Ausschnitt', bgPair('Start:', num('dsVs', 0, dur, Math.round(c.vs), 's', 1, !S.vid)) + bgPair('Länge:', num('dsVl', 10, 60, c.vl, 's')) + chk('id="dsVloop"', c.vloop, 'Wiederholen (Loop)'), { wide: true })
-          + note('<span id="dsVinfo">' + vidInfo(S) + '</span> Es werden höchstens 60 Sekunden aufgenommen. Das Vorschaubild zeigt die Stelle „Start“.')
-          + row('Deckkraft', num('dsVo', 0, 100, c.vo, '%')) + posRow(S, 'dsVz', 'dsVx', 'dsVy', [c.vz, c.vx, c.vy]) + row('Mischmodus', blendSel('dsVb', c.vb)) + row('Unschärfe', num('dsVbl', 0, 40, c.vbl || 0, 'px')) : '')
-        + sec('Abdunkeln (über allen Ebenen)') + row('Abdunkeln', num('dsDim', 0, 70, c.dim, '%'));
+        + bgRows(S, c);
     }
     if (S.tab === 'img') {
-      return sec('Logo', true) + '<span id="dsLogoSec"></span>'
-        + row('Logo', thumb(S.imgs.logo, 'rgba(0,0,0,.28)').replace('center/cover', 'center/contain no-repeat') + nm(S.imgs.logo ? 'Gespeichert – bleibt, bis du ein neues hochlädst.' : 'Ohne Logo wird nichts angezeigt.') + '<button type="button" data-act="lgup" style="' + btnCss + '">' + (S.imgs.logo ? 'Neues Logo …' : 'Logo hochladen …') + '</button>' + (S.imgs.logo ? '<button type="button" data-act="lgdel" style="' + btnCss + '">Entfernen</button>' : ''))
-        + (S.imgs.logo ? ln('Ebene', lyrSeg(S, 'L') + '<span style="font-size:11.5px;color:#9d98c9;align-self:center">Unter oder über Überschrift und Bannern</span>') : '')
+      const lon = c.lgon !== false, con = !!c.cv;
+      return bgCard(S, c) + vidCard(S, c) + dimCard(S, c)
+        + secP('Logo', 'lgon', lon) + '<span id="dsLogoSec"></span>'
+        + (lon ? row('Logo', thumb(S.imgs.logo, 'rgba(0,0,0,.28)').replace('center/cover', 'center/contain no-repeat') + nm(S.imgs.logo ? 'Gespeichert – bleibt, bis du ein neues hochlädst.' : 'Ohne Logo wird nichts angezeigt.') + '<button type="button" data-act="lgup" style="' + btnCss + '">' + (S.imgs.logo ? 'Neues Logo …' : 'Logo hochladen …') + '</button>' + (S.imgs.logo ? '<button type="button" data-act="lgdel" style="' + btnCss + '">Entfernen</button>' : ''))
+          + (S.imgs.logo ? ln('Ebene', lyrSeg(S, 'L') + '<span style="font-size:11.5px;color:#9d98c9;align-self:center">Unter oder über Überschrift und Bannern</span>') : '') : '')
         + dayImgsHtml(S)
-        + sec('Kategorie-Cover')
-        + ln('Cover', inl('Anzeigen', tg('data-cv="' + (c.cv ? '0' : '1') + '"', !!c.cv)) + ni('Größe %', S, 'cs', 60, 180) + ni('Position X', S, 'cvx', -60, 60) + ni('Y', S, 'cvy', -60, 60))
-        + ln('Drehung', '<button type="button" data-act="covrnd" title="Würfelt die Drehung aller Cover neu – so oft du willst" style="' + btnCss + ';display:inline-flex;align-items:center;gap:7px">' + ICO_RE + 'Neu würfeln</button>' + (c.cvr ? '<button type="button" data-act="covrst" title="Zurück zur ursprünglichen Drehung" style="' + btnCss + '">Zurücksetzen</button>' : ''));
+        + secT('Kategorie-Cover', false, tg('data-cv="' + (con ? '0' : '1') + '"', con))
+        + (con ? R1('Cover', bgPair('Größe:', num('dsN_cs', 60, 180, c.cs, '%')) + bgPair('Position X:', num('dsN_cvx', -60, 60, c.cvx || 0)) + bgPair('Y:', num('dsN_cvy', -60, 60, c.cvy || 0)), { wide: true })
+          + R1('Verhalten', segV('cvm', [['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.cvm || 'stack'), { hint: (c.cvm === 'row') ? 'Alle Cover eines Tages liegen als Reihe nebeneinander am rechten Rand des Banners.' : 'Die Cover stehen je Stream in der Kategorie-Zeile.' })
+          + R1('Drehung', '<button type="button" data-act="covrnd" title="Würfelt die Drehung aller Cover neu – so oft du willst" style="' + btnCss + ';display:inline-flex;align-items:center;gap:7px">' + ICO_RE + 'Neu würfeln</button>' + (c.cvr ? '<button type="button" data-act="covrst" title="Zurück zur ursprünglichen Drehung" style="' + btnCss + '">Zurücksetzen</button>' : '')) : '');
     }
     if (S.tab === 'txt') {
       const kn = 'Der Versatz schiebt eine Kopie des Textes (mit Kontur) um die eingestellte Länge in die gewählte Richtung (0° = nach rechts, 90° = nach unten). Mit dem Schalter oben rechts blendest du einen Text ganz aus.';
@@ -1407,7 +1442,7 @@
   const TABS = [['gen', 'Allgemein'], ['img', 'Bilder'], ['txt', 'Texte'], ['card', 'Banner'], ['tpl', 'Vorlagen']];
   function html(S) {
     const tabs = TABS;
-    return '<style>#blDesigner #dsTab>*{flex:none}#blDesigner select{color-scheme:dark}#blDesigner input[type=number]{color-scheme:dark}#blDesigner input[type=number]::-webkit-inner-spin-button{margin-left:var(--uw,0px)}</style><div id="dsBox" style="margin:auto;width:min(max(1180px,70vw),100%);height:min(max(880px,80vh),calc(100vh - 32px));flex:none;border-radius:22px;background:var(--bg1);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.6);display:grid;grid-template-columns:minmax(0,1fr) 420px;overflow:hidden">'
+    return '<style>#blDesigner #dsTab>*{flex:none}#blDesigner select{color-scheme:dark}#blDesigner input[type=number]{color-scheme:dark}#blDesigner input[type=number]::-webkit-inner-spin-button{margin-left:var(--uw,0px)}#blDesigner .dsw input[type=number]{width:78px !important}#blDesigner input[type=range].dsl{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:#3a3170;outline:none;margin:0;cursor:pointer}#blDesigner input[type=range].dsl::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--hl,#ff0082);border:0;cursor:pointer}</style><div id="dsBox" style="margin:auto;width:min(max(1180px,70vw),100%);height:min(max(880px,80vh),calc(100vh - 32px));flex:none;border-radius:22px;background:var(--bg1);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.6);display:grid;grid-template-columns:minmax(0,1fr) 420px;overflow:hidden">'
       + '<div style="padding:18px 22px 16px;display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0"><div style="display:flex;align-items:center"><span style="font-size:19px;font-weight:800;flex:1">Designer</span><button type="button" data-act="close" aria-label="Schließen" style="border:0;background:none;color:#9d98c9;font-size:20px;cursor:pointer">✕</button></div>'
       + '<div id="dsTabs" style="display:flex;gap:4px;padding-bottom:6px">' + tabs.map((t0) => '<span data-tab="' + t0[0] + '" style="padding:7px 13px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700;background:' + (S.tab === t0[0] ? 'var(--hl,#ff0082)' : 'transparent') + ';color:' + (S.tab === t0[0] ? 'var(--qi,#fff)' : '#9d98c9') + '">' + t0[1] + '</span>').join('') + '</div>'
       + '<div id="dsTab" style="display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;overflow-y:auto;padding:6px 10px 30px 0;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent)">' + tabHtml(S) + '</div>'
@@ -1429,7 +1464,7 @@
     const fcard = (a, xs) => '<span data-fmt="' + a[0] + '" style="' + (xs || '') + 'display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 4px;border-radius:10px;cursor:pointer;font-size:12.5px;font-weight:700;border:0;color:' + (S.cfg.fmt === a[0] ? 'var(--qi,#fff)' : '#fff') + ';background:' + (S.cfg.fmt === a[0] ? 'var(--hl,#ff0082)' : 'var(--btn)') + '"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="flex:none"><rect x="' + (10 - a[2][0] / 2) + '" y="' + (10 - a[2][1] / 2) + '" width="' + a[2][0] + '" height="' + a[2][1] + '" rx="2.2"' + (a[0] === 'custom' ? ' stroke-dasharray="3 2.4"' : '') + '/></svg>' + a[1] + '</span>';
     q(r, '#dsFmt').innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' + [['9:16', 'Story 9:16', [10, 18]], ['4:5', 'Beitrag 4:5', [13, 16]], ['1:1', 'Quadrat 1:1', [15, 15]]].map((a) => fcard(a)).join('') + '</div>'
       + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;align-items:center">' + fcard(['custom', 'Eigene', [14, 12]]) + (S.cfg.fmt === 'custom' ? '<label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#9d98c9">Breite<input type="number" id="dsN_cw" min="100" max="4096" step="10" value="' + S.cfg.cw + '" style="' + inpCss + ';flex:1;min-width:0;width:100%"></label><label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#9d98c9">Höhe<input type="number" id="dsN_ch" min="100" max="4096" step="10" value="' + S.cfg.ch + '" style="' + inpCss + ';flex:1;min-width:0;width:100%"></label>' : '<span style="grid-column:span 2;font-size:11.5px;color:#9d98c9">Breite und Höhe selbst eingeben (Pixel)</span>') + '</div>';
-    const pb = q(r, '#dsPngT'); if (pb) pb.textContent = (S.vid || hasGif(S)) ? 'Als Video speichern' : 'Als Bild speichern';
+    const pb = q(r, '#dsPngT'); if (pb) pb.textContent = ((S.vid && S.cfg.vion !== false) || hasGif(S)) ? 'Als Video speichern' : 'Als Bild speichern';
     info(S);
   }
 
