@@ -511,7 +511,7 @@
   /* Datum-Kasten samt Text: mittig im Banner, links ein Stück überstehend (Lage frei verschiebbar) */
   function drawDateBox(S, c, k, L) {
     const cfg = S.cfg, H = L.H, di = dn(k), d = S.o.days[di];
-    const tilt = cfg.ts === 'tilt'; c.save(); c.translate(L.bx + (cfg.dtx || 0), H / 2 + (cfg.dty || 0)); if (tilt) c.rotate(-0.05);
+    const tilt = cfg.ts === 'tilt'; c.save(); c.translate(L.bx + (cfg.dtx || 0), H / 2 + dtyOff(cfg, H, L.bh)); if (tilt) c.rotate(-0.05);
     c.save(); c.translate(-L.bw / 2, -L.bh / 2); const dpath = () => shapePath(c, L.bw, L.bh, cfg.bs || 'pill', di + 3), dd = (a, r) => [Math.cos(a * Math.PI / 180) * r, Math.sin(a * Math.PI / 180) * r];
     if (cfg.bxs) { const o = dd(cfg.bxsa, cfg.bxsd); castFx(c, dpath, L.bw, L.bh, cfg.bxsc, o[0], o[1], cfg.bxsb, 1, 1); }
     if (cfg.bxg) castFx(c, dpath, L.bw, L.bh, rgba(cfg.bxgc, 1), 0, 0, cfg.bxgb, Math.max(0, Math.min(1, cfg.bxgo / 100)), 2);
@@ -550,6 +550,8 @@
     });
   }
   /* Cover-Position Y: in % des Wegs bis zum Banner-Rand (100 % = Cover schließt unten bündig mit dem Banner ab, −100 % = oben). So liegt es bei jedem Banner – egal wie hoch – an derselben Stelle. */
+  /* Datum-Position Y: genauso berechnet wie beim Cover (in % des Wegs bis zum Banner-Rand) */
+  function dtyOff(cfg, H, bh) { return (+cfg.dty || 0) / 100 * Math.max(6, H / 2 - bh / 2); }
   function cvyOff(cfg, H, covH) { return (+cfg.cvy || 0) / 100 * Math.max(6, H / 2 - covH / 2); }
   function drawDay(S, c, k) {
     const cfg = S.cfg, L = layDay(S, k), W = L.W, H = L.H, di = dn(k), d = S.o.days[di]; const redraw = S.redraw;
@@ -1578,7 +1580,7 @@
     /* Ab hier zeigen die Vorschauen den echten Banner / das echte Datum eines Tages mit allen aktuellen Einstellungen */
     const pk = pvDay(S), L = layDay(S, pk);
     if (kind === 'date') {
-      const s0 = Math.min(2.4, 128 / Math.max(L.bw, L.bh * 1.7)); c.translate(80, 80); c.scale(s0, s0); c.translate(-(L.bx + (cfg.dtx || 0)), -(L.H / 2 + (cfg.dty || 0)));
+      const s0 = Math.min(2.4, 128 / Math.max(L.bw, L.bh * 1.7)); c.translate(80, 80); c.scale(s0, s0); c.translate(-(L.bx + (cfg.dtx || 0)), -(L.H / 2 + dtyOff(cfg, L.H, L.bh)));
       try { drawDateBox(S, c, pk, L); } finally { c.restore(); } return;
     }
     const s1 = Math.min(1.8, 146 / L.W), old = cfg.lb; c.translate(80 - L.W * s1 / 2, 80 - L.H * s1 / 2); c.scale(s1, s1);
@@ -1750,7 +1752,7 @@
         + R1('Farbe', bgPair('Farbe:', ctile(S, 'ac')) + B('bo', 'Deckkraft', 0, 100, '%'), { wide: true, tip: 'Farbe des Datum-Kastens' })
         + R1('Lage', seg([['pill', 'Gerade'], ['tilt', 'Schräg']], c.ts, 'ts') + seg([['row', 'Nebeneinander'], ['stack', 'Gestapelt']], c.dl, 'dl'), { wide: true, tip: 'Neigung des Kastens und Anordnung von Tag und Datum' })
         + R1('Größe', B('bxw', 'Breite', -40, 200, 'px') + B('bxh', 'Höhe', -10, 60, 'px'), { wide: true, tip: 'Ändert den Datum-Kasten gegenüber der automatischen Größe (0 = automatisch)' })
-        + R1('Position', B('dtx', 'X', -200, 200, 'px') + B('dty', 'Y', -100, 100, 'px'), { wide: true })
+        + R1('Position', B('dtx', 'X', -400, 400, 'px') + B('dty', 'Y', -500, 500, '%'), { wide: true, tip: 'X: Verschiebung in px (plus = nach rechts). Y: 0 % = mittig, 100 % = Datum schließt unten bündig mit dem Banner ab, −100 % = oben – bei jedem Banner gleich' })
         + R1('Versatz', (c.bxo ? bgPair('Farbe:', ctile(S, 'bxoc')) + B('bxoa', 'Winkel', 0, 360, '°', 5) : '') + segF('bxo', c.bxo), { wide: true, tip: '0° = nach rechts, 90° = nach unten' })
         + R1('Schatten', (c.bxs ? bgPair('Farbe:', ctile(S, 'bxsc')) + B('bxsd', 'Abstand', 0, 20, 'px') + B('bxsb', 'Weichheit', 0, 30, 'px') + B('bxsa', 'Winkel', 0, 360, '°', 5) : '') + segF('bxs', c.bxs), { wide: true })
         + R1('Glow', (c.bxg ? bgPair('Farbe:', ctile(S, 'bxgc')) + B('bxgb', 'Weichheit', 0, 40, 'px') + B('bxgo', 'Deckkraft', 0, 100, '%') : '') + segF('bxg', c.bxg), { wide: true })));

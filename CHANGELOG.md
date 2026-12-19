@@ -4,6 +4,7 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.185 – 19.12.2026
+- Streamplan Designer › Datum: die Position Y wird jetzt wie beim Cover berechnet, relativ zum jeweiligen Banner (in %): 0 % = mittig, 100 % = Datum schließt unten bündig mit dem Banner ab, −100 % = oben – bei jedem Banner gleich. Position X geht von −400 bis 400 px. Alte Y-Werte (früher px) müssen einmal neu eingestellt werden.
 - Streamplan Designer › Speichern: Ist ein Video oder GIF geladen, gibt es zwei Knöpfe nebeneinander: „Video speichern“ und „Bild speichern“. Das Bild ist genau das Standbild, das der Player gerade zeigt (z. B. bei Pause).
 - Streamplan Designer: beim Umschalten von Einstellungen (z. B. Cover › Ebene) bleibt die Scroll-Leiste jetzt an ihrer Stelle und wandert nicht mehr mit jedem Klick.
 
