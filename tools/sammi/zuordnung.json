@@ -1,0 +1,932 @@
+{
+ "4": {
+  "name": "Kommentar-Gruppe (Typ 4)",
+  "block": "core.group",
+  "felder": {
+   "b0": "-",
+   "v0": "-",
+   "name": "-",
+   "comment_color": "-"
+  },
+  "struktur": true,
+  "hinweis": "Import baut daraus eine Kategorie (v0 = Anzahl Folgebefehle); Frage beim Import: als Kategorie oder als Kommentar"
+ },
+ "5": {
+  "name": "Kommentar-Gruppe (Typ 5)",
+  "block": "core.group",
+  "felder": {
+   "b0": "-",
+   "v0": "-",
+   "name": "-",
+   "comment_color": "-"
+  },
+  "struktur": true,
+  "hinweis": "Import baut daraus eine Kategorie (v0 = Anzahl Folgebefehle); Frage beim Import: als Kategorie oder als Kommentar"
+ },
+ "6": {
+  "name": "Kommentar-Gruppe (Typ 6)",
+  "block": "core.group",
+  "felder": {
+   "b0": "-",
+   "v0": "-",
+   "name": "-",
+   "comment_color": "-"
+  },
+  "struktur": true,
+  "hinweis": "Import baut daraus eine Kategorie (v0 = Anzahl Folgebefehle); Frage beim Import: als Kategorie oder als Kommentar"
+ },
+ "7": {
+  "name": "Wenn (If)",
+  "block": "core.if",
+  "felder": {
+   "b0": "a",
+   "b1": "op",
+   "b2": "b",
+   "b3..b59": "FEHLT: mehrere Bedingungen (UND/ODER) pro Wenn",
+   "v0": "-",
+   "v1": "-",
+   "v2..v22": "-"
+  },
+  "struktur": true,
+  "hinweis": "v0 = Länge Dann-Teil, v1 = Länge Sonst-Teil → bl0kz-Zweige Dann/Sonst"
+ },
+ "12": {
+  "name": "Button stoppen wenn Bedingung",
+  "block": "core.exit",
+  "felder": {
+   "b0": "a",
+   "b1": "op",
+   "b2": "b",
+   "b3..b59": "FEHLT: mehrere Bedingungen (UND/ODER)",
+   "v0..v22": "-"
+  }
+ },
+ "11": {
+  "name": "Schleife verlassen wenn Bedingung",
+  "block": "core.break",
+  "felder": {
+   "b0": "a",
+   "b1": "op",
+   "b2": "b",
+   "b3..b59": "FEHLT: mehrere Bedingungen (UND/ODER)",
+   "v0..v22": "-"
+  }
+ },
+ "9": {
+  "name": "Wiederholen",
+  "block": "core.repeat",
+  "felder": {
+   "b0": "n",
+   "v0": "-"
+  },
+  "struktur": true
+ },
+ "24": {
+  "name": "Switch",
+  "block": "core.switch",
+  "felder": {
+   "b0": "val",
+   "v0": "-",
+   "v3": "-"
+  },
+  "struktur": true
+ },
+ "26": {
+  "name": "Fall (Case)",
+  "block": "core.case",
+  "felder": {
+   "b0": "text",
+   "b1..b19": "FEHLT: Bedeutung noch unklar (evtl. mehrere Werte pro Fall)",
+   "v0": "-",
+   "v2": "-"
+  },
+  "struktur": true
+ },
+ "8": {
+  "name": "Schleife mit Intervall (vermutet)",
+  "block": "core.reenable",
+  "felder": {
+   "b0": "ms",
+   "b1": "n",
+   "v0": "-"
+  },
+  "vermutet": true,
+  "struktur": true
+ },
+ "190": {
+  "name": "Warten",
+  "block": "core.wait",
+  "felder": {
+   "b0": "ms"
+  }
+ },
+ "153": {
+  "name": "Warten bis Variable existiert",
+  "block": "core.waitVarExists",
+  "felder": {
+   "b0": "name",
+   "b1": "timeout"
+  }
+ },
+ "156": {
+  "name": "Warten bis Bedingung",
+  "block": "core.waitVarIs",
+  "felder": {
+   "b0": "name",
+   "b1": "op",
+   "b2": "val",
+   "b3": "timeout"
+  }
+ },
+ "15": {
+  "name": "Variable setzen",
+  "block": "core.local",
+  "felder": {
+   "b0": "name",
+   "b1": "op",
+   "b2": "val"
+  }
+ },
+ "20": {
+  "name": "Variable mit Text setzen",
+  "block": "data.setString",
+  "felder": {
+   "b0": "name",
+   "b1": "text",
+   "v0": "rel"
+  },
+  "vermutet": true
+ },
+ "78": {
+  "name": "Variable löschen",
+  "block": "data.delVar",
+  "felder": {
+   "b0": "name",
+   "global_badges": "-"
+  }
+ },
+ "66": {
+  "name": "Variable aus Trigger-Daten",
+  "block": "core.trigPull",
+  "felder": {
+   "b0": "save",
+   "b1": "key"
+  }
+ },
+ "147": {
+  "name": "Variable aus Chat-Wildcard",
+  "block": "core.wildcard",
+  "felder": {
+   "b0": "save",
+   "b1": "n"
+  }
+ },
+ "197": {
+  "name": "Button-ID in Variable",
+  "block": "btn.ownId",
+  "felder": {
+   "b0": "save",
+   "v0": "-"
+  }
+ },
+ "82": {
+  "name": "Wahr/Falsch-Variable setzen",
+  "block": "data.setBool",
+  "felder": {
+   "b0": "save",
+   "b1": "val"
+  },
+  "vermutet": true
+ },
+ "81": {
+  "name": "Variablen-Typ prüfen (vermutet)",
+  "block": "data.varType",
+  "felder": {
+   "b0": "save",
+   "b1": "name"
+  },
+  "vermutet": true
+ },
+ "160": {
+  "name": "Variable in anderem Button setzen",
+  "block": "data.setBtnVar",
+  "felder": {
+   "b0": "name",
+   "b1": "op",
+   "b2": "val",
+   "b3": "btn"
+  }
+ },
+ "162": {
+  "name": "Variable aus anderem Button lesen",
+  "block": "data.getBtnVar",
+  "felder": {
+   "b0": "btn",
+   "b1": "name",
+   "b2": "save"
+  }
+ },
+ "193": {
+  "name": "Extension-Befehl auslösen",
+  "block": "core.extTrig",
+  "felder": {
+   "b0": "name",
+   "b1": "obj"
+  }
+ },
+ "77": {
+  "name": "Zufallszahl",
+  "block": "num.random",
+  "felder": {
+   "b0": "name",
+   "b1": "min",
+   "b2": "max",
+   "v0": "float"
+  }
+ },
+ "79": {
+  "name": "In Zahl umwandeln",
+  "block": "num.strToNum",
+  "felder": {
+   "b0": "save",
+   "b1": "str"
+  }
+ },
+ "80": {
+  "name": "Hex in Zahl (vermutet)",
+  "block": "num.hexToNum",
+  "felder": {
+   "b0": "save",
+   "b1": "hex"
+  },
+  "vermutet": true
+ },
+ "170": {
+  "name": "Rot/Blau tauschen (vermutet)",
+  "block": "num.swapRB",
+  "felder": {
+   "b0": "name"
+  },
+  "vermutet": true
+ },
+ "16": {
+  "name": "Objekt anlegen",
+  "block": "obj.create",
+  "felder": {
+   "b0": "name"
+  }
+ },
+ "17": {
+  "name": "Array anlegen",
+  "block": "arr.create",
+  "felder": {
+   "b0": "name"
+  }
+ },
+ "234": {
+  "name": "Array leeren (vermutet)",
+  "block": "arr.clear",
+  "felder": {
+   "b0": "name"
+  },
+  "vermutet": true
+ },
+ "18": {
+  "name": "Objekt in JSON-Text",
+  "block": "obj.stringify",
+  "felder": {
+   "b0": "save",
+   "b1": "name"
+  }
+ },
+ "168": {
+  "name": "JSON-Text in Objekt",
+  "block": "data.parse",
+  "felder": {
+   "b0": "name",
+   "b1": "json",
+   "v0": "-"
+  }
+ },
+ "164": {
+  "name": "Wert aus Objekt lesen",
+  "block": "obj.get",
+  "felder": {
+   "b0": "name",
+   "b1": "key",
+   "b2": "save"
+  }
+ },
+ "165": {
+  "name": "Wert in Objekt setzen",
+  "block": "obj.set",
+  "felder": {
+   "b0": "name",
+   "b1": "key",
+   "b2": "val"
+  }
+ },
+ "96": {
+  "name": "Zum Array hinzufügen",
+  "block": "arr.insert",
+  "felder": {
+   "b0": "name",
+   "b1": "pos",
+   "b2": "val"
+  }
+ },
+ "97": {
+  "name": "Array-Element entfernen",
+  "block": "arr.remove",
+  "felder": {
+   "b0": "name",
+   "b1": "pos"
+  }
+ },
+ "98": {
+  "name": "Array-Element holen und entfernen",
+  "block": "arr.pull",
+  "felder": {
+   "b0": "name",
+   "b1": "pos",
+   "b2": "save"
+  }
+ },
+ "100": {
+  "name": "Array-Größe",
+  "block": "arr.size",
+  "felder": {
+   "b0": "name",
+   "b1": "save"
+  }
+ },
+ "101": {
+  "name": "Zufälliges Array-Element",
+  "block": "arr.random",
+  "felder": {
+   "b0": "name",
+   "b1": "save",
+   "b2": "savePos"
+  }
+ },
+ "166": {
+  "name": "Position im Array",
+  "block": "arr.find",
+  "felder": {
+   "b0": "name",
+   "b1": "val",
+   "b2": "save"
+  }
+ },
+ "83": {
+  "name": "Textlänge",
+  "block": "str.len",
+  "felder": {
+   "b0": "save",
+   "b1": "str"
+  }
+ },
+ "91": {
+  "name": "Position von Text",
+  "block": "str.pos",
+  "felder": {
+   "b0": "save",
+   "b1": "str",
+   "b2": "find",
+   "b3": "from",
+   "v0": "ci"
+  },
+  "vermutet": true
+ },
+ "92": {
+  "name": "Anzahl Vorkommen",
+  "block": "str.count",
+  "felder": {
+   "b0": "save",
+   "b1": "str",
+   "b2": "find",
+   "v0": "ci"
+  },
+  "vermutet": true
+ },
+ "93": {
+  "name": "Teiltext",
+  "block": "str.clamp",
+  "felder": {
+   "b0": "save",
+   "b1": "str",
+   "b2": "start",
+   "b3": "len"
+  }
+ },
+ "94": {
+  "name": "Teil aus Text entfernen (vermutet)",
+  "block": "str.removeSec",
+  "felder": {
+   "b0": "save",
+   "b1": "str",
+   "b2": "start",
+   "b3": "len"
+  },
+  "vermutet": true
+ },
+ "88": {
+  "name": "Text ersetzen",
+  "block": "str.replace",
+  "felder": {
+   "b0": "save",
+   "b1": "str",
+   "b2": "find",
+   "b3": "repl",
+   "v0": "ci"
+  },
+  "vermutet": true
+ },
+ "87": {
+  "name": "Text ersetzen (Variante, unklar)",
+  "block": "str.replace",
+  "felder": {
+   "b0": "save",
+   "b1": "str",
+   "b2": "find",
+   "b3": "repl",
+   "v0": "ci"
+  },
+  "vermutet": true
+ },
+ "90": {
+  "name": "Kleinschreiben (vermutet)",
+  "block": "str.lower",
+  "felder": {
+   "b0": "save",
+   "b1": "str"
+  },
+  "vermutet": true
+ },
+ "253": {
+  "name": "Zeichen entfernen (vermutet)",
+  "block": "str.trim",
+  "felder": {
+   "b0": "save",
+   "b1": "str",
+   "b2": "chars"
+  },
+  "vermutet": true
+ },
+ "217": {
+  "name": "Text in Array teilen",
+  "block": "str.split",
+  "felder": {
+   "b0": "str",
+   "b1": "sep",
+   "b2": "arr"
+  }
+ },
+ "43": {
+  "name": "Szene wechseln",
+  "block": "obs.scene",
+  "felder": {
+   "b0": "scene"
+  }
+ },
+ "50": {
+  "name": "OBS-Szene anlegen",
+  "block": "obs.sceneCreate",
+  "felder": {
+   "b0": "name"
+  }
+ },
+ "47": {
+  "name": "OBS-Quelle anlegen",
+  "block": "obs.srcCreate",
+  "felder": {
+   "b0": "name",
+   "b1": "kind",
+   "b2": "scene",
+   "b3": "FEHLT: Einstellungen (JSON) beim Anlegen",
+   "v0": "-"
+  }
+ },
+ "30": {
+  "name": "Quelle ein/aus",
+  "block": "obs.source",
+  "felder": {
+   "b0": "scene",
+   "b1": "source",
+   "v0": "state",
+   "visible": "-"
+  }
+ },
+ "29": {
+  "name": "Filter ein/aus",
+  "block": "obs.filter",
+  "felder": {
+   "b0": "source",
+   "b1": "filter",
+   "v0": "state",
+   "visible": "-"
+  }
+ },
+ "34": {
+  "name": "Quelleneinstellungen setzen",
+  "block": "obs.srcSettings",
+  "felder": {
+   "b0": "source",
+   "b1": "data"
+  }
+ },
+ "37": {
+  "name": "Filtereinstellungen setzen",
+  "block": "obs.filterSettings",
+  "felder": {
+   "b0": "source",
+   "b1": "filter",
+   "b2": "data"
+  }
+ },
+ "35": {
+  "name": "Text der Text-Quelle setzen",
+  "block": "obs.textGdi",
+  "felder": {
+   "b0": "source",
+   "b1": "text"
+  }
+ },
+ "44": {
+  "name": "Quelle stumm/laut",
+  "block": "obs.mute",
+  "felder": {
+   "b0": "source",
+   "v0": "state"
+  }
+ },
+ "39": {
+  "name": "Lautstärke überblenden",
+  "block": "obs.mVol",
+  "felder": {
+   "b0": "source",
+   "b1": "from",
+   "b2": "vol",
+   "b3": "dur",
+   "v0": "FEHLT: Bedeutung von v0 noch unklar",
+   "v1": "FEHLT: Bedeutung von v1 noch unklar"
+  }
+ },
+ "40": {
+  "name": "Eigenschaft überblenden (Deckkraft/Farbkorrektur)",
+  "block": "obs.mAlpha",
+  "felder": {
+   "b0": "source",
+   "b1": "-",
+   "b2": "FEHLT: Startwert (von) fehlt beim Deckkraft-Block",
+   "b3": "alpha",
+   "b4": "dur",
+   "v0": "ease"
+  },
+  "hinweis": "b1 = Eigenschaft: Deckkraft → obs.mAlpha, Farbkorrektur/FADEOUT → obs.mFilter"
+ },
+ "42": {
+  "name": "Filter-Einstellung von→bis überblenden",
+  "block": "obs.mFilter",
+  "felder": {
+   "b0": "source",
+   "b1": "filter",
+   "b2": "setting",
+   "b3": "from",
+   "b4": "to",
+   "b5": "dur",
+   "v0": "ease"
+  }
+ },
+ "23": {
+  "name": "Quelle verschieben/skalieren (vermutet)",
+  "block": "obs.mPos",
+  "felder": {
+   "b0": "scene",
+   "b1": "source",
+   "b2": "FEHLT: Startposition x",
+   "b3": "FEHLT: Startposition y",
+   "b4": "x",
+   "b5": "y",
+   "b6": "dur",
+   "v0": "ease"
+  },
+  "vermutet": true
+ },
+ "65": {
+  "name": "Rohe OBS-Anfrage (neues Format)",
+  "block": "obs.request",
+  "felder": {
+   "b0": "req",
+   "b1": "-",
+   "b2": "var"
+  },
+  "hinweis": "JSON aus b0 muss in Anfragetyp und Daten geteilt werden"
+ },
+ "1": {
+  "name": "Rohe OBS-Anfrage (altes Format)",
+  "block": "obs.request",
+  "felder": {
+   "b0": "req"
+  },
+  "teilweise": "Altes WebSocket-4-Format (\"request-type\") muss beim Import ins neue Format umgewandelt werden"
+ },
+ "132": {
+  "name": "Anderen Button auslösen",
+  "block": "btn.trigger",
+  "felder": {
+   "b0": "btn",
+   "b1": "delay",
+   "v0": "-"
+  }
+ },
+ "133": {
+  "name": "Anderen Button stoppen",
+  "block": "btn.stop",
+  "felder": {
+   "b0": "btn",
+   "v0": "-",
+   "v1": "-",
+   "v2": "FEHLT: Zusatzoption unklar"
+  }
+ },
+ "28": {
+  "name": "Button ändern (Text/Bild/Farbe)",
+  "block": "btn.modify",
+  "felder": {
+   "b0": "btn",
+   "b1": "text",
+   "b2": "FEHLT: Button-Bild fehlt im Block",
+   "v0": "-",
+   "v1": "FEHLT: Bedeutung unklar",
+   "v2": "color"
+  }
+ },
+ "137": {
+  "name": "Abklingzeit des Buttons",
+  "block": null,
+  "felder": {
+   "b0": "-"
+  },
+  "eigenschaft": "Wird beim Import zur Abklingzeit-Einstellung des Buttons (kein Block); nicht automatisch geprüft"
+ },
+ "141": {
+  "name": "Hinweisfenster",
+  "block": "sys.popup",
+  "felder": {
+   "b0": "msg",
+   "v0": "pause"
+  },
+  "vermutet": true
+ },
+ "142": {
+  "name": "Eintrag ins SAMMI-Log",
+  "block": null,
+  "felder": {
+   "b0": "-"
+  },
+  "hinweis": "In bl0kz gibt es keinen Log-Block (nur das Event Log)"
+ },
+ "213": {
+  "name": "Ja/Nein-Frage",
+  "block": "core.askChoice",
+  "felder": {
+   "b0": "msg",
+   "b1": "save"
+  }
+ },
+ "214": {
+  "name": "Texteingabe-Dialog",
+  "block": "core.askInput",
+  "felder": {
+   "b0": "msg",
+   "b1": "def",
+   "b2": "save"
+  }
+ },
+ "136": {
+  "name": "Internetadresse öffnen",
+  "block": "sys.openUrl",
+  "felder": {
+   "b0": "url"
+  }
+ },
+ "148": {
+  "name": "Chat-Nachricht senden",
+  "block": "twitch.chat",
+  "felder": {
+   "b0": "text",
+   "b1": "acct"
+  }
+ },
+ "169": {
+  "name": "HTTP-Anfrage ohne Anmeldung",
+  "block": "sys.http",
+  "felder": {
+   "b0": "url",
+   "b1": "method",
+   "b2": "hdr",
+   "b3": "body",
+   "b4": "save",
+   "async": "-"
+  }
+ },
+ "268": {
+  "name": "HTTP/API-Anfrage mit Twitch-Anmeldung (vermutet)",
+  "block": "tw.api",
+  "felder": {
+   "b0": "path",
+   "b1": "method",
+   "b2": "var",
+   "b3": "body",
+   "async": "-"
+  },
+  "vermutet": true
+ },
+ "247": {
+  "name": "Datum/Zeit",
+  "block": "dt.now",
+  "felder": {
+   "b0": "fmt",
+   "b1": "save"
+  },
+  "hinweis": "Formatzeichen {HH}:{mm}:{ss} müssen ins bl0kz-Format übersetzt werden"
+ },
+ "255": {
+  "name": "Text in Datei schreiben",
+  "block": "file.write",
+  "felder": {
+   "b0": "file",
+   "b1": "text",
+   "v0": "-"
+  },
+  "hinweis": "v0 = überschreiben oder anhängen → file.write oder file.append"
+ },
+ "256": {
+  "name": "Datei in Array laden (vermutet)",
+  "block": "file.readAll",
+  "felder": {
+   "b0": "file",
+   "b1": "save",
+   "v0": "as"
+  },
+  "vermutet": true
+ },
+ "257": {
+  "name": "Zeile aus Datei lesen (vermutet)",
+  "block": "file.readLine",
+  "felder": {
+   "b0": "file",
+   "b1": "line",
+   "b2": "save"
+  },
+  "vermutet": true
+ },
+ "124": {
+  "name": "INI-Wert schreiben",
+  "block": "ini.saveText",
+  "felder": {
+   "b0": "file",
+   "b1": "sec",
+   "b2": "key",
+   "b3": "text"
+  },
+  "hinweis": "b3 ist ein Variablenname → beim Import als {Variable} eintragen"
+ },
+ "125": {
+  "name": "INI-Wert lesen",
+  "block": "ini.load",
+  "felder": {
+   "b0": "file",
+   "b1": "sec",
+   "b2": "key",
+   "b3": "save"
+  }
+ },
+ "202": {
+  "name": "CSV laden",
+  "block": "csv.load",
+  "felder": {
+   "b0": "csv",
+   "b1": "file"
+  }
+ },
+ "201": {
+  "name": "CSV speichern",
+  "block": "csv.save",
+  "felder": {
+   "b0": "csv",
+   "b1": "file"
+  }
+ },
+ "208": {
+  "name": "CSV: Zeile suchen",
+  "block": "csv.colFind",
+  "felder": {
+   "b0": "csv",
+   "b1": "col",
+   "b2": "find",
+   "b3": "save"
+  }
+ },
+ "200": {
+  "name": "CSV: neue Zeile",
+  "block": "csv.addRow",
+  "felder": {
+   "b0": "csv",
+   "b1": "first"
+  }
+ },
+ "206": {
+  "name": "CSV: Zelle lesen",
+  "block": "csv.get",
+  "felder": {
+   "b0": "csv",
+   "b1": "col",
+   "b2": "row",
+   "b3": "save"
+  }
+ },
+ "207": {
+  "name": "CSV: Zelle schreiben",
+  "block": "csv.set",
+  "felder": {
+   "b0": "csv",
+   "b1": "col",
+   "b2": "row",
+   "b3": "FEHLT: Operator (+=, -= …) beim Schreiben",
+   "b4": "val"
+  }
+ },
+ "105": {
+  "name": "Twitch-Benutzer-ID / Auth-Token",
+  "block": "tw.userInfo",
+  "felder": {
+   "b0": "user",
+   "b1": "var",
+   "v0": "what"
+  },
+  "teilweise": "v0=1 (Auth-Token) wird absichtlich NIE übersetzt (Sicherheitsregel)"
+ },
+ "171": {
+  "name": "Twitch-Benutzerinfos",
+  "block": "tw.userInfo",
+  "felder": {
+   "b0": "user",
+   "b1": "-",
+   "b2": "var",
+   "async": "-"
+  }
+ },
+ "312": {
+  "name": "Twitch-Kanalinfo",
+  "block": "tw.channelInfo",
+  "felder": {
+   "b0": "user",
+   "b1": "var",
+   "async": "-"
+  }
+ },
+ "175": {
+  "name": "Twitch-Stream-Info (vermutet)",
+  "block": "tw.streamInfo",
+  "felder": {
+   "b0": "user",
+   "b1": "var",
+   "async": "-"
+  },
+  "vermutet": true
+ },
+ "291": {
+  "name": "Twitch-Namensfarbe",
+  "block": "tw.userColor",
+  "felder": {
+   "b0": "user",
+   "b1": "var",
+   "async": "-"
+  }
+ },
+ "295": {
+  "name": "Twitch-Shoutout (vermutet)",
+  "block": "tw.shoutout",
+  "felder": {
+   "b0": "-",
+   "b1": "user"
+  },
+  "vermutet": true
+ },
+ "226": {
+  "name": "YouTube-Kanal-ID",
+  "block": null,
+  "felder": {
+   "b0": "-"
+  },
+  "hinweis": "YouTube gibt es in bl0kz noch nicht"
+ },
+ "0": {
+  "name": "Extension-Befehl",
+  "block": null,
+  "platzhalter": true,
+  "hinweis": "Wird zum Platzhalter-Block „Extension fehlt: Name“ mit allen Originaldaten"
+ }
+}
