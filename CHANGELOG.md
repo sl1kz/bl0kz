@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.198 – 20.12.2026
+- Schriften: Die Überschriftschrift „Society“ wirkt jetzt nicht mehr größer als die anderen Schriften – ihre Großbuchstaben waren etwa 14 % höher und die Schrift etwa 7 % breiter als bei Montserrat. Sie wird jetzt auf 92 % angepasst, sodass sie bei gleicher Schriftgröße so groß wirkt wie die anderen.
+
 ## Version 0.1.197 – 20.12.2026
 - Themes (Form): Aktive Chips oben in der Leiste (Test-Trigger, Aktive Trigger, Event Log, Globale Variablen) behalten jetzt ihre Form (Rau, Abgeschrägt, Schräg, Pille, Eckig), und die farbige Kontur folgt der Form statt abgeschnitten zu werden.
 - Schriften: Neue Überschriftschrift „Society“ (frei lizenziert, Entwurf von HiveHead) ist jetzt der Standard statt Montserrat – auch bei bestehenden Einstellungen einmalig umgestellt (Einstellungen › Interface › Schrift, Stilart „Plakativ“). Die Ziffer 0 hat zwei Augen wie im bl0kz-Logo; fehlende Zeichen (ä ö ü Ä Ö Ü ß , - : ; · … + / Anführungszeichen) wurden im gleichen Stil ergänzt (die Punkte bei Ä Ö Ü ä ö ü sind eckige Klötzchen im Stil der Schrift, große Umlaute etwas niedriger gezeichnet, damit sie nicht höher werden als ein H). Für Klammern, %, & und ähnliche Zeichen springt die Ersatzschrift Montserrat ein.
