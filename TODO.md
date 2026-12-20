@@ -254,9 +254,9 @@ Defender meldete „Trojan:Win32/Bearfoos.A!ml“ für `bl0kz.exe` (samt Verknü
 - Entschärfen: PowerShell-RunAs durch einen normalen Windows-Aufruf „runas“ (ShellExecute) ersetzen, ohne verstecktes Fenster und ohne hex-codierte Argumente. Die Kopien bleiben (Wave Link braucht sie als eigene Apps).
 - Optional: Code und Abhängigkeiten prüfen und bei Microsoft eine Fehlalarm-Meldung (False Positive) einreichen.
 
-## Themes (Schritt 1 in 0.1.188, Farben/Rauschen in 0.1.189, Formen in 0.1.190 fertig)
+## Themes (Schritt 1 in 0.1.188, Farben/Rauschen in 0.1.189, Formen in 0.1.190, Schriften und Leiste in 0.1.192 fertig)
 - Themes Schritt 2: eigene Themes speichern, umbenennen, löschen, als Datei exportieren und importieren; „Hell“-Theme (dafür feste Weiß-/Violett-Töne im Design auf Variablen umstellen)
-- Themes: Schriften pro Theme (freie Schriften über GitHub holen; bisher nur Inter und Montserrat)
+- Themes: Schriften auch im Designer, in Popout-Deck, Docks und Sound-Link-Fenster verwenden (dort gelten bisher noch Montserrat/Inter); Home-Karten „Letzter Stream“ (Twitch-Lila) und „Errungenschaften“ an das Theme anpassen; im Rosa-Theme fällt das Lila der Karte „Letzter Stream“ auf
 - Themes Schritt 3: Dichte (kompakt/normal/luftig), Eckenrundung, Schriftgröße des Programms, Stärke des Glows
 - Themes: Formstil auch für Command-Zeilen und weitere Listen; Home-Karten „Letzter Stream“ und „Errungenschaften“ (feste Verläufe) – Kevin entscheidet
 - Themes Schritt 4: Menüpunkte links und Buttons oben ein-/ausblenden und sortieren, Kontrast-Warnung, „Zurücksetzen“ pro Gruppe; Popout-Deck, Docks und Sound-Link-Fenster übernehmen die Theme-Farben noch nicht
