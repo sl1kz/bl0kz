@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 199,
+  "title": "0.1.199",
+  "date": "20.12.2026",
+  "items": [
+   "SAMMI-Import: Buttons aus SAMMI lassen sich jetzt übernehmen. Im Leer-Platz-Menü „Button aus JSON-Datei einfügen …“ gibt es oben die Auswahl „bl0kz | SAMMI“ (ein einzelner SAMMI-Button als Datei oder Text). Unter Decks › „Deck oder Paket importieren …“ gibt es „SAMMI Import“ mit Dateifeld und JSON-Textfeld für die ganze decks_data.json oder einzelne Buttons; danach geht es wie bei einem Paket weiter (Übersicht, neues Deck oder zusammenführen).",
+   "SAMMI-Import: Übersetzt werden die Blöcke samt Kategorien, Wenn/Sonst, Switch/Fall, Wiederholen, Delay, ausgeschalteten Befehlen, Farben, Chat-Befehl-, Kanalpunkte- und Bits-Triggern. Was sich nicht übersetzen lässt (unbekannte Befehle, Extension-Befehle), bleibt als ausgeschalteter, deutlich benannter Platzhalter mit allen Originaldaten im Button.",
+   "SAMMI-Import: Schlüssel und Passwörter von Extensions werden mit in die Buttons übernommen, damit sie nach dem Import laufen – sie stehen nur in deinen Daten auf deinem PC.",
+   "Event Log: Jeder SAMMI-Import schreibt einen genauen Bericht (Typ „SAMMI“): Anzahl sauber/teilweise/ohne Gegenstück pro Button und Deck, dazu eine Liste aller Lücken mit Befehlsnummer und Feldnamen. Werte, Schlüssel und Tokens stehen nie im Log – die Datei kann gefahrlos geschickt werden."
+  ]
+ },
+ {
   "build": 198,
   "title": "0.1.198",
   "date": "20.12.2026",

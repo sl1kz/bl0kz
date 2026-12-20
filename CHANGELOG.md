@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.199 – 20.12.2026
+- SAMMI-Import: Buttons aus SAMMI lassen sich jetzt übernehmen. Im Leer-Platz-Menü „Button aus JSON-Datei einfügen …“ gibt es oben die Auswahl „bl0kz | SAMMI“ (ein einzelner SAMMI-Button als Datei oder Text). Unter Decks › „Deck oder Paket importieren …“ gibt es „SAMMI Import“ mit Dateifeld und JSON-Textfeld für die ganze decks_data.json oder einzelne Buttons; danach geht es wie bei einem Paket weiter (Übersicht, neues Deck oder zusammenführen).
+- SAMMI-Import: Übersetzt werden die Blöcke samt Kategorien, Wenn/Sonst, Switch/Fall, Wiederholen, Delay, ausgeschalteten Befehlen, Farben, Chat-Befehl-, Kanalpunkte- und Bits-Triggern. Was sich nicht übersetzen lässt (unbekannte Befehle, Extension-Befehle), bleibt als ausgeschalteter, deutlich benannter Platzhalter mit allen Originaldaten im Button.
+- SAMMI-Import: Schlüssel und Passwörter von Extensions werden mit in die Buttons übernommen, damit sie nach dem Import laufen – sie stehen nur in deinen Daten auf deinem PC.
+- Event Log: Jeder SAMMI-Import schreibt einen genauen Bericht (Typ „SAMMI“): Anzahl sauber/teilweise/ohne Gegenstück pro Button und Deck, dazu eine Liste aller Lücken mit Befehlsnummer und Feldnamen. Werte, Schlüssel und Tokens stehen nie im Log – die Datei kann gefahrlos geschickt werden.
+
 ## Version 0.1.198 – 20.12.2026
 - Event Log: Neuer Reiter „SAMMI-Import“. Er vergleicht alle 154 Befehlsarten aus deinen SAMMI-Decks (15.352 Befehle) mit den bl0kz-Blöcken und zeigt pro Befehl, ob er passt, nur teilweise passt, fehlt oder noch nicht entschlüsselt ist – mit Filter, Häufigkeit und den fehlenden Feldern. Der Bericht lässt sich kopieren oder als CSV speichern. (Vorbereitung für den SAMMI-Import.)
 - Schriften: Die Überschriftschrift „Society“ wirkt jetzt nicht mehr größer als die anderen Schriften – ihre Großbuchstaben waren etwa 14 % höher und die Schrift etwa 7 % breiter als bei Montserrat. Sie wird jetzt auf 92 % angepasst, sodass sie bei gleicher Schriftgröße so groß wirkt wie die anderen.
