@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.197 – 20.12.2026
+- Themes (Form): Aktive Chips oben in der Leiste (Test-Trigger, Aktive Trigger, Event Log, Globale Variablen) behalten jetzt ihre Form (Rau, Abgeschrägt, Schräg, Pille, Eckig), und die farbige Kontur folgt der Form statt abgeschnitten zu werden.
+
 ## Version 0.1.196 – 20.12.2026
 - Block-Editor: Blöcke und Gruppen sind jetzt einfarbig und undurchsichtig (keine Verläufe, keine Durchsichtigkeit mehr). Auf jeder Verschachtelungsebene sehen sie gleich aus und ändern ihre Farbe nicht mehr mit dem Theme.
 - Block-Editor: Hintergrund des Editors folgt dem Theme (leicht in der Button-Farbe getönt), die Zeilenzahlen sind immer gut lesbar.

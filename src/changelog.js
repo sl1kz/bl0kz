@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 197,
+  "title": "0.1.197",
+  "date": "20.12.2026",
+  "items": [
+   "Themes (Form): Aktive Chips oben in der Leiste (Test-Trigger, Aktive Trigger, Event Log, Globale Variablen) behalten jetzt ihre Form (Rau, Abgeschrägt, Schräg, Pille, Eckig), und die farbige Kontur folgt der Form statt abgeschnitten zu werden."
+  ]
+ },
+ {
   "build": 196,
   "title": "0.1.196",
   "date": "20.12.2026",
