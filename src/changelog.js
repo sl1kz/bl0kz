@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 191,
+  "title": "0.1.191",
+  "date": "20.12.2026",
+  "items": [
+   "Fehler behoben: Wer im Deck-Editor die Farbe eines Buttons änderte, veränderte dadurch die Button-Farbe des ganzen Programms (die Theme-Einstellung „Buttons“ teilte sich den Namen mit der Button-Farbe im Editor) – und es blieb gespeichert. Die Theme-Einstellung heißt jetzt anders und ist vom Editor getrennt. Stand Version 0.1.190: Die Buttons-Farbe in den Einstellungen › Interface musst du einmal neu wählen oder ein Theme anklicken."
+  ]
+ },
+ {
   "build": 190,
   "title": "0.1.190",
   "date": "20.12.2026",

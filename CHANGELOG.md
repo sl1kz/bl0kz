@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.191 – 20.12.2026
+- Fehler behoben: Wer im Deck-Editor die Farbe eines Buttons änderte, veränderte dadurch die Button-Farbe des ganzen Programms (die Theme-Einstellung „Buttons“ teilte sich den Namen mit der Button-Farbe im Editor) – und es blieb gespeichert. Die Theme-Einstellung heißt jetzt anders und ist vom Editor getrennt. Stand Version 0.1.190: Die Buttons-Farbe in den Einstellungen › Interface musst du einmal neu wählen oder ein Theme anklicken.
+
 ## Version 0.1.190 – 20.12.2026
 - Themes › Formstil: Aktive Einträge und überfahrene Flächen bekommen die Form des Themes – Standard „Unruhig“ (wie ein Pinselstrich, jede Fläche leicht anders), Wald „Ecken ab“, Sonnenuntergang „Schräg“, Mitternacht „Kapsel“, Hoher Kontrast „Eckig“, Graphit „Rund“. Gilt für Menüpunkte in den Einstellungen, aktive Decks und Gruppen, die Chips in der oberen Leiste und die Symbole der linken Leiste.
 - Einstellungen › Interface: Neue Auswahl „Formstil“ und der Schalter „Formen bei Hover und Aktiv“. Aus = überall normale runde Ecken.
