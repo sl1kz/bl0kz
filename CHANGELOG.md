@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.194 – 20.12.2026
+- Themes: Neues helles Theme „Hell“ (heller Hintergrund, dunkle Schrift, pinker Akzent, Schrift Outfit/Inter). Texte, Linien, Schatten und Status-Farben richten sich jetzt nach dem Theme.
+- Einstellungen › Interface › Theme: Eigene Themes – das aktuelle Aussehen (Farben, Formstil, Schriften) unter einem Namen speichern, später wieder wählen, umbenennen, mit dem jetzigen Aussehen überschreiben und löschen (zweiter Klick zur Sicherheit).
+- Einstellungen › Interface › Theme: Themes als Datei exportieren und importieren, um sie zu teilen. Importierte Dateien werden geprüft, ungültige Farben oder Werte werden abgelehnt.
+- Designer und Content-Creator-Player bleiben auch beim hellen Theme dunkel (kommen später).
+
 ## Version 0.1.193 – 20.12.2026
 - Schriften: 11 weitere Schriften eingebaut (Raleway, Josefin Sans, Work Sans, Oswald, Anton, Lilita One, Indie Flower, Kaushan Script, Allura, Alex Brush, Silkscreen) – zusammen 40, alle auch ohne Internet.
 - Einstellungen › Interface › Schrift: Die Auswahl besteht jetzt aus Vorschau-Kacheln (4 pro Zeile) statt aus einem Dropdown – jede Schrift ist in sich selbst geschrieben, ein Klick wählt sie. Bei den Überschriften gibt es alle 40, bei den Texten nur die gut lesbaren.

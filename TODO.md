@@ -255,7 +255,7 @@ Defender meldete „Trojan:Win32/Bearfoos.A!ml“ für `bl0kz.exe` (samt Verknü
 - Optional: Code und Abhängigkeiten prüfen und bei Microsoft eine Fehlalarm-Meldung (False Positive) einreichen.
 
 ## Themes (Schritt 1 in 0.1.188, Farben/Rauschen in 0.1.189, Formen in 0.1.190, Schriften und Leiste in 0.1.192 fertig)
-- Themes Schritt 2: eigene Themes speichern, umbenennen, löschen, als Datei exportieren und importieren; „Hell“-Theme (dafür feste Weiß-/Violett-Töne im Design auf Variablen umstellen)
+- Hell-Theme: Designer, Popout-Deck, Docks, Sound-Link-Fenster und Content-Creator-Player folgen dem hellen Theme noch nicht (bleiben dunkel); einzelne Pastell-Farben in seltenen Ansichten prüfen
 - Themes: Schriften auch im Designer, in Popout-Deck, Docks und Sound-Link-Fenster verwenden (dort gelten bisher noch Montserrat/Inter); Home-Karten „Letzter Stream“ (Twitch-Lila) und „Errungenschaften“ an das Theme anpassen; im Rosa-Theme fällt das Lila der Karte „Letzter Stream“ auf
 - Themes Schritt 3: Dichte (kompakt/normal/luftig), Eckenrundung, Schriftgröße des Programms, Stärke des Glows
 - Themes: Formstil auch für Command-Zeilen und weitere Listen; Home-Karten „Letzter Stream“ und „Errungenschaften“ (feste Verläufe) – Kevin entscheidet
