@@ -5274,7 +5274,7 @@ return { isRow: false, isFonts: true, fLabel: 'Schriften', fDesc: 'Links suchst 
 tabs: [['h', 'Überschriften'], ['b', 'Texte']].map((t) => ({ name: t[1], aria: ft === t[0] ? 'true' : 'false', bg: ft === t[0] ? hOn : 'transparent', col: ft === t[0] ? hQi : 'var(--txt,#ffffff)', pick: () => this.setState({ fontTarget: t[0], fontCat: 'all' }) })),
 cats: cats.map((c) => ({ name: c.name, n: c.n, aria: fc === c.id ? 'true' : 'false', bg: fc === c.id ? hOn : 'var(--bg2)', col: fc === c.id ? hQi : 'var(--txt,#ffffff)', pick: () => this.setState({ fontCat: c.id }) })),
 items: list.map((n) => { const on = n === cur; return { name: n, ff: ff(n), fsz: WIDE.indexOf(n) >= 0 ? '14px' : TINY.indexOf(n) >= 0 ? '22px' : '17px', aria: on ? 'true' : 'false', bg: on ? 'color-mix(in srgb,var(--hl,#ff0082) 26%,transparent)' : 'transparent', col: 'var(--txt,#ffffff)', tag: n === std ? 'Standard' : (fc === 'all' ? catName(n) : ''), pick: () => this.setState(ft === 'b' ? { thBody: n } : { thHead: n }) }; }),
-countTxt: list.length + (list.length === 1 ? ' Schrift' : ' Schriften') + (fc === 'all' ? '' : ' in dieser Stilart'),
+countTxt: list.length + (list.length === 1 ? ' Schrift' : ' Schriften'),
 hName: curH, hFf: ff(curH), hSz: TINY.indexOf(curH) >= 0 ? '46px' : WIDE.indexOf(curH) >= 0 ? '26px' : '34px', hSz2: TINY.indexOf(curH) >= 0 ? '26px' : WIDE.indexOf(curH) >= 0 ? '13px' : '19px', bName: curB, bFf: ff(curB) }; }
 fontLbl(n, kind) { const g = (this.fontList().find((x) => x[0] === n) || [])[1]; return n + (n === (kind === 'h' ? 'Montserrat' : 'Inter') ? ' · Standard' : g === 'h' ? ' · Zierschrift' : ''); }
 themeBuiltin() { return [
