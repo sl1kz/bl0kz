@@ -147,8 +147,10 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
   - 147 = Variable aus Chat-Wildcard (b0 Variable, b1 Nummer); 66 = Variable aus Trigger-Daten (b0 Variable, b1 Feld, z. B. display_name)
   - 164 = Wert aus Objekt in Variable (b0 Objekt, b1 Schlüssel, b2 Ziel); 312 = Twitch-Kanalinfo abrufen (b0 Kanal, b1 Variable, async)
   - 293 = Twitch Titel/Kategorie ändern (wahrscheinlich); 137 = Button-Sperre/Abklingzeit (b0 ms, wahrscheinlich)
-  - 7 = Wenn (b0 links, b1 Operator, b2 rechts, bis 60 Felder für „und/oder“; wirkt anscheinend nur auf den nächsten Befehl – prüfen); 15 = Variable setzen (b0 Name, b1 Operator, b2 Wert, sehr wahrscheinlich)
-  - Noch offen: 26, 12, 132, 20, 24, 96, 88, 168, 193, 28, 156, 125/124, 142, 9, 160 u. a. (Tabelle sammi_befehle.csv)
+  - 15 = Variable setzen (b0 Name, b1 Operator =,+=,-=…, b2 Ausdruck/Wert) – bestätigt
+  - Blöcke: 7 = Wenn (b0 links, b1 Operator, b2 rechts, weitere Bedingungen in b3–b5 …; v0 = Anzahl der folgenden Befehle im Block), 12 = Sonst/Ende des Wenn-Blocks (bestätigt durch Spotify-Button); 24 = Auswahl/Switch (b0 Variable, v3 = Sprungtabelle), 26 = Fall/Case (b0…b19 Werte, v0 = Anzahl Befehle) – noch gegenprüfen
+  - 20 = Variable mit Text setzen (Einfügungen /$var$/); 168 = JSON-Text in Objekt-Variable; 193 = Extension-Befehl auslösen (b0 Name, b1 Daten-Variable); 197 = Button-ID in Variable; 81 = Prüfung auf Variable/Objekt; 91 = Position von Text finden; 94 = Teiltext
+  - Noch offen: 132, 96, 100, 9, 88, 28, 156, 125/124, 142, 160 u. a. (Tabelle sammi_befehle.csv)
 
 - Decks/Buttons aus SAMMI (.json-Decks) und Actions/Sub-Actions aus Streamer.bot (Export-Text) einlesen und in bl0kz-Blöcke und -Trigger übersetzen.
 - Braucht eine Übersetzungstabelle für jeden Befehl, Variablen-Schreibweisen ($var$, %var%, {var}) und Hinweise für alles, was es in bl0kz nicht gibt.
