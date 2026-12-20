@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.192 – 20.12.2026
+- Themes › Formstil: Nur das Theme „Standard“ hat jetzt die unruhigen Formen bei Hover und Aktiv. Alle anderen Themes sind rund; den Formstil kannst du in den Einstellungen › Interface selbst aussuchen.
+- Einstellungen › Interface: Neue Zeile „Formstil zurücksetzen“ – setzt den Formstil auf den des gewählten Themes zurück.
+
 ## Version 0.1.191 – 20.12.2026
 - Fehler behoben: Wer im Deck-Editor die Farbe eines Buttons änderte, veränderte dadurch die Button-Farbe des ganzen Programms (die Theme-Einstellung „Buttons“ teilte sich den Namen mit der Button-Farbe im Editor) – und es blieb gespeichert. Die Theme-Einstellung heißt jetzt anders und ist vom Editor getrennt. Stand Version 0.1.190: Die Buttons-Farbe in den Einstellungen › Interface musst du einmal neu wählen oder ein Theme anklicken.
 

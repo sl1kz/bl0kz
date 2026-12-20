@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 192,
+  "title": "0.1.192",
+  "date": "20.12.2026",
+  "items": [
+   "Themes › Formstil: Nur das Theme „Standard“ hat jetzt die unruhigen Formen bei Hover und Aktiv. Alle anderen Themes sind rund; den Formstil kannst du in den Einstellungen › Interface selbst aussuchen.",
+   "Einstellungen › Interface: Neue Zeile „Formstil zurücksetzen“ – setzt den Formstil auf den des gewählten Themes zurück."
+  ]
+ },
+ {
   "build": 191,
   "title": "0.1.191",
   "date": "20.12.2026",
