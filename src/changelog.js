@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 195,
+  "title": "0.1.195",
+  "date": "20.12.2026",
+  "items": [
+   "Kopfleiste: „Aktive Trigger“ – Punkt und Zähler übernehmen jetzt die Farben des Themes (vorher immer gleiche Farbe, im hellen Theme schlecht lesbar)."
+  ]
+ },
+ {
   "build": 194,
   "title": "0.1.194",
   "date": "20.12.2026",

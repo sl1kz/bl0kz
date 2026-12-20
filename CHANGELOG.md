@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.195 – 20.12.2026
+- Kopfleiste: „Aktive Trigger“ – Punkt und Zähler übernehmen jetzt die Farben des Themes (vorher immer gleiche Farbe, im hellen Theme schlecht lesbar).
+
 ## Version 0.1.194 – 20.12.2026
 - Themes: Neues helles Theme „Hell“ (heller Hintergrund, dunkle Schrift, pinker Akzent, Schrift Outfit/Inter). Texte, Linien, Schatten und Status-Farben richten sich jetzt nach dem Theme.
 - Einstellungen › Interface › Theme: Eigene Themes – das aktuelle Aussehen (Farben, Formstil, Schriften) unter einem Namen speichern, später wieder wählen, umbenennen, mit dem jetzigen Aussehen überschreiben und löschen (zweiter Klick zur Sicherheit).
