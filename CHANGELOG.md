@@ -4,6 +4,7 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.198 – 20.12.2026
+- Event Log: Neuer Reiter „SAMMI-Import“. Er vergleicht alle 154 Befehlsarten aus deinen SAMMI-Decks (15.352 Befehle) mit den bl0kz-Blöcken und zeigt pro Befehl, ob er passt, nur teilweise passt, fehlt oder noch nicht entschlüsselt ist – mit Filter, Häufigkeit und den fehlenden Feldern. Der Bericht lässt sich kopieren oder als CSV speichern. (Vorbereitung für den SAMMI-Import.)
 - Schriften: Die Überschriftschrift „Society“ wirkt jetzt nicht mehr größer als die anderen Schriften – ihre Großbuchstaben waren etwa 14 % höher und die Schrift etwa 7 % breiter als bei Montserrat. Sie wird jetzt auf 92 % angepasst, sodass sie bei gleicher Schriftgröße so groß wirkt wie die anderen.
 
 ## Version 0.1.197 – 20.12.2026

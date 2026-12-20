@@ -2,7 +2,7 @@
 // mit den bl0kz-Blöcken (B) über die Übersetzungstabelle zuordnung.json.
 // Rein rechnerisch, ohne Oberfläche – läuft in Node und später auch in der App (Event Log „SAMMI-Import“).
 //
-// Aufruf (Node):  node tools/sammi/pruefung.js <blocks.json> [--csv datei.csv]
+// Aufruf (Node):  node src/sammi/pruefung.js <blocks.json> [--csv datei.csv]
 //   blocks.json = Liste aller bl0kz-Blöcke: { "obs.scene": { fields: [{key:"scene"}, …] }, … }
 //
 // Status je Befehl:
@@ -80,12 +80,13 @@ function csv(e) {
   return '\ufeff' + out.join('\n');
 }
 
-module.exports = { pruefe, bericht, csv };
+if (typeof module !== 'undefined' && module.exports) module.exports = { pruefe, bericht, csv };
+if (typeof window !== 'undefined') window.SammiPruefung = { pruefe, bericht, csv };
 
-if (require.main === module) {
+if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module) {
   const fs = require('fs'), path = require('path');
   const a = process.argv.slice(2);
-  if (!a[0]) { console.error('Aufruf: node tools/sammi/pruefung.js <blocks.json> [--csv datei.csv]'); process.exit(1); }
+  if (!a[0]) { console.error('Aufruf: node src/sammi/pruefung.js <blocks.json> [--csv datei.csv]'); process.exit(1); }
   const B = JSON.parse(fs.readFileSync(a[0], 'utf8'));
   const katalog = JSON.parse(fs.readFileSync(path.join(__dirname, 'befehle.json'), 'utf8'));
   const zuordnung = JSON.parse(fs.readFileSync(path.join(__dirname, 'zuordnung.json'), 'utf8'));

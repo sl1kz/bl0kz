@@ -35,3 +35,9 @@ console.log('ok: template', template.length, 'Zeichen, component', script.length
 
 // Changelog für die App mit erzeugen
 require('./changelog.js');
+
+// SAMMI-Prüfdaten (src/sammi/*.json) als Skript für die App bereitstellen
+const sd = path.join(root, 'src', 'sammi');
+const rd = (f) => JSON.stringify(JSON.parse(fs.readFileSync(path.join(sd, f), 'utf8')));
+fs.writeFileSync(path.join(sd, 'daten.js'), hdr + 'window.SAMMI_KATALOG = ' + rd('befehle.json') + ';\nwindow.SAMMI_ZUORDNUNG = ' + rd('zuordnung.json') + ';\n');
+console.log('ok: sammi/daten.js');
