@@ -150,7 +150,12 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
   - 15 = Variable setzen (b0 Name, b1 Operator =,+=,-=…, b2 Ausdruck/Wert) – bestätigt
   - Blöcke: 7 = Wenn (b0 links, b1 Operator, b2 rechts, weitere Bedingungen in b3–b5 …; v0 = Anzahl der folgenden Befehle im Block), 12 = Sonst/Ende des Wenn-Blocks (bestätigt durch Spotify-Button); 24 = Auswahl/Switch (b0 Variable, v3 = Sprungtabelle), 26 = Fall/Case (b0…b19 Werte, v0 = Anzahl Befehle) – noch gegenprüfen
   - 20 = Variable mit Text setzen (Einfügungen /$var$/); 168 = JSON-Text in Objekt-Variable; 193 = Extension-Befehl auslösen (b0 Name, b1 Daten-Variable); 197 = Button-ID in Variable; 81 = Prüfung auf Variable/Objekt; 91 = Position von Text finden; 94 = Teiltext
-  - Noch offen: 132, 96, 100, 9, 88, 28, 156, 125/124, 142, 160 u. a. (Tabelle sammi_befehle.csv)
+  - 9 = Wiederholen (b0 Anzahl, v0 = Anzahl Befehle im Block); 11 = Schleife verlassen wenn (Bedingungen wie bei 7, ohne Block)
+  - 83 = Textlänge (b0 Ziel, b1 Text); 84 = Text in Zahl; 91 = Position von Text (b0 Ziel, b1 Text, b2 Suchtext, b3 Start); 93/94 = Teiltext (links bzw. Rest, noch gegenprüfen)
+  - Arrays: 96 = zum Array hinzufügen (b0 Array, b1 top/bottom, b2 Wert); 100 = Array-Größe; 101 = Zufallselement (b0 Array, b1 Ziel, b2 Index-Variable); 24 = Switch (v3 Sprungtabelle, v0 = Blocklänge)
+  - Dateien/Datum: 255 = Text an Datei anhängen; 256 = Datei in Array laden; 257 = Zeile aus Datei lesen; 247 = Datum/Zeit formatiert in Variable (b0 Format wie {Do} {MMM} {YYYY})
+  - Noch offen: 132, 88, 28, 156, 125/124, 142, 160 u. a. (Tabelle sammi_befehle.csv)
+- Import-Regel (Kevin, 20.12.2026): Decks/Buttons von Erweiterungen (z. B. Spotify) werden mitimportiert. Nur die echten Extension-Befehle (cmd 0, Felder je Extension) werden Platzhalter-Blöcke, **am Block selbst deutlich gekennzeichnet** („Extension fehlt: Name“) mit allen Originaldaten; alles andere (15, 7, 168, 193 …) wird normal übersetzt.
 
 - Decks/Buttons aus SAMMI (.json-Decks) und Actions/Sub-Actions aus Streamer.bot (Export-Text) einlesen und in bl0kz-Blöcke und -Trigger übersetzen.
 - Braucht eine Übersetzungstabelle für jeden Befehl, Variablen-Schreibweisen ($var$, %var%, {var}) und Hinweise für alles, was es in bl0kz nicht gibt.
