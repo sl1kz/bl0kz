@@ -1,12 +1,25 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 193,
+  "title": "0.1.193",
+  "date": "20.12.2026",
+  "items": [
+   "Schriften: 11 weitere Schriften eingebaut (Raleway, Josefin Sans, Work Sans, Oswald, Anton, Lilita One, Indie Flower, Kaushan Script, Allura, Alex Brush, Silkscreen) – zusammen 40, alle auch ohne Internet.",
+   "Einstellungen › Interface › Schrift: Die Auswahl besteht jetzt aus Vorschau-Kacheln (4 pro Zeile) statt aus einem Dropdown – jede Schrift ist in sich selbst geschrieben, ein Klick wählt sie. Bei den Überschriften gibt es alle 40, bei den Texten nur die gut lesbaren."
+  ]
+ },
+ {
   "build": 192,
   "title": "0.1.192",
   "date": "20.12.2026",
   "items": [
    "Themes › Formstil: Nur das Theme „Standard“ hat jetzt die unruhigen Formen bei Hover und Aktiv. Alle anderen Themes sind rund; den Formstil kannst du in den Einstellungen › Interface selbst aussuchen.",
-   "Einstellungen › Interface: Neue Zeile „Formstil zurücksetzen“ – setzt den Formstil auf den des gewählten Themes zurück."
+   "Einstellungen › Interface: Neue Zeile „Formstil zurücksetzen“ – setzt den Formstil auf den des gewählten Themes zurück.",
+   "Linke Leiste: Unter Home sitzt jetzt ein kurzer Trennstrich. Alle Symbole darunter (Decks, Commands, Soundboard, Statistiken, Content Creator, Streamplan, Sound Link, OBS Studio) lassen sich mit der Maus an eine andere Stelle ziehen; ein rosa Strich zeigt, wo das Symbol landet. Home, Profil, Extensions und Einstellungen bleiben fest. Die Reihenfolge wird gespeichert (auch in der Profil-Sicherung) und lässt sich in Einstellungen › Interface zurücksetzen.",
+   "Schriften: 27 neue Schriften sind fest in bl0kz eingebaut (funktionieren ohne Internet): Nunito, Quicksand, Rubik, DM Sans, Space Grotesk, Outfit, Lexend, Manrope, Fredoka, Comfortaa, JetBrains Mono, Lora, Playfair Display sowie die Zierschriften Dancing Script, Pacifico, Great Vibes, Lobster, Sacramento, Parisienne, Caveat, Orbitron, Cinzel, Righteous, Audiowide, Bungee, Bebas Neue und Press Start 2P (zusammen mit Inter und Montserrat 29).",
+   "Einstellungen › Interface: Neuer Bereich „Schrift“ mit getrennter Auswahl für Überschriften (alle Schriften) und Texte (nur gut lesbare) und „Schriften zurücksetzen“. Die Wahl wird mit dem Profil gespeichert und exportiert.",
+   "Themes: Jedes Theme bringt jetzt eine passende Schrift mit (Standard: Montserrat und Inter). Neues Theme „Rosa“ mit Schreibschrift (Dancing Script) für Überschriften und Nunito für Texte."
   ]
  },
  {

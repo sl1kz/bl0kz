@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.193 – 20.12.2026
+- Schriften: 11 weitere Schriften eingebaut (Raleway, Josefin Sans, Work Sans, Oswald, Anton, Lilita One, Indie Flower, Kaushan Script, Allura, Alex Brush, Silkscreen) – zusammen 40, alle auch ohne Internet.
+- Einstellungen › Interface › Schrift: Die Auswahl besteht jetzt aus Vorschau-Kacheln (4 pro Zeile) statt aus einem Dropdown – jede Schrift ist in sich selbst geschrieben, ein Klick wählt sie. Bei den Überschriften gibt es alle 40, bei den Texten nur die gut lesbaren.
+
 ## Version 0.1.192 – 20.12.2026
 - Themes › Formstil: Nur das Theme „Standard“ hat jetzt die unruhigen Formen bei Hover und Aktiv. Alle anderen Themes sind rund; den Formstil kannst du in den Einstellungen › Interface selbst aussuchen.
 - Einstellungen › Interface: Neue Zeile „Formstil zurücksetzen“ – setzt den Formstil auf den des gewählten Themes zurück.
