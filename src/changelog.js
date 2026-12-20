@@ -8,8 +8,9 @@ window.BL0KZ_CHANGELOG = [
    "Block-Editor: Blöcke und Gruppen sind jetzt einfarbig und undurchsichtig (keine Verläufe, keine Durchsichtigkeit mehr). Auf jeder Verschachtelungsebene sehen sie gleich aus und ändern ihre Farbe nicht mehr mit dem Theme.",
    "Block-Editor: Hintergrund des Editors folgt dem Theme (leicht in der Button-Farbe getönt), die Zeilenzahlen sind immer gut lesbar.",
    "Block-Editor: Schrift in den Blöcken ist fest (hell auf dunklen Blöcken). Eingabefelder in den Blöcken richten sich nach dem Theme; die gelben Wert-Felder behalten ihre gelbe Umrandung mit passendem Hintergrund.",
-   "Theme „Hell“: Blöcke werden hell eingefärbt (Pastellton der Kategoriefarbe) mit dunkler Schrift, dazu dunkle Schilder (OBS, IF, REPEAT …) und grüne Aktiv-Punkte.",
-   "Theme „Hell“: Buttons im Editor (Filter, Folgen, Variablen, Speichern) und weitere dunkle Buttons folgen jetzt dem Theme."
+   "Themes: Das bisherige helle Theme mit Rosa-Akzent heißt jetzt „Rosé“ (rosa Töne, Schrift Playfair Display/Nunito). Neu: „Hell“ als neutrales helles Theme (Grau-Weiß mit ruhigem Blau als Highlight, Schrift Inter).",
+   "Helle Themes: Blöcke werden hell eingefärbt (Pastellton der Kategoriefarbe) mit dunkler Schrift, dazu dunkle Schilder (OBS, IF, REPEAT …) und grüne Aktiv-Punkte.",
+   "Helle Themes: Buttons im Editor (Filter, Folgen, Variablen, Speichern) und weitere dunkle Buttons folgen jetzt dem Theme."
   ]
  },
  {
