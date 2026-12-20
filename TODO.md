@@ -261,3 +261,4 @@ Defender meldete „Trojan:Win32/Bearfoos.A!ml“ für `bl0kz.exe` (samt Verknü
 - Themes Schritt 4: Menüpunkte links und Buttons oben ein-/ausblenden und sortieren, Kontrast-Warnung, „Zurücksetzen“ pro Gruppe; Popout-Deck, Docks und Sound-Link-Fenster übernehmen die Theme-Farben noch nicht
 
 - Größe und Form: Dichte wirkt bisher auf Einstellungen, Menüpunkte und Kopf-Chips (weitere Listen/Karten folgen); Programmgröße und Eckenrundung gelten noch nicht für Popout-Deck/Docks/Designer; Größe/Form noch nicht in Themes und Profil-Export enthalten
+- Hell-Theme: untere Editor-Leiste (Testen/Stoppen) und einzelne weitere Stellen noch einmal im hellen Theme durchsehen; Block-Farbstärke (hell/dunkel) bei Bedarf feinjustieren

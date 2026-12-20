@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.196 – 20.12.2026
+- Block-Editor: Blöcke und Gruppen sind jetzt einfarbig und undurchsichtig (keine Verläufe, keine Durchsichtigkeit mehr). Auf jeder Verschachtelungsebene sehen sie gleich aus und ändern ihre Farbe nicht mehr mit dem Theme.
+- Block-Editor: Hintergrund des Editors folgt dem Theme (leicht in der Button-Farbe getönt), die Zeilenzahlen sind immer gut lesbar.
+- Block-Editor: Schrift in den Blöcken ist fest (hell auf dunklen Blöcken). Eingabefelder in den Blöcken richten sich nach dem Theme; die gelben Wert-Felder behalten ihre gelbe Umrandung mit passendem Hintergrund.
+- Theme „Hell“: Blöcke werden hell eingefärbt (Pastellton der Kategoriefarbe) mit dunkler Schrift, dazu dunkle Schilder (OBS, IF, REPEAT …) und grüne Aktiv-Punkte.
+- Theme „Hell“: Buttons im Editor (Filter, Folgen, Variablen, Speichern) und weitere dunkle Buttons folgen jetzt dem Theme.
+
 ## Version 0.1.195 – 20.12.2026
 - Kopfleiste: „Aktive Trigger“ – Punkt und Zähler übernehmen jetzt die Farben des Themes (vorher immer gleiche Farbe, im hellen Theme schlecht lesbar).
 - Themes: „Wald“ heißt jetzt „Mint“ (Anthrazit mit Mint als Akzent, wie bisher). Eigene Themes, die auf Wald aufbauen, bleiben unverändert.

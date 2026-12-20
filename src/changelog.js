@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 196,
+  "title": "0.1.196",
+  "date": "20.12.2026",
+  "items": [
+   "Block-Editor: Blöcke und Gruppen sind jetzt einfarbig und undurchsichtig (keine Verläufe, keine Durchsichtigkeit mehr). Auf jeder Verschachtelungsebene sehen sie gleich aus und ändern ihre Farbe nicht mehr mit dem Theme.",
+   "Block-Editor: Hintergrund des Editors folgt dem Theme (leicht in der Button-Farbe getönt), die Zeilenzahlen sind immer gut lesbar.",
+   "Block-Editor: Schrift in den Blöcken ist fest (hell auf dunklen Blöcken). Eingabefelder in den Blöcken richten sich nach dem Theme; die gelben Wert-Felder behalten ihre gelbe Umrandung mit passendem Hintergrund.",
+   "Theme „Hell“: Blöcke werden hell eingefärbt (Pastellton der Kategoriefarbe) mit dunkler Schrift, dazu dunkle Schilder (OBS, IF, REPEAT …) und grüne Aktiv-Punkte.",
+   "Theme „Hell“: Buttons im Editor (Filter, Folgen, Variablen, Speichern) und weitere dunkle Buttons folgen jetzt dem Theme."
+  ]
+ },
+ {
   "build": 195,
   "title": "0.1.195",
   "date": "20.12.2026",

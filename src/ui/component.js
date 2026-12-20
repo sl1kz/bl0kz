@@ -1576,7 +1576,7 @@ if ((f.key === 'scene' || f.key === 'to' || f.key === 'source' || f.key === 'gro
 if (f.key === 'scene' || f.key === 'to') return !L.scenes.some((x) => x.name === v); let f2 = L.scenes.some((x) => x.name === v || (x.items || []).some((i) => i.name === v)) || (L.inputs || []).some((i) => i.name === v); return !f2; }
 const br = this.browseOf(f); const T = this.pkTA(); if (br && T && this.pkPathOf(v)) { this._fxC = this._fxC || {}; const c = this._fxC[v]; if (c === undefined || (c.t && Date.now() - c.t > 15000)) { this._fxC[v] = { pend: true, miss: c && c.miss }; T.invoke('fs_exists', { path: v }).then((ok) => { this._fxC[v] = { miss: !ok, t: Date.now() }; if (!ok !== !!(c && c.miss)) this.forceUpdate && this.forceUpdate(); }).catch(() => {}); } return !!(this._fxC[v] && this._fxC[v].miss); }
 return false; }
-pkBarVals(s) { const B = s.pkBar; if (!B) return { pkBarOn: false }; const ask = !!s.pkUndoAsk; return { pkBarOn: true, pkBarTxt: '📦 Import „' + B.name + '“ fertig', pkBarCheck: () => this.pkCheck(), pkBarHasRetry: (B.retry || []).length > 0, pkBarRetryLbl: 'Nachholen (' + (B.retry || []).length + ')', pkBarRetry: () => this.pkRetry(), pkBarUndoLbl: ask ? 'Wirklich rückgängig?' : 'Rückgängig', pkBarUndoBg: ask ? '#ff3b5c' : '#261d4a', pkBarUndo: () => { if (!this.state.pkUndoAsk) { this.setState({ pkUndoAsk: true }); clearTimeout(this._puT); this._puT = setTimeout(() => this.setState({ pkUndoAsk: false }), 4000); return; } this.setState({ pkUndoAsk: false }); this.pkUndo(); }, pkBarFolder: () => this.openFolder(B.folder), pkBarClose: () => this.setState({ pkBar: null, pkUndoAsk: false }) }; }
+pkBarVals(s) { const B = s.pkBar; if (!B) return { pkBarOn: false }; const ask = !!s.pkUndoAsk; return { pkBarOn: true, pkBarTxt: '📦 Import „' + B.name + '“ fertig', pkBarCheck: () => this.pkCheck(), pkBarHasRetry: (B.retry || []).length > 0, pkBarRetryLbl: 'Nachholen (' + (B.retry || []).length + ')', pkBarRetry: () => this.pkRetry(), pkBarUndoLbl: ask ? 'Wirklich rückgängig?' : 'Rückgängig', pkBarUndoBg: ask ? '#ff3b5c' : 'var(--btn,#261d4a)', pkBarUndo: () => { if (!this.state.pkUndoAsk) { this.setState({ pkUndoAsk: true }); clearTimeout(this._puT); this._puT = setTimeout(() => this.setState({ pkUndoAsk: false }), 4000); return; } this.setState({ pkUndoAsk: false }); this.pkUndo(); }, pkBarFolder: () => this.openFolder(B.folder), pkBarClose: () => this.setState({ pkBar: null, pkUndoAsk: false }) }; }
 pkVals(s) { const P = s.pk; if (!P) return Object.assign({ pkOpen: false }, this.pkBarVals(s));
 const exp = P.mode === 'export', L = this.pkSteps(P), step = Math.min(P.step || 0, L.length - 1), cur = L[step]; const HLc = 'var(--hl,#ff0082)';
 const chk = (on) => ({ cbAria: on ? 'true' : 'false', cbBg: on ? HLc : 'transparent', cbBd: on ? HLc : '#5a5480', cbOp: on ? '1' : '0' });
@@ -5094,9 +5094,9 @@ return 'txt';
 yKeys(t) { this._yk = this._yk || {}; if (this._yk[t]) return this._yk[t]; const d = this.B[t]; const m = {}; ((d && d.fields) || []).forEach((f) => { if (this.fieldKind(t, f) === 'val') m[f.key] = 1; }); this._yk[t] = m; return m; }
 fieldsType(defFields) { if (!this._fdT || this._fdTn !== Object.keys(this.B).length) { this._fdT = new Map(); Object.keys(this.B).forEach((t) => { if (this.B[t].fields) this._fdT.set(this.B[t].fields, t); }); this._fdTn = Object.keys(this.B).length; } return this._fdT.get(defFields) || ''; }
 KIND_UI = {
-val: { tag: 'Wert', tagBg: 'rgba(242,201,76,.16)', tagCol: '#f2c94c', sh: 'inset 0 0 0 1px rgba(242,201,76,.55)', bg: '#191407', col: '#fbe7a1', title: "Gelbes Feld (Wert): Variablen ohne Klammern (deaths), Zahlen direkt (5), Text in Anführungszeichen ('Hallo'). Verbinden mit +, rechnen mit ( ) und + - * / %. {name} geht auch." },
+val: { tag: 'Wert', tagBg: 'color-mix(in srgb,var(--pw,#f2c94c) 16%,transparent)', tagCol: 'var(--pw,#f2c94c)', sh: 'inset 0 0 0 1px color-mix(in srgb,var(--pw,#f2c94c) 55%,transparent)', bg: 'color-mix(in srgb,var(--pw,#f2c94c) 12%,color-mix(in srgb,var(--bg0) 70%,var(--bg2)))', col: 'color-mix(in srgb,var(--pw,#f2c94c) 30%,var(--tx0,#ffffff))', title: "Gelbes Feld (Wert): Variablen ohne Klammern (deaths), Zahlen direkt (5), Text in Anführungszeichen ('Hallo'). Verbinden mit +, rechnen mit ( ) und + - * / %. {name} geht auch." },
 txt: { tag: '', title: 'Textfeld: Text direkt schreiben. Variablen in {klammern} oder /$name$/ einsetzen.' },
-name: { tag: 'Name', tagBg: 'rgba(139,123,255,.18)', tagCol: '#b9aeff', title: 'Variablenname: nur den Namen schreiben, ohne Klammern und ohne Anführungszeichen.' },
+name: { tag: 'Name', tagBg: 'rgba(139,123,255,.18)', tagCol: 'var(--pnm,#b9aeff)', title: 'Variablenname: nur den Namen schreiben, ohne Klammern und ohne Anführungszeichen.' },
 lit: { tag: 'fester Text', tagBg: 'rgba(var(--ovl,255,255,255),.08)', tagCol: 'var(--mut2,#c9c4ef)', title: 'Fester Text: wird genau so verglichen, Variablen werden hier nicht eingesetzt. „default“ = wenn kein Case passt.' }
 };
 KIND_TINT = { scene: '#4c8dff', source: '#3ecf8e', filter: '#ff5fa8' };
@@ -5225,7 +5225,7 @@ const L = this.lk || {}; const app = !!L.id; const tg = s.tg || {}; const netOn 
 const rdInfo = (r) => { const pe = peers.find((p) => p.id === r.pid); const dk = pe && (pe.decks || []).find((d) => String(d.id) === String(r.did)); return { pe: pe, dk: dk, up: !!(netOn && pe && dk && pe.http) }; };
 const remoteRows = rds.map((r) => { const I = rdInfo(r); const act = s.view === 'remote' && s.rdSel === r.id; const pc = I.pe ? I.pe.name : r.pcName; return { name: I.dk ? I.dk.name : r.name, sub: I.up ? 'von ' + pc : 'nicht erreichbar · ' + pc, subColor: I.up ? 'var(--mut,#9d98c9)' : '#ff8fa6', dim: I.up ? '1' : '0.5', filter: I.up ? 'none' : 'grayscale(.8)', bg: act ? 'var(--btn,#221d48)' : 'transparent', onCls: act ? 'on' : '', border: act ? 'var(--hl,#ff0082)' : 'transparent', selKey: 'remote:' + r.id, select: () => this.guard(() => this.setState({ view: 'remote', rdSel: r.id, editorOpen: false })), remove: () => this.setState((st) => ({ remoteDecks: (st.remoteDecks || []).filter((x) => x.id !== r.id), rdSel: st.rdSel === r.id ? null : st.rdSel, view: st.view === 'remote' && st.rdSel === r.id ? 'decks' : st.view })) }; });
 const cur = rds.find((r) => r.id === s.rdSel); const CI = cur ? rdInfo(cur) : {}; const RD = (cur && this.rdData && this.rdData[cur.id]) || {};
-const groups = peers.filter((p) => (p.decks || []).length).map((p) => ({ name: p.name + (p.old ? ' (ältere bl0kz-Version)' : ''), decks: p.decks.map((d) => { const have = rds.some((r) => r.pid === p.id && String(r.did) === String(d.id)); return { name: d.name, emoji: d.emoji || '🔗', note: have ? 'schon in der Liste' : '', bg: '#261d4a', border: 'var(--trk,#43356f)', pick: () => this.rdAdd(p, d) }; }) }));
+const groups = peers.filter((p) => (p.decks || []).length).map((p) => ({ name: p.name + (p.old ? ' (ältere bl0kz-Version)' : ''), decks: p.decks.map((d) => { const have = rds.some((r) => r.pid === p.id && String(r.did) === String(d.id)); return { name: d.name, emoji: d.emoji || '🔗', note: have ? 'schon in der Liste' : '', bg: 'var(--btn,#261d4a)', border: 'var(--trk,#43356f)', pick: () => this.rdAdd(p, d) }; }) }));
 const blocks = L.blocks || []; const stt = L.status || []; const sel = this.lkSel; const hasSel = sel != null && sel >= 0 && sel < 8;
 const lum = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return 0; const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
 const tiles = []; for (let i = 0; i < 8; i++) { const b = blocks[i]; const S = stt[i] || {}; const act = !!b && b.active !== false; const col = b ? (b.color || this.LK_COLORS[i % 8]) : 'transparent'; tiles.push({ i: i, has: !!b, empty: !b, kind: b ? (b.mode === 'send' ? 'Senden' : 'Empfangen') : '', kbps: act && S.kbps ? ' · ' + S.kbps + ' kbps' : '', name: b ? b.name : 'Block ' + (i + 1) + ' anlegen', status: b ? (act ? (S.err || S.msg || '') : 'Aus') : '', lvl: act ? Math.round(Math.min(1, Math.sqrt(S.lvl || 0)) * 100) + '%' : '0%', mic: !!(b && b.mic && b.mic_name), bg: b ? col : 'var(--bg0)', fg: b ? (lum(col) > 0.6 ? '#101010' : '#ffffff') : 'var(--mut,#9d98c9)', dim: b && !act ? '0.5' : '1', border: b ? '0' : '2px dashed var(--ln,#35295f)', shadow: this.lkSel === i ? 'inset 0 0 0 3px var(--hl,#ff0082)' : 'none', dot: act ? '#e4ff00' : '#ff3b5c', glow: act ? 'rgba(228,255,0,.7)' : 'rgba(255,59,92,.85)', aria: act ? 'true' : 'false', title: act ? 'An – klicken zum Ausschalten' : 'Aus – klicken zum Einschalten', flip: () => { if (b) this.lkApply(i, b, { active: !act }); }, pick: () => this.lkOpen(i) }); }
@@ -5960,14 +5960,14 @@ const btn = deck.slots.find((b) => b && b.id === s.btnId);
 let bcol = /^#[0-9a-f]{6}$/i.test((btn && btn.color) || '') ? btn.color : '#6d4aff';
 const mixH = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 { const L = [1, 3, 5].map((i) => parseInt(bcol.slice(i, i + 2), 16)); if (L[0] * 0.3 + L[1] * 0.59 + L[2] * 0.11 < 45) bcol = mixH(bcol,  '#9d98c9', 0.5); }
-const numCol = mixH(bcol, '#ffffff', 0.35);
+const LT = !!(s.thTxt && s.thTxt !== '#ffffff'); const sol = (c, t) => { const cc = /^#[0-9a-f]{6}$/i.test(c) ? c : '#6d4aff'; return LT ? mixH('#ffffff', cc, Math.min(0.5, t * 1.4)) : mixH('#1b1737', cc, t); }; const dkFill = LT ? '#f1eefb' : '#120f26'; const numCol = 'var(--mut2,#c9c4ef)';
 const arr = btn ? btn.blocks : [];
 const byId = {}; arr.forEach((x) => { byId[x.id] = x; });
 const ancOf = (x) => { const out = []; let p = x.parent; while (p && byId[p]) { out.unshift(byId[p]); p = byId[p].parent; } return out; };
 const hiddenBy = (x) => ancOf(x).some((a) => a.collapsed);
 const offBy = (x) => ancOf(x).some((a) => a.active === false);
 const U = 12;
-const railsOf = (gs) => { if (!gs.length) return 'transparent'; const lines = [], fills = []; gs.forEach((g, i) => { const c = g.pseudo ? this.tint(this.gc(g.pseudo), 0.55) : this.gc(g); const tt = g.pseudo ? 'rgba(0,0,0,.26)' : this.tint(c, 0.07); const x = i * U; lines.push('linear-gradient(' + c + ',' + c + ') left ' + x + 'px top 0/1px 100% no-repeat', 'linear-gradient(' + c + ',' + c + ') right ' + x + 'px top 0/1px 100% no-repeat'); fills.push('linear-gradient(' + tt + ',' + tt + ') left ' + x + 'px top 0/calc(100% - ' + (2 * x) + 'px) 100% no-repeat'); }); return lines.concat(fills).join(', '); };
+const railsOf = (gs) => { if (!gs.length) return 'transparent'; const lines = [], fills = []; gs.forEach((g, i) => { const c = g.pseudo ? this.tint(this.gc(g.pseudo), 0.55) : this.gc(g); const tt = g.pseudo ? dkFill : sol(c, 0.1); const x = i * U; lines.push('linear-gradient(' + c + ',' + c + ') left ' + x + 'px top 0/1px 100% no-repeat', 'linear-gradient(' + c + ',' + c + ') right ' + x + 'px top 0/1px 100% no-repeat'); fills.unshift('linear-gradient(' + tt + ',' + tt + ') left ' + x + 'px top 0/calc(100% - ' + (2 * x) + 'px) 100% no-repeat'); }); return lines.concat(fills).join(', '); };
 const stack = [];
 const layersOf = (noTop) => { const out = []; stack.forEach((t, i) => { out.push(t.g); if (this.B[t.g.type].branches && !(noTop && i === stack.length - 1)) out.push({ pseudo: t.g }); }); return out; };
 const libDrag = dg && (dg.kind === 'lib' || dg.kind === 'block');
@@ -5985,7 +5985,7 @@ const hasAdd = !this.B[g.type].branches;
 const G = this.gc(g);
 rows.push({
 rails: railsOf(layersOf(false)), oPad: '0 ' + (layersOf(false).length * U) + 'px 0 ' + (layersOf(false).length * U) + 'px',
-isEnd: true, isBlock: false, gc: G, gbg: this.tint(G, 0.07), endPad: hasAdd ? '8px 10px 14px' : '0 0 14px',
+isEnd: true, isBlock: false, gc: G, gbg: sol(G, 0.1), endPad: hasAdd ? '8px 10px 14px' : '0 0 14px',
 hasAdd: hasAdd, label: g.title || 'Kategorie', clipDisp: s.clip && s.clip.length ? 'flex' : 'none',
 add: () => this.setState({ search: { t: this.target(arr, key, 'in'), q: '' } }),
 paste: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (s.clip) this.setBlocks((a) => this.insertSeg(a, this.cloneSeg(s.clip), this.target(a, key, 'in'))); },
@@ -5999,7 +5999,7 @@ const pushAdd = (g, br) => {
 const key = br + ':' + g.id; const G = this.gc(g);
 const isO = over && over.kind === 'block' && over.index === key;
 rows.push({
-rails: railsOf(layersOf(true)), oPad: '0 ' + (layersOf(true).length * U) + 'px 0 ' + (layersOf(true).length * U) + 'px', lblBorder: this.tint(G, 0.55), lblBg: 'rgba(0,0,0,.26)',
+rails: railsOf(layersOf(true)), oPad: '0 ' + (layersOf(true).length * U) + 'px 0 ' + (layersOf(true).length * U) + 'px', lblBorder: this.tint(G, 0.55), lblBg: dkFill,
 isEnd: false, isBlock: false, isBranch: false, isAdd: true, label: br === 'then' ? 'Dann' : 'Ansonsten', clipDisp: s.clip && s.clip.length ? 'flex' : 'none',
 ovIn: key + '|in', endBorder: isO ? accent : this.tint(G, 0.45), endBg: isO ? 'rgba(124,108,255,.12)' : 'transparent',
 add: () => this.setState({ search: { t: this.target(arr, key, 'in'), q: '' } }),
@@ -6016,10 +6016,10 @@ const cnt = arr.filter((x) => x.parent === g.id && (x.branch || 'then') === br).
 const isO = over && over.kind === 'block' && over.index === key;
 rows.push({
 rails: railsOf(layersOf(true)), oPad: '8px ' + (layersOf(true).length * U) + 'px 0 ' + (layersOf(true).length * U) + 'px',
-isEnd: false, isBlock: false, isBranch: true, gc: G, gbg: this.tint(G, 0.07),
+isEnd: false, isBlock: false, isBranch: true, gc: G, gbg: sol(G, 0.1),
 label: br === 'then' ? 'Dann' : 'Ansonsten',
 hint: (br === 'then' ? 'Wenn der Wert zutrifft, ' : 'Wenn der Wert nicht zutrifft, ') + (cnt ? (cnt === 1 ? 'wird 1 Block ausgeführt' : 'werden ' + cnt + ' Blöcke ausgeführt') : 'wird nichts ausgeführt'),
-ovIn: key + '|in', lblBg: isO ? 'rgba(124,108,255,.18)' : 'rgba(0,0,0,.26)', lblBorder: isO ? accent : this.tint(G, 0.55),
+ovIn: key + '|in', lblBg: isO ? 'rgba(124,108,255,.18)' : dkFill, lblBorder: isO ? accent : this.tint(G, 0.55),
 add: () => this.setState({ search: { t: this.target(arr, key, 'in'), q: '' } }),
 paste: () => { if (s.clip) this.setBlocks((a) => this.insertSeg(a, this.cloneSeg(s.clip), this.target(a, key, 'in'))); },
 dragOver: (e) => { if (!this.isBD()) return; e.preventDefault(); e.stopPropagation(); this.setOver('block', key, 'in'); },
@@ -6051,7 +6051,7 @@ indent: '0px',
 mt: '0', numPad: isG ? '34px' : '21px',
 oPad: ((isG || (rows.length && (rows[rows.length - 1].isEnd || rows[rows.length - 1].grpClosed))) ? '22px ' : '8px ') + (lay.length * U) + 'px 0 ' + (lay.length * U) + 'px', rails: railsOf(lay),
 fPad: '0',
-fBg: isG ? (k.collapsed ? this.tint(this.gc(k), 0.2) : 'linear-gradient(180deg,' + this.tint(this.gc(k), 0.2) + ' 0%,' + this.tint(this.gc(k), 0.2) + ' 45%,' + this.tint(this.gc(k), 0.07) + ' 100%)') : 'transparent',
+fBg: isG ? sol(this.gc(k), 0.22) : 'transparent',
 fBorder: isG ? this.gc(k) : 'transparent',
 fBW: isG ? (k.collapsed ? '1px' : '1px 1px 0 1px') : '0',
 fRad: isG ? (k.collapsed ? '12px' : '12px 12px 0 0') : '0',
@@ -6060,10 +6060,10 @@ selGlow: s.tg.selGlow && !isG && selSet[k.id] ? '0 0 16px 1px ' + this.tint(k.co
 gColor: this.gc(k),
 setGColor: (e) => this.updateBlock(k.id, { color: e.target.value }),
 comment: k.comment || '', setComment: (e) => this.updateBlock(k.id, { comment: e.target.value }),
-num: num, numColor: running ? HL : numCol, name: def.name, cat: def.cat, catColor: isG ? '#ffffff' : this.catCol(def.cat), edgeCol: isG ? this.gc(k) : this.catCol(def.cat), catBg: isG ? this.tint(this.gc(k), 0.45) : this.tint(this.catCol(def.cat), 0.16),
+num: num, numColor: running ? HL : numCol, name: def.name, cat: def.cat, catColor: LT ? mixH(isG ? this.gc(k) : this.catCol(def.cat), '#000000', 0.5) : (isG ? '#ffffff' : this.catCol(def.cat)), edgeCol: isG ? this.gc(k) : this.catCol(def.cat), catBg: isG ? this.tint(this.gc(k), 0.45) : this.tint(this.catCol(def.cat), 0.16),
 selAria: selSet[k.id] ? 'true' : 'false', selBoxBorder: selSet[k.id] ? 'var(--hl,#ff0082)' : '#4a4480', selBoxBg: selSet[k.id] ? 'var(--hl,#ff0082)' : 'transparent', selCheck: selSet[k.id] ? '1' : '0',
 toggleSel: () => { const ids = [k.id].concat(isG ? arr.filter((x) => ancOf(x).some((y) => y.id === k.id)).map((x) => x.id) : []); this.setState((st) => (st.sel.indexOf(k.id) >= 0 ? { sel: st.sel.filter((x) => ids.indexOf(x) < 0) } : { sel: st.sel.filter((x) => ids.indexOf(x) < 0).concat(ids) })); },
-bg: isG ? 'transparent' : this.tint(k.color || this.catCol(def.cat), 0.13),
+bg: isG ? 'transparent' : sol(k.color || this.catCol(def.cat), 0.2),
 border: isG ? 'transparent' : (running && s.tg.glow) || (s.tg.newGlow && (s.flash || []).indexOf(k.id) >= 0) ? HL : running ? accent : ((k.color ? this.tint(k.color, 0.55) : (isG ? '#3d3570' : this.tint(this.catCol(def.cat), 0.6)))),
 catPopBg: '#1a1335',
 glow: (running && s.tg.glow) || (s.tg.newGlow && (s.flash || []).indexOf(k.id) >= 0) ? 'inset 0 0 0 1px ' + HL + ', 0 0 22px ' + this.tint(HL, 0.5) : 'none',
@@ -6074,7 +6074,7 @@ expanded: !k.collapsed, collapsed: !!k.collapsed,
 eyeLabel: k.collapsed ? 'Blöcke ausklappen' : 'Blöcke einklappen',
 toggleCollapse: () => this.updateBlock(k.id, { collapsed: !k.collapsed }),
 childCount: childCnt + (childCnt === 1 ? ' Block' : ' Blöcke') + (k.collapsed ? ' · eingeklappt' : ''),
-dot: k.active !== false ? '#e4ff00' : '#ff3b5c', dotGlow: k.active !== false ? 'rgba(228,255,0,.6)' : 'rgba(255,59,92,.85)',
+dot: k.active !== false ? (LT ? '#1fa24a' : '#e4ff00') : '#ff3b5c', dotGlow: k.active !== false ? (LT ? 'rgba(31,162,74,.5)' : 'rgba(228,255,0,.6)') : 'rgba(255,59,92,.85)',
 ariaActive: k.active !== false ? 'true' : 'false', activeTitle: k.active !== false ? 'Aktiv – klicken zum Deaktivieren' : 'Deaktiviert – klicken zum Aktivieren',
 toggleActive: () => this.updateBlock(k.id, { active: k.active === false }),
 delay: k.delay, delayColor: dly > 0 ? '#ffd28a' : 'var(--mut2,#c9c4ef)', delayBg: dly > 0 ? 'rgba(255,184,107,.1)' : 'transparent', delayBd: dly > 0 ? 'rgba(255,184,107,.45)' : 'rgba(var(--ovl,255,255,255),.1)',
@@ -6280,7 +6280,7 @@ perfStartBtn: () => this.perfStart('manuell', false), perfStopBtn: () => this.pe
 perfList: (s.perfSessions || []).map((x) => ({ name: x.name, info: (new Date(x.start).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' · ' + x.sum.durTxt + ' · Ø ' + x.sum.fpsAvg + ' FPS · Ø CPU ' + x.sum.cpuAvg + ' % · ' + x.sum.momentCount + ' auffällige Momente').replace(/(\d)\.(\d)/g, '$1,$2'), open: () => this.setState({ perfSum: x }), curves: () => this.perfOpenFile(x), hasFile: !!x.file, del: () => this.perfDelete(x) })), perfHasList: (s.perfSessions || []).length > 0, perfDirOpen: () => this.perfOpenDir(),
 ...(() => { const B2 = s.perfBig; if (!B2) return { pbOn: false, pbRanges: [], pbChips: [] }; const defs = this.perfDefs(target); const d = defs.find((x) => x.k === B2.k) || defs[0]; const fz = !!s.perfFrozen;
 const RG = [[60, '1 Min'], [300, '5 Min'], [900, '15 Min'], [3600, '1 Std'], [10800, '3 Std'], [0, B2.file ? 'Ganze Session' : (S ? 'Ganze Session' : 'Alles')]];
-return { pbOn: true, pbTitle: d.label, pbInfo: d.info, pbFile: !!B2.file, pbFileName: B2.name || '', pbLive: !B2.file, pbFrozen: fz && !B2.file, pbFreezeLbl: fz ? '▶ Live weiter' : '❚❚ Einfrieren', pbFreezeBg: fz ? 'var(--hl,#ff0082)' : '#261d4a', pbFreezeCol: fz ? 'var(--qi,#ffffff)' : '#ffffff', pbFreeze: () => this.perfFreeze(), pbClose: () => this.perfCloseBig(),
+return { pbOn: true, pbTitle: d.label, pbInfo: d.info, pbFile: !!B2.file, pbFileName: B2.name || '', pbLive: !B2.file, pbFrozen: fz && !B2.file, pbFreezeLbl: fz ? '▶ Live weiter' : '❚❚ Einfrieren', pbFreezeBg: fz ? 'var(--hl,#ff0082)' : 'var(--btn,#261d4a)', pbFreezeCol: fz ? 'var(--qi,#ffffff)' : '#ffffff', pbFreeze: () => this.perfFreeze(), pbClose: () => this.perfCloseBig(),
 pbRanges: RG.map((r) => { const on = (B2.range || 0) === r[0]; return { label: r[1], on: on ? 'true' : 'false', bg: on ? 'var(--trk,#43356f)' : 'transparent', col: on ? '#ffffff' : 'var(--mut,#9d98c9)', pick: () => this.perfRange(r[0]) }; }),
 pbChips: defs.map((x) => { const on = x.k === d.k; return { label: x.label, col: x.col, on: on ? 'true' : 'false', bg: on ? 'rgba(124,108,255,.18)' : 'transparent', bd: on ? x.col : 'var(--ln,#35295f)', pick: () => this.perfOpenBig(x.k) }; }),
 pbKinds: [['Button', 'Buttons'], ['Szene', 'Szenen'], ['Quelle', 'Quellen'], ['Filter', 'Filter'], ['Stream', 'Stream'], ['Andere', 'Andere']].map((x) => { const off = !!(s.perfEvOff || {})[x[0]]; return { label: x[1], col: this.perfEvCol(x[0]), on: off ? 'false' : 'true', op: off ? '.4' : '1', deco: off ? 'line-through' : 'none', flip: () => { this.setState((st) => ({ perfEvOff: Object.assign({}, st.perfEvOff, { [x[0]]: !off }) })); requestAnimationFrame(() => this.perfDraw()); } }; }),
@@ -6398,7 +6398,7 @@ draftHasImage: !!(m && m.image), draftNoImage: !(m && m.image),
 draftCols: mDeck ? mDeck.cols : 4, draftRows: mDeck ? mDeck.rows : 3,
 draftCells: mDeck ? this.cellsOf(mDeck) : new Array(12).fill(0).map((x, i) => ({ color: '#2a2550', gc: (i % 4 + 1) + ' / span 1', gr: (Math.floor(i / 4) + 1) + ' / span 1' })),
 setDraftName: (e) => this.setDraft({ name: e.target.value }), setDraftDid: (e) => this.setDraft({ did: e.target.value }), shareOn: !!(m && m.share), shareAria: m && m.share ? 'true' : 'false', shareBg: m && m.share ? 'var(--hl,#ff0082)' : 'var(--trk,#43356f)', shareLeft: m && m.share ? '23px' : '3px', toggleShare: () => this.setDraft({ share: !(this.state.modal || {}).share }), shareNetOn: !!(this.state.tg || {}).lnk, ...((de) => ({ didErr: de, didHasErr: !!de, didBorder: de ? '#ff3b5c' : '' }))(m && /\s/.test(m.did || '') ? 'Keine Leerzeichen erlaubt – so kann nicht gespeichert werden' : m && m.did && s.decks.some((d) => d.id !== m.deckId && String(d.deckId || '').toLowerCase() === String(m.did).trim().toLowerCase()) ? 'Diese Deck-ID gibt es schon' : ''), isDeckDraft: !!m && m.kind !== 'cmd',
-iconTypes: (m && m.kind === 'cmd' ? [['emoji', 'Emoji'], ['image', 'Eigenes Bild']] : [['emoji', 'Emoji'], ['preview', 'Deck-Vorschau'], ['image', 'Eigenes Bild']]).map((x) => { const on = !!m && m.iconType === x[0]; return { name: x[1], ariaOn: on ? 'true' : 'false', bg: on ? 'var(--btn,#2a2456)' : '#261d4a', border: on ? 'var(--hl,#ff0082)' : '#332d60', pick: () => this.setDraft({ iconType: x[0] }) }; }),
+iconTypes: (m && m.kind === 'cmd' ? [['emoji', 'Emoji'], ['image', 'Eigenes Bild']] : [['emoji', 'Emoji'], ['preview', 'Deck-Vorschau'], ['image', 'Eigenes Bild']]).map((x) => { const on = !!m && m.iconType === x[0]; return { name: x[1], ariaOn: on ? 'true' : 'false', bg: on ? 'var(--btn,#2a2456)' : 'var(--btn,#261d4a)', border: on ? 'var(--hl,#ff0082)' : '#332d60', pick: () => this.setDraft({ iconType: x[0] }) }; }),
 emojiTabs: this.EMOJI.map((c, i) => ({ name: c.name, icon: this.TABICON[i], ariaOn: i === s.emojiCat ? 'true' : 'false', bg: i === s.emojiCat ? '#2e2860' : 'transparent', pick: () => this.setState({ emojiCat: i }) })),
 emojiCatName: cat.name,
 pnEmojiList: cat.list.map((em) => { const cur = (s.decks.map((d) => (d.slots || []).find((x) => x && x.id === s.btnId)).find(Boolean) || {}); return { emoji: em, bg: cur.emoji === em ? 'rgba(124,108,255,.35)' : 'transparent', pick: () => this.updateBtnById(s.btnId, (x) => Object.assign({}, x, { emoji: em, iconType: 'emoji' })) }; }),
@@ -6433,7 +6433,7 @@ setupOpen: !!s.setup || !s.profiles.length,
 ...(() => { const S = s.setup || { step: 1 }; const st = S.step || 1; const pr2 = s.profiles.find((x) => x.id === S.pid) || {}; const o = s.obsConns[0] || { name: 'Streaming-PC', host: 'localhost', port: '4455', pass: '' }; const LV = (o.id && s.obsLive[o.id]) || {};
 const steps = ['Profil', 'Twitch', 'OBS', 'Backups'];
 return {
-suSteps: steps.map((n, i) => ({ n: String(i + 1), name: n, bg: i + 1 < st ? 'var(--hl,#ff0082)' : i + 1 === st ? '#8b7bff' : '#261d4a', color: i + 1 < st ? 'var(--qi,#ffffff)' : '#ffffff', text: i + 1 === st ? '#ffffff' : 'var(--mut,#9d98c9)', line: i + 1 < st ? 'var(--hl,#ff0082)' : 'var(--ln,#35295f)', notLast: i < steps.length - 1 })),
+suSteps: steps.map((n, i) => ({ n: String(i + 1), name: n, bg: i + 1 < st ? 'var(--hl,#ff0082)' : i + 1 === st ? '#8b7bff' : 'var(--btn,#261d4a)', color: i + 1 < st ? 'var(--qi,#ffffff)' : '#ffffff', text: i + 1 === st ? '#ffffff' : 'var(--mut,#9d98c9)', line: i + 1 < st ? 'var(--hl,#ff0082)' : 'var(--ln,#35295f)', notLast: i < steps.length - 1 })),
 suOrigins: ['Neu dabei', 'SAMMI', 'Streamer.bot'].map((n) => { const on = ((s.val || {}).origin || 'Neu dabei') === n; return { name: n, on: on ? 'true' : 'false', bg: on ? 'var(--hl,#ff0082)' : 'transparent', col: on ? 'var(--qi,#ffffff)' : 'var(--mut2,#c9c4ef)', pick: () => this.setState((st2) => ({ val: Object.assign({}, st2.val, { origin: n }) })) }; }), suOriginHint: ((s.val || {}).origin || 'Neu dabei') === 'SAMMI' ? 'Wir zeigen dir bei Variablen, wie sie in SAMMI hießen (z. B. global.Main.current_scene → obs.current_scene). Gelbe und weiße Felder funktionieren wie gewohnt.' : ((s.val || {}).origin === 'Streamer.bot' ? 'Wir zeigen dir bei Variablen, wie sie in Streamer.bot hießen (z. B. currentScene → obs.current_scene).' : 'Kein Problem – Hilfetexte erklären alles von Grund auf. Ändern kannst du das jederzeit unter Einstellungen › Allgemeines.'),
 su1: st === 1, su2: st === 2, su3: st === 3, su4: st === 4, suBack: st > 1, suNextLabel: st === 4 ? 'Fertig' : st === 1 ? 'Profil anlegen' : 'Weiter', suSkip: st === 2 || st === 3,
 suName: S.name || '', setSuName: (e) => this.setupSet({ name: e.target.value, err: '' }), suKey: (e) => { if (e.key === 'Enter') this.setupNext(); },
@@ -6480,7 +6480,7 @@ this.notify('„' + cDeck.name + '“ gelöscht');
 hasToast: !!s.toast, toast: s.toast,
 deckName: deck.name,
 deckDirty: this.deckLayout(deck) !== this.deckLayout(this.deckBase(deck)),
-deckSaveCls: (this.deckLayout(deck) !== this.deckLayout(this.deckBase(deck))) ? 'nudge' : '', deckHlb: (this.deckLayout(deck) !== this.deckLayout(this.deckBase(deck))) ? 'hlb' : '', deckDirtyVis: (this.deckLayout(deck) !== this.deckLayout(this.deckBase(deck))) ? 'visible' : 'hidden', deckDirtyNo: !(this.deckLayout(deck) !== this.deckLayout(this.deckBase(deck))), deckDirtyBg: (this.deckLayout(deck) !== this.deckLayout(this.deckBase(deck))) ? 'var(--hl,#ff0082)' : '#2b2152', deckDirtyCol: (this.deckLayout(deck) !== this.deckLayout(this.deckBase(deck))) ? 'var(--qi,#ffffff)' : 'var(--dim,#6f6a9c)', deckDirtyDisC: (this.deckLayout(deck) !== this.deckLayout(this.deckBase(deck))) ? '#ffffff' : 'var(--dim,#6f6a9c)', deckClean: this.deckLayout(deck) === this.deckLayout(this.deckBase(deck)),
+deckSaveCls: (this.deckLayout(deck) !== this.deckLayout(this.deckBase(deck))) ? 'nudge' : '', deckHlb: (this.deckLayout(deck) !== this.deckLayout(this.deckBase(deck))) ? 'hlb' : '', deckDirtyVis: (this.deckLayout(deck) !== this.deckLayout(this.deckBase(deck))) ? 'visible' : 'hidden', deckDirtyNo: !(this.deckLayout(deck) !== this.deckLayout(this.deckBase(deck))), deckDirtyBg: (this.deckLayout(deck) !== this.deckLayout(this.deckBase(deck))) ? 'var(--hl,#ff0082)' : 'var(--btn,#2b2152)', deckDirtyCol: (this.deckLayout(deck) !== this.deckLayout(this.deckBase(deck))) ? 'var(--qi,#ffffff)' : 'var(--dim,#6f6a9c)', deckDirtyDisC: (this.deckLayout(deck) !== this.deckLayout(this.deckBase(deck))) ? '#ffffff' : 'var(--dim,#6f6a9c)', deckClean: this.deckLayout(deck) === this.deckLayout(this.deckBase(deck)),
 saveDeck: () => this.saveDeckNow(deck), discardDeck: () => this.discardDeckNow(deck),
 renameDeck: (e) => { const v = e.target.value; this.updateDeck(deck.id, (d) => Object.assign({}, d, { name: v })); },
 cols: cols, rows: deck.rows,
@@ -6568,12 +6568,12 @@ triggerCountLabel: 'Optionen',
 openBtnTrigger: () => { if (btn) this.openBm(btn, 'trigger'); },
 closeEditor: () => this.guard(() => this.setState({ edColPop: false, editorOpen: false, runId: null, litIds: {}, sel: [] }), true),
 dirty: !!btn && !!s.editSnap && JSON.stringify(btn) !== s.editSnap, saveTitle: (!!btn && !!s.editSnap && JSON.stringify(btn) !== s.editSnap) ? 'Änderungen speichern' : 'Keine Änderungen',
-saveBg: (!!btn && !!s.editSnap && JSON.stringify(btn) !== s.editSnap) ? HL : '#2b2152',
+saveBg: (!!btn && !!s.editSnap && JSON.stringify(btn) !== s.editSnap) ? HL : 'var(--btn,#2b2152)',
 saveColor: (!!btn && !!s.editSnap && JSON.stringify(btn) !== s.editSnap) ? s.qiColor : 'var(--dim,#6f6a9c)', noSave: !(!!btn && !!s.editSnap && JSON.stringify(btn) !== s.editSnap), saveCursor: (!!btn && !!s.editSnap && JSON.stringify(btn) !== s.editSnap) ? 'pointer' : 'default',
 notRunning: !(btn && s.activeRuns.some((x) => x.kind === 'button' && x.bid === btn.id)), stopOp: btn && s.activeRuns.some((x) => x.kind === 'button' && x.bid === btn.id) ? '1' : '0.4',
 stopTest: () => { if (!btn) return; this.timers = this.timers || {}; clearTimeout(this.timers[btn.id]); ((this.runKill || {})[btn.id] || (() => {}))(); ((this.runT || {})[btn.id] || []).forEach((h) => clearTimeout(h)); const had = s.activeRuns.some((x) => x.kind === 'button' && x.bid === btn.id); this.setState((st) => ({ activeRuns: st.activeRuns.filter((x) => !(x.kind === 'button' && x.bid === btn.id)), runId: null, litIds: {} })); if (had) this.log('Button', '„' + btn.label + '“ gestoppt'); },
 btnVarsOpen: !!s.btnVarsOpen && editorOpen, toggleBtnVars: () => this.setState({ btnVarsOpen: !s.btnVarsOpen }), bvSize: s.bvSize && s.bvSize.w ? 'width:' + s.bvSize.w + 'px;height:' + s.bvSize.h + 'px;max-width:calc(100vw - 56px);max-height:calc(100vh - 120px)' : 'width:max-content;max-width:min(720px, calc(100vw - 56px));max-height:50vh', bvResized: (e) => { const el = e && e.currentTarget; if (!el || !el.offsetWidth) return; const w = el.offsetWidth, h = el.offsetHeight; const o = s.bvSize || {}; if (Math.abs((o.w || 0) - w) < 3 && Math.abs((o.h || 0) - h) < 3) return; if (!o.w && el.style.width === 'max-content') return; this.setState({ bvSize: { w: w, h: h } }); },
-btnVarsAria: s.btnVarsOpen ? 'true' : 'false', btnVarsBg: s.btnVarsOpen ? '#3a2f6a' : '#261d4a',
+btnVarsAria: s.btnVarsOpen ? 'true' : 'false', btnVarsBg: s.btnVarsOpen ? '#3a2f6a' : 'var(--btn,#261d4a)',
 btnVarList: btnVars, noBtnVars: btnVars.length === 0,
 saveEdit: () => { if (!btn) return; this.syncSavedBtn(btn); this.setState({ editSnap: JSON.stringify(btn) }); this.notify('„' + btn.label + '“ gespeichert'); },
 cancelEdit: () => { if (btn && s.editSnap) { const snap = JSON.parse(s.editSnap); this.updateBtnById(btn.id, () => snap); } this.setState({ editorOpen: false, runId: null, litIds: {}, sel: [], firing: null }); this.notify('Änderungen verworfen'); },
@@ -6581,10 +6581,10 @@ btnIdVal: btn ? (btn.opts.btnId || '') : '',
 setBtnId: (e) => { const v = String(e.target.value || '').trim(); const cb = this.state.btnId; if (!v) { e.target.value = (btn && btn.opts && btn.opts.btnId) || ''; this.notify('Die Button-ID darf nicht leer sein'); return; } if (!this.idGuard(v, 'Button', cb, e.target, (btn && btn.opts && btn.opts.btnId) || '')) return; this.updateBtn((b) => Object.assign({}, b, { opts: Object.assign({}, b.opts, { btnId: v }) })); },
 noBlocksAll: arr.length === 0,
 ...(() => { const B0 = btn ? btn.blocks || [] : []; const K = s.edFilter || []; const cats = {}, types = {}; B0.forEach((x) => { const d0 = this.B[x.type]; if (!d0 || (d0.group && !d0.branches && !d0.ctl)) return; cats[d0.cat] = (cats[d0.cat] || 0) + 1; types[x.type] = (types[x.type] || 0) + 1; }); const tog = (key) => this.setState((st) => { const a = (st.edFilter || []).slice(); const i = a.indexOf(key); if (i >= 0) a.splice(i, 1); else a.push(key); return { edFilter: a }; }); const chip = (on) => ({ on: on ? 'true' : 'false', bg: on ? 'var(--hl,#ff0082)' : '#1a1335', col: on ? 'var(--qi,#ffffff)' : '#d6d0ff', border: on ? 'transparent' : 'var(--trk,#43356f)' });
-return { efToggle: () => { this.outsideWatch(); this.setState({ efOpen: !s.efOpen }); }, efOpen: !!s.efOpen, efAria: s.efOpen ? 'true' : 'false', efActive: K.length > 0, efClear: () => this.setState({ edFilter: [], efOpen: false }), efLabel: K.length ? 'Filter · ' + K.length : 'Filter', efBg: K.length ? 'rgba(255,0,130,.16)' : '#261d4a', efBorder: K.length ? 'var(--hl,#ff0082)' : 'var(--trk,#43356f)',
+return { efToggle: () => { this.outsideWatch(); this.setState({ efOpen: !s.efOpen }); }, efOpen: !!s.efOpen, efAria: s.efOpen ? 'true' : 'false', efActive: K.length > 0, efClear: () => this.setState({ edFilter: [], efOpen: false }), efLabel: K.length ? 'Filter · ' + K.length : 'Filter', efBg: K.length ? 'rgba(255,0,130,.16)' : 'var(--btn,#261d4a)', efBorder: K.length ? 'var(--hl,#ff0082)' : 'var(--trk,#43356f)',
 efCats: Object.keys(cats).sort().map((c) => Object.assign({ name: c, n: String(cats[c]), dot: ((this.CATS.find((x) => x.name === c) || {}).color) || '#b3a8ff', pick: () => tog('c:' + c) }, chip(K.indexOf('c:' + c) >= 0))),
 efTypes: Object.keys(types).sort((a, b) => this.B[a].name.localeCompare(this.B[b].name)).map((t) => Object.assign({ name: this.B[t].name, n: String(types[t]), pick: () => tog('t:' + t) }, chip(K.indexOf('t:' + t) >= 0))) }; })(),
-followToggle: () => { this._followLast = null; this.setState({ edFollow: !s.edFollow }); }, followAria: s.edFollow ? 'true' : 'false', followBg: s.edFollow ? 'var(--hl,#ff0082)' : '#261d4a', followBorder: s.edFollow ? 'transparent' : 'var(--trk,#43356f)', followCol: s.edFollow ? 'var(--qi,#ffffff)' : '#ffffff',
+followToggle: () => { this._followLast = null; this.setState({ edFollow: !s.edFollow }); }, followAria: s.edFollow ? 'true' : 'false', followBg: s.edFollow ? 'var(--hl,#ff0082)' : 'var(--btn,#261d4a)', followBorder: s.edFollow ? 'transparent' : 'var(--trk,#43356f)', followCol: s.edFollow ? 'var(--qi,#ffffff)' : 'var(--txt,#ffffff)',
 ...(() => { if (s.edFollow && s.editorOpen && btn) { const L = s.litIds || {}; let idx = -1; (btn.blocks || []).forEach((x, i) => { if (L[x.id]) idx = i; }); if (idx >= 0) { const id = btn.blocks[idx].id; if (this._followLast !== id) { this._followLast = id; const byId = {}; btn.blocks.forEach((x) => { byId[x.id] = x; }); setTimeout(() => { try { let k = id; let el = document.querySelector('[data-kid="' + k + '"]'); while (!el && byId[k] && byId[k].parent) { k = byId[k].parent; el = document.querySelector('[data-kid="' + k + '"]'); } if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }, 30); } } } return {}; })(),
 selAllLabel: s.sel.length ? 'Auswahl aufheben' : 'Alles markieren',
 selAllBox: s.sel.length ? 'var(--hl,#ff0082)' : '#6c6699', selAllFill: s.sel.length && s.sel.length === arr.length ? 'var(--hl,#ff0082)' : 'transparent',
@@ -6618,8 +6618,8 @@ flowRows: rows,
 blockCount: n + (n === 1 ? ' Block' : ' Blöcke'),
 noBlocks: arr.length === 0,
 endLine: over && over.kind === 'block' && over.index === 'list-end' ? accent : 'transparent',
-listBorder: libDrag ? accent : mixH(bcol, '#130d29', 0.35),
-flowBg: 'linear-gradient(180deg,' + this.tint(bcol, 0.16) + ',' + this.tint(bcol, 0.06) + ' 260px),#130d29', flowGlow: 'inset 0 0 0 1px ' + this.tint(bcol, 0.12) + ',0 0 28px ' + this.tint(bcol, 0.14),
+listBorder: libDrag ? accent : 'color-mix(in srgb,' + bcol + ' 35%,var(--bg1))',
+flowBg: 'color-mix(in srgb,' + bcol + ' 7%,var(--bg1))', flowGlow: 'inset 0 0 0 1px ' + this.tint(bcol, 0.12),
 flowOver: (e) => { if (!this.isBD() || !this._ov) return; e.preventDefault(); },
 flowDrop: (e) => { const v = this._ov; if (!this.isBD() || !v) return; e.preventDefault(); this.dropBlock(v.index, v.pos); },
 listEndOver: (e) => { if (!this.isBD()) return; e.preventDefault(); this.setOver('block', 'list-end', 'in'); },
@@ -6751,7 +6751,7 @@ setHex: (e) => { let v = e.target.value.trim(); this.setState({ hexText: v }); i
 rgbFields: ['R', 'G', 'B'].map((lab, i) => ({ label: lab, value: rgb[i], set: (e) => { const c = rgb.slice(); c[i] = parseInt(e.target.value, 10) || 0; this.setColor('#' + hx(c[0]) + hx(c[1]) + hx(c[2])); } })),
 pickBgImage: (e) => this.readImage(e, (url) => this.updBm((b) => Object.assign({}, b, { bgImage: url }))),
 removeBgImage: () => this.updBm((b) => Object.assign({}, b, { bgImage: '', fillImage: '' })), _oldRemoveBg: () => this.updBm((b) => Object.assign({}, b, { bgImage: '' })),
-btnIconTypes: [['none', 'Nur Text'], ['emoji', 'Emoji'], ['image', 'Eigenes Icon']].map((x) => { const on = !!bb && (x[0] === 'none' ? ['emoji', 'image'].indexOf(bb.iconType) < 0 : bb.iconType === x[0]); return { name: x[1], ariaOn: on ? 'true' : 'false', bg: on ? 'var(--btn,#2a2456)' : '#261d4a', border: on ? 'var(--hl,#ff0082)' : '#332d60', pick: () => this.updBm((b) => Object.assign({}, b, { iconType: x[0] })) }; }),
+btnIconTypes: [['none', 'Nur Text'], ['emoji', 'Emoji'], ['image', 'Eigenes Icon']].map((x) => { const on = !!bb && (x[0] === 'none' ? ['emoji', 'image'].indexOf(bb.iconType) < 0 : bb.iconType === x[0]); return { name: x[1], ariaOn: on ? 'true' : 'false', bg: on ? 'var(--btn,#2a2456)' : 'var(--btn,#261d4a)', border: on ? 'var(--hl,#ff0082)' : '#332d60', pick: () => this.updBm((b) => Object.assign({}, b, { iconType: x[0] })) }; }),
 setIconScale: (e) => { const v = e.target.value; this.updBm((b) => Object.assign({}, b, { iconScale: v })); }, resetIconScale: () => this.updBm((b) => Object.assign({}, b, { iconScale: '' })),
 setShColor: (e) => { const v = e.target.value; this.updBm((b) => Object.assign({}, b, { shColor: v })); }, setShX: (e) => { const v = e.target.value; this.updBm((b) => Object.assign({}, b, { shX: v })); }, setShY: (e) => { const v = e.target.value; this.updBm((b) => Object.assign({}, b, { shY: v })); }, setShBlur: (e) => { const v = e.target.value; this.updBm((b) => Object.assign({}, b, { shBlur: v })); },
 resetShadow: () => this.updBm((b) => Object.assign({}, b, { shColor: '', shX: undefined, shY: undefined, shBlur: undefined })),
@@ -6908,7 +6908,7 @@ drop: (e) => { e.preventDefault(); e.stopPropagation(); const o = s.over; this.d
 };
 })),
 cgName: this.cg() ? this.cg().name : '',
-cgDirty: this.cgDirty(this.cg()), cgDirtyNo: !(this.cgDirty(this.cg())), cgHlb: this.cgDirty(this.cg()) ? 'hlb' : '', cgDirtyBg: (this.cgDirty(this.cg())) ? 'var(--hl,#ff0082)' : '#2b2152', cgDirtyCol: (this.cgDirty(this.cg())) ? 'var(--qi,#ffffff)' : 'var(--dim,#6f6a9c)', cgDirtyDisC: (this.cgDirty(this.cg())) ? '#ffffff' : 'var(--dim,#6f6a9c)',
+cgDirty: this.cgDirty(this.cg()), cgDirtyNo: !(this.cgDirty(this.cg())), cgHlb: this.cgDirty(this.cg()) ? 'hlb' : '', cgDirtyBg: (this.cgDirty(this.cg())) ? 'var(--hl,#ff0082)' : 'var(--btn,#2b2152)', cgDirtyCol: (this.cgDirty(this.cg())) ? 'var(--qi,#ffffff)' : 'var(--dim,#6f6a9c)', cgDirtyDisC: (this.cgDirty(this.cg())) ? '#ffffff' : 'var(--dim,#6f6a9c)',
 saveCg: () => { const g = this.cg(); if (g) this.saveCgNow(g); }, discardCg: () => { const g = this.cg(); if (g) this.discardCgNow(g); },
 renameCg: (e) => { const v = e.target.value; const g = this.cg(); this.setState((st) => ({ cmdGroups: st.cmdGroups.map((x) => (x.id === g.id ? Object.assign({}, x, { name: v }) : x)) })); },
 presetMenu: s.presetMenu, presetZ: s.presetMenu ? '25' : 'auto',
