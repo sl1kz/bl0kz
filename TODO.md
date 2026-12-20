@@ -135,6 +135,16 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
 - Kevin schickt dazu noch weitere Infos.
 
 ## Import aus SAMMI und Streamer.bot (großes Projekt)
+- SAMMI-Befehlsnummern (aus echten Decks abgelesen, Stand 20.12.2026; jede Nummer ist ein Befehlstyp in `command_list`, Felder b0, b1 …, v0):
+  - 6 = Kommentar (b0 Text, v0 Farbe, comment_color, name); 4/5 vermutlich Kommentar-Varianten (noch prüfen)
+  - 30 = Quelle ein/aus (b0 Szene, b1 Quelle, v0 1/0)
+  - 29 = Filter ein/aus (b0 Quelle/Szene, b1 Filtername, v0 1/0)
+  - 42 = Filter-Einstellung von/bis (b0 Quelle, b1 Filter, b2 Einstellung, b3 von, b4 bis, b5 vermutlich Dauer)
+  - 43 = Szene wechseln (b0 Szenenname, ms Wartezeit)
+  - 190 = Warten (b0 Millisekunden)
+  - 15 = Variable setzen (b0 Name, b1 Operator, b2 Wert) – wahrscheinlich
+  - Noch offen: 35, 26, 7, 12, 148, 34, 132, 4, 5 u. a. (Tabelle sammi_befehle.csv)
+
 - Decks/Buttons aus SAMMI (.json-Decks) und Actions/Sub-Actions aus Streamer.bot (Export-Text) einlesen und in bl0kz-Blöcke und -Trigger übersetzen.
 - Braucht eine Übersetzungstabelle für jeden Befehl, Variablen-Schreibweisen ($var$, %var%, {var}) und Hinweise für alles, was es in bl0kz nicht gibt.
 
