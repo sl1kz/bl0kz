@@ -262,3 +262,7 @@ Defender meldete „Trojan:Win32/Bearfoos.A!ml“ für `bl0kz.exe` (samt Verknü
 
 - Größe und Form: Dichte wirkt bisher auf Einstellungen, Menüpunkte und Kopf-Chips (weitere Listen/Karten folgen); Programmgröße und Eckenrundung gelten noch nicht für Popout-Deck/Docks/Designer; Größe/Form noch nicht in Themes und Profil-Export enthalten
 - Hell-Theme: untere Editor-Leiste (Testen/Stoppen) und einzelne weitere Stellen noch einmal im hellen Theme durchsehen; Block-Farbstärke (hell/dunkel) bei Bedarf feinjustieren
+
+## Schrift Society
+- [ ] Society (Standard für Überschriften seit 0.1.197) gilt nur in der Hauptoberfläche. Content-Creator-Designer, Player/Untertitel, Popout, Docks und die Sound-Link-Fenster nutzen weiter Montserrat bzw. ihre eigene Auswahl.
+- [ ] Society hat keine Klammern, %, &, @, #, € – dort springt Montserrat ein. Bei Bedarf im gleichen Stil nachzeichnen.

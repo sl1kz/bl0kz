@@ -5,7 +5,8 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.197",
   "date": "20.12.2026",
   "items": [
-   "Themes (Form): Aktive Chips oben in der Leiste (Test-Trigger, Aktive Trigger, Event Log, Globale Variablen) behalten jetzt ihre Form (Rau, Abgeschrägt, Schräg, Pille, Eckig), und die farbige Kontur folgt der Form statt abgeschnitten zu werden."
+   "Themes (Form): Aktive Chips oben in der Leiste (Test-Trigger, Aktive Trigger, Event Log, Globale Variablen) behalten jetzt ihre Form (Rau, Abgeschrägt, Schräg, Pille, Eckig), und die farbige Kontur folgt der Form statt abgeschnitten zu werden.",
+   "Schriften: Neue Überschriftschrift „Society“ (frei lizenziert, Entwurf von HiveHead) ist jetzt der Standard statt Montserrat – auch bei bestehenden Einstellungen einmalig umgestellt (Einstellungen › Interface › Schrift, Stilart „Plakativ“). Die Ziffer 0 hat zwei Augen wie im bl0kz-Logo; fehlende Zeichen (ä ö ü Ä Ö Ü ß , - : ; · … + / Anführungszeichen) wurden im gleichen Stil ergänzt. Für Klammern, %, & und ähnliche Zeichen springt die Ersatzschrift Montserrat ein."
   ]
  },
  {

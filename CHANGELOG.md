@@ -5,6 +5,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.197 – 20.12.2026
 - Themes (Form): Aktive Chips oben in der Leiste (Test-Trigger, Aktive Trigger, Event Log, Globale Variablen) behalten jetzt ihre Form (Rau, Abgeschrägt, Schräg, Pille, Eckig), und die farbige Kontur folgt der Form statt abgeschnitten zu werden.
+- Schriften: Neue Überschriftschrift „Society“ (frei lizenziert, Entwurf von HiveHead) ist jetzt der Standard statt Montserrat – auch bei bestehenden Einstellungen einmalig umgestellt (Einstellungen › Interface › Schrift, Stilart „Plakativ“). Die Ziffer 0 hat zwei Augen wie im bl0kz-Logo; fehlende Zeichen (ä ö ü Ä Ö Ü ß , - : ; · … + / Anführungszeichen) wurden im gleichen Stil ergänzt. Für Klammern, %, & und ähnliche Zeichen springt die Ersatzschrift Montserrat ein.
 
 ## Version 0.1.196 – 20.12.2026
 - Block-Editor: Blöcke und Gruppen sind jetzt einfarbig und undurchsichtig (keine Verläufe, keine Durchsichtigkeit mehr). Auf jeder Verschachtelungsebene sehen sie gleich aus und ändern ihre Farbe nicht mehr mit dem Theme.

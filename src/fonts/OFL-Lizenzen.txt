@@ -3899,3 +3899,4 @@ VT323: Copyright 2011, The VT323 Project Authors (peter.hull@oikoi.com)
 
 Monoton: Copyright (c) 2011 by vernon adams (vern@newtypography.co.uk),
 
+Society: von HiveHead (https://www.1001fonts.com/society-font.html), SIL Open Font License 1.1 (Text siehe oben). In bl0kz geändert: neue Ziffer 0 (zwei Augen, passend zum Logo), ergänzte Zeichen (ä ö ü Ä Ö Ü ß , - – — : ; · … + / Anführungszeichen). Die geänderte Datei heißt intern „Society bl0kz“.
