@@ -135,15 +135,20 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
 - Kevin schickt dazu noch weitere Infos.
 
 ## Import aus SAMMI und Streamer.bot (großes Projekt)
-- SAMMI-Befehlsnummern (aus echten Decks abgelesen, Stand 20.12.2026; jede Nummer ist ein Befehlstyp in `command_list`, Felder b0, b1 …, v0):
-  - 6 = Kommentar (b0 Text, v0 Farbe, comment_color, name); 4/5 vermutlich Kommentar-Varianten (noch prüfen)
-  - 30 = Quelle ein/aus (b0 Szene, b1 Quelle, v0 1/0)
-  - 29 = Filter ein/aus (b0 Quelle/Szene, b1 Filtername, v0 1/0)
-  - 42 = Filter-Einstellung von/bis (b0 Quelle, b1 Filter, b2 Einstellung, b3 von, b4 bis, b5 vermutlich Dauer)
-  - 43 = Szene wechseln (b0 Szenenname, ms Wartezeit)
-  - 190 = Warten (b0 Millisekunden)
-  - 15 = Variable setzen (b0 Name, b1 Operator, b2 Wert) – wahrscheinlich
-  - Noch offen: 35, 26, 7, 12, 148, 34, 132, 4, 5 u. a. (Tabelle sammi_befehle.csv)
+- SAMMI-Befehlsnummern (aus echten Decks abgelesen, Stand 20.12.2026; jede Nummer ist ein Befehlstyp in `command_list`; Felder b0, b1 …, v0; Feld `dis`=1 vermutlich „Befehl deaktiviert“ – beim Import erhalten):
+  - Kommentar: 6 (sicher), 4 und 5 (sehr wahrscheinlich, gleiche Form: b0 Text, v0 Farbe/Vorlage)
+  - 30 = Quelle ein/aus (b0 Szene, b1 Quelle, v0 1/0); 29 = Filter ein/aus (b0 Quelle, b1 Filter, v0)
+  - 42 = Filter-Einstellung von→bis (b0 Quelle, b1 Filter, b2 Einstellung, b3 von, b4 bis, b5 Dauer?)
+  - 43 = Szene wechseln (b0 Szene); 190 = Warten (b0 ms)
+  - 35 = Text der Text-Quelle setzen (b0 Quelle, b1 Text); 34 = Quelleneinstellungen setzen (b0 Quelle, b1 JSON, z. B. {"file":…})
+  - 39 = Lautstärke überblenden (b0 Quelle, b1 von dB, b2 bis dB, b3 Dauer ms); 44 = Quelle stumm/laut (v0 1/0)
+  - 148 = Chat-Nachricht senden (b0 Text, b1 Account); 77 = Zufallszahl (b0 Variable, b1 von, b2 bis)
+  - 153 = Warten bis Variable existiert (b0 Variable, b1 Timeout ms); 78 = Variable löschen (b0 Name oder „all“)
+  - 147 = Variable aus Chat-Wildcard (b0 Variable, b1 Nummer); 66 = Variable aus Trigger-Daten (b0 Variable, b1 Feld, z. B. display_name)
+  - 164 = Wert aus Objekt in Variable (b0 Objekt, b1 Schlüssel, b2 Ziel); 312 = Twitch-Kanalinfo abrufen (b0 Kanal, b1 Variable, async)
+  - 293 = Twitch Titel/Kategorie ändern (wahrscheinlich); 137 = Button-Sperre/Abklingzeit (b0 ms, wahrscheinlich)
+  - 7 = Wenn (b0 links, b1 Operator, b2 rechts, bis 60 Felder für „und/oder“; wirkt anscheinend nur auf den nächsten Befehl – prüfen); 15 = Variable setzen (b0 Name, b1 Operator, b2 Wert, sehr wahrscheinlich)
+  - Noch offen: 26, 12, 132, 20, 24, 96, 88, 168, 193, 28, 156, 125/124, 142, 9, 160 u. a. (Tabelle sammi_befehle.csv)
 
 - Decks/Buttons aus SAMMI (.json-Decks) und Actions/Sub-Actions aus Streamer.bot (Export-Text) einlesen und in bl0kz-Blöcke und -Trigger übersetzen.
 - Braucht eine Übersetzungstabelle für jeden Befehl, Variablen-Schreibweisen ($var$, %var%, {var}) und Hinweise für alles, was es in bl0kz nicht gibt.
