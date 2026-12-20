@@ -6,7 +6,8 @@ window.BL0KZ_CHANGELOG = [
   "date": "20.12.2026",
   "items": [
    "Kopfleiste: „Aktive Trigger“ – Punkt und Zähler übernehmen jetzt die Farben des Themes (vorher immer gleiche Farbe, im hellen Theme schlecht lesbar).",
-   "Themes: „Wald“ heißt jetzt „Mint“ (Anthrazit mit Mint als Akzent, wie bisher). Eigene Themes, die auf Wald aufbauen, bleiben unverändert."
+   "Themes: „Wald“ heißt jetzt „Mint“ (Anthrazit mit Mint als Akzent, wie bisher). Eigene Themes, die auf Wald aufbauen, bleiben unverändert.",
+   "Einstellungen › Interface › Theme › Größe und Form (neu): Programmgröße (80–150 %), Dichte (Kompakt/Normal/Luftig), Eckenrundung (Eckig/Normal/Extra rund) und Glow-Stärke (Aus/Schwach/Normal/Stark) – dazu „Größe und Form zurücksetzen“. Die Programmgröße wirkt wie Zoomen im Browser."
   ]
  },
  {

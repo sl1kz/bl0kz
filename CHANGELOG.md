@@ -6,6 +6,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 ## Version 0.1.195 – 20.12.2026
 - Kopfleiste: „Aktive Trigger“ – Punkt und Zähler übernehmen jetzt die Farben des Themes (vorher immer gleiche Farbe, im hellen Theme schlecht lesbar).
 - Themes: „Wald“ heißt jetzt „Mint“ (Anthrazit mit Mint als Akzent, wie bisher). Eigene Themes, die auf Wald aufbauen, bleiben unverändert.
+- Einstellungen › Interface › Theme › Größe und Form (neu): Programmgröße (80–150 %), Dichte (Kompakt/Normal/Luftig), Eckenrundung (Eckig/Normal/Extra rund) und Glow-Stärke (Aus/Schwach/Normal/Stark) – dazu „Größe und Form zurücksetzen“. Die Programmgröße wirkt wie Zoomen im Browser.
 
 ## Version 0.1.194 – 20.12.2026
 - Themes: Neues helles Theme „Hell“ (heller Hintergrund, dunkle Schrift, pinker Akzent, Schrift Outfit/Inter). Texte, Linien, Schatten und Status-Farben richten sich jetzt nach dem Theme.
