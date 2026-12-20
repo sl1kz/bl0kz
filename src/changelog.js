@@ -5,7 +5,8 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.195",
   "date": "20.12.2026",
   "items": [
-   "Kopfleiste: „Aktive Trigger“ – Punkt und Zähler übernehmen jetzt die Farben des Themes (vorher immer gleiche Farbe, im hellen Theme schlecht lesbar)."
+   "Kopfleiste: „Aktive Trigger“ – Punkt und Zähler übernehmen jetzt die Farben des Themes (vorher immer gleiche Farbe, im hellen Theme schlecht lesbar).",
+   "Themes: „Wald“ heißt jetzt „Mint“ (Anthrazit mit Mint als Akzent, wie bisher). Eigene Themes, die auf Wald aufbauen, bleiben unverändert."
   ]
  },
  {
