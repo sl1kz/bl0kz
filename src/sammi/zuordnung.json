@@ -162,7 +162,7 @@
   }
  },
  "66": {
-  "name": "Variable aus Trigger-Daten",
+  "name": "Trigger Pull Data",
   "block": "core.trigPull",
   "felder": {
    "b0": "save",
@@ -658,12 +658,11 @@
   }
  },
  "137": {
-  "name": "Abklingzeit des Buttons",
-  "block": null,
+  "name": "Overtime",
+  "block": "btn.overtime",
   "felder": {
-   "b0": "-"
-  },
-  "eigenschaft": "Wird beim Import zur Abklingzeit-Einstellung des Buttons (kein Block); nicht automatisch geprüft"
+   "b0": "ms"
+  }
  },
  "141": {
   "name": "Hinweisfenster",
@@ -699,7 +698,7 @@
   }
  },
  "136": {
-  "name": "Internetadresse öffnen",
+  "name": "Open URL",
   "block": "sys.openUrl",
   "felder": {
    "b0": "url"
@@ -714,7 +713,7 @@
   }
  },
  "169": {
-  "name": "HTTP-Anfrage ohne Anmeldung",
+  "name": "HTTP Request",
   "block": "sys.http",
   "felder": {
    "b0": "url",
@@ -722,7 +721,7 @@
    "b2": "hdr",
    "b3": "body",
    "b4": "save",
-   "async": "-"
+   "async": "async"
   }
  },
  "268": {
@@ -738,13 +737,12 @@
   "vermutet": true
  },
  "247": {
-  "name": "Datum/Zeit",
+  "name": "Get Date/Time",
   "block": "dt.now",
   "felder": {
    "b0": "fmt",
    "b1": "save"
-  },
-  "hinweis": "Formatzeichen {HH}:{mm}:{ss} müssen ins bl0kz-Format übersetzt werden"
+  }
  },
  "255": {
   "name": "Text in Datei schreiben",
@@ -951,5 +949,99 @@
    "b3": "title",
    "b4": "tags"
   }
+ },
+ "260": {
+  "name": "OBS Event Pull",
+  "block": "core.trigPull",
+  "felder": {
+   "b0": "save",
+   "b1": "key"
+  }
+ },
+ "342": {
+  "name": "HTTP Download File",
+  "block": "sys.download",
+  "felder": {
+   "b0": "url",
+   "b1": "path",
+   "b2": "save",
+   "async": "async"
+  }
+ },
+ "237": {
+  "name": "URL Encode String",
+  "block": "str.urlenc",
+  "felder": {
+   "b0": "save",
+   "b1": "str"
+  }
+ },
+ "248": {
+  "name": "Date/Time Math",
+  "block": "dt.math",
+  "felder": {
+   "b0": "save",
+   "b1": "inFmt",
+   "b2": "date",
+   "v1": "op",
+   "b3": "n",
+   "v2": "unit",
+   "b4": "outFmt"
+  }
+ },
+ "249": {
+  "name": "Date/Time Diff",
+  "block": "dt.diff",
+  "felder": {
+   "b0": "save",
+   "b1": "fmt",
+   "b2": "d1",
+   "b3": "d2",
+   "v1": "unit"
+  }
+ },
+ "307": {
+  "name": "Date/Time Duration",
+  "block": "dt.duration",
+  "felder": {
+   "b0": "save",
+   "b1": "dur",
+   "v1": "unit",
+   "v2": "op",
+   "b3": "n",
+   "v3": "unit2",
+   "v4": "outFmt"
+  }
+ },
+ "228": {
+  "name": "Send UDP Packet",
+  "block": "sys.udp",
+  "felder": {
+   "b0": "host",
+   "b1": "port",
+   "b2": "FEHLT: Name eines SAMMI-Buffers"
+  }
+ },
+ "261": {
+  "name": "Deck: Change Status",
+  "block": "btn.deckStatus",
+  "felder": {
+   "b0": "deck",
+   "b1": "mode"
+  }
+ },
+ "262": {
+  "name": "Deck: Get Status",
+  "block": "btn.deckGet",
+  "felder": {
+   "b0": "deck",
+   "b1": "save"
+  }
+ },
+ "313": {
+  "name": "Voice: Toggle Status",
+  "block": null,
+  "felder": {},
+  "hinweis": "Sprachbefehle gibt es in bl0kz noch nicht"
  }
 }

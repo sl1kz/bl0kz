@@ -26,6 +26,10 @@
     'obs.mPos': { ease: { '0': 'Linear', '1': 'Ease In', '2': 'Ease Out', '3': 'Ease In-Out' } },
     'obs.mVol': { unit: { '0': '%', '1': 'dB' }, ease: { '0': 'Linear', '1': 'Ease In', '2': 'Ease Out', '3': 'Ease In-Out' } },
     'tw.announce': { color: { '0': 'primary', '1': 'blue', '2': 'green', '3': 'orange', '4': 'purple' } },
+    'dt.math': { op: { '0': '+', '1': '-' }, unit: { '0': 'Sekunden' } },
+    'dt.diff': { unit: { '0': 'Sekunden' } },
+    'dt.duration': { op: { '0': '+', '1': '-' }, unit: { '0': 'Sekunden' }, unit2: { '0': 'Sekunden' }, outFmt: { '0': 'Sekunden' } },
+    'btn.deckStatus': { mode: { Enable: 'Aktivieren', Disable: 'Deaktivieren', Toggle: 'Umschalten' } },
     'data.setString': { rel: { '0': 'Ersetzen', '1': 'Anhängen' } },
     'num.random': { float: { '0': 'Nein', '1': 'Ja' } },
     'str.pos': { ci: { '0': 'Nein', '1': 'Ja' } },
@@ -154,7 +158,6 @@
         return stop;
       }
       // ---- Sonderfälle ----
-      if (id === '137') { const b = ctx.mk('btn.overtime', { ms: str(c.b0) }); blocks.push(pos(b)); rep.stat.teilweise++; Zeile(c, 'Abklingzeit übernommen, Einheit (ms oder s) noch nicht geprüft'); return i + 1; }
       if (id === '105' && num(c.v0) === 1) { const b = platzhalter(c, 'sammi.cmd105', 'SAMMI: Twitch-Auth-Token holen (nicht nötig)', 'Auth-Token-Abfrage – bl0kz nutzt seinen eigenen Twitch-Login', 'fehlt'); blocks.push(pos(b)); return i + 1; }
       if (!m) { const b = platzhalter(c, 'sammi.cmd' + id, 'SAMMI-Befehl ' + id + ' – nicht übersetzt', 'unbekannter Befehl', 'unbekannt'); blocks.push(pos(b)); return i + 1; }
       if (!m.block || !B[m.block]) { const b = platzhalter(c, 'sammi.cmd' + id, 'SAMMI: ' + m.name + ' – nicht übersetzt', m.hinweis ? m.hinweis : 'in bl0kz nicht vorhanden', 'fehlt'); blocks.push(pos(b)); return i + 1; }
@@ -168,7 +171,7 @@
         if (/\.\./.test(sf) || !ft[bf]) return;
         let v = c[sf]; if (v === undefined) return;
         const vm = (WERTE[m.block] || {})[bf];
-        if (vm) { const k = str(v); if (vm[k] !== undefined) { v = vm[k]; rep.vermutet[id] = (rep.vermutet[id] || 0) + 1; } else if (ft[bf].type === 'select' && (ft[bf].options || []).indexOf(k) < 0) { probleme.push(sf + ' (Wert ' + art(v) + ' ohne Entsprechung)'); return; } else v = k; }
+        if (vm) { const k = str(v); if (vm[k] !== undefined) { v = vm[k]; rep.vermutet[id] = (rep.vermutet[id] || 0) + 1; } else if ((ft[bf].type === 'select' || m.block === 'dt.duration') && (ft[bf].options || []).indexOf(k) < 0) { probleme.push(sf + ' (Wert ' + art(v) + ' ohne Entsprechung)'); return; } else v = k; }
         else if (ft[bf].type === 'check') v = (num(v) === 1 || v === true || str(v) === 'true') ? true : '';
         else { v = str(v); if (ft[bf].type === 'select' && leer(v)) return; }
         w[bf] = v;
@@ -177,6 +180,8 @@
       if (m.block === 'obs.mVol' && w.unit === '%') { const a = Number(str(w.from).trim() || 0), z = Number(str(w.vol).trim() || 0); if (Number.isFinite(a) && Number.isFinite(z) && Math.max(a, z) > 0 && Math.max(a, z) <= 1) { w.from = str(Math.round(a * 10000) / 100); w.vol = str(Math.round(z * 10000) / 100); Zeile(c, 'Lautstärke 0–1 in Prozent umgerechnet'); } }
       if (id === '293' && !leer(c.b0)) Zeile(c, 'Kanalname nicht übernommen – bl0kz ändert immer deinen eigenen Kanal');
       if (ft.obs) { const on = str(c.obsid); if (OM[on]) w.obs = OM[on].name; else if (/[$]/.test(on)) w.obs = on; }
+      if (/^dt\.(now|math|diff)$/.test(m.block)) ['fmt', 'inFmt', 'outFmt'].forEach((k) => { if (!w[k]) return; const un = {}; w[k] = str(w[k]).split(/(\{[A-Za-z]+\})/).filter((x) => x !== '').map((x) => { const t = /^\{(\w+)\}$/.exec(x); if (!t) return /[A-Za-z]/.test(x) && !/[$]/.test(x) ? '[' + x + ']' : x; if (!/^(YYYY|YY|MMMM|MMM|MM|M|DDDD|DDD|DD|Do|D|HH|H|mm|m|ss|s|SSS|X|x)$/.test(t[1])) { un[t[1]] = 1; return '[' + t[1] + ']'; } return t[1]; }).join(''); if (Object.keys(un).length) probleme.push(k + ' (Formatzeichen ' + Object.keys(un).join(', ') + ' unbekannt)'); });
+      if (m.block === 'btn.deckStatus' || m.block === 'btn.deckGet') w.deck = str(c.b0Name) || (ctx.deckNamen || {})[str(c.b0)] || str(c.b0);
       if (m.block === 'btn.modify') { if (str(w.text).trim() === '-default-') w.text = ''; if (num(c.v1) === 1) w.color = farbe(c.v2) || ''; else delete w.color; if (!leer(c.v4) && num(c.v4) !== 16777215 && farbe(c.v4)) w.font = farbe(c.v4); } // v1 = Farbe ändern, „-default-“ = Text lassen
       if (m.block === 'obs.srcCreate') { const k0 = str(c.b1); w.kind = [[/^color_source/, 'Farbquelle'], [/^text_gdiplus/, 'Text (GDI+)'], [/^browser_source/, 'Browser'], [/^image_source/, 'Bild'], [/^ffmpeg_source/, 'Medienquelle']].reduce((a, x) => (x[0].test(k0) ? x[1] : a), k0); }
       if (id === '65') { w.sammi = true; w.path = str(w.path).trim(); w.data = str(c.b0); w.req = 'Ganze Nachricht'; try { const J = JSON.parse(w.data); const q = J.d || J; const rt = q.requestType || q['request-type']; if (J.op !== 8 && typeof rt === 'string' && !/\/\$/.test(rt)) { w.req = rt; w.data = JSON.stringify(q.requestData || {}, null, 1); } } catch (e) {} }
