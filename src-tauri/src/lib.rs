@@ -2812,6 +2812,54 @@ async fn local_http(
     .map_err(|e| e.to_string())?
 }
 
+/// HTTP-Anfrage ins Internet für den Block „HTTP Request“.
+/// Läuft über Rust, weil der Browser-Teil viele Adressen (CORS) und Methoden (CONNECT, TRACE) sperrt.
+#[tauri::command]
+async fn web_http(
+    url: String,
+    method: Option<String>,
+    headers: Option<HashMap<String, String>>,
+    body: Option<String>,
+    timeout: Option<u64>,
+) -> Result<LocalHttpRes, String> {
+    let u = reqwest::Url::parse(&url).map_err(|_| "Ungültige Adresse".to_string())?;
+    if u.scheme() != "http" && u.scheme() != "https" {
+        return Err("URL muss mit http:// oder https:// beginnen".into());
+    }
+    let secs = timeout.unwrap_or(30).clamp(1, 300);
+    let m = method.unwrap_or_else(|| "GET".into()).to_uppercase();
+    tauri::async_runtime::spawn_blocking(move || {
+        let client = reqwest::blocking::Client::builder()
+            .user_agent("bl0kz")
+            .timeout(Duration::from_secs(secs))
+            .build()
+            .map_err(|e| e.to_string())?;
+        let meth = reqwest::Method::from_bytes(m.as_bytes()).map_err(|_| "Ungültige Methode".to_string())?;
+        let mut req = client.request(meth, u);
+        for (k, v) in headers.unwrap_or_default() {
+            req = req.header(k, v);
+        }
+        if let Some(b) = body {
+            req = req.body(b);
+        }
+        // Fehlertexte ohne Adresse: darin können Schlüssel stehen
+        let r = req.send().map_err(|e| {
+            if e.is_timeout() {
+                "Zeit abgelaufen – keine Antwort".to_string()
+            } else if e.is_connect() {
+                "Keine Verbindung zur Adresse".to_string()
+            } else {
+                e.without_url().to_string()
+            }
+        })?;
+        let status = r.status().as_u16();
+        let text = r.text().unwrap_or_default();
+        Ok(LocalHttpRes { status, body: text })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 // ------------------------------------------------------------------ Start
 
 
@@ -3030,6 +3078,7 @@ pub fn run() {
             ffmpeg_get,
             ffmpeg_run,
             local_http,
+            web_http,
             fs_stat,
             import_write,
             dir_size,

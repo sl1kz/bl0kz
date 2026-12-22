@@ -28,6 +28,7 @@ window.BL0KZ_CHANGELOG = [
    "Blöcke: „Date/Time Duration“ liefert bei Ausgabe Sekunden, Minuten, Stunden … wie SAMMI ein Objekt (z. B. dauer.minute und dauer.second).",
    "Blöcke: „Wait For User Choice“, „Wait For User Input“ und „Wait for Dialog“ haben einen Timeout, „Wait for Dialog“ nimmt auch ein Array als Optionen. „Deck: Switch“ kann das Deck dabei aktivieren.",
    "SAMMI-Import: Datums- und Zeitformate wie {DD}.{MM}.{YYYY} werden richtig umgewandelt (vorher blieb der Text leer).",
+   "Blöcke: „HTTP Request“ kennt jetzt alle Methoden wie SAMMI (zusätzlich CONNECT, HEAD, OPTIONS, TRACE) und läuft direkt über das Programm. Dadurch gehen auch Adressen, die der Browser-Teil bisher blockiert hat.",
    "Blöcke: „HTTP Request“ und „HTTP Download File“ haben den Haken „Async“ (nicht auf die Antwort warten). Text in [eckigen Klammern] bleibt in Datumsformaten unverändert.",
    "Blöcke: Neu „Deck: Switch“ (eine Liste wie in SAMMI: vorheriges Deck, nächstes Deck und alle eigenen Decks – im Hauptfenster, Popout und auf Handy/Dock).",
    "Blöcke: „Modify Button“ kann das Bild ändern, und die Schriftfarbe wirkt jetzt auch.",
