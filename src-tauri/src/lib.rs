@@ -25,6 +25,10 @@ mod snd;
 static CLOSE_TO_TRAY: AtomicBool = AtomicBool::new(false);
 /// true, wenn wirklich beendet werden soll (Menü „Beenden“, Update)
 static QUITTING: AtomicBool = AtomicBool::new(false);
+/// Oberfläche ist bereit, vor dem Beenden zu speichern (Ereignis „save-quit“)
+static SAVE_GUARD: AtomicBool = AtomicBool::new(false);
+/// Beenden läuft schon (wartet auf das Speichern)
+static SAVE_WAIT: AtomicBool = AtomicBool::new(false);
 /// Beim Beenden erst nachfragen (läuft eine Performance-Session oder ein Stream)
 static QUIT_GUARD: AtomicBool = AtomicBool::new(false);
 
@@ -518,6 +522,31 @@ fn quit_guard(on: bool) {
 fn app_quit(app: tauri::AppHandle) {
     QUITTING.store(true, Ordering::SeqCst);
     app.exit(0);
+}
+
+/// Die Oberfläche meldet: Ab jetzt vor dem Beenden erst speichern lassen
+#[tauri::command]
+fn save_guard() {
+    SAVE_GUARD.store(true, Ordering::SeqCst);
+}
+
+/// Vor dem Beenden speichern lassen. Antwort true = die Oberfläche speichert und beendet dann selbst.
+/// Meldet sie sich nicht (hängt), wird nach 6 Sekunden trotzdem beendet.
+fn save_first(app: &tauri::AppHandle) -> bool {
+    if !SAVE_GUARD.load(Ordering::SeqCst) || QUITTING.load(Ordering::SeqCst) {
+        return false;
+    }
+    if SAVE_WAIT.swap(true, Ordering::SeqCst) {
+        return true;
+    }
+    let _ = app.emit("save-quit", ());
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_secs(6));
+        QUITTING.store(true, Ordering::SeqCst);
+        app.exit(0);
+    });
+    true
 }
 
 /// Beenden gewünscht: entweder nachfragen (Fenster zeigen + Ereignis) oder direkt beenden
@@ -2971,7 +3000,7 @@ pub fn run() {
             tray.on_menu_event(|app, ev| match ev.id.as_ref() {
                 "show" => show_main(app),
                 "quit" => {
-                    if !ask_quit(app) {
+                    if !ask_quit(app) && !save_first(app) {
                         QUITTING.store(true, Ordering::SeqCst);
                         app.exit(0);
                     }
@@ -3005,6 +3034,9 @@ pub fn run() {
                     } else if QUIT_GUARD.load(Ordering::SeqCst) && !QUITTING.load(Ordering::SeqCst) {
                         api.prevent_close();
                         let _ = window.app_handle().emit("quit-ask", ());
+                    } else if save_first(window.app_handle()) {
+                        api.prevent_close();
+                        let _ = window.hide();
                     }
                 }
                 WindowEvent::Destroyed => {
@@ -3022,6 +3054,7 @@ pub fn run() {
             perf_delete,
             quit_guard,
             app_quit,
+            save_guard,
             wavelink::wl_detect,
             wavelink::wl_connect,
             wavelink::wl_send,

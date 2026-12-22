@@ -1,32 +1,112 @@
-# bl0kz
+<p align="center">
+  <img src="docs/titelbild.png" alt="bl0kz" width="100%">
+</p>
 
-A companion for streamers to build fun stuff and monitor the status of OBS.
+<p align="center">
+  <b>Steuere deinen Stream mit Blöcken statt mit Code.</b><br>
+  bl0kz verbindet OBS, Twitch, Stream Deck und deine Extensions in einer App.
+</p>
 
-This is a very early test build created with the help of Claude.
+<p align="center">
+  <a href="https://github.com/sl1kz/bl0kz/releases"><b>Herunterladen</b></a> ·
+  <a href="CHANGELOG.md">Was ist neu?</a> ·
+  <a href="extensions/README.md">Extensions bauen</a>
+</p>
 
-## Was ist drin?
+> **Früher Teststand:** bl0kz wird laufend weitergebaut, Fehler sind möglich. Die Oberfläche ist auf Deutsch.
+> *Early test version. The interface is in German.*
 
-| Ordner | Inhalt |
+## Was kann bl0kz?
+
+Du baust Buttons und legst fest, was sie tun: Szene wechseln, Sound abspielen, in den Chat schreiben, Quellen bewegen. Ausgelöst werden sie per Klick oder automatisch, zum Beispiel durch einen Raid, einen Chat-Befehl oder eine Kanalpunkte-Belohnung.
+
+### Buttons, Decks und Automationen
+- Über 300 Blöcke zum Zusammenstecken, mit Bedingungen, Schleifen, Variablen und Wartezeiten
+- Über 60 Trigger aus OBS, Twitch, Windows, MIDI, Webhooks, Wave Link und Stream Deck
+- Chat-Commands mit Rollen, Cooldowns und eigenen Antworten
+- Drehregler und Buttons in eigenen Farben und mit eigenen Bildern
+- Decks als eigenes Fenster, als Dock in OBS oder im Browser auf Handy und Tablet im Heimnetz
+- „Aktive Trigger“ und Event Log zeigen, was gerade läuft und wo es hakt
+
+### OBS
+- Mehrere OBS-Verbindungen gleichzeitig, auch zu einem zweiten PC
+- Live-Werte und eine verständliche Auswertung der OBS-Logs
+- Plugins prüfen, aktualisieren und bei Problemen auf eine ältere Version zurückgehen
+- Das ganze OBS mit Szenen, Dateien, Schriften und Plugins exportieren und woanders wieder importieren
+
+### Twitch
+- Chat, Kanalpunkte, Umfragen, Vorhersagen, Shoutouts, Werbung, Moderation und mehr
+- Eigener Bot-Account für Chat-Nachrichten möglich
+- Statistiken zu deinen Streams
+
+### Content Creator
+- Streams automatisch mit Chat und Ereignissen aufzeichnen
+- Player für lokale und Twitch-VODs: springe direkt zu Clips, Raids, Subs oder ausgelösten Buttons
+- Clips schneiden, auch im Hochformat für Shorts, Reels und TikTok
+- Untertitel automatisch erzeugen, direkt auf deinem PC
+
+### Streamplan
+- Streams planen und mit deinem Twitch-Zeitplan abgleichen
+- Mit dem Designer ein Bild oder Video für Social Media daraus machen, in Story-, Beitrags- oder eigenen Maßen
+
+### Ton
+- Sounds per Button abspielen, auf jedem Audiogerät deines PCs
+- **Sound Link** überträgt Ton zwischen zwei PCs im Heimnetz, zum Beispiel vom Gaming- zum Streaming-PC
+- Steuerung für **Elgato Wave Link**
+
+### Extensions und Stream Deck
+- Extensions für **Spotify, YouTube Music, ElevenLabs, Gemini** und **StreamElements**. Du findest sie als `.bl0k`-Dateien bei jeder Version.
+- Plugin für das **Elgato Stream Deck** mit Buttons, Variablen und Drehreglern
+
+### Umstieg von SAMMI
+Importiere deine SAMMI-Decks samt Ordnern. bl0kz übersetzt die Befehle in passende Blöcke. Was es noch nicht kennt, bleibt als ausgeschalteter Platzhalter sichtbar, damit nichts still verschwindet.
+
+## Installieren
+
+1. Öffne die [Releases](https://github.com/sl1kz/bl0kz/releases) und nimm die oberste Version.
+2. Lade unter **Assets** die passende Datei herunter:
+
+| System | Datei |
 |---|---|
-| `src/` | Oberfläche der App (HTML, CSS, JavaScript) |
-| `src-tauri/` | Desktop-Teil in Rust (Tauri 2): Fenster, Dateizugriff, später OBS-Ordner, Treiber-Check, Tray … |
-| `src-tauri/icons/` | App-Icons |
-| `.github/workflows/build.yml` | Baut bei jeder Änderung automatisch einen Windows-Installer |
+| Windows (empfohlen) | `bl0kz_…_x64-setup.exe` |
+| Windows, alternativ | `bl0kz_…_x64_de-DE.msi` |
+| Ubuntu / Debian | `.deb` |
+| Andere Linux-Systeme | `.AppImage` |
 
-## Installer herunterladen
+3. Starte die Datei und folge der Einrichtung.
 
-1. Rechts auf der Repository-Seite auf **Releases** klicken (oder direkt: https://github.com/sl1kz/bl0kz/releases).
-2. Beim neuesten **„bl0kz Testbuild …“** unter **Assets** die Datei `bl0kz_…_x64-setup.exe` herunterladen.
-3. Die Datei starten.
+Windows zeigt eventuell eine SmartScreen-Warnung, weil bl0kz nicht signiert ist. Mit **Weitere Informationen › Trotzdem ausführen** geht es weiter.
 
-Windows zeigt bei ungesignierten Apps eine SmartScreen-Warnung: **Weitere Informationen › Trotzdem ausführen**.
+Neue Versionen meldet bl0kz selbst. Unter **Einstellungen › Updates** wählst du, ob du nur fertige Releases oder auch Testbuilds bekommst.
 
-## Selbst bauen (optional)
+## Deine Daten
 
-Voraussetzungen: [Node.js](https://nodejs.org) und [Rust](https://rustup.rs).
+Buttons, Einstellungen und Anmeldungen liegen auf deinem PC im Ordner `Daten` neben bl0kz. Exporte enthalten normalerweise keine Passwörter oder Tokens. Nur wenn du es beim Export ausdrücklich einschaltest, kommen sie mit.
+
+## Fehler oder Idee?
+
+Schreib ein [Issue](https://github.com/sl1kz/bl0kz/issues). Hilfreich sind die Versionsnummer, eine kurze Beschreibung und ein Screenshot vom Event Log. **Bitte schick nie den Ordner `Daten` mit**, darin stehen deine Anmeldungen.
+
+<details>
+<summary><b>Für Entwickler: selbst bauen</b></summary>
+
+bl0kz ist mit [Tauri 2](https://tauri.app) gebaut. Du brauchst [Node.js](https://nodejs.org) und [Rust](https://rustup.rs).
 
 ```sh
 npm install
 npm run dev     # App im Entwicklungsmodus starten
 npm run build   # Installer bauen
 ```
+
+| Ordner | Inhalt |
+|---|---|
+| `design/` | Vorlage der Oberfläche |
+| `src/` | Oberfläche der App (`src/ui/` wird mit `node tools/port.js` erzeugt) |
+| `src-tauri/` | Desktop-Teil in Rust |
+| `extensions/` | Quellcode der Extensions und [Anleitung](extensions/README.md) |
+
+</details>
+
+---
+
+Entwickelt von [sl1kz](https://sl1kz.de) mit Hilfe von Claude.

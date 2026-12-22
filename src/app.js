@@ -929,13 +929,14 @@
     let last = {}; KEEP.forEach((k) => { last[k] = comp.state[k]; });
     let lastSec = secretsJson();
     let timer = null; let busy = false; let again = false; let lastSaveAt = 0;
-    async function save() {
+    let saveErr = false;
+    async function save(sofort) {
       timer = null;
       if (window.__bl0kzNoSave) return; // gerade wird ein Backup wiederhergestellt
       if (busy) { again = true; return; }
-      if (comp.drag) { timer = setTimeout(save, 800); return; } // erst nach dem Ziehen speichern
+      if (comp.drag && sofort !== true) { timer = setTimeout(save, 800); return; } // erst nach dem Ziehen speichern
       // höchstens alle 4 s auf die Platte schreiben (Variablen ändern sich beim Streamen ständig)
-      const since = Date.now() - lastSaveAt; if (since < 4000) { timer = setTimeout(save, 4000 - since); return; }
+      const since = Date.now() - lastSaveAt; if (since < 4000 && sofort !== true) { timer = setTimeout(save, 4000 - since); return; }
       busy = true;
       try {
         // nur Teile neu in Text umwandeln, die sich geändert haben (Decks mit Bildern bleiben meist gleich)
@@ -944,13 +945,17 @@
         const txt = '{"bl0kz":' + FILE_VERSION + ',"savedAt":' + JSON.stringify(new Date().toISOString()) + ',"uid":' + JSON.stringify(comp.uid) + ',"state":{' + parts.join(',') + '},"secrets":' + JSON.stringify({ tw: comp.tw || {}, twBot: comp.twBot || {} }) + '}';
         lastSaveAt = Date.now();
         if (invoke) await invoke('save_state', { data: txt }); else localStorage.setItem('bl0kz.state', txt);
-      } catch (e) { console.error('[bl0kz] Speichern fehlgeschlagen', e); }
+        if (saveErr) { saveErr = false; comp.log && comp.log('System', 'Speichern klappt wieder'); }
+      } catch (e) { console.error('[bl0kz] Speichern fehlgeschlagen', e); if (!saveErr) { saveErr = true; comp.notify && comp.notify('Deine Änderungen konnten nicht gespeichert werden: ' + (e && e.message || e)); } }
       busy = false;
       if (again) { again = false; save(); }
     }
     let trayOn = null; let quitOn = null; let autoOn = null;
-    comp.saveNow = async () => { if (timer) { clearTimeout(timer); timer = null; } lastSaveAt = 0; await save(); };
+    // sofort und vollständig speichern (vor Beenden, Neustart, Update) – wartet auch auf einen laufenden Speichervorgang
+    comp.saveNow = async () => { for (let i = 0; busy && i < 100; i++) await new Promise((r) => setTimeout(r, 50)); again = false; if (timer) { clearTimeout(timer); timer = null; } await save(true); };
     comp.quitApp = async () => { try { if (comp.perfFinish) await comp.perfFinish(); } catch (e) {} try { await comp.saveNow(); } catch (e) {} if (invoke) invoke('app_quit').catch(() => window.close()); };
+    // Fenster wird geschlossen: Rust wartet, bis hier gespeichert ist
+    if (T && T.event && invoke) T.event.listen('save-quit', () => { comp.quitApp(); }).then(() => invoke('save_guard')).catch(() => {});
     if (T && T.event) T.event.listen('quit-ask', () => { comp.setState({ quitDlg: { dont: false } }); });
     const barSync = () => { try { if (window.bl0kzBar && window.bl0kzBar.sync) window.bl0kzBar.sync(document.querySelector('#app > div')); } catch (e) {} }; barSync();
     // für den nächsten Start merken (der Himmel beginnt, bevor die Daten geladen sind)
@@ -975,8 +980,8 @@
       for (const k of KEEP) { if (s[k] !== last[k]) { last[k] = s[k]; changed = true; } }
       if (changed && !timer) timer = setTimeout(save, 800);
     });
-    window.addEventListener('beforeunload', () => { if (timer) { clearTimeout(timer); lastSaveAt = 0; save(); } });
-    window.bl0kz = { comp: comp, save: save };
+    window.addEventListener('beforeunload', () => { if (timer) { clearTimeout(timer); save(true); } });
+    window.bl0kz = { comp: comp, save: comp.saveNow };
     // Läuft die Oberfläche auf der Grafikkarte oder nur in Software?
     try {
       const gl = document.createElement('canvas').getContext('webgl');

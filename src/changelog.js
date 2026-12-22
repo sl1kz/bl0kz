@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 205,
+  "title": "0.1.205",
+  "date": "22.12.2026",
+  "items": [
+   "Speichern: Änderungen gehen nicht mehr verloren, wenn du bl0kz direkt danach schließt, neu startest oder aktualisierst. Dadurch waren zum Beispiel „Animationen“ beim nächsten Start wieder aus und die Icons der Startanimation fehlten.",
+   "Speichern: Klappt das Speichern einmal nicht, sagt bl0kz jetzt Bescheid."
+  ]
+ },
+ {
   "build": 204,
   "title": "0.1.204",
   "date": "22.12.2026",
