@@ -110,7 +110,7 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
   async function finish() {
     const boot = document.getElementById('boot'); if (!boot) return;
-    const plain = () => { boot.classList.remove('b3'); boot.classList.add('out'); setTimeout(() => boot.remove(), 400); };
+    const plain = () => { boot.classList.remove('b3'); boot.classList.add('out'); setTimeout(() => { boot.remove(); if (window.bl0kzSky) window.bl0kzSky.stop(); }, 400); };
     if (!S) { plain(); return; }
     const s = S; const hide = document.createElement('style');
     try {
@@ -124,7 +124,7 @@
       const mid = (r) => ({ x: r.left + r.width / 2 - s.cx, y: r.top + r.height / 2 - s.cy });
       boot.classList.add('fly'); boot.removeAttribute('role');
       boot.querySelectorAll('.lower,.by').forEach((x) => x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }));
-      s.bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, delay: 260, fill: 'forwards', easing: 'ease-in-out' });
+      [s.bg, window.bl0kzSky && window.bl0kzSky.el].forEach((x) => { if (x) x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 560, delay: 260, fill: 'forwards', easing: 'ease-in-out' }); });
       const t = now(); const DUR = 980, STEP = 62; const ends = [];
       s.items.forEach((x, i) => {
         const b = by[x.label]; if (!b) { x.e.remove(); return; }
@@ -140,7 +140,7 @@
       ends.push(wait(d0 + DL * 0.72).then(() => { G.forEach((g, i) => g.animate([{ opacity: 0, transform: 'scale(1)' }, { opacity: 1, transform: 'scale(1.1)', offset: 0.22 }, { opacity: 0.35, transform: 'scale(1.04)', offset: 0.45 }, { opacity: 0.9, transform: 'scale(1.12)', offset: 0.62 }, { opacity: 0, transform: 'scale(1.2)' }], { duration: 760, fill: 'both', easing: 'ease-out', delay: i * 30 })); return wait(d0 + DL * 0.28); }).then(() => { delete gone.__logo; rules(); const w = s.logo.querySelector('svg:not(.lg)'); if (w) w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }); return wait(520); }));
       await Promise.all(ends);
     } catch (e) { console.error('[bl0kz] Startanimation', e); }
-    hide.remove(); boot.remove(); s.css.remove(); S = null;
+    hide.remove(); boot.remove(); if (window.bl0kzSky) window.bl0kzSky.stop(); s.css.remove(); S = null;
   }
   window.bl0kzBoot = { begin: begin, finish: finish };
 })();

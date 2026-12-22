@@ -876,7 +876,7 @@
     catch (e) { showError('Die Oberfläche konnte nicht starten. Deine Daten sind sicher (Ordner „Daten“ neben bl0kz). Bitte diesen Text als Screenshot schicken:\n\n' + (e && e.stack || e)); throw e; }
 
     // Startanimation: Knöpfe der linken Leiste kreisen um das Logo (aus, wenn „Animationen“ aus ist)
-    try { if (window.bl0kzBoot && !toTray) { await new Promise((r) => { requestAnimationFrame(() => r()); setTimeout(r, 250); }); window.bl0kzBoot.begin({ off: safe || (comp.state.tg || {}).anim === false || !(comp.state.profiles || []).length }); } } catch (e) {}
+    try { if (window.bl0kzBoot && !toTray) { await new Promise((r) => { requestAnimationFrame(() => r()); setTimeout(r, 250); }); window.bl0kzBoot.begin({ off: safe || (comp.state.tg || {}).anim === false || (comp.state.tg || {}).bootAnim === false || !(comp.state.profiles || []).length }); } } catch (e) {}
     // Liste „schon mal im Chat geschrieben“ des aktiven Profils laden
     try { if (comp.ceLoad) comp.ceLoad(); } catch (e) {}
     // Content Creator: laufende Stream-Aufzeichnung nach einem Neustart fortsetzen
@@ -951,8 +951,10 @@
     comp.quitApp = async () => { try { if (comp.perfFinish) await comp.perfFinish(); } catch (e) {} try { await comp.saveNow(); } catch (e) {} if (invoke) invoke('app_quit').catch(() => window.close()); };
     if (T && T.event) T.event.listen('quit-ask', () => { comp.setState({ quitDlg: { dont: false } }); });
     const barSync = () => { try { if (window.bl0kzBar && window.bl0kzBar.sync) window.bl0kzBar.sync(document.querySelector('#app > div')); } catch (e) {} }; barSync();
+    // für den nächsten Start merken (der Himmel beginnt, bevor die Daten geladen sind)
+    let bootA = null; const bootSync = (s) => { const v = !(s.tg && (s.tg.bootAnim === false || s.tg.anim === false)); if (v === bootA) return; bootA = v; try { if (v) localStorage.removeItem('bl0kz.bootAnim'); else localStorage.setItem('bl0kz.bootAnim', '0'); } catch (e) {} }; bootSync(comp.state);
     rt.onRender((s) => {
-      barSync();
+      barSync(); bootSync(s);
       pop.sync();
       deck.sync();
       net.sync(); lnk.sync();
