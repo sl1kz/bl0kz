@@ -28,7 +28,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Blöcke: „Wait For User Choice“, „Wait For User Input“ und „Wait for Dialog“ haben einen Timeout, „Wait for Dialog“ nimmt auch ein Array als Optionen. „Deck: Switch“ kann das Deck dabei aktivieren.
 - SAMMI-Import: Datums- und Zeitformate wie {DD}.{MM}.{YYYY} werden richtig umgewandelt (vorher blieb der Text leer).
 - Blöcke: „HTTP Request“ und „HTTP Download File“ haben den Haken „Async“ (nicht auf die Antwort warten). Text in [eckigen Klammern] bleibt in Datumsformaten unverändert.
-- Blöcke: Neu „Deck: Switch“ (nächstes, vorheriges oder ein bestimmtes Deck – im Hauptfenster, Popout und auf Handy/Dock).
+- Blöcke: Neu „Deck: Switch“ (eine Liste wie in SAMMI: vorheriges Deck, nächstes Deck und alle eigenen Decks – im Hauptfenster, Popout und auf Handy/Dock).
 - Blöcke: „Modify Button“ kann das Bild ändern, und die Schriftfarbe wirkt jetzt auch.
 - Blöcke: „If Statement“, „Exit“ und „Break“ können mehrere Bedingungen haben.
 - Buttons: Neue Option „Startwerte“. „Button overlap erlauben“ lässt Läufe jetzt wirklich gleichzeitig laufen (vorher brach der neue Lauf den alten ab).

@@ -94,6 +94,9 @@
     return { msg: kern, loc: a && e ? 'Irgendwo in der Nachricht' : e ? 'Am Anfang der Nachricht' : a ? 'Am Ende der Nachricht' : 'Exakte Nachricht' };
   }
 
+  // SAMMI-Liste: Vorheriges Deck, Nächstes Deck, dann die eigenen Decks (gespeichert als ID + Name)
+  function deckZiel(id, name, ctx) { for (const x of [id, name]) { if (/^(next deck|nächstes deck)$/i.test(x.trim())) return 'Nächstes Deck'; if (/^(previous deck|vorheriges deck)$/i.test(x.trim())) return 'Vorheriges Deck'; } return (ctx.deckNamen || {})[id] || name || id; }
+
   function uebersetzeButton(sb, ctx) {
     const OM = ctx.obsMap || {}; const T = (v) => obsText(v, OM);
     const Z = ctx.Z || {}, B = ctx.B || {};
@@ -186,7 +189,7 @@
       if (m.block === 'media.sound') { w.vol = str(Math.round(num(c.v0) * 100)); if (!w.dev) delete w.dev; } // SAMMI 0–1 → Prozent
       if (/^snd\./.test(m.block)) { const sn = str(w.id).trim(); if (/^[A-Za-z_][\w.]*$/.test(sn) && sn.toLowerCase() !== 'all') w.id = '{' + sn + '}'; } // SAMMI nennt hier den Namen der Variable
       if (m.block === 'snd.speed') { const t = str(w.speed).trim(); const n = Number(t.replace(',', '.')); if (t) w.speed = Number.isFinite(n) ? str(n / 100) : '(' + t + ') / 100'; }
-      if (id === '308') { w.ziel = 'Bestimmtes Deck'; w.deck = str(c.b1Name) || (ctx.deckNamen || {})[str(c.b1)] || str(c.b1); }
+      if (id === '308') { w.deck = deckZiel(str(c.b1), str(c.b1Name), ctx); }
       if (m.block === 'btn.deckStatus' || m.block === 'btn.deckGet') w.deck = str(c.b0Name) || (ctx.deckNamen || {})[str(c.b0)] || str(c.b0);
       if (m.block === 'btn.modify') { if (str(w.text).trim() === '-default-') w.text = ''; if (num(c.v1) === 1) w.color = farbe(c.v2) || ''; else delete w.color; if (!leer(c.v4) && num(c.v4) !== 16777215 && farbe(c.v4)) w.font = farbe(c.v4); } // v1 = Farbe ändern, „-default-“ = Text lassen
       if (m.block === 'obs.srcCreate') { const k0 = str(c.b1); w.kind = [[/^color_source/, 'Farbquelle'], [/^text_gdiplus/, 'Text (GDI+)'], [/^browser_source/, 'Browser'], [/^image_source/, 'Bild'], [/^ffmpeg_source/, 'Medienquelle']].reduce((a, x) => (x[0].test(k0) ? x[1] : a), k0); }
@@ -214,7 +217,7 @@
     if (num(sb.press_type) > 0) hinw.push('Druck-Art ' + num(sb.press_type) + ' – Bedeutung unbekannt, als normaler Druck übernommen');
     if (num(sb.is_transparent) === 1) hinw.push('durchsichtiger Hintergrund nicht übernommen');
     if (num(sb.border) > 0 && num(sb.border_color) > 0) hinw.push('Rahmenfarbe nicht übernommen');
-    const sw = str(sb.switch_deck).trim(); if (sw) { const wb = ctx.mk('btn.deckGo', /^next deck$/i.test(sw) ? { ziel: 'Nächstes Deck' } : /^previous deck$/i.test(sw) ? { ziel: 'Vorheriges Deck' } : { ziel: 'Bestimmtes Deck', deck: (ctx.deckNamen || {})[sw] || sw }); wb.parent = null; blocks.unshift(wb); }
+    const sw = str(sb.switch_deck).trim(); if (sw) { const wb = ctx.mk('btn.deckGo', { deck: deckZiel(sw, '', ctx) }); wb.parent = null; blocks.unshift(wb); }
     if (Array.isArray(sb.release_list) && sb.release_list.length) hinw.push('Befehle beim Loslassen (' + sb.release_list.length + ') nicht übernommen');
     if (sb.functions && Object.keys(sb.functions).length) hinw.push('Funktionen des Buttons (' + Object.keys(sb.functions).length + ') nicht übernommen');
 
