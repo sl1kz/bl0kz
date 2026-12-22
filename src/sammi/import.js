@@ -181,6 +181,9 @@
       if (id === '293' && !leer(c.b0)) Zeile(c, 'Kanalname nicht übernommen – bl0kz ändert immer deinen eigenen Kanal');
       if (ft.obs) { const on = str(c.obsid); if (OM[on]) w.obs = OM[on].name; else if (/[$]/.test(on)) w.obs = on; }
       if (/^dt\.(now|math|diff)$/.test(m.block)) ['fmt', 'inFmt', 'outFmt'].forEach((k) => { if (!w[k]) return; const un = {}; w[k] = str(w[k]).split(/(\{[A-Za-z]+\})/).filter((x) => x !== '').map((x) => { const t = /^\{(\w+)\}$/.exec(x); if (!t) return /[A-Za-z]/.test(x) && !/[$]/.test(x) ? '[' + x + ']' : x; if (!/^(YYYY|YY|MMMM|MMM|MM|M|DDDD|DDD|DD|Do|D|HH|H|mm|m|ss|s|SSS|X|x)$/.test(t[1])) { un[t[1]] = 1; return '[' + t[1] + ']'; } return t[1]; }).join(''); if (Object.keys(un).length) probleme.push(k + ' (Formatzeichen ' + Object.keys(un).join(', ') + ' unbekannt)'); });
+      if (m.block === 'media.sound') { w.vol = str(Math.round(num(c.v0) * 100)); if (!w.dev) delete w.dev; } // SAMMI 0–1 → Prozent
+      if (/^snd\./.test(m.block)) { const sn = str(w.id).trim(); if (/^[A-Za-z_][\w.]*$/.test(sn) && sn.toLowerCase() !== 'all') w.id = '{' + sn + '}'; } // SAMMI nennt hier den Namen der Variable
+      if (m.block === 'snd.speed') { const t = str(w.speed).trim(); const n = Number(t.replace(',', '.')); if (t) w.speed = Number.isFinite(n) ? str(n / 100) : '(' + t + ') / 100'; }
       if (id === '308') { w.ziel = 'Bestimmtes Deck'; w.deck = str(c.b1Name) || (ctx.deckNamen || {})[str(c.b1)] || str(c.b1); }
       if (m.block === 'btn.deckStatus' || m.block === 'btn.deckGet') w.deck = str(c.b0Name) || (ctx.deckNamen || {})[str(c.b0)] || str(c.b0);
       if (m.block === 'btn.modify') { if (str(w.text).trim() === '-default-') w.text = ''; if (num(c.v1) === 1) w.color = farbe(c.v2) || ''; else delete w.color; if (!leer(c.v4) && num(c.v4) !== 16777215 && farbe(c.v4)) w.font = farbe(c.v4); } // v1 = Farbe ändern, „-default-“ = Text lassen

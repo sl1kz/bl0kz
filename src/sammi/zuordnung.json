@@ -1085,5 +1085,39 @@
    "b4": "def",
    "b5": "opts"
   }
+ },
+ "2": {
+  "name": "Play Sound Effect",
+  "block": "media.sound",
+  "felder": {
+   "b0": "file",
+   "v0": "vol",
+   "b1": "dev",
+   "b2": "sid"
+  }
+ },
+ "146": {
+  "name": "Stop Sound Effect",
+  "block": "snd.stop",
+  "felder": {
+   "b0": "id"
+  }
+ },
+ "192": {
+  "name": "Sound Effect Change Volume",
+  "block": "snd.vol",
+  "felder": {
+   "b0": "id",
+   "b1": "vol",
+   "b2": "ms"
+  }
+ },
+ "191": {
+  "name": "Sound Effect Change Speed",
+  "block": "snd.speed",
+  "felder": {
+   "b0": "id",
+   "b1": "speed"
+  }
  }
 }
