@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 202,
+  "title": "0.1.202",
+  "date": "22.12.2026",
+  "items": [
+   "Aktive Trigger: Ein Klick auf den Namen öffnet den Button und springt zur Zeile, die gerade läuft oder hängt. Bei Commands springt er zum Command. Das geht auch bei Warteschlangen und Cooldowns.",
+   "Aktive Trigger: Unter dem Namen steht jetzt die aktuelle Zeile mit Nummer, z. B. „Zeile 12 · Wait For“, und ob sie noch auf ihr Delay wartet.",
+   "Aktive Trigger: Neben dem Namen steht klein, aus welchem Deck der Button kommt (bei Commands die Gruppe).",
+   "Event Log: Ein Klick auf einen Command-Eintrag scrollt jetzt bis zum Command."
+  ]
+ },
+ {
   "build": 201,
   "title": "0.1.201",
   "date": "22.12.2026",

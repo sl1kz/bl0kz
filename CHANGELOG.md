@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.202 – 22.12.2026
+- Aktive Trigger: Ein Klick auf den Namen öffnet den Button und springt zur Zeile, die gerade läuft oder hängt. Bei Commands springt er zum Command. Das geht auch bei Warteschlangen und Cooldowns.
+- Aktive Trigger: Unter dem Namen steht jetzt die aktuelle Zeile mit Nummer, z. B. „Zeile 12 · Wait For“, und ob sie noch auf ihr Delay wartet.
+- Aktive Trigger: Neben dem Namen steht klein, aus welchem Deck der Button kommt (bei Commands die Gruppe).
+- Event Log: Ein Klick auf einen Command-Eintrag scrollt jetzt bis zum Command.
+
 ## Version 0.1.201 – 22.12.2026
 - Permissions: Bei Kanalpunkten, Bits, Subs und anderen Twitch-Events fragt bl0kz die Rolle (Mod, VIP, Sub) jetzt direkt bei Twitch ab, bevor etwas startet. Die Person muss dafür nichts im Chat geschrieben haben. Lässt sich die Rolle nicht prüfen, wird nicht ausgelöst.
 - Permissions: Die Gruppen aus den Button-Optionen gelten jetzt auch für Kanalpunkte und andere Twitch-Events (vorher nur für Chat-Trigger). Anonyme Aktionen lösen nur aus, wenn „Alle“ erlaubt ist.
