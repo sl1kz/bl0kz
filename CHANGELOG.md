@@ -3,9 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
-## Version 0.1.206 – 22.12.2026
+## Version 0.1.206 – 23.12.2026
 - Home: Bei der versteckten Überraschung fliegt das Logo jetzt in einer weichen Bewegung genau an seinen Platz in der linken Leiste zurück. Vorher landete es daneben und sprang.
 - Home: In der versteckten Überraschung wechselst du mit links und rechts die Szene (Pfeiltasten oder Steuerkreuz am Controller).
+- Updates: Gibt es eine neue Version, geht kein Fenster mehr von selbst auf. Stattdessen wird der grüne Punkt unten links zu einer hüpfenden Kugel mit Pfeil. Ein Klick darauf zeigt das Update.
+- WebView2: Beim Aktualisieren siehst du jetzt einen Balken mit geladenen MB und den aktuellen Schritt (laden, Windows-Nachfrage, installieren). Das gilt in bl0kz und im Installationsprogramm.
+- Startanimation: Neue Szene „Schneeberg“ im Stil früher N64-Spiele: ein eigener Rundweg um einen verschneiten Berg mit Pinguinen, Blockhütte, gefrorenem Teich, Hängebrücke, Eisfall und drehenden bl0kz-Münzen. Himmel, Dschungelpfad und Schneeberg wechseln sich zufällig ab.
 
 ## Version 0.1.205 – 22.12.2026
 - Speichern: Änderungen gehen nicht mehr verloren, wenn du bl0kz direkt danach schließt, neu startest oder aktualisierst. Dadurch waren zum Beispiel „Animationen“ beim nächsten Start wieder aus und die Icons der Startanimation fehlten.

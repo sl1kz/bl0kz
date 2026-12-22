@@ -32,8 +32,82 @@
         StrCpy $1 "The Windows component WebView2, which bl0kz uses to display its interface, is outdated on this PC.$\r$\n$\r$\nWould you like to update it now for free from Microsoft? This takes one to two minutes.$\r$\n$\r$\nIf you choose No, bl0kz still works, but some colors and animations may be missing."
       ${EndIf}
       MessageBox MB_YESNO|MB_ICONQUESTION "$1" IDNO bl0kz_wv_done
-      DetailPrint "WebView2 ..."
-      ExecWait '"$INSTDIR\bl0kz.exe" --webview-update' $0
+      ; bl0kz lädt und installiert WebView2 im Hintergrund und schreibt den Stand in eine kleine Datei.
+      ; Hier wird er angezeigt: Balken für das Laden, Text für die einzelnen Schritte.
+      Push $2
+      Push $3
+      Push $4
+      Push $5
+      Push $6
+      InitPluginsDir
+      StrCpy $6 "$PLUGINSDIR\bl0kz-wv.txt"
+      Delete "$6"
+      SetDetailsPrint textonly
+      FindWindow $5 "#32770" "" $HWNDPARENT
+      GetDlgItem $5 $5 1004
+      SendMessage $5 0x0406 0 1000
+      SendMessage $5 0x0402 0 0
+      StrCpy $0 9001
+      StrCpy $4 0
+      ClearErrors
+      Exec '"$INSTDIR\bl0kz.exe" --webview-update "$6"'
+      ${IfNot} ${Errors}
+        ; höchstens 35 Minuten warten (7000 x 0,3 Sekunden)
+        ${While} $4 < 7000
+          IntOp $4 $4 + 1
+          Sleep 300
+          ClearErrors
+          FileOpen $2 "$6" r
+          ${IfNot} ${Errors}
+            StrCpy $3 ""
+            FileRead $2 $3
+            StrCpy $0 ""
+            FileRead $2 $0
+            FileClose $2
+            IntOp $3 $3 + 0
+            ${If} $3 >= 9000
+              StrCpy $0 $3
+              ${Break}
+            ${ElseIf} $3 == 3000
+              SendMessage $5 0x0402 1000 0
+              ${If} $LANGUAGE == 1031
+                DetailPrint "WebView2 wird installiert (meist unter einer Minute) ..."
+              ${Else}
+                DetailPrint "Installing WebView2 (usually less than a minute) ..."
+              ${EndIf}
+            ${ElseIf} $3 == 2000
+              SendMessage $5 0x0402 1000 0
+              ${If} $LANGUAGE == 1031
+                DetailPrint "Bitte die Nachfrage von Windows mit Ja bestätigen ..."
+              ${Else}
+                DetailPrint "Please confirm the Windows prompt with Yes ..."
+              ${EndIf}
+            ${Else}
+              SendMessage $5 0x0402 $3 0
+              IntOp $3 $3 / 10
+              ${If} $LANGUAGE == 1031
+                DetailPrint "WebView2 wird geladen: $3 % ($0)"
+              ${Else}
+                DetailPrint "Downloading WebView2: $3 % ($0)"
+              ${EndIf}
+            ${EndIf}
+          ${EndIf}
+        ${EndWhile}
+      ${EndIf}
+      ${If} $0 == 9000
+        StrCpy $0 0
+      ${Else}
+        StrCpy $0 1
+      ${EndIf}
+      SendMessage $5 0x0406 0 30000
+      SendMessage $5 0x0402 30000 0
+      SetDetailsPrint both
+      Delete "$6"
+      Pop $6
+      Pop $5
+      Pop $4
+      Pop $3
+      Pop $2
       ${If} $0 != 0
         ${If} $LANGUAGE == 1031
           MessageBox MB_OK|MB_ICONINFORMATION "WebView2 konnte nicht aktualisiert werden. bl0kz ist trotzdem installiert. Du kannst es später in bl0kz bei den Updates noch einmal versuchen."

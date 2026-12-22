@@ -8,8 +8,8 @@ fn main() {
         std::process::exit(bl0kz_lib::cable::cli(&args[p + 1..]));
     }
     // Aufruf durch das Installationsprogramm: WebView2 prüfen bzw. aktualisieren
-    if let Some(a) = args.iter().find(|a| a.starts_with("--webview-")) {
-        std::process::exit(bl0kz_lib::webview::cli(a));
+    if let Some(p) = args.iter().position(|a| a.starts_with("--webview-")) {
+        std::process::exit(bl0kz_lib::webview::cli(&args[p], args.get(p + 1).map(|x| x.as_str())));
     }
     // Sound-Link-Block: läuft als eigenes kleines Programm „bl0kz - Name.exe --worker“
     if args.iter().any(|a| a == "--worker") {
