@@ -138,3 +138,12 @@ pub fn webview_restart(app: tauri::AppHandle) -> Result<(), String> {
     app.exit(0);
     Ok(())
 }
+
+/// Für das Installationsprogramm: „--webview-check“ (0 = aktuell, 1 = veraltet) und „--webview-update“ (0 = geklappt)
+pub fn cli(arg: &str) -> i32 {
+    match arg {
+        "--webview-check" => i32::from(major(&installed()) < MIN),
+        "--webview-update" => i32::from(webview_update().is_err()),
+        _ => 2,
+    }
+}

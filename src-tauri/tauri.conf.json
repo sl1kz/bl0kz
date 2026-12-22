@@ -53,10 +53,16 @@
           "German",
           "English"
         ],
-        "displayLanguageSelector": false
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico",
+        "sidebarImage": "installer/seite.bmp",
+        "headerImage": "installer/kopf.bmp",
+        "installerHooks": "installer/hooks.nsh"
       },
       "wix": {
-        "language": "de-DE"
+        "language": "de-DE",
+        "bannerPath": "installer/msi-kopf.bmp",
+        "dialogImagePath": "installer/msi-seite.bmp"
       }
     }
   }
