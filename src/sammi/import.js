@@ -319,7 +319,7 @@
       const L = raster(dk.buttons); const slots = []; for (let k = 0; k < L.cols * L.rows; k++) slots.push(null);
       dk.buttons.forEach((sb, k) => { const o = uebersetzeButton(sb, ctx); o.bericht.deck = dk.name; reps.push(o.bericht); const p = L.pos[k]; o.button.w = p.w; o.button.h = p.h; slots[p.row * L.cols + p.col] = o.button; });
       const id = 'imp' + stamp + di;
-      return { id: id, deckId: id, name: dk.name + (r.art === 'button' ? ' (SAMMI-Import)' : ''), iconType: 'emoji', emoji: '🎛️', image: '', cols: L.cols, rows: L.rows, active: !dk.aus, sammiAus: dk.aus ? true : undefined, slots: slots };
+      return { id: id, deckId: id, name: dk.name + (r.art === 'button' ? ' (SAMMI-Import)' : ''), iconType: 'emoji', emoji: '🎛️', image: '', cols: L.cols, rows: L.rows, active: !dk.aus, sammiId: dk.uid || undefined, sammiAus: dk.aus ? true : undefined, slots: slots };
     });
     return { reps: reps, paket: { format: 'bl0kz-package', version: 2, name: name || 'SAMMI-Import', full: false, decks: decks, cmdGroups: [], extensions: [], files: [], obs: null, plugins: [], fonts: [] } };
   }

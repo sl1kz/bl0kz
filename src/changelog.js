@@ -8,6 +8,7 @@ window.BL0KZ_CHANGELOG = [
    "Aktive Trigger: Ein Klick auf den Namen öffnet den Button und springt zur Zeile, die gerade läuft oder hängt. Bei Commands springt er zum Command. Das geht auch bei Warteschlangen und Cooldowns.",
    "Aktive Trigger: Unter dem Namen steht jetzt die aktuelle Zeile mit Nummer, z. B. „Zeile 12 · Wait For“, und ob sie noch auf ihr Delay wartet.",
    "Aktive Trigger: Neben dem Namen steht klein, aus welchem Deck der Button kommt (bei Commands die Gruppe).",
+   "SAMMI-Import: Deck-Ordner aus SAMMI werden zu Gruppen. Dafür zusätzlich zur decks_data.json die Datei deck_folders.json auswählen (beide zusammen oder nacheinander).",
    "Event Log: Ein Klick auf einen Command-Eintrag scrollt jetzt bis zum Command."
   ]
  },
