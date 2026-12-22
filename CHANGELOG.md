@@ -17,6 +17,10 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - SAMMI-Import: Button-Bilder werden übernommen, wenn die Dateien noch am alten Platz liegen.
 - SAMMI-Import: In SAMMI ausgeschaltete Decks bleiben ausgeschaltet (vorher waren sie nach dem Import an).
 - SAMMI-Import: Beim zweiten Import derselben Decks zeigen die Blöcke auf die neu importierten Buttons statt auf die alten.
+- SAMMI-Import: OBS-Requests aus SAMMI funktionieren jetzt (auch mehrere in einem Block); vorher wurden sie falsch übernommen.
+- SAMMI-Import: „Button ändern“ überschreibt den Text nicht mehr mit „-default-“ und ändert die Farbe nur noch, wenn das in SAMMI eingestellt war.
+- SAMMI-Import: Text an eine Datei anhängen überschreibt die Datei nicht mehr.
+- Blöcke: Neue Felder – „Create Source“ (Einstellungen), „Send OBS Request“ (nur ein Wert aus der Antwort), CSV „Set Box“ (Rechnen mit +=, -=, *=, /=).
 - Blöcke: Neu „Deck: Switch“ (nächstes, vorheriges oder ein bestimmtes Deck – im Hauptfenster, Popout und auf Handy/Dock).
 - Blöcke: „Modify Button“ kann das Bild ändern, und die Schriftfarbe wirkt jetzt auch.
 - Blöcke: „If Statement“, „Exit“ und „Break“ können mehrere Bedingungen haben.

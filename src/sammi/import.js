@@ -177,8 +177,13 @@
       if (m.block === 'obs.mVol' && w.unit === '%') { const a = Number(str(w.from).trim() || 0), z = Number(str(w.vol).trim() || 0); if (Number.isFinite(a) && Number.isFinite(z) && Math.max(a, z) > 0 && Math.max(a, z) <= 1) { w.from = str(Math.round(a * 10000) / 100); w.vol = str(Math.round(z * 10000) / 100); Zeile(c, 'Lautstärke 0–1 in Prozent umgerechnet'); } }
       if (id === '293' && !leer(c.b0)) Zeile(c, 'Kanalname nicht übernommen – bl0kz ändert immer deinen eigenen Kanal');
       if (ft.obs) { const on = str(c.obsid); if (OM[on]) w.obs = OM[on].name; else if (/[$]/.test(on)) w.obs = on; }
+      if (m.block === 'btn.modify') { if (str(w.text).trim() === '-default-') w.text = ''; if (num(c.v1) === 1) w.color = farbe(c.v2) || ''; else delete w.color; if (!leer(c.v4) && num(c.v4) !== 16777215 && farbe(c.v4)) w.font = farbe(c.v4); } // v1 = Farbe ändern, „-default-“ = Text lassen
+      if (m.block === 'obs.srcCreate') { const k0 = str(c.b1); w.kind = [[/^color_source/, 'Farbquelle'], [/^text_gdiplus/, 'Text (GDI+)'], [/^browser_source/, 'Browser'], [/^image_source/, 'Bild'], [/^ffmpeg_source/, 'Medienquelle']].reduce((a, x) => (x[0].test(k0) ? x[1] : a), k0); }
+      if (id === '65') { w.sammi = true; w.path = str(w.path).trim(); w.data = str(c.b0); w.req = 'Ganze Nachricht'; try { const J = JSON.parse(w.data); const q = J.d || J; const rt = q.requestType || q['request-type']; if (J.op !== 8 && typeof rt === 'string' && !/\/\$/.test(rt)) { w.req = rt; w.data = JSON.stringify(q.requestData || {}, null, 1); } } catch (e) {} }
       if (m.block === 'core.exit' || m.block === 'core.break') bedingungen(c, w);
-      const b = ctx.mk(m.block, w); blocks.push(pos(b));
+      Object.keys(w).forEach((k) => { const f = ft[k]; if (f && f.type === 'select' && k !== 'obs' && !f.dyn && (f.options || []).length && !leer(w[k]) && (f.options || []).map(str).indexOf(str(w[k])) < 0 && !/[$]/.test(str(w[k]))) probleme.push(k + ' (' + art(w[k]) + ' passt zu keiner Auswahl)'); });
+      let blk = m.block; if (blk === 'file.write' && num(c.v0) === 1 && B['file.append']) { blk = 'file.append'; w.nl = ''; } // v0 = anhängen
+      const b = ctx.mk(blk, w); blocks.push(pos(b));
       if (m.block === 'core.exit' || m.block === 'core.break') { if (!weitere(c) && leer(c.b0) && leer(c.b2) && (leer(c.b1) || str(c.b1) === '==')) b.values.op = 'immer'; }
       if (probleme.length) { rep.stat.teilweise++; Zeile(c, 'teilweise übersetzt – nicht übernommen: ' + probleme.join('; ')); }
       else { rep.stat.passt++; if (m.vermutet) rep.vermutet[id] = (rep.vermutet[id] || 0) + 1; }

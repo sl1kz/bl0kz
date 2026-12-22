@@ -42,7 +42,6 @@
    "b0": "a",
    "b1": "op",
    "b2": "b",
-   "b3..b59": "FEHLT: mehrere Bedingungen (UND/ODER) pro Wenn",
    "v0": "-",
    "v1": "-",
    "v2..v22": "-"
@@ -57,7 +56,6 @@
    "b0": "a",
    "b1": "op",
    "b2": "b",
-   "b3..b59": "FEHLT: mehrere Bedingungen (UND/ODER)",
    "v0..v22": "-"
   }
  },
@@ -68,7 +66,6 @@
    "b0": "a",
    "b1": "op",
    "b2": "b",
-   "b3..b59": "FEHLT: mehrere Bedingungen (UND/ODER)",
    "v0..v22": "-"
   }
  },
@@ -96,7 +93,6 @@
   "block": "core.case",
   "felder": {
    "b0": "text",
-   "b1..b19": "FEHLT: Bedeutung noch unklar (evtl. mehrere Werte pro Fall)",
    "v0": "-",
    "v2": "-"
   },
@@ -503,7 +499,7 @@
    "b0": "name",
    "b1": "kind",
    "b2": "scene",
-   "b3": "FEHLT: Einstellungen (JSON) beim Anlegen",
+   "b3": "data",
    "v0": "-"
   }
  },
@@ -617,7 +613,7 @@
   "block": "obs.request",
   "felder": {
    "b0": "req",
-   "b1": "-",
+   "b1": "path",
    "b2": "var"
   },
   "hinweis": "JSON aus b0 muss in Anfragetyp und Daten geteilt werden"
@@ -657,7 +653,7 @@
    "b1": "text",
    "b2": "img",
    "v0": "-",
-   "v1": "FEHLT: Bedeutung unklar",
+   "v1": "-",
    "v2": "color"
   }
  },
@@ -852,7 +848,7 @@
    "b0": "csv",
    "b1": "col",
    "b2": "row",
-   "b3": "FEHLT: Operator (+=, -= …) beim Schreiben",
+   "b3": "op",
    "b4": "val"
   }
  },
