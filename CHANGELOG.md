@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.208 – 23.12.2026
+- Startanimation: Im Schneeberg schimmert der Pinguin im Teich nicht mehr durch den Schnee davor.
+
 ## Version 0.1.207 – 23.12.2026
 - Startanimation: Im Schneeberg läuft kein Pinguin mehr vor der Kamera mit. Dafür ist der Teich jetzt offenes Wasser, in dem ein Pinguin bis zum Bauch steht und planscht. Weiter hinten steckt ein anderer kopfüber im Schnee und strampelt. Auf dem Rundweg sind acht rote bl0kz-Münzen versteckt.
 
