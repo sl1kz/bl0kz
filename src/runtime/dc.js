@@ -202,7 +202,7 @@
       return;
     }
     if (v === true) { el.setAttribute(k, /^(aria|data)-/.test(k) ? 'true' : ''); return; }
-    el.setAttribute(k, String(v));
+    el.setAttribute(k, k === 'style' && window.blCss ? window.blCss.style(el, String(v)) : String(v));
   }
   function props(el, nv, ov) {
     const a = nv.a;
@@ -234,7 +234,7 @@
     const el = v.svg ? document.createElementNS(SVGNS, v.tag) : document.createElement(v.tag);
     v.dom = el;
     for (const k in v.a) setAttr(el, k, v.a[k], v.svg);
-    if (v.raw != null) el.textContent = v.raw;
+    if (v.raw != null) el.textContent = window.blCss ? window.blCss.sheet(el, v.raw) : v.raw;
     for (const c of v.kids) for (const d of create(c)) el.appendChild(d);
     props(el, v, null);
     bindEv(el, v);
@@ -268,7 +268,7 @@
     const el = n.dom = o.dom;
     for (const k in n.a) if (n.a[k] !== o.a[k]) setAttr(el, k, n.a[k], n.svg);
     for (const k in o.a) if (!(k in n.a)) el.removeAttribute(k);
-    if (n.raw != null && n.raw !== o.raw) el.textContent = n.raw;
+    if (n.raw != null && n.raw !== o.raw) el.textContent = window.blCss ? window.blCss.sheet(el, n.raw) : n.raw;
     patchKids(el, o.kids, n.kids, null);
     props(el, n, o);
     bindEv(el, n);
@@ -413,7 +413,7 @@
     for (const n of root.kids) {
       if (!n.tag) continue;
       const t = n.tag.toLowerCase();
-      if (t === 'style') { const s = document.createElement('style'); s.textContent = (n.kids[0] || {}).text || ''; document.head.appendChild(s); }
+      if (t === 'style') { const s = document.createElement('style'); s.textContent = window.blCss ? window.blCss.sheet(s, (n.kids[0] || {}).text || '') : (n.kids[0] || {}).text || ''; document.head.appendChild(s); }
       else if (t === 'link' || t === 'meta') { const el = document.createElement(t); n.attrs.forEach(([k, v]) => el.setAttribute(k, decode(v))); document.head.appendChild(el); }
     }
   }

@@ -53,6 +53,9 @@
   // Weitere Bedingungen bei Wenn/Stoppen/Schleife-verlassen: Dreiergruppen b3/b4/b5 … – nur echte, wenn links oder rechts etwas steht (der Operator allein ist nur der Standardwert)
   function weitere(c) { let n = 0; for (let k = 1; k <= 19; k++) if (!leer(c['b' + 3 * k]) || !leer(c['b' + (3 * k + 2)])) n++; return n; }
 
+  // SAMMI speichert keine Textfarbe: auf hellen Buttons dunkler Text, sonst weiß
+  function textfarbe(h) { const n = parseInt(String(h).slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) >= 150 ? '#111111' : '#ffffff'; }
+
   function inRange(key, spec) { // spec "b3..b59" oder "v2..v22"
     const m = /^([bv])(\d+)\.\.[bv]?(\d+)$/.exec(spec); if (!m) return false;
     const k = /^([bv])(\d+)$/.exec(key); if (!k || k[1] !== m[1]) return false;
@@ -221,7 +224,7 @@
     });
 
     const button = {
-      id: 'b' + ctx.uid(), label: str(sb.text).replace(/\r/g, '').trim() || 'SAMMI-Button', color: farbe(sb.color) || '#5a3c8c', blocks: blocks, active: true, triggers: trigger,
+      id: 'b' + ctx.uid(), label: str(sb.text).replace(/\r/g, '').trim() || 'SAMMI-Button', color: farbe(sb.color) || '#5a3c8c', textColor: textfarbe(farbe(sb.color) || '#5a3c8c'), blocks: blocks, active: true, triggers: trigger,
       opts: { btnId: str(sb.button_id), groupId: str(sb.group_id), queue: num(sb.queueable) === 1, overlap: num(sb.overlappable) === 1, persist: num(sb.persistent) !== 0 },
       bgImage: '', iconType: 'none', emoji: '⭐', iconImage: '', w: 1, h: 1,
     };

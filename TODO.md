@@ -4,11 +4,11 @@ Offene Punkte, die wir später angehen. Erledigtes wandert in `CHANGELOG.md`.
 
 
 ## Nachprüfen: Kevins Liste vom 22.12.2026 (eingebaut in Version 0.1.200, auf Kevins PC noch zu bestätigen)
-- Fehlende Konturen nach dem Update 166 → 199: im Test NICHT nachstellbar (gespeicherter Zustand, Themes und Formen geprüft). Vermutung: alte und neue Programmteile gemischt aus dem WebView-Zwischenspeicher. Vorbeugung: `?v=<Version>` an allen Skripten/Stilen in index.html (Build setzt sie). Falls es wieder passiert: Bildschirmfoto und Log von Kevin holen.
+- Konturen/Theme-Vorschau: Ursache sehr wahrscheinlich veraltetes WebView2 (< 111, kein color-mix; Buttons strecken Inhalt nicht) statt des Updates. Ausgleich in `src/runtime/altcss.js` (Test: `index.html?altcss=1`). Version auf Kevins PC steht im Event Log – bestätigen lassen. player.html (Content Creator) hat den Ausgleich noch nicht.
 - Content Creator bei Programmgröße ≠ 100 %: Maße werden umgerechnet, Player-Ansicht zoomt mit (`cc_view` Parameter `zoom`) – nur auf dem PC prüfbar.
 - Deck-JSON-Fehlermeldung: Einlesen findet Decks jetzt an jeder Stelle der Datei und repariert Zeilenumbrüche in Texten; Kevins genaue Datei lag nicht vor. Bei Fehlern steht der Aufbau (nur Feldnamen) im Event Log.
 - SAMMI-Annahmen: Farbe der Ankündigung (241, v1 0–4 = primary, blue, green, orange, purple), Whisper (254: b0 Nutzer, b1 Text), Lautstärke ohne dB: Werte 0–1 werden ×100 gerechnet.
-- Trigger-Rechte bei Events ohne Rollen-Angabe (z. B. Kanalpunkte): Rolle ist nur bekannt, wenn die Person seit dem Start im Chat geschrieben hat. Später evtl. per Twitch-API nachfragen.
+- [ ] „Ort der Nachricht“ auch bei Kanalpunkten mit Texteingabe, Bits und Resubs.
 
 ## Deckkraft-Regler an allen übrigen Farbfeldern (Wunsch von Kevin, Stand 17.12.2026)
 Im Streamplan-Designer haben alle Farbfelder jetzt einen Deckkraft-Regler (Version 0.1.161). Noch nicht umgesetzt: die übrigen Farbfelder der App (Deck, Ringe, Kategorien, Content-Creator-Player u. a.) – dort speichern viele Stellen die Farbe als reinen 6-stelligen Wert, das muss einzeln geprüft werden.

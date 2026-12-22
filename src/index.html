@@ -37,6 +37,7 @@
     var s = document.getElementById('bootSafe'); s.style.display = 'flex'; document.getElementById('bootSafeBtn').onclick = function () { try { localStorage.setItem('bl0kz.safe', '1'); } catch (e) {} var T = window.__TAURI__; if (T && T.core) T.core.invoke('app_restart'); else location.reload(); }; }, 1000); })();
   </script>
   <script src="winbar.js?v=dev"></script>
+  <script src="runtime/altcss.js?v=dev"></script>
   <script src="runtime/dc.js?v=dev"></script>
   <script src="changelog.js?v=dev"></script>
   <script src="sammi/daten.js?v=dev"></script>

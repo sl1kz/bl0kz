@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 201,
+  "title": "0.1.201",
+  "date": "22.12.2026",
+  "items": [
+   "Permissions: Bei Kanalpunkten, Bits, Subs und anderen Twitch-Events fragt bl0kz die Rolle (Mod, VIP, Sub) jetzt direkt bei Twitch ab, bevor etwas startet. Die Person muss dafür nichts im Chat geschrieben haben. Lässt sich die Rolle nicht prüfen, wird nicht ausgelöst.",
+   "Permissions: Die Gruppen aus den Button-Optionen gelten jetzt auch für Kanalpunkte und andere Twitch-Events (vorher nur für Chat-Trigger). Anonyme Aktionen lösen nur aus, wenn „Alle“ erlaubt ist.",
+   "Anzeige: Theme-Vorschau, Linien und Schalter-Schienen stimmen jetzt auch auf PCs mit veraltetem WebView2. bl0kz weist beim Start darauf hin, wenn WebView2 veraltet ist.",
+   "SAMMI-Import: Helle Buttons bekommen dunklen Text (SAMMI speichert keine Textfarbe).",
+   "Themes: Das Standard-Theme nutzt wieder Montserrat und runde Formen.",
+   "Interface: Sechs neue Formen (Leicht rund, Achteck, Blatt, Sprechblase, Pfeil, Fähnchen). Der Schalter für die Formen steht jetzt über allen Form-Einstellungen."
+  ]
+ },
+ {
   "build": 200,
   "title": "0.1.200",
   "date": "22.12.2026",

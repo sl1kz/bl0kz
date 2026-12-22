@@ -813,10 +813,12 @@
       // Version 0.1.168: „Updates automatisch installieren“ ist ab jetzt standardmäßig aus – einmalig auch bei bestehenden Einstellungen (danach gilt wieder, was du einstellst)
       if (saved.state.tg && typeof saved.state.tg === 'object' && !('autoUpdOff' in saved.state.tg)) { const m = { autoUpdate: false, autoUpdOff: true }; saved.state.tg = Object.assign({}, saved.state.tg, m); comp.state.tg = Object.assign({}, comp.state.tg, m); }
       if (saved.state.tg && typeof saved.state.tg === 'object') { const add = {}; Object.keys(tgDef).forEach((k) => { if (!(k in saved.state.tg)) add[k] = tgDef[k]; }); if (Object.keys(add).length) comp.state.tg = Object.assign({}, comp.state.tg, add); }
-      // Version 0.1.197: Standard-Überschriftschrift ist jetzt Society statt Montserrat – einmalig auch bei bestehenden Einstellungen
-      if (!(comp.state.tg && comp.state.tg.fontSocMig)) { if (comp.state.thHead === 'Montserrat') comp.state.thHead = 'Society'; comp.state.tg = Object.assign({}, comp.state.tg, { fontSocMig: true }); }
+      // Version 0.1.201: Standard-Theme wieder mit Montserrat und runden Formen – einmalig auch bei bestehenden Einstellungen (nur wenn das Standard-Theme aktiv ist)
+      if (!(comp.state.tg && comp.state.tg.stdMig201)) { const st = comp.state; if ((st.bg0Color || '#0b0820') === '#0b0820' && (st.bg1Color || '#14102e') === '#14102e' && !st.thActive) { if (st.thHead === 'Society') st.thHead = 'Montserrat'; if (st.thShape === 'rough') st.thShape = 'round'; } st.tg = Object.assign({}, st.tg, { stdMig201: true }); }
       if (typeof saved.uid === 'number' && saved.uid > comp.uid) comp.uid = saved.uid;
     }
+    // Veraltetes WebView2 (Windows-Bauteil für die Anzeige) melden
+    { const m = /Chrome\/(\d+)/.exec(navigator.userAgent); if (T && window.blCss && m) setTimeout(() => { comp.log('System', 'Microsoft WebView2 auf diesem PC ist veraltet (Version ' + m[1] + '). bl0kz gleicht fehlende Farben aus, ein Update von „Microsoft Edge WebView2 Runtime“ wird empfohlen.', navigator.userAgent); comp.notify('Die Anzeige-Komponente WebView2 ist veraltet (Version ' + m[1] + ') – bitte Windows bzw. WebView2 aktualisieren'); }, 6000); }
     if (comp.state.tg && comp.state.tg.quitWarn === undefined) comp.state.tg = Object.assign({}, comp.state.tg, { quitWarn: true }); // neu seit Build 44: Standard an
     // Twitch-Anmeldungen (nur lokal auf diesem PC, nie im Export ohne Schalter)
     if (saved && saved.secrets) {
