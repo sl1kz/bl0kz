@@ -2,20 +2,21 @@
  * Startanimation: Die Knöpfe der linken Leiste (Home bis OBS Studio) fliegen groß von vorne herein,
  * kreisen räumlich gegen den Uhrzeigersinn um das Logo und springen am Ende an ihren Platz.
  *
- * Wichtig: Alle Bewegungen werden VORHER als Keyframes berechnet (nur transform/opacity, Element.animate).
+ * Wichtig: Alle Bewegungen werden VORHER als Keyframes berechnet (nur transform/opacity/filter, Element.animate).
  * Dadurch laufen sie im Grafik-Teil des Browsers weiter, auch wenn das Programm beim Laden kurz blockiert.
  */
 (function () {
   'use strict';
   const COL = ['#ff0082', '#9b5cff', '#3f8cff', '#12b5c9', '#ff7a1a', '#e0338f', '#6a5cff', '#1f9d74', '#d9480f'];
   const P = 900;                      // Abstand der „Kamera“
-  const N0 = 0.15, GAP = 0.2, ENTRY = 0.78; // erster Einflug, Abstand, Dauer eines Einflugs (Sekunden)
+  const N0 = 0.2, GAP = 0.22, ENTRY = 1.0; // erster Einflug, Abstand, Dauer eines Einflugs (Sekunden)
   const SLOW = 74;                    // gemütliches Dreh-Tempo in Grad/s (am Anfang schneller, siehe S.fast)
   const MIN = 2300;                   // so lange ist die Animation mindestens zu sehen (ms)
   const rad = Math.PI / 180;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const smooth = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
-  const back = (u, c) => { u = clamp(u, 0, 1) - 1; return 1 + (c + 1) * u * u * u + c * u * u; };
+  const A0 = 100;                     // hier (vorne, knapp links der Mitte) kommen die Knöpfe auf die Kreisbahn – und fliegen gleich nach rechts weiter
+  const WOB = 2.8;                    // Dauer einer Logo-Schaukelbewegung (s)
   let S = null; // laufende Animation
 
   const el = (cls, parent) => { const d = document.createElement('div'); d.className = cls; if (parent) parent.appendChild(d); return d; };
@@ -25,8 +26,8 @@
     '#boot.fly{pointer-events:none}',
     '#boot .bfcam{position:absolute;width:0;height:0;perspective:' + P + 'px;perspective-origin:0 0}',
     '#boot .bf3d{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}',
-    '#boot .bf3d .logo{left:0;top:0;transform:translate3d(-50%,-50%,0)}',
-    '#boot .bfi{position:absolute;left:-24px;top:-24px;width:48px;height:48px;will-change:transform,opacity;color:#fff;display:grid;place-items:center;opacity:0}',
+    '#boot .bf3d .logo{left:0;top:0;transform-origin:0 0;transform:translate(-50%,-50%)}',
+    '#boot .bfi{position:absolute;left:-24px;top:-24px;width:48px;height:48px;will-change:transform,opacity,filter;color:#fff;display:grid;place-items:center;opacity:0}',
     '#boot .bfi i{position:absolute;inset:0;border-radius:14px}',
     '#boot .bfi svg{position:relative;width:24px;height:24px}'
   ].join('\n');
@@ -39,21 +40,28 @@
     return f * L + f * (u * D) - drop + (t - L > D ? SLOW * (t - L - D) : 0);
   }
   const land = (i) => N0 + ENTRY + i * GAP;
-  const theta = (i, t) => 122 - (spin(t) - spin(land(i)));
+  const theta = (i, t) => A0 - (spin(t) - spin(land(i)));
+  // Tiefenunschärfe: ganz nah stark, hinter dem Logo leicht, dazwischen scharf
+  const dof = (z) => (z > S.rz * 1.02 ? clamp((z - S.rz * 1.02) / (660 - S.rz), 0, 1) * 6.5 : z < -S.rz * 0.3 ? smooth((-z - S.rz * 0.3) / (S.rz * 0.7)) * 1.7 : 0);
   function onOrbit(i, th) {
     const a = th * rad, w = i * 1.7;
     return { x: S.rx * Math.cos(a), y: S.ry * Math.sin(a) - 0.1 * S.rx * Math.cos(a) + 9 * Math.sin(2 * a + w), z: S.rz * Math.sin(a),
       r: 9 * Math.cos(a) + 6 * Math.sin(2 * a + w), sx: 1.3 * (1 + 0.05 * Math.sin(3 * a + w)), sy: 1.3 * (1 - 0.05 * Math.sin(3 * a + w)), o: 1 };
   }
   function pose(i, t) {
-    const t0 = land(i) - ENTRY; const E = { x: -S.rx * 1.25, y: S.ry * 3.1, z: 640, r: -48, sx: 1.1, sy: 1.5, o: 0 };
+    const L = land(i), t0 = L - ENTRY; const E = { x: -S.rx * 1.05, y: S.ry * 2.5, z: 660, r: -30, sx: 1.2, sy: 1.42, o: 0 };
     if (t <= t0) return E;
-    const O = onOrbit(i, theta(i, t)); const u = (t - t0) / ENTRY; if (u >= 1.35) return O;
-    if (u >= 1) { const k = Math.sin((u - 1) / 0.35 * Math.PI * 2) * 0.14 * (1 - (u - 1) / 0.35); O.sx *= 1 + k; O.sy *= 1 - k; return O; } // Nachwackeln
-    const e = back(u, 1.15), q = {}; ['x', 'y', 'z', 'r'].forEach((k) => { q[k] = E[k] + (O[k] - E[k]) * e; });
-    const st = Math.sin(Math.PI * u) * 0.22; q.sx = O.sx * (1 - st * 0.6); q.sy = O.sy * (1 + st); q.o = clamp(u * 6, 0, 1); return q;
+    if (t >= L) { const O = onOrbit(i, theta(i, t)); const v = (t - L) / 0.6; if (v < 1) { const k = Math.sin(v * Math.PI * 2) * 0.1 * (1 - v) * (1 - v); O.sx *= 1 + k; O.sy *= 1 - k; } return O; } // sanft nachwippen
+    // Einflug als weicher Bogen (Hermite): kommt mit genau dem Tempo und der Richtung der Kreisbahn an, darum kein Stocken
+    const u = (t - t0) / ENTRY, h = 0.02; const p1 = onOrbit(i, A0), p2 = onOrbit(i, theta(i, L + h)); const q = {};
+    const a = 2 * u * u * u - 3 * u * u + 1, b = u * u * u - 2 * u * u + u, c = 1 - a, d = u * u * u - u * u;
+    ['x', 'y', 'z', 'r', 'sx', 'sy'].forEach((k) => { const v1 = (p2[k] - p1[k]) / h * ENTRY; const v0 = (p1[k] - E[k]) * (k === 'z' ? 1.5 : k === 'y' ? 1.3 : 0.7); q[k] = a * E[k] + b * v0 + c * p1[k] + d * v1; });
+    q.o = clamp(u * 7, 0, 1); return q;
   }
+  // Logo schaukelt nur ganz leicht und beginnt aus der Ruhe heraus
+  function logoPose(t) { const w = t / WOB * Math.PI * 2, A = smooth(t / 2.2); return { x: 0, y: -4 * A * Math.sin(w), z: 0, r: 1.5 * A * Math.sin(w + 0.9), sx: 1 + 0.012 * A * Math.sin(2 * w), sy: 1 - 0.012 * A * Math.sin(2 * w) }; }
   const tf = (p) => 'translate3d(' + p.x.toFixed(2) + 'px,' + p.y.toFixed(2) + 'px,' + p.z.toFixed(2) + 'px) rotate(' + p.r.toFixed(2) + 'deg) scale(' + p.sx.toFixed(3) + ',' + p.sy.toFixed(3) + ')';
+  const fr = (p) => ({ transform: tf(p), opacity: p.o == null ? 1 : p.o, filter: 'blur(' + dof(p.z).toFixed(2) + 'px)' });
   const now = () => (S.t0 == null ? 0 : (document.timeline.currentTime - S.t0) / 1000);
 
   function begin(opt) {
@@ -72,22 +80,21 @@
       S.t0 = document.timeline.currentTime;
       const loop = 360 / SLOW * 1000;
       all.forEach((b, i) => {
-        const e = el('bfi', d3); e.setAttribute('aria-hidden', 'true'); const c = document.createElement('i'); c.style.background = COL[i % COL.length]; e.appendChild(c); e.appendChild(b.querySelector('svg').cloneNode(true));
-        const A = []; const T = S.settle, F = Math.round(T * 36); for (let j = 0; j <= F; j++) { const p = pose(i, T * j / F); A.push({ transform: tf(p), opacity: p.o }); }
+        const e = el('bfi', d3); e.setAttribute('aria-hidden', 'true'); const c = document.createElement('i'); c.style.background = COL[i % COL.length]; c.style.boxShadow = '0 0 9px ' + COL[i % COL.length] + 'cc,0 0 24px 2px ' + COL[i % COL.length] + '73'; e.appendChild(c); e.appendChild(b.querySelector('svg').cloneNode(true));
+        const A = []; const T = S.settle, F = Math.round(T * 36); for (let j = 0; j <= F; j++) { A.push(fr(pose(i, T * j / F))); }
         const a1 = e.animate(A, { duration: T * 1000, fill: 'both' }); a1.startTime = S.t0;
-        const B = []; const th0 = theta(i, T); for (let j = 0; j <= 72; j++) { const p = onOrbit(i, th0 - 5 * j); B.push({ transform: tf(p), opacity: 1 }); }
+        const B = []; const th0 = theta(i, T); for (let j = 0; j <= 72; j++) { B.push(fr(onOrbit(i, th0 - 5 * j))); }
         const a2 = e.animate(B, { duration: loop, iterations: Infinity, delay: T * 1000 }); a2.startTime = S.t0;
         S.items.push({ e: e, b: b, label: b.getAttribute('aria-label') || '', an: [a1, a2] });
       });
-      // Logo: hüpft hinein und wippt leicht mit
-      logo.animate([{ transform: 'translate3d(-50%,-50%,0) scale(.86,1.12)' }, { transform: 'translate3d(-50%,-50%,0) scale(1.14,.9)', offset: 0.35 }, { transform: 'translate3d(-50%,-50%,0) scale(.96,1.05)', offset: 0.65 }, { transform: 'translate3d(-50%,-50%,0) scale(1)' }], { duration: 620, easing: 'ease-out' });
-      S.logoA = logo.animate([{ transform: 'translate3d(-50%,-50%,0) rotate(-1.6deg) scale(1.015,.985)' }, { transform: 'translate3d(-50%,-54%,0) rotate(1.6deg) scale(.985,1.02)' }], { duration: 1300, delay: 620, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+      const LT = (p) => ({ transform: tf(p) + ' translate(-50%,-50%)' }); const L1 = [], L2 = []; for (let j = 0; j <= 90; j++) L1.push(LT(logoPose(WOB * j / 90))); for (let j = 0; j <= 90; j++) L2.push(LT(logoPose(WOB * (1 + j / 90))));
+      const la = logo.animate(L1, { duration: WOB * 1000, fill: 'both' }), lb = logo.animate(L2, { duration: WOB * 1000, delay: WOB * 1000, iterations: Infinity }); la.startTime = S.t0; lb.startTime = S.t0;
       return true;
     } catch (e) { console.error('[bl0kz] Startanimation', e); return false; }
   }
 
   // In die linke Leiste springen: kurz ausholen, im Bogen fliegen, beim Landen federn
-  function jump(from, to, base) {
+  function jump(from, to) {
     const K = []; const dx = to.x - from.x, dy = to.y - from.y, L = Math.hypot(dx, dy) || 1; const wx = -dx / L * 34, wy = -dy / L * 34;
     const s1 = to.s; const F = 46;
     for (let j = 0; j <= F; j++) {
@@ -96,7 +103,7 @@
       else if (u < 0.72) { const v = (u - 0.22) / 0.5; const q = v * v * (3 - 2 * v) * 0.4 + (1 - Math.pow(1 - v, 2.2)) * 0.6; const ax = from.x + wx, ay = from.y + wy; const mx = (ax + to.x) / 2, my = Math.max(Math.min(ay, to.y) - 60 - L * 0.12, -S.cy + 70); const st = Math.sin(Math.PI * v);
         p = { x: (1 - q) * (1 - q) * ax + 2 * q * (1 - q) * mx + q * q * to.x, y: (1 - q) * (1 - q) * ay + 2 * q * (1 - q) * my + q * q * to.y, z: from.z * 0.85 * (1 - q), r: (from.r + (dx < 0 ? 12 : -12)) * (1 - q) - st * 16, sx: (from.sx * 1.16 * (1 - q) + s1 * q) * (1 + st * 0.18), sy: (from.sy * 0.88 * (1 - q) + s1 * q) * (1 - st * 0.12) }; }
       else { const v = (u - 0.72) / 0.28; const w = Math.exp(-3.6 * v) * Math.cos(v * Math.PI * 3) * (1 - v); p = { x: to.x, y: to.y + 5 * w * s1, z: 0, r: -7 * w, sx: s1 * (1 + 0.3 * w), sy: s1 * (1 - 0.26 * w) }; }
-      p.o = 1; K.push({ transform: (base || '') + tf(p), opacity: p.o });
+      p.o = 1; K.push(fr(p));
     }
     return K;
   }
@@ -129,8 +136,7 @@
       // Logo: Glow geht im Flug aus, nach der Landung blitzt er kurz auf
       const G = Array.from(s.logo.querySelectorAll('.lg')); const lr = li.getBoundingClientRect(); const sc = lr.width / (s.logo.offsetWidth || 1); const d0 = 60, DL = 1120;
       G.forEach((g) => { const o = +getComputedStyle(g).opacity || 0.8; g.style.animation = 'none'; g.animate([{ opacity: o }, { opacity: 0 }], { duration: 430, delay: d0 + 230, fill: 'both', easing: 'ease-out' }); });
-      if (s.logoA) s.logoA.cancel(); s.logo.style.transformOrigin = '0 0';
-      s.logo.animate(jump({ x: 0, y: 0, z: 0, r: 0, sx: 1, sy: 1 }, Object.assign(mid(lr), { s: sc })).map((f) => ({ transform: f.transform + ' translate(-50%,-50%)' })), { duration: DL, delay: d0, fill: 'both' });
+      s.logo.animate(jump(logoPose(t + d0 / 1000), Object.assign(mid(lr), { s: sc })).map((f) => ({ transform: f.transform + ' translate(-50%,-50%)' })), { duration: DL, delay: d0, fill: 'forwards' }).startTime = s.t0 + t * 1000;
       ends.push(wait(d0 + DL * 0.72).then(() => { G.forEach((g, i) => g.animate([{ opacity: 0, transform: 'scale(1)' }, { opacity: 1, transform: 'scale(1.1)', offset: 0.22 }, { opacity: 0.35, transform: 'scale(1.04)', offset: 0.45 }, { opacity: 0.9, transform: 'scale(1.12)', offset: 0.62 }, { opacity: 0, transform: 'scale(1.2)' }], { duration: 760, fill: 'both', easing: 'ease-out', delay: i * 30 })); return wait(d0 + DL * 0.28); }).then(() => { delete gone.__logo; rules(); const w = s.logo.querySelector('svg:not(.lg)'); if (w) w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }); return wait(520); }));
       await Promise.all(ends);
     } catch (e) { console.error('[bl0kz] Startanimation', e); }
