@@ -49,10 +49,16 @@ Du baust Buttons und legst fest, was sie tun: Szene wechseln, Sound abspielen, i
 - Streams planen und mit deinem Twitch-Zeitplan abgleichen
 - Mit dem Designer ein Bild oder Video für Social Media daraus machen, in Story-, Beitrags- oder eigenen Maßen
 
-### Ton
+### Sound Link
+Überträgt Ton zwischen deinen PCs im Heimnetz, zum Beispiel das Mikrofon vom Streaming-PC zum Gaming-PC.
+- Bis zu 8 Blöcke, jeder sendet oder empfängt
+- Unkomprimiert oder platzsparend mit Opus (64 bis 320 kbps)
+- Jeder Block erscheint in Windows als eigene App und lässt sich so einzeln regeln, zum Beispiel in Wave Link
+- Empfangener Ton lässt sich mit einem virtuellen Kabel auch als Mikrofon nutzen
+
+### Sounds und Wave Link
 - Sounds per Button abspielen, auf jedem Audiogerät deines PCs
-- **Sound Link** überträgt Ton zwischen zwei PCs im Heimnetz, zum Beispiel vom Gaming- zum Streaming-PC
-- Steuerung für **Elgato Wave Link**
+- **Elgato Wave Link** steuern: Lautstärken, Stummschalten, Effekte und Ausgabe
 
 ### Extensions und Stream Deck
 - Extensions für **Spotify, YouTube Music, ElevenLabs, Gemini** und **StreamElements**. Du findest sie als `.bl0k`-Dateien bei jeder Version.
