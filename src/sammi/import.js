@@ -51,7 +51,9 @@
   }
 
   // Weitere Bedingungen bei Wenn/Stoppen/Schleife-verlassen: Dreiergruppen b3/b4/b5 … – nur echte, wenn links oder rechts etwas steht (der Operator allein ist nur der Standardwert)
-  function weitere(c) { let n = 0; for (let k = 1; k <= 19; k++) if (!leer(c['b' + 3 * k]) || !leer(c['b' + (3 * k + 2)])) n++; return n; }
+  function weitere(c) { return Math.max(0, Math.min(5, Math.round(num(c.v2) || 1) - 1)); }
+  // v2 = Anzahl aktiver Bedingungen, v4, v5 … = Verknüpfung (1 = UND, 2 = ODER). Dahinter stehen oft noch alte, nicht mehr aktive Reste.
+  function bedingungen(c, w) { const n = weitere(c); if (!n) return; w.cn = str(n + 1); for (let i = 1; i <= n; i++) { w['j' + (i + 1)] = num(c['v' + (3 + i)]) === 2 ? 'ODER' : 'UND'; w['a' + (i + 1)] = str(c['b' + 3 * i]); w['op' + (i + 1)] = str(c['b' + (3 * i + 1)]) || '=='; w['b' + (i + 1)] = str(c['b' + (3 * i + 2)]); } }
 
   // SAMMI speichert keine Textfarbe: auf hellen Buttons dunkler Text, sonst weiß
   function textfarbe(h) { const n = parseInt(String(h).slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) >= 150 ? '#111111' : '#ffffff'; }
@@ -134,9 +136,7 @@
       if (id === '7') {
         const nT = kinder(i + 1, Math.round(num(c.v0))), nE = kinder(i + 1 + nT, Math.round(num(c.v1)));
         const w = { a: str(c.b0), op: leer(c.b1) ? '>' : str(c.b1), b: str(c.b2) };
-        const b = ctx.mk('core.if', w); blocks.push(pos(b));
-        const mehr = weitere(c);
-        if (mehr) { rep.stat.teilweise++; b.title = '⚠ SAMMI: weitere Bedingungen fehlen'; Zeile(c, 'Wenn mit ' + mehr + ' weiteren Bedingung(en) (UND/ODER) – nur die erste übernommen'); } else rep.stat.passt++;
+        bedingungen(c, w); const b = ctx.mk('core.if', w); blocks.push(pos(b)); rep.stat.passt++;
         let j = i + 1; const sT = i + 1 + nT, sE = sT + nE;
         while (j < sT) j = befehl(j, sT, b.id, 'then');
         while (j < sE) j = befehl(j, sE, b.id, 'else');
@@ -148,7 +148,7 @@
         if (!typ || !B[typ]) { rep.stat.gesamt--; return befehlPlatzhalter(i, parent, branch, delay, aus); }
         const w = {}; Object.keys(m.felder || {}).forEach((sf) => { const bf = m.felder[sf]; if (bf && bf !== '-' && !/^FEHLT/.test(bf) && !/\.\./.test(sf)) w[bf] = str(c[sf]); });
         const b = ctx.mk(typ, w); blocks.push(pos(b));
-        let teil = false; Object.keys(m.felder || {}).forEach((sf) => { if (/^FEHLT/.test(m.felder[sf]) && Object.keys(c).some((k) => (k === sf || inRange(k, sf)) && !leer(c[k]) && !(typeof c[k] === 'number' && c[k] === 0))) teil = true; });
+        let teil = id === '26' && num(c.v2) > 1; if (id !== '26') Object.keys(m.felder || {}).forEach((sf) => { if (/^FEHLT/.test(m.felder[sf]) && Object.keys(c).some((k) => (k === sf || inRange(k, sf)) && !leer(c[k]) && !(typeof c[k] === 'number' && c[k] === 0))) teil = true; });
         if (teil) { rep.stat.teilweise++; Zeile(c, 'Felder ohne Gegenstück nicht übernommen'); } else if (m.vermutet) { rep.stat.passt++; rep.vermutet[id] = (rep.vermutet[id] || 0) + 1; } else rep.stat.passt++;
         let j = i + 1; const stop = i + 1 + n; while (j < stop) j = befehl(j, stop, b.id, null);
         return stop;
@@ -164,7 +164,7 @@
       const w = {}; const probleme = [];
       Object.keys(m.felder || {}).forEach((sf) => {
         const bf = m.felder[sf]; if (!bf || bf === '-') return;
-        if (/^FEHLT/.test(bf)) { const mb = /^b3\.\.b59$/.test(sf); const hat = mb ? weitere(c) > 0 : Object.keys(c).some((k) => (k === sf || inRange(k, sf)) && !leer(c[k]) && !(typeof c[k] === 'number' && c[k] === 0)); if (hat) probleme.push(sf + ' (' + bf.replace(/^FEHLT:\s*/, '') + (mb ? ', ' + weitere(c) + ' Stück' : '') + ')'); return; }
+        if (/^FEHLT/.test(bf)) { const mb = /^b3\.\.b59$/.test(sf); const hat = mb ? false : Object.keys(c).some((k) => (k === sf || inRange(k, sf)) && !leer(c[k]) && !(typeof c[k] === 'number' && c[k] === 0)); if (hat) probleme.push(sf + ' (' + bf.replace(/^FEHLT:\s*/, '') + (mb ? ', ' + weitere(c) + ' Stück' : '') + ')'); return; }
         if (/\.\./.test(sf) || !ft[bf]) return;
         let v = c[sf]; if (v === undefined) return;
         const vm = (WERTE[m.block] || {})[bf];
@@ -177,8 +177,9 @@
       if (m.block === 'obs.mVol' && w.unit === '%') { const a = Number(str(w.from).trim() || 0), z = Number(str(w.vol).trim() || 0); if (Number.isFinite(a) && Number.isFinite(z) && Math.max(a, z) > 0 && Math.max(a, z) <= 1) { w.from = str(Math.round(a * 10000) / 100); w.vol = str(Math.round(z * 10000) / 100); Zeile(c, 'Lautstärke 0–1 in Prozent umgerechnet'); } }
       if (id === '293' && !leer(c.b0)) Zeile(c, 'Kanalname nicht übernommen – bl0kz ändert immer deinen eigenen Kanal');
       if (ft.obs) { const on = str(c.obsid); if (OM[on]) w.obs = OM[on].name; else if (/[$]/.test(on)) w.obs = on; }
+      if (m.block === 'core.exit' || m.block === 'core.break') bedingungen(c, w);
       const b = ctx.mk(m.block, w); blocks.push(pos(b));
-      if (m.block === 'core.exit' || m.block === 'core.break') { if (leer(c.b0) && leer(c.b2) && leer(c.b1)) b.values.op = 'immer'; }
+      if (m.block === 'core.exit' || m.block === 'core.break') { if (!weitere(c) && leer(c.b0) && leer(c.b2) && (leer(c.b1) || str(c.b1) === '==')) b.values.op = 'immer'; }
       if (probleme.length) { rep.stat.teilweise++; Zeile(c, 'teilweise übersetzt – nicht übernommen: ' + probleme.join('; ')); }
       else { rep.stat.passt++; if (m.vermutet) rep.vermutet[id] = (rep.vermutet[id] || 0) + 1; }
       if (m.teilweise && !probleme.length) { /* nur Hinweis in der Zuordnung */ }
@@ -192,10 +193,8 @@
 
     // ---- Button selbst ----
     const hinw = [];
-    let initN = 0; if (!leer(sb.init_variable)) { try { initN = Object.keys(JSON.parse(sb.init_variable)).length; } catch (e) { initN = -1; } }
-    if (initN) hinw.push('Startwerte (init_variable, ' + (initN > 0 ? initN + ' Variable(n)' : 'nicht lesbar') + ') nicht als Block übernommen, nur im Button gespeichert');
+    const initT = leer(sb.init_variable) ? '' : str(sb.init_variable).replace(/,(\s*[}\]])/g, '$1').replace(/\s*\n\s*/g, ' ').trim(); let initOk = !initT || /^\{\s*\}$/.test(initT); if (!initOk) { try { JSON.parse(initT); initOk = true; } catch (e) { hinw.push('Startwerte sind kein gültiges JSON – bitte in den Optionen prüfen'); } }
     if (!leer(sb.image)) hinw.push('Bild des Buttons nicht übernommen');
-    if (num(sb.press_type) !== 0) hinw.push('press_type ' + str(sb.press_type) + ' (Drücken/Loslassen) nicht übernommen');
     if (Array.isArray(sb.release_list) && sb.release_list.length) hinw.push('Befehle beim Loslassen (' + sb.release_list.length + ') nicht übernommen');
     if (sb.functions && Object.keys(sb.functions).length) hinw.push('Funktionen des Buttons (' + Object.keys(sb.functions).length + ') nicht übernommen');
 
@@ -210,13 +209,24 @@
         trigger.push(T0); if (un && Object.keys(g).length) rep.zeilen.push('Trigger Chat-Nachricht: Benutzername und Rollen gesetzt – nur der Benutzername übernommen');
       } else if (k === '3' && !leer(t.redeemname)) {
         trigger.push({ id: 't' + ctx.uid(), type: 'tw.reward', values: { reward: str(t.redeemname) } });
-        if (num(t.requireinput) === 1) rep.zeilen.push('Trigger Kanalpunkte: „Eingabe verlangen“ nicht übernommen');
       } else if (k === '5') {
         trigger.push({ id: 't' + ctx.uid(), type: 'tw.bits', values: { min: str(t.minimum) || '0', max: num(t.maximum) > 0 ? str(t.maximum) : '' } });
       } else if (k === '12' && !leer(t.message)) {
         trigger.push({ id: 't' + ctx.uid(), type: 'gen.ext', values: { v: str(t.message) } });
-      } else if (k === '10' && str(t.type) === 'SAMMI Startup') {
-        trigger.push({ id: 't' + ctx.uid(), type: 'gen.start', values: {} });
+      } else if (k === '10' && /^(SAMMI (Startup|Reset|Deck Reload|Bridge Connected)|Lioranboard Deck Reload|Streamdeck\/Transmitter Connected)$/.test(str(t.type))) {
+        if (!trigger.some((x) => x.type === 'gen.start')) trigger.push({ id: 't' + ctx.uid(), type: 'gen.start', values: {} }); // Neustart, Reset und Bridge/Transmitter-Verbindung gibt es in bl0kz nur als Start
+      } else if (k === '10' && str(t.type) === 'OBS Connected') {
+        trigger.push({ id: 't' + ctx.uid(), type: 'obs.conn', values: { kind: 'Verbunden', obsn: '' } });
+      } else if (k === '9' && !leer(t.updatetype)) {
+        const on = str(t.obs); const ob = /^any$/i.test(on) || !on ? '' : OM[on] ? OM[on].name : on; const ty = str(t.updatetype);
+        trigger.push({ id: 't' + ctx.uid(), type: ty === 'CurrentProgramSceneChanged' ? 'gen.scene' : ty === 'StreamStateChanged' ? 'obs.stream' : 'obs.event', values: ty === 'CurrentProgramSceneChanged' ? { scene: '', obsn: ob } : ty === 'StreamStateChanged' ? { kind: 'Alle', obsn: ob } : { oev: ty, obsn: ob } });
+      } else if (k === '8' && num(t.timer) > 0) {
+        trigger.push({ id: 't' + ctx.uid(), type: 'gen.timer', values: { sec: str(Math.max(1, Math.round(num(t.timer) / 10) / 100)) } });
+      } else if (k === '4') { trigger.push({ id: 't' + ctx.uid(), type: 'tw.raid', values: { min: str(t.minimum) || '1' } });
+      } else if (k === '6') { trigger.push({ id: 't' + ctx.uid(), type: 'tw.follow', values: {} });
+      } else if (k === '1') { trigger.push({ id: 't' + ctx.uid(), type: 'tw.sub', values: { kind: 'Alle', min: '' } });
+      } else if (k === '2') { trigger.push({ id: 't' + ctx.uid(), type: 'tw.giftbomb', values: { min: str(t.minimum) || '' } });
+      } else if (k === '17' && { 1: 1, 2: 1, 4: 1 }[str(t.type)]) { trigger.push({ id: 't' + ctx.uid(), type: 'tw.hype', values: { kind: { 1: 'Gestartet', 2: 'Fortschritt', 4: 'Beendet' }[str(t.type)] } });
       } else {
         rep.zeilen.push('Trigger Typ ' + k + (t.type ? ' („' + (NAME_OK.test(str(t.type)) ? str(t.type) : 'Text') + '“)' : '') + ' nicht übersetzt – Felder: ' + feldListe(t).replace(/(^|, )(group_id|button_id|trg):[^,]*/g, '').replace(/^, /, ''));
         rep.stat.fehlt += 0; rep._trigFehlt = (rep._trigFehlt || 0) + 1;
@@ -225,10 +235,9 @@
 
     const button = {
       id: 'b' + ctx.uid(), label: str(sb.text).replace(/\r/g, '').trim() || 'SAMMI-Button', color: farbe(sb.color) || '#5a3c8c', textColor: textfarbe(farbe(sb.color) || '#5a3c8c'), blocks: blocks, active: true, triggers: trigger,
-      opts: { btnId: str(sb.button_id), groupId: str(sb.group_id), queue: num(sb.queueable) === 1, overlap: num(sb.overlappable) === 1, persist: num(sb.persistent) !== 0 },
+      opts: { btnId: str(sb.button_id), groupId: str(sb.group_id), queue: num(sb.queueable) === 1, overlap: num(sb.overlappable) === 1, persist: num(sb.persistent) !== 0, sammi: true, init: /^\{\s*\}$/.test(initT) ? '' : initT },
       bgImage: '', iconType: 'none', emoji: '⭐', iconImage: '', w: 1, h: 1,
     };
-    if (initN) button.sammiInit = sb.init_variable;
     hinw.forEach((h) => rep.zeilen.push('Button: ' + h));
     if (rep.geheimnisse) rep.zeilen.push('Button enthält ' + rep.geheimnisse + ' Geheimnis-Feld(er) von Extensions – beim Teilen/Exportieren aufpassen');
     return { button: button, bericht: rep };
@@ -278,13 +287,14 @@
   // Ergebnis von lies() → bl0kz-Paket (wie eine Paket-Datei), plus alle Berichte
   function zuPaket(r, ctx, name) {
     const reps = []; const stamp = Date.now().toString(36);
-    const decks = r.decks.filter((dk) => dk.buttons.length).map((dk, di) => {
+    const wechsel = (b) => !leer(b.switch_deck) && !(b.command_list || []).length && !(b.triggers || []).length; let weg = 0; // alte Blätter-Knöpfe (Next/Previous Deck) braucht bl0kz nicht
+    const decks = r.decks.map((dk) => { const B2 = r.art === 'button' ? dk.buttons : dk.buttons.filter((b) => !wechsel(b)); weg += dk.buttons.length - B2.length; return Object.assign({}, dk, { buttons: B2 }); }).filter((dk) => dk.buttons.length).map((dk, di) => {
       const L = raster(dk.buttons); const slots = []; for (let k = 0; k < L.cols * L.rows; k++) slots.push(null);
       dk.buttons.forEach((sb, k) => { const o = uebersetzeButton(sb, ctx); o.bericht.deck = dk.name; reps.push(o.bericht); const p = L.pos[k]; o.button.w = p.w; o.button.h = p.h; slots[p.row * L.cols + p.col] = o.button; });
       const id = 'imp' + stamp + di;
       return { id: id, deckId: id, name: dk.name + (r.art === 'button' ? ' (SAMMI-Import)' : ''), iconType: 'emoji', emoji: '🎛️', image: '', cols: L.cols, rows: L.rows, active: true, slots: slots };
     });
-    return { reps: reps, paket: { format: 'bl0kz-package', version: 2, name: name || 'SAMMI-Import', full: false, decks: decks, cmdGroups: [], extensions: [], files: [], obs: null, plugins: [], fonts: [] } };
+    return { reps: reps, weg: weg, paket: { format: 'bl0kz-package', version: 2, name: name || 'SAMMI-Import', full: false, decks: decks, cmdGroups: [], extensions: [], files: [], obs: null, plugins: [], fonts: [] } };
   }
 
   // Eine ganze Datei lesen: einzelner Button, Deck-Liste, ganze decks_data.json oder Deck-Export

@@ -9,6 +9,13 @@ window.BL0KZ_CHANGELOG = [
    "Permissions: Die Gruppen aus den Button-Optionen gelten jetzt auch für Kanalpunkte und andere Twitch-Events (vorher nur für Chat-Trigger). Anonyme Aktionen lösen nur aus, wenn „Alle“ erlaubt ist.",
    "Anzeige: Theme-Vorschau, Linien und Schalter-Schienen stimmen jetzt auch auf PCs mit veraltetem WebView2. bl0kz weist beim Start darauf hin, wenn WebView2 veraltet ist.",
    "SAMMI-Import: Helle Buttons bekommen dunklen Text (SAMMI speichert keine Textfarbe).",
+   "SAMMI-Import: Wenn, Button stoppen und Schleife verlassen übernehmen jetzt alle Bedingungen mit UND/ODER (bis zu 6).",
+   "SAMMI-Import: Importierte Buttons merken sich ihre Variablen zwischen den Läufen wie in SAMMI (z. B. Zähler), Startwerte werden übernommen, und laufende Delays pausieren, solange der Button wartet. Abschaltbar über die neue Button-Option „Wie in SAMMI“.",
+   "SAMMI-Import: Trigger-Daten wie display_name und user_name liefern jetzt die richtigen Werte.",
+   "SAMMI-Import: Neu übersetzte Trigger: Szene gewechselt, Stream gestartet/beendet, OBS verbunden, Timer, Raid, Follow, Abo, Geschenk-Abos und Hype Train. Reine Deck-Wechsel-Buttons werden weggelassen.",
+   "Blöcke: „If Statement“, „Exit“ und „Break“ können mehrere Bedingungen haben.",
+   "Buttons: Neue Option „Startwerte“. „Button overlap erlauben“ lässt Läufe jetzt wirklich gleichzeitig laufen (vorher brach der neue Lauf den alten ab).",
+   "Timer-Trigger: ab 1 Sekunde (vorher mindestens 5).",
    "Themes: Das Standard-Theme nutzt wieder Montserrat und runde Formen.",
    "Interface: Sechs neue Formen (Leicht rund, Achteck, Blatt, Sprechblase, Pfeil, Fähnchen). Der Schalter für die Formen steht jetzt über allen Form-Einstellungen."
   ]
