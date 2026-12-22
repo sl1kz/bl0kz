@@ -5,7 +5,7 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.207",
   "date": "23.12.2026",
   "items": [
-   "Startanimation: Im Schneeberg läuft kein Pinguin mehr vor der Kamera mit. Die Pinguine an der Hütte und am Teich bleiben."
+   "Startanimation: Im Schneeberg läuft kein Pinguin mehr vor der Kamera mit. Dafür ist der Teich jetzt offenes Wasser, in dem ein Pinguin bis zum Bauch steht und planscht."
   ]
  },
  {
