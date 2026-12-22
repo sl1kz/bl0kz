@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>bl0kz</title>
-  <link rel="stylesheet" href="fonts/fonts.css" />
-  <link rel="stylesheet" href="extras.css" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=dev" />
+  <link rel="stylesheet" href="extras.css?v=dev" />
   <style>html,body{margin:0;padding:0;background:#06081f;height:100%;overflow:hidden}
   #boot{position:fixed;inset:0;z-index:2147482000;background:radial-gradient(120% 90% at 50% 0%,#1d1446 0%,#0b0820 70%);color:#ecebff;font-family:Inter,"Segoe UI",sans-serif;user-select:none;transition:opacity .35s ease}
   #boot.out{opacity:0;pointer-events:none}
@@ -36,16 +36,16 @@
   (function () { var t0 = Date.now(); var iv = setInterval(function () { var b = document.getElementById('boot'); if (!b) { clearInterval(iv); return; } if (Date.now() - t0 < 60000) return; clearInterval(iv);
     var s = document.getElementById('bootSafe'); s.style.display = 'flex'; document.getElementById('bootSafeBtn').onclick = function () { try { localStorage.setItem('bl0kz.safe', '1'); } catch (e) {} var T = window.__TAURI__; if (T && T.core) T.core.invoke('app_restart'); else location.reload(); }; }, 1000); })();
   </script>
-  <script src="winbar.js"></script>
-  <script src="runtime/dc.js"></script>
-  <script src="changelog.js"></script>
-  <script src="sammi/daten.js"></script>
-  <script src="sammi/pruefung.js"></script>
-  <script src="sammi/import.js"></script>
-  <script src="extras.js"></script>
-  <script src="designer.js"></script>
-  <script src="ui/template.js"></script>
-  <script src="ui/component.js"></script>
-  <script src="app.js"></script>
+  <script src="winbar.js?v=dev"></script>
+  <script src="runtime/dc.js?v=dev"></script>
+  <script src="changelog.js?v=dev"></script>
+  <script src="sammi/daten.js?v=dev"></script>
+  <script src="sammi/pruefung.js?v=dev"></script>
+  <script src="sammi/import.js?v=dev"></script>
+  <script src="extras.js?v=dev"></script>
+  <script src="designer.js?v=dev"></script>
+  <script src="ui/template.js?v=dev"></script>
+  <script src="ui/component.js?v=dev"></script>
+  <script src="app.js?v=dev"></script>
 </body>
 </html>

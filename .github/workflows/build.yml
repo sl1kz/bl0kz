@@ -48,6 +48,7 @@ jobs:
           v="0.1.${{ github.run_number }}"
           sed -i -E '0,/^version = "[^"]*"/s//version = "'"$v"'"/' src-tauri/Cargo.toml
           sed -i -E '0,/"version": *"[^"]*"/s//"version": "'"$v"'"/' src-tauri/tauri.conf.json
+          sed -i -E "s/\?v=dev/?v=$v/g" src/index.html
           grep -m1 '^version' src-tauri/Cargo.toml
           grep -m1 '"version"' src-tauri/tauri.conf.json
 
@@ -139,6 +140,7 @@ jobs:
           v="0.1.${{ github.run_number }}"
           sed -i -E '0,/^version = "[^"]*"/s//version = "'"$v"'"/' src-tauri/Cargo.toml
           sed -i -E '0,/"version": *"[^"]*"/s//"version": "'"$v"'"/' src-tauri/tauri.conf.json
+          sed -i -E "s/\?v=dev/?v=$v/g" src/index.html
           grep -m1 '^version' src-tauri/Cargo.toml
           grep -m1 '"version"' src-tauri/tauri.conf.json
 

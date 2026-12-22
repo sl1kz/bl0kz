@@ -183,7 +183,9 @@ fn serve_file(req: tiny_http::Request, p: PathBuf) {
 /// x/y/w/h in logischen Pixeln relativ zum Fensterinhalt. show=false versteckt sie.
 /// Muss async sein: unter Windows hängt das Anlegen einer Webansicht in einem synchronen Befehl fest.
 #[tauri::command]
-pub async fn cc_view(app: tauri::AppHandle, url: String, x: f64, y: f64, w: f64, h: f64, show: bool) -> Result<(), String> {
+pub async fn cc_view(app: tauri::AppHandle, url: String, x: f64, y: f64, w: f64, h: f64, show: bool, zoom: Option<f64>) -> Result<(), String> {
+    // Programmgröße (Zoom) der App: die Maße kommen schon umgerechnet an, der Inhalt wird genauso vergrößert
+    let zoom = zoom.unwrap_or(1.0).clamp(0.5, 3.0);
     if let Some(v) = app.get_webview("ccview") {
         if !show {
             let _ = v.set_position(tauri::LogicalPosition::new(-20000.0, -20000.0));
@@ -196,6 +198,7 @@ pub async fn cc_view(app: tauri::AppHandle, url: String, x: f64, y: f64, w: f64,
                 if let Ok(u) = url.parse() { let _ = v.navigate(u); }
             }
         }
+        let _ = v.set_zoom(zoom);
         let _ = v.set_position(tauri::LogicalPosition::new(x, y));
         let _ = v.set_size(tauri::LogicalSize::new(w.max(10.0), h.max(10.0)));
         return Ok(());
@@ -211,7 +214,8 @@ pub async fn cc_view(app: tauri::AppHandle, url: String, x: f64, y: f64, w: f64,
     let win = app.get_window("main").ok_or("Hauptfenster nicht gefunden")?;
     let u: tauri::Url = url.parse().map_err(|e| format!("{e}"))?;
     let b = tauri::webview::WebviewBuilder::new("ccview", tauri::WebviewUrl::External(u)).disable_drag_drop_handler();
-    win.add_child(b, tauri::LogicalPosition::new(x, y), tauri::LogicalSize::new(w.max(10.0), h.max(10.0))).map_err(|e| e.to_string())?;
+    let v = win.add_child(b, tauri::LogicalPosition::new(x, y), tauri::LogicalSize::new(w.max(10.0), h.max(10.0))).map_err(|e| e.to_string())?;
+    let _ = v.set_zoom(zoom);
     crate::nudge_later(win);
     Ok(())
 }

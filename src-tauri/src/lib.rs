@@ -120,7 +120,7 @@ fn gpu_mode_set(app: tauri::AppHandle, mode: String) -> Result<(), String> {
 #[tauri::command]
 fn app_restart(app: tauri::AppHandle) { app.restart(); }
 
-/// Log-Zeilen an die Tagesdatei in Daten\Logs anhängen (die letzten 14 Tage bleiben)
+/// Log-Zeilen an die Datei dieser Sitzung in Daten\Logs anhängen (die letzten 60 Dateien bleiben)
 #[tauri::command(async)]
 fn log_append(app: tauri::AppHandle, day: String, lines: Vec<String>) -> Result<(), String> {
     let dir = data_dir(&app)?.join("Logs");
@@ -136,7 +136,7 @@ fn log_append(app: tauri::AppHandle, day: String, lines: Vec<String>) -> Result<
         if let Ok(rd) = fs::read_dir(&dir) {
             let mut logs: Vec<PathBuf> = rd.flatten().map(|e| e.path()).filter(|p| p.extension().map(|x| x == "log").unwrap_or(false)).collect();
             logs.sort();
-            while logs.len() > 14 { let _ = fs::remove_file(logs.remove(0)); }
+            while logs.len() > 60 { let _ = fs::remove_file(logs.remove(0)); }
         }
     }
     Ok(())

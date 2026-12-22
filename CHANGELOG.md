@@ -3,6 +3,26 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.200 – 22.12.2026
+- Motion-Blöcke: „Motion: Filter Settings“ springt nicht mehr von 0 auf 1, sondern läuft fließend. Alle acht Motion-Blöcke sind geprüft. Neu: Startwert bei „Motion: Alpha Filter“ und Startposition bei „Motion: Source Position“ (leer = aktueller Wert).
+- Trigger: „Ort der Nachricht“ steht jetzt direkt im Twitch-Trigger statt in den Button-Optionen, neu mit „Am Ende der Nachricht“. Bestehende Trigger behalten ihre Einstellung.
+- Trigger: Jeder Twitch-Trigger hat eigene Permissions (Gruppen, Nutzer, Whitelist/Blacklist), zugeklappt und leer. Leer = es gelten die Button-Optionen, gesetzt = der Trigger überschreibt sie.
+- Trigger: Duplizieren über das Symbol rechts neben dem Namen.
+- Buttons: Neue Option „Button overlap erlauben“. Ausgeschaltet wird ein erneutes Auslösen ignoriert, solange der Button läuft.
+- Cooldowns: Die Cooldown-Nachricht kommt jetzt bei jedem erneuten Auslösen. Neu: „Wie oft pro Person und Cooldown“.
+- Aktive Trigger: Neuer Reiter „Cooldowns“ mit allen laufenden Cooldowns (global und pro Nutzer), einzeln beendbar.
+- Sanitizer: Neues Feld für eigene Wörter (eins pro Zeile), die aus dem Text entfernt werden.
+- Neuer Block „Log Message“: schreibt einen eigenen Text ins Event Log.
+- Event Log: Neuer Reiter „Historie“. Jeder Start hat eine eigene Log-Datei, die auch nach einem Absturz bleibt und sich dort öffnen und durchsuchen lässt. Neue Filter „SAMMI“ und „Log Message“.
+- OBS: Neue OBS-Blöcke nehmen automatisch das erste verbundene OBS. Variablen gibt es immer auch pro OBS, z. B. obs.Streaming_PC.current_scene.
+- SAMMI-Import: Abfrage, welches SAMMI-OBS zu welchem bl0kz-OBS gehört – gilt für Blöcke und Variablen (global.Main.current_scene wird zu obs.<dein OBS>.current_scene).
+- SAMMI-Import: „Twitch Chat Message“ wird zu „Chat-Nachricht“ mit dem richtigen Ort (Sternchen vorn/hinten), Rollen und Benutzername.
+- SAMMI-Import: Kein falscher Block „Overtime“ mehr oben im Button. „dB nutzen“ wird übernommen. Neu übersetzt: Ankündigung, Flüstern, Kanal ändern, Log-Eintrag, Deckkraft-Überblendung, Extension-Trigger und SAMMI-Start.
+- SAMMI-Import: Decks nur noch über „SAMMI-Datei wählen“ (Textfeld entfernt); Deck-Dateien werden zuverlässiger erkannt.
+- Decks: Auch Decks mit vielen Reihen und Spalten passen in den Rahmen. Gruppen lassen sich überall einsortieren, auch ganz oben. Nach „Zurück“ bleiben Position der Liste und angeklickter Button erhalten.
+- Content Creator: Wird bei geänderter Programmgröße an der richtigen Stelle angezeigt.
+- Updates: Schutz davor, dass nach einem Update alte und neue Programmteile gemischt geladen werden. Der gestrichelte Rahmen leerer Felder ist in jedem Theme sichtbar.
+
 ## Version 0.1.199 – 20.12.2026
 - SAMMI-Import: Buttons aus SAMMI lassen sich jetzt übernehmen. Im Leer-Platz-Menü „Button aus JSON-Datei einfügen …“ gibt es oben die Auswahl „bl0kz | SAMMI“ (ein einzelner SAMMI-Button als Datei oder Text). Unter Decks › „Deck oder Paket importieren …“ gibt es „SAMMI Import“ mit Dateifeld und JSON-Textfeld für die ganze decks_data.json oder einzelne Buttons; danach geht es wie bei einem Paket weiter (Übersicht, neues Deck oder zusammenführen).
 - SAMMI-Import: Übersetzt werden die Blöcke samt Kategorien, Wenn/Sonst, Switch/Fall, Wiederholen, Delay, ausgeschalteten Befehlen, Farben, Chat-Befehl-, Kanalpunkte- und Bits-Triggern. Was sich nicht übersetzen lässt (unbekannte Befehle, Extension-Befehle), bleibt als ausgeschalteter, deutlich benannter Platzhalter mit allen Originaldaten im Button.

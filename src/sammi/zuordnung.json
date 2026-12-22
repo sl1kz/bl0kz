@@ -568,22 +568,21 @@
    "b1": "from",
    "b2": "vol",
    "b3": "dur",
-   "v0": "FEHLT: Bedeutung von v0 noch unklar",
-   "v1": "FEHLT: Bedeutung von v1 noch unklar"
+   "v0": "ease",
+   "v1": "unit"
   }
  },
  "40": {
-  "name": "Eigenschaft überblenden (Deckkraft/Farbkorrektur)",
+  "name": "Deckkraft überblenden (Alpha-Filter)",
   "block": "obs.mAlpha",
   "felder": {
    "b0": "source",
-   "b1": "-",
-   "b2": "FEHLT: Startwert (von) fehlt beim Deckkraft-Block",
+   "b1": "filter",
+   "b2": "from",
    "b3": "alpha",
    "b4": "dur",
    "v0": "ease"
-  },
-  "hinweis": "b1 = Eigenschaft: Deckkraft → obs.mAlpha, Farbkorrektur/FADEOUT → obs.mFilter"
+  }
  },
  "42": {
   "name": "Filter-Einstellung von→bis überblenden",
@@ -604,8 +603,8 @@
   "felder": {
    "b0": "scene",
    "b1": "source",
-   "b2": "FEHLT: Startposition x",
-   "b3": "FEHLT: Startposition y",
+   "b2": "x0",
+   "b3": "y0",
    "b4": "x",
    "b5": "y",
    "b6": "dur",
@@ -680,12 +679,11 @@
   "vermutet": true
  },
  "142": {
-  "name": "Eintrag ins SAMMI-Log",
-  "block": null,
+  "name": "Eintrag ins Log",
+  "block": "sys.log",
   "felder": {
-   "b0": "-"
-  },
-  "hinweis": "In bl0kz gibt es keinen Log-Block (nur das Event Log)"
+   "b0": "msg"
+  }
  },
  "213": {
   "name": "Ja/Nein-Frage",
@@ -928,5 +926,34 @@
   "block": null,
   "platzhalter": true,
   "hinweis": "Wird zum Platzhalter-Block „Extension fehlt: Name“ mit allen Originaldaten"
+ },
+ "241": {
+  "name": "Twitch: Ankündigung senden",
+  "block": "tw.announce",
+  "felder": {
+   "b0": "text",
+   "b1": "acct",
+   "v1": "color"
+  }
+ },
+ "254": {
+  "name": "Twitch: Flüstern",
+  "block": "tw.whisper",
+  "felder": {
+   "b0": "user",
+   "b1": "text"
+  },
+  "vermutet": true
+ },
+ "293": {
+  "name": "Twitch: Kanal ändern",
+  "block": "tw.modifyChannel",
+  "felder": {
+   "b0": "-",
+   "b1": "game",
+   "b2": "FEHLT: Bedeutung unklar (evtl. Sprache)",
+   "b3": "title",
+   "b4": "tags"
+  }
  }
 }

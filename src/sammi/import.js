@@ -24,6 +24,8 @@
     'obs.mAlpha': { ease: { '0': 'Linear', '1': 'Ease In', '2': 'Ease Out', '3': 'Ease In-Out' } },
     'obs.mFilter': { ease: { '0': 'Linear', '1': 'Ease In', '2': 'Ease Out', '3': 'Ease In-Out' } },
     'obs.mPos': { ease: { '0': 'Linear', '1': 'Ease In', '2': 'Ease Out', '3': 'Ease In-Out' } },
+    'obs.mVol': { unit: { '0': '%', '1': 'dB' }, ease: { '0': 'Linear', '1': 'Ease In', '2': 'Ease Out', '3': 'Ease In-Out' } },
+    'tw.announce': { color: { '0': 'primary', '1': 'blue', '2': 'green', '3': 'orange', '4': 'purple' } },
     'data.setString': { rel: { '0': 'Ersetzen', '1': 'Anhängen' } },
     'num.random': { float: { '0': 'Nein', '1': 'Ja' } },
     'str.pos': { ci: { '0': 'Nein', '1': 'Ja' } },
@@ -62,11 +64,32 @@
   function eigeneFelder(c) { const o = {}; Object.keys(c).forEach((k) => { if (!ALLGEMEIN[k]) o[k] = c[k]; }); return o; }
   function feldListe(c) { return Object.keys(eigeneFelder(c)).filter((k) => !leer(c[k]) && !(typeof c[k] === 'number' && c[k] === 0)).map((k) => k + ':' + art(c[k])).join(', '); }
 
+  // Variablen auf ein bestimmtes OBS: global.Main.current_scene → obs.Main.current_scene (der Name wird später durch das gewählte OBS ersetzt)
+  const OBSV = 'connected|current_scene|previous_scene|preview_scene|studio_mode|streaming|recording|replay_buffer|virtual_cam|stream_uptime|profile|scene_collection|transition|cpu|fps|render_lag|dropped_frames|bitrate|obs_websocket_version|obs_version';
+  const rx = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Alle OBS-Namen in SAMMI-Buttons zählen (Feld „OBS“ und Variablen global.<Name>.…)
+  function obsNamen(buttons) {
+    const n = {}; const add = (k, w) => { if (!k || /[$/{}]/.test(k)) return; n[k] = n[k] || { bloecke: 0, variablen: 0 }; n[k][w]++; };
+    const R = new RegExp('global\\.([A-Za-z0-9_][A-Za-z0-9_ -]*?)\\.(?:' + OBSV + ')(?![A-Za-z0-9_])', 'g');
+    buttons.forEach((b) => (b.command_list || []).forEach((c) => { if (!c) return; Object.keys(c).forEach((k) => { if (typeof c[k] === 'string' && c[k].indexOf('global.') >= 0) { let m; R.lastIndex = 0; while ((m = R.exec(c[k]))) add(m[1], 'variablen'); } }); const nr = str(c.cmd); const z = (root.SAMMI_ZUORDNUNG || {})[nr]; if (!root.SAMMI_ZUORDNUNG || (z && /^obs\./.test(z.block || '')) || (z && !z.block && nr === '1')) add(str(c.obsid), 'bloecke'); }));
+    return Object.keys(n).map((k) => ({ name: k, bloecke: n[k].bloecke, variablen: n[k].variablen })).sort((a, b) => (b.bloecke + b.variablen) - (a.bloecke + a.variablen));
+  }
+  // map: { SAMMI-Name: { name: 'S-PC', slug: 'S_PC' } }
+  function obsText(t, map) { let o = String(t); if (o.indexOf('global.') < 0) return o; Object.keys(map || {}).forEach((k) => { o = o.replace(new RegExp('global\\.' + rx(k) + '\\.(?=(?:' + OBSV + ')(?![A-Za-z0-9_]))', 'g'), 'obs.' + map[k].slug + '.'); }); return o; }
+
+  // SAMMI „Twitch Chat Message“ → Text + Ort der Nachricht
+  function chatOrt(msg) {
+    const t = str(msg).trim(); const a = /^\*\s+/.test(t), e = /\s+\*$/.test(t); const kern = t.replace(/^\*\s+/, '').replace(/\s+\*$/, '').trim();
+    if (!kern || kern.indexOf('*') >= 0) return { msg: t, loc: 'Muster mit *' };
+    return { msg: kern, loc: a && e ? 'Irgendwo in der Nachricht' : e ? 'Am Anfang der Nachricht' : a ? 'Am Ende der Nachricht' : 'Exakte Nachricht' };
+  }
+
   function uebersetzeButton(sb, ctx) {
+    const OM = ctx.obsMap || {}; const T = (v) => obsText(v, OM);
     const Z = ctx.Z || {}, B = ctx.B || {};
     const rep = { name: str(sb.text).replace(/\s+/g, ' ').trim() || str(sb.button_id) || 'Button', id: str(sb.button_id), stat: { gesamt: 0, passt: 0, teilweise: 0, fehlt: 0, platzhalter: 0, unbekannt: 0 }, zeilen: [], vermutet: {}, geheimnisse: 0 };
     const blocks = [];
-    const cl = Array.isArray(sb.command_list) ? sb.command_list.slice() : [];
+    const cl = (Array.isArray(sb.command_list) ? sb.command_list : []).filter((c) => c && c.cmd !== undefined && c.cmd !== null).map((c) => { const o = {}; Object.keys(c).forEach((k) => { o[k] = typeof c[k] === 'string' ? T(c[k]) : c[k]; }); return o; });
     if (cl.length && cl.every((c) => c && typeof c.pos === 'number')) cl.sort((a, b) => a.pos - b.pos);
     const Zeile = (c, text) => { rep.zeilen.push('Befehl ' + str(c.cmd) + ' an Stelle ' + str(c.pos) + (Z[str(c.cmd)] ? ' „' + Z[str(c.cmd)].name + '“' : '') + ': ' + text); };
 
@@ -130,11 +153,6 @@
       // ---- Sonderfälle ----
       if (id === '137') { const b = ctx.mk('btn.overtime', { ms: str(c.b0) }); blocks.push(pos(b)); rep.stat.teilweise++; Zeile(c, 'Abklingzeit übernommen, Einheit (ms oder s) noch nicht geprüft'); return i + 1; }
       if (id === '105' && num(c.v0) === 1) { const b = platzhalter(c, 'sammi.cmd105', 'SAMMI: Twitch-Auth-Token holen (nicht nötig)', 'Auth-Token-Abfrage – bl0kz nutzt seinen eigenen Twitch-Login', 'fehlt'); blocks.push(pos(b)); return i + 1; }
-      if (id === '40') {
-        const eig = str(c.b1); const lc = eig.toLowerCase();
-        if (!eig || /opac|deck|alpha/.test(lc)) { /* Deckkraft → normal weiter unten */ }
-        else { const b = platzhalter(c, 'sammi.cmd40', 'SAMMI: Eigenschaft überblenden', 'Eigenschaft „' + (NAME_OK.test(eig) ? eig : '(Text)') + '“ noch nicht übersetzt (bl0kz: Motion: Filter Settings)', 'fehlt'); blocks.push(pos(b)); return i + 1; }
-      }
       if (!m) { const b = platzhalter(c, 'sammi.cmd' + id, 'SAMMI-Befehl ' + id + ' – nicht übersetzt', 'unbekannter Befehl', 'unbekannt'); blocks.push(pos(b)); return i + 1; }
       if (!m.block || !B[m.block]) { const b = platzhalter(c, 'sammi.cmd' + id, 'SAMMI: ' + m.name + ' – nicht übersetzt', m.hinweis ? m.hinweis : 'in bl0kz nicht vorhanden', 'fehlt'); blocks.push(pos(b)); return i + 1; }
 
@@ -149,10 +167,13 @@
         const vm = (WERTE[m.block] || {})[bf];
         if (vm) { const k = str(v); if (vm[k] !== undefined) { v = vm[k]; rep.vermutet[id] = (rep.vermutet[id] || 0) + 1; } else if (ft[bf].type === 'select' && (ft[bf].options || []).indexOf(k) < 0) { probleme.push(sf + ' (Wert ' + art(v) + ' ohne Entsprechung)'); return; } else v = k; }
         else if (ft[bf].type === 'check') v = (num(v) === 1 || v === true || str(v) === 'true') ? true : '';
-        else v = str(v);
+        else { v = str(v); if (ft[bf].type === 'select' && leer(v)) return; }
         w[bf] = v;
       });
-      if (id === '40' || m.block === 'obs.mAlpha') { if (!probleme.length) probleme.push('b2 (Startwert fehlt beim Deckkraft-Block)'); }
+      if (m.block === 'obs.mAlpha') ['from', 'alpha'].forEach((k) => { const t = str(w[k]).trim(); if (!t) return; const n = Number(t.replace(',', '.')); w[k] = Number.isFinite(n) ? str(Math.round(n * 10000) / 100) : '(' + t + ') * 100'; }); // SAMMI 0–1 → bl0kz Prozent
+      if (m.block === 'obs.mVol' && w.unit === '%') { const a = Number(str(w.from).trim() || 0), z = Number(str(w.vol).trim() || 0); if (Number.isFinite(a) && Number.isFinite(z) && Math.max(a, z) > 0 && Math.max(a, z) <= 1) { w.from = str(Math.round(a * 10000) / 100); w.vol = str(Math.round(z * 10000) / 100); Zeile(c, 'Lautstärke 0–1 in Prozent umgerechnet'); } }
+      if (id === '293' && !leer(c.b0)) Zeile(c, 'Kanalname nicht übernommen – bl0kz ändert immer deinen eigenen Kanal');
+      if (ft.obs) { const on = str(c.obsid); if (OM[on]) w.obs = OM[on].name; else if (/[$]/.test(on)) w.obs = on; }
       const b = ctx.mk(m.block, w); blocks.push(pos(b));
       if (m.block === 'core.exit' || m.block === 'core.break') { if (leer(c.b0) && leer(c.b2) && leer(c.b1)) b.values.op = 'immer'; }
       if (probleme.length) { rep.stat.teilweise++; Zeile(c, 'teilweise übersetzt – nicht übernommen: ' + probleme.join('; ')); }
@@ -168,7 +189,6 @@
 
     // ---- Button selbst ----
     const hinw = [];
-    if (!leer(sb.button_duration) && num(sb.button_duration) > 0) { const b = ctx.mk('btn.overtime', { ms: str(sb.button_duration) }); b.parent = null; blocks.unshift(b); hinw.push('Abklingzeit des Buttons als Block „Overtime“ vorne eingefügt (Einheit nicht geprüft)'); }
     let initN = 0; if (!leer(sb.init_variable)) { try { initN = Object.keys(JSON.parse(sb.init_variable)).length; } catch (e) { initN = -1; } }
     if (initN) hinw.push('Startwerte (init_variable, ' + (initN > 0 ? initN + ' Variable(n)' : 'nicht lesbar') + ') nicht als Block übernommen, nur im Button gespeichert');
     if (!leer(sb.image)) hinw.push('Bild des Buttons nicht übernommen');
@@ -181,15 +201,19 @@
     tr.forEach((t) => {
       const k = str(t.trg);
       if (k === '0' && !leer(t.message)) {
-        const wer = num(t.sub) === 1 ? 'Subs' : num(t.vip) === 1 ? 'VIPs' : num(t.moderator) === 1 ? 'Mods' : 'Alle';
-        trigger.push({ id: 't' + ctx.uid(), type: 'tw.cmd', values: { cmd: str(t.message).replace(/\s*\*\s*$/, '').trim(), who: wer } });
-        const zus = []; if (/\*/.test(str(t.message))) zus.push('Platzhalter * im Befehl entfernt'); if (!leer(t.user_name)) zus.push('Benutzer-Filter nicht übernommen'); if (num(t.case_sensitive) === 1) zus.push('Groß/Klein-Beachtung nicht übernommen'); if (wer !== 'Alle') zus.push('Wer darf: aus Rollen-Haken vermutet');
-        if (zus.length) rep.zeilen.push('Trigger Chat-Befehl: ' + zus.join('; '));
+        const o = chatOrt(t.message); const g = {}; if (num(t.moderator) === 1 || num(t.lead_moderator) === 1) g.mod = true; if (num(t.sub) === 1 || num(t.founder) === 1) g.sub = true; if (num(t.vip) === 1) g.vip = true; if (num(t.broadcaster) === 1) g.self = true;
+        const T0 = { id: 't' + ctx.uid(), type: 'tw.chat', values: { msg: o.msg, loc: o.loc, cs: num(t.case_sensitive) === 1 ? '1' : '', empty: num(t.allow_empty_wildcard) === 1 ? '1' : '', other: '' } };
+        const un = str(t.user_name).trim().replace(/^@/, ''); if (un) T0.perm = { groups: {}, users: un.split(/\s*,\s*/).filter(Boolean).map((x) => ({ name: x, mode: 'Whitelisted' })) }; else if (Object.keys(g).length) T0.perm = { groups: g, users: [] };
+        trigger.push(T0); if (un && Object.keys(g).length) rep.zeilen.push('Trigger Chat-Nachricht: Benutzername und Rollen gesetzt – nur der Benutzername übernommen');
       } else if (k === '3' && !leer(t.redeemname)) {
         trigger.push({ id: 't' + ctx.uid(), type: 'tw.reward', values: { reward: str(t.redeemname) } });
         if (num(t.requireinput) === 1) rep.zeilen.push('Trigger Kanalpunkte: „Eingabe verlangen“ nicht übernommen');
       } else if (k === '5') {
         trigger.push({ id: 't' + ctx.uid(), type: 'tw.bits', values: { min: str(t.minimum) || '0', max: num(t.maximum) > 0 ? str(t.maximum) : '' } });
+      } else if (k === '12' && !leer(t.message)) {
+        trigger.push({ id: 't' + ctx.uid(), type: 'gen.ext', values: { v: str(t.message) } });
+      } else if (k === '10' && str(t.type) === 'SAMMI Startup') {
+        trigger.push({ id: 't' + ctx.uid(), type: 'gen.start', values: {} });
       } else {
         rep.zeilen.push('Trigger Typ ' + k + (t.type ? ' („' + (NAME_OK.test(str(t.type)) ? str(t.type) : 'Text') + '“)' : '') + ' nicht übersetzt – Felder: ' + feldListe(t).replace(/(^|, )(group_id|button_id|trg):[^,]*/g, '').replace(/^, /, ''));
         rep.stat.fehlt += 0; rep._trigFehlt = (rep._trigFehlt || 0) + 1;
@@ -198,7 +222,7 @@
 
     const button = {
       id: 'b' + ctx.uid(), label: str(sb.text).replace(/\r/g, '').trim() || 'SAMMI-Button', color: farbe(sb.color) || '#5a3c8c', blocks: blocks, active: true, triggers: trigger,
-      opts: { btnId: str(sb.button_id), groupId: str(sb.group_id), queue: num(sb.queueable) === 1, persist: true },
+      opts: { btnId: str(sb.button_id), groupId: str(sb.group_id), queue: num(sb.queueable) === 1, overlap: num(sb.overlappable) === 1, persist: num(sb.persistent) !== 0 },
       bgImage: '', iconType: 'none', emoji: '⭐', iconImage: '', w: 1, h: 1,
     };
     if (initN) button.sammiInit = sb.init_variable;
@@ -262,16 +286,23 @@
 
   // Eine ganze Datei lesen: einzelner Button, Deck-Liste, ganze decks_data.json oder Deck-Export
   function lies(text) {
-    let d; try { d = JSON.parse(String(text || '').trim()); } catch (e) { return { fehler: 'Das ist kein gültiges JSON' }; }
-    if (d && typeof d === 'object' && !Array.isArray(d) && Array.isArray(d.command_list)) return { art: 'button', buttons: [d], decks: [{ name: str(d.text) || 'Button', buttons: [d] }] };
-    let decks = null;
-    if (d && Array.isArray(d.default)) decks = d.default; else if (Array.isArray(d) && d.length && d[0] && Array.isArray(d[0].button_list)) decks = d; else if (d && Array.isArray(d.button_list)) decks = [d];
-    else if (d && typeof d === 'object') { const k = Object.keys(d).find((x) => Array.isArray(d[x]) && d[x].length && d[x][0] && Array.isArray(d[x][0].button_list)); if (k) decks = d[k]; }
-    if (!decks) return { fehler: 'In diesem JSON steckt weder ein SAMMI-Button noch ein SAMMI-Deck' };
-    return { art: 'decks', decks: decks.map((x, n) => ({ name: str(x.deck_name) || 'Deck ' + (n + 1), buttons: (x.button_list || []).filter((b) => b && Array.isArray(b.command_list)) })) };
+    const roh = String(text || '').replace(/^\uFEFF/, '').replace(/\u0000+/g, '').trim(); let d; const isB = (x) => x && typeof x === 'object' && !Array.isArray(x) && Array.isArray(x.command_list);
+    // Zeilenumbrüche/Steuerzeichen mitten in Texten (sonst ungültiges JSON) reparieren
+    const flick = (t) => { let o = '', q = false, e = false; for (let i = 0; i < t.length; i++) { const ch = t[i], n = t.charCodeAt(i); if (q) { if (e) e = false; else if (ch === '\\') e = true; else if (ch === '"') q = false; else if (n < 32) { o += n === 10 ? '\\n' : n === 13 ? '' : n === 9 ? '\\t' : ' '; continue; } } else if (ch === '"') q = true; o += ch; } return o; };
+    try { d = JSON.parse(roh); } catch (e) { try { d = JSON.parse(flick(roh)); } catch (e2) { const m = /position (\d+)/.exec(String(e2 && e2.message)); return { fehler: 'Das ist kein gültiges JSON' + (roh ? '' : ' (der Text ist leer)'), hinweis: 'Länge ' + roh.length + ' Zeichen, Anfang ' + JSON.stringify(roh.slice(0, 1)) + ', Ende ' + JSON.stringify(roh.slice(-1)) + (m ? ', Fehler an Stelle ' + m[1] : '') }; } }
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) {} }
+    if (isB(d)) return { art: 'button', buttons: [d], decks: [{ name: str(d.text) || 'Button', buttons: [d] }] };
+    // Decks überall in der Datei suchen (SAMMI verpackt sie je nach Export unterschiedlich)
+    const decks = []; const lose = []; const liste = (x) => (Array.isArray(x) ? x : x && typeof x === 'object' ? Object.keys(x).map((k) => x[k]) : []);
+    const geh = (x, t, name) => { if (!x || t > 8) return; if (typeof x === 'string') { if (x.length > 20 && /^\s*[[{]/.test(x) && x.indexOf('command_list') >= 0) { try { geh(JSON.parse(x), t + 1, name); } catch (e) {} } return; } if (typeof x !== 'object') return;
+      let bl = x.button_list; if (typeof bl === 'string') { try { bl = JSON.parse(bl); } catch (e) {} } if (bl && typeof bl === 'object') { decks.push({ name: str(x.deck_name) || str(x.name) || name || 'Deck ' + (decks.length + 1), buttons: liste(bl).filter(isB) }); return; }
+      if (isB(x)) { lose.push(x); return; } Object.keys(x).forEach((k) => geh(x[k], t + 1, Array.isArray(x) || /^(default|decks?|deck_data|data)$/i.test(k) ? name : k)); };
+    geh(d, 0, ''); if (lose.length) decks.push({ name: decks.length ? 'Einzelne Buttons' : 'SAMMI-Import', buttons: lose });
+    if (!decks.length) return { fehler: 'In diesem JSON steckt weder ein SAMMI-Button noch ein SAMMI-Deck', hinweis: 'Aufbau: ' + (Array.isArray(d) ? 'Liste mit ' + d.length + ' Einträgen' : typeof d === 'object' && d ? 'Felder ' + Object.keys(d).filter((k) => NAME_OK.test(k)).slice(0, 25).join(', ') : typeof d) };
+    return { art: 'decks', decks: decks };
   }
 
-  const api = { uebersetzeButton: uebersetzeButton, berichtText: berichtText, zusammen: zusammen, zuPaket: zuPaket, raster: raster, lies: lies, farbe: farbe };
+  const api = { obsNamen: obsNamen, obsText: obsText, chatOrt: chatOrt, uebersetzeButton: uebersetzeButton, berichtText: berichtText, zusammen: zusammen, zuPaket: zuPaket, raster: raster, lies: lies, farbe: farbe };
   root.SammiImport = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

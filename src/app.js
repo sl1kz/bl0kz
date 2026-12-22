@@ -17,7 +17,7 @@
     'bg0Color', 'bg1Color', 'bg2Color', 'surfBtn', 'thMut', 'thMut2', 'thDim', 'thLnk', 'thTint', 'thShape', 'noise', 'railOrder', 'uiScale', 'uiDens', 'uiRad', 'uiGlow', 'thHead', 'thBody', 'customThemes', 'thActive', 'thTxt', 'thOvl', 'bg0ColorHex', 'bg1ColorHex', 'bg2ColorHex', 'surfBtnHex',
     'sideW', 'vars', 'tg', 'val', 'seTok', 'pkeys', 'pvars', 'cmdCounts', 'cmdUCounts', 'cdStore',
     'stats', 'obsConns', 'favs0', 'knobVals', 'knobMuted', 'knobTgt', 'logFilter',
-    'extRemoved', 'secOpen', 'ccLive', 'ccTpl', 'ccKv', 'obsCfg', 'view', 'trigTab', 'setTab', 'libMini', 'dashShow', 'ttPins', 'updDone', 'extInst', 'extSet', 'extStore', 'extKnown', 'extKnownTrig', 'bvSize', 'extPh', 'lgHide', 'chatEver', 'remoteDecks', 'rdSel', 'plan', 'planDsg', 'planImg', 'planTpl'
+    'extRemoved', 'secOpen', 'ccLive', 'ccTpl', 'ccKv', 'obsCfg', 'view', 'trigTab', 'setTab', 'libMini', 'dashShow', 'ttPins', 'updDone', 'extInst', 'extSet', 'extStore', 'extKnown', 'extKnownTrig', 'bvSize', 'extPh', 'lgHide', 'chatEver', 'remoteDecks', 'rdSel', 'plan', 'planDsg', 'planImg', 'planTpl', 'sammiObs', 'deckScroll'
   ];
   const FILE_VERSION = 1;
   window.BL0KZ_KEEP = KEEP; // für Backups
@@ -142,11 +142,12 @@
       if (ck !== cropKey) { cropKey = ck; cropT = Date.now(); comp._ccView = cropped ? { w: Math.round(R0.w), h: Math.round(R0.h), ox: Math.round(cut.x - R0.x), oy: Math.round(cut.y - R0.y) } : null; }
       if (show && Date.now() - cropT < 450) return;
       r = show ? { x: cut.x, y: cut.y, width: cut.w, height: cut.h } : { x: 0, y: 0, width: 0, height: 0 };
-      const k = show ? [url, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join('|') : 'aus|' + url;
+      const Z = (comp.state.uiScale || 100) / 100; // Programmgröße: Maße in Fenster-Punkte umrechnen
+      const k = show ? [Z, url, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join('|') : 'aus|' + url;
       if (k === last || busy || comp.state.ccViewFail) return; last = k; busy = Date.now();
       const fail = (why) => { busy = 0; if (comp.state.ccViewFail) return; console.error('[bl0kz] Player-Ansicht', why); comp.log && comp.log('Content', 'Player-Ansicht geht nicht (' + why + ') – Player läuft eingebettet, Twitch-VODs gehen dann evtl. nicht'); comp.setState({ ccViewFail: true }); invoke('cc_view', { url: '', x: 0, y: 0, w: 0, h: 0, show: false }).catch(() => {}); };
       const to = setTimeout(() => fail('keine Antwort'), 6000);
-      invoke('cc_view', { url: url ? url + (url.indexOf('?') < 0 ? '?' : '&') + 'embed=1' : url, x: r.x, y: r.y, w: r.width, h: r.height, show: show }).then(() => { clearTimeout(to); busy = 0; comp._ccViewOk = true; }).catch((e) => { clearTimeout(to); fail(String(e && e.message || e)); });
+      invoke('cc_view', { url: url ? url + (url.indexOf('?') < 0 ? '?' : '&') + 'embed=1' : url, x: r.x * Z, y: r.y * Z, w: r.width * Z, h: r.height * Z, show: show, zoom: Z }).then(() => { clearTimeout(to); busy = 0; comp._ccViewOk = true; }).catch((e) => { clearTimeout(to); fail(String(e && e.message || e)); });
     }, 200);
     comp.ccPopWin = (url) => {
       const WV = T && T.webviewWindow && T.webviewWindow.WebviewWindow; if (!WV) { window.open(url, '_blank'); return; }
