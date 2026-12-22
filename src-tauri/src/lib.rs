@@ -1053,9 +1053,10 @@ static APP_READY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool:
 /// Fenster verschieben (eigene Fensterleiste): Windows direkt um das Verschieben bitten (SC_MOVE | HTCAPTION).
 /// Der übliche Weg (WM_NCLBUTTONDOWN) kommt nicht an, solange der eingebettete Player im Fenster steckt.
 /// Läuft auf dem Haupt-Faden (synchroner Befehl) und kehrt zurück, wenn die Maus losgelassen wird.
+/// Bewegt wird immer das Fenster, aus dem der Aufruf kommt (Hauptfenster oder Popout-Deck).
 #[tauri::command]
-fn win_drag(app: tauri::AppHandle) -> Result<(), String> {
-    let w = app.get_window("main").ok_or("Hauptfenster nicht gefunden")?;
+fn win_drag(window: tauri::Window) -> Result<(), String> {
+    let w = window;
     #[cfg(windows)]
     {
         use windows_sys::Win32::UI::Input::KeyboardAndMouse::ReleaseCapture;
