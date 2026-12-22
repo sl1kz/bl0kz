@@ -5,7 +5,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.205 – 22.12.2026
 - Speichern: Änderungen gehen nicht mehr verloren, wenn du bl0kz direkt danach schließt, neu startest oder aktualisierst. Dadurch waren zum Beispiel „Animationen“ beim nächsten Start wieder aus und die Icons der Startanimation fehlten.
-- Startanimation: Neue Szene „Dschungelpfad bei Nacht“ im Stil alter PlayStation-Spiele: gepixelte Texturen, Blick von schräg oben, Gruben, Ruinen, Steinbogen, bunte Pflanzen und bl0kz-Kisten. Sie kommt zufällig etwa bei jedem dritten Start, sonst siehst du den Himmel.
+- Startanimation: Neue Szene „Dschungelpfad bei Nacht“ im Stil alter PlayStation-Spiele, mit gepixelten Texturen, Erdlöchern, Ruinen, Steinbogen, bunten Pflanzen und Holzkisten. Sie kommt zufällig etwa bei jedem dritten Start, sonst siehst du den Himmel.
 - Speichern: Klappt das Speichern einmal nicht, sagt bl0kz jetzt Bescheid.
 
 ## Version 0.1.204 – 22.12.2026
