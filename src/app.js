@@ -887,7 +887,7 @@
     const odOrig = comp.odProg; comp.odProg = function (p, t) { splash('OBS · ' + t, 55 + Math.round((p || 0) * 0.15)); return odOrig ? odOrig.apply(this, arguments) : undefined; };
     await new Promise((r) => setTimeout(r, 30)); try { await nat.boot(); } catch (e) {} comp.odProg = odOrig;
     if (!safe) {
-      const autoObs = () => ((comp.state.tg || {}).obsAuto === false ? [] : (comp.state.obsConns || []).filter((o) => o.auto));
+      const autoObs = () => (comp.state.obsConns || []).filter((o) => o.auto);
       if (autoObs().length) { splash('Verbindung zu OBS …', 70); await waitFor(() => autoObs().every((o) => { const L = (comp.state.obsLive || {})[o.id] || {}; return L.status && L.status !== 'connecting'; }), 10000); }
       const pid = comp.state.activePid; if (pid && (comp.tw || {})[pid]) { splash('Twitch wird verbunden …', 80); await waitFor(() => comp._twDone, 15000); }
     }

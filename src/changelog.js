@@ -6,7 +6,8 @@ window.BL0KZ_CHANGELOG = [
   "date": "22.12.2026",
   "items": [
    "Updates: Nach dem Laden läuft ein Countdown von 10 Sekunden mit „Jetzt installieren“ und „Abbrechen“. Vorher startete bl0kz sofort neu.",
-   "Updates: Was neu ist, siehst du jetzt beim ersten Start nach dem Update und kannst es in Ruhe lesen. Hast du Versionen übersprungen, stehen sie alle darin."
+   "Updates: Was neu ist, siehst du jetzt beim ersten Start nach dem Update und kannst es in Ruhe lesen. Hast du Versionen übersprungen, stehen sie alle darin.",
+   "OBS: Automatisch verbinden versucht es jetzt so lange, bis es klappt – auch wenn OBS erst nach bl0kz startet oder neu gestartet wird. Vorher gab es beim Start nur einen einzigen Versuch. Trennst du selbst, bleibt es getrennt."
   ]
  },
  {

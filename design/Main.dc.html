@@ -3815,7 +3815,10 @@ sysVarList() { const O = this.sysObs(); const L0 = ((this.state.obsConns || [])[
 obsSet(id, patch) { this.setState((st) => ({ obsLive: Object.assign({}, st.obsLive, { [id]: Object.assign({}, st.obsLive[id] || {}, patch) }) })); }
 obsUpd(id, patch) { this.setState((st) => ({ obsConns: st.obsConns.map((x) => (x.id === id ? Object.assign({}, x, patch) : x)) })); }
 async obsSha(str) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)); let b = ''; new Uint8Array(d).forEach((x) => { b += String.fromCharCode(x); }); return btoa(b); }
-obsConnect(o) {
+// OBS-Verbindungen mit „Beim Start automatisch verbinden“: so lange versuchen, bis es klappt (OBS startet später, Netz noch nicht da, Verbindung verloren)
+obsAutoTick(first) { this._obsTry = this._obsTry || {}; (this.state.obsConns || []).forEach((o) => { if (!o.auto || !String(o.host || '').trim()) return; const c = this.obsW && this.obsW[o.id]; if (c) return; const R = this._obsTry[o.id] || (this._obsTry[o.id] = { n: 0, at: 0 }); if (R.stop) { if (R.stop === true || R.stop === this.obsKey(o)) return; R.stop = null; } if (!first && Date.now() - R.at < (R.n < 24 ? 4500 : 14500)) return; R.at = Date.now(); R.n++; try { this.obsConnect(o, true); } catch (e) { this.dbg('OBS', 'Automatisch verbinden fehlgeschlagen', e.message); } }); }
+obsKey(o) { return [o.host, o.port, o.pass].join('|'); }
+obsConnect(o, auto) { this._obsTry = this._obsTry || {}; if (!auto) this._obsTry[o.id] = { n: 0, at: Date.now() };
 this.obsW = this.obsW || {};
 this.obsDisconnect(o.id, true);
 const url = 'ws://' + (o.host || 'localhost').trim() + ':' + (o.port || '4455').trim();
@@ -3824,17 +3827,17 @@ let ws;
 try { ws = new WebSocket(url, 'obswebsocket.json'); } catch (e) { this.obsSet(o.id, { status: 'error', err: 'Der Browser hat die Verbindung blockiert (' + (e && e.message ? e.message : 'unbekannt') + ').' }); return; }
 const c = { ws: ws, pend: {}, n: 0, ok: false, manual: false };
 this.obsW[o.id] = c;
-c.to = setTimeout(() => { if (c.ok || this.obsW[o.id] !== c) return; c.manual = true; try { ws.close(); } catch (e) {} delete this.obsW[o.id]; this.obsSet(o.id, { status: 'error', err: 'Keine Antwort nach 8 Sekunden. Wahrscheinlich blockiert die Artifact-Seite Verbindungen zu deinem PC – nimm die OBS-Test-Datei aus dem Chat, die du direkt von deinem PC öffnest.' }); }, 8000);
+c.to = setTimeout(() => { if (c.ok || this.obsW[o.id] !== c) return; c.manual = true; try { ws.close(); } catch (e) {} delete this.obsW[o.id]; this.obsSet(o.id, { status: 'error', err: 'Keine Antwort nach 8 Sekunden.' + (o.auto ? ' bl0kz versucht es weiter.' : ' Läuft OBS und stimmen Adresse und Port?') }); this.obsWhy(o, 'Keine Antwort nach 8 Sekunden'); }, 8000);
 c.req = (type, data) => new Promise((res, rej) => { const rid = 'q' + (c.n++); c.pend[rid] = { res: res, rej: rej }; ws.send(JSON.stringify({ op: 6, d: { requestType: type, requestId: rid, requestData: data || {} } })); });
 ws.onmessage = async (ev) => {
 let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
 if (m.op === 0) {
 const d = { rpcVersion: 1, eventSubscriptions: 2047 };
 const au = m.d.authentication;
-if (au) { if (!o.pass) { this.obsSet(o.id, { status: 'error', err: 'OBS verlangt ein Passwort – trag es oben ein.' }); c.manual = true; ws.close(); return; } d.authentication = await this.obsSha((await this.obsSha(o.pass + au.salt)) + au.challenge); }
+if (au) { if (!o.pass) { this.obsSet(o.id, { status: 'error', err: 'OBS verlangt ein Passwort – trag es oben ein.' }); (this._obsTry[o.id] = this._obsTry[o.id] || { n: 0, at: 0 }).stop = this.obsKey(o); c.manual = true; ws.close(); return; } d.authentication = await this.obsSha((await this.obsSha(o.pass + au.salt)) + au.challenge); }
 ws.send(JSON.stringify({ op: 1, d: d }));
 } else if (m.op === 2) {
-c.ok = true; clearTimeout(c.to); this.obsSet(o.id, { status: 'ok', err: '', ver: m.d.negotiatedRpcVersion }); this.obsUpd(o.id, { connected: true });
+c.ok = true; clearTimeout(c.to); this._obsTry[o.id] = { n: 0, at: Date.now() }; this.obsSet(o.id, { status: 'ok', err: '', ver: m.d.negotiatedRpcVersion }); this.obsUpd(o.id, { connected: true });
 this.log('OBS', 'Echt verbunden mit ' + o.name + ' (' + url + ')'); setTimeout(() => this.obsTrig(o, 'obs.conn', { kind: 'Verbunden' }), 300); this.obsRefresh(o.id); this.perfPollStart(o.id); this.perfResume(c).catch(() => false).then((ok) => { if (ok) return; c.req('GetStreamStatus').then((r) => { if (r.outputActive && !(this.perf && this.perf.sess)) this.perfStart('Stream läuft bereits seit ' + this.perfDurTxt(+r.outputDuration || 0), true); }).catch(() => {}); });
 } else if (m.op === 7) {
 const pr = c.pend[m.d.requestId]; if (!pr) return; delete c.pend[m.d.requestId];
@@ -3868,8 +3871,8 @@ this.obsUpd(o.id, { connected: false });
 if (c.manual) { if (!(this.state.obsLive[o.id] || {}).err) this.obsSet(o.id, { status: 'off' }); return; }
 if (c.ok) this.obsTrig(o, 'obs.conn', { kind: 'Getrennt' });
 const why = ev.code === 4009 ? 'Passwort falsch.' : c.ok ? 'Verbindung zu OBS verloren.' : 'Keine Verbindung zu ' + url + '. Läuft OBS, ist der WebSocket-Server aktiviert (Werkzeuge › WebSocket-Servereinstellungen) und stimmen Adresse/Port?';
-this.obsSet(o.id, { status: 'error', err: why });
-this.log('OBS', o.name + ': ' + why);
+if (ev.code === 4009) (this._obsTry[o.id] = this._obsTry[o.id] || { n: 0, at: 0 }).stop = this.obsKey(o); this.obsSet(o.id, { status: 'error', err: why + (o.auto && ev.code !== 4009 ? ' bl0kz versucht es alle paar Sekunden wieder.' : '') });
+this.obsWhy(o, why);
 };
 }
 async readObsLogs(files, onProg) {
@@ -5119,7 +5122,8 @@ const base = avg('cpu'); const btns = Object.keys(byBtn).map((k) => { const b = 
 const r = { durTxt: durTxt, samples: sm.length, cpuAvg: +avg('cpu').toFixed(1), cpuMax: +mx('cpu').toFixed(1), fpsAvg: +avg('fps').toFixed(1), fpsMin: +(sm.length ? mn('fps') : 0).toFixed(1), renderAvg: +avg('render').toFixed(2), lagAvg: +avg('lag').toFixed(2), encAvg: +avg('enc').toFixed(2), netAvg: +avg('net').toFixed(2), kbpsAvg: Math.round(avg('kbps')), kbpsMax: mx('kbps'), memMax: mx('mem'), moments: moments.slice(0, 20), momentCount: moments.length, btns: btns.slice(0, 12), events: ev.length };
 const tips = []; if (r.lagAvg > 0.5 || r.renderAvg > 1000 / target * 0.8) tips.push('Die Grafikkarte kommt beim Rendern nicht hinterher – weniger Quellen und Filter gleichzeitig, Browserquellen sparsamer einsetzen oder die Leinwand-Auflösung senken.'); if (r.encAvg > 0.5) tips.push('Der Encoder ist überlastet – einen schnelleren Preset wählen oder auf den Hardware-Encoder (z. B. NVENC) umstellen.'); if (r.netAvg > 0.5) tips.push('Es gingen Frames im Netzwerk verloren – die Bitrate etwas senken oder per Kabel statt WLAN streamen.'); if (r.cpuMax > 90) tips.push('Die CPU lief zeitweise am Limit – andere Programme schließen oder den Encoder auf die Grafikkarte verlagern.'); if (btns.some((b) => b.hits > 0 && b.hits >= b.runs / 2)) tips.push('Einige Buttons fallen mit Einbrüchen zusammen (siehe Liste) – dort lohnt es sich, Animationen, große Videos oder viele Filter zu prüfen.'); if (!tips.length) tips.push('Keine Auffälligkeiten – OBS lief stabil.');
 r.tips = tips; return r; }
-obsDisconnect(id, silent) { if (this.perf && this.perf.pollId === id) { clearInterval(this.perf.timer); this.perf.timer = null; this.perf.pollId = null; } const c = this.obsW && this.obsW[id]; if (c) { c.manual = true; try { c.ws.close(); } catch (e) {} delete this.obsW[id]; } if (!silent) { this.obsUpd(id, { connected: false }); this.obsSet(id, { status: 'off', err: '' }); } }
+obsWhy(o, why) { const R = (this._obsTry || {})[o.id]; if (o.auto && R && !R.stop && R.n > 1) { this.dbg('OBS', o.name + ': Versuch ' + R.n + ' – ' + why); return; } this.log('OBS', o.name + ': ' + why + (o.auto && !(R && R.stop) ? ' bl0kz versucht es alle paar Sekunden wieder.' : '')); }
+obsDisconnect(id, silent) { if (!silent) { this._obsTry = this._obsTry || {}; this._obsTry[id] = { n: 0, at: 0, stop: true }; } if (this.perf && this.perf.pollId === id) { clearInterval(this.perf.timer); this.perf.timer = null; this.perf.pollId = null; } const c = this.obsW && this.obsW[id]; if (c) { c.manual = true; try { c.ws.close(); } catch (e) {} delete this.obsW[id]; } if (!silent) { this.obsUpd(id, { connected: false }); this.obsSet(id, { status: 'off', err: '' }); } }
 async obsRefresh(id) {
 const c = this.obsW && this.obsW[id]; if (!c || !c.ok) return;
 try {
@@ -6409,7 +6413,7 @@ const s = this.state; this._bootAt = Date.now();
 if (/^(stabil|beta)$/i.test((s.val || {}).channel || '')) this.setState((st) => ({ val: Object.assign({}, st.val, { channel: 'Testbuilds' }) }));
 // gespeicherter „Verbunden“-Zustand ist nach dem Start nicht echt → zurücksetzen und neu verbinden
 this.setState((st) => ({ obsConns: (st.obsConns || []).map((o) => (o.connected ? Object.assign({}, o, { connected: false }) : o)) }));
-setTimeout(() => { if ((this.state.tg || {}).obsAuto === false || this._safe) return; (this.state.obsConns || []).forEach((o) => { if (o.auto) { try { this.obsConnect(o); } catch (e) { this.dbg('OBS', 'Automatisch verbinden fehlgeschlagen', e.message); } } }); }, 50);
+setTimeout(() => { if (this._safe) return; this.obsAutoTick(true); clearInterval(this._obsAT); this._obsAT = setInterval(() => this.obsAutoTick(), 5000); }, 50);
 if (this.scanAudio && typeof navigator !== 'undefined' && navigator.mediaDevices) this.scanAudio(true);
 }
 async clLoad() { try { const res = await fetch('https://api.github.com/repos/sl1kz/bl0kz/releases?per_page=40', { headers: { 'Accept': 'application/vnd.github+json' } }); if (!res.ok) throw new Error(res.status === 404 ? 'Das GitHub-Repository ist privat – neuere Changelogs gibt es erst, wenn es öffentlich ist' : 'GitHub antwortet nicht (' + res.status + ')'); const L = await res.json();
