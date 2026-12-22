@@ -32,7 +32,9 @@ Du baust Buttons und legst fest, was sie tun: Szene wechseln, Sound abspielen, i
 
 <p align="center"><img src="docs/bilder/decks.png" alt="Ein Deck mit Buttons" width="85%"></p>
 
-<p align="center"><img src="docs/bilder/block-editor.png" alt="Ablauf eines Buttons im Block-Editor" width="85%"></p>
+<p align="center"><img src="docs/bilder/block-editor.jpg" alt="Ablauf eines Buttons im Block-Editor" width="85%"></p>
+
+<p align="center"><img src="docs/bilder/block-suche.jpg" alt="Block-Suche mit Favoriten" width="85%"></p>
 
 ### OBS
 - Mehrere OBS-Verbindungen gleichzeitig, auch zu einem zweiten PC
@@ -40,7 +42,7 @@ Du baust Buttons und legst fest, was sie tun: Szene wechseln, Sound abspielen, i
 - Plugins prüfen, aktualisieren und bei Problemen auf eine ältere Version zurückgehen
 - Das ganze OBS mit Szenen, Dateien, Schriften und Plugins exportieren und woanders wieder importieren
 
-<p align="center"><img src="docs/bilder/obs-studio.png" alt="Übersicht der Seite OBS Studio" width="85%"></p>
+<p align="center"><img src="docs/bilder/obs-studio.jpg" alt="Übersicht der Seite OBS Studio" width="85%"></p>
 
 ### Twitch
 - Chat, Kanalpunkte, Umfragen, Vorhersagen, Shoutouts, Werbung, Moderation und mehr
@@ -53,13 +55,15 @@ Du baust Buttons und legst fest, was sie tun: Szene wechseln, Sound abspielen, i
 - Clips schneiden, auch im Hochformat für Shorts, Reels und TikTok
 - Untertitel automatisch erzeugen, direkt auf deinem PC
 
-<p align="center"><img src="docs/bilder/content-creator.png" alt="Player mit Chat und Ereignissen" width="85%"></p>
+<p align="center"><img src="docs/bilder/content-creator.jpg" alt="Player mit Chat und Zeitleiste" width="85%"></p>
+
+<p align="center"><img src="docs/bilder/clip-editor.jpg" alt="Clip schneiden mit Text und Zeitleiste" width="85%"></p>
 
 ### Streamplan
 - Streams planen und mit deinem Twitch-Zeitplan abgleichen
 - Mit dem Designer ein Bild oder Video für Social Media daraus machen, in Story-, Beitrags- oder eigenen Maßen
 
-<p align="center"><img src="docs/bilder/streamplan.png" alt="Streamplan im Designer" width="85%"></p>
+<p align="center"><img src="docs/bilder/streamplan.jpg" alt="Streamplan im Designer" width="85%"></p>
 
 ### Sound Link
 Überträgt Ton zwischen deinen PCs im Heimnetz, zum Beispiel das Mikrofon vom Streaming-PC zum Gaming-PC.
