@@ -8,7 +8,8 @@ window.BL0KZ_CHANGELOG = [
    "Updates: Nach dem Laden läuft ein Countdown von 10 Sekunden mit „Jetzt installieren“ und „Abbrechen“. Vorher startete bl0kz sofort neu.",
    "Updates: Was neu ist, siehst du jetzt beim ersten Start nach dem Update und kannst es in Ruhe lesen. Hast du Versionen übersprungen, stehen sie alle darin.",
    "OBS: Automatisch verbinden versucht es jetzt so lange, bis es klappt – auch wenn OBS erst nach bl0kz startet oder neu gestartet wird. Vorher gab es beim Start nur einen einzigen Versuch. Trennst du selbst, bleibt es getrennt.",
-   "Popout-Deck: Beim Ziehen an der oberen Leiste bewegt sich jetzt das Deck-Fenster und nicht mehr das Hauptfenster."
+   "Popout-Deck: Beim Ziehen an der oberen Leiste bewegt sich jetzt das Deck-Fenster und nicht mehr das Hauptfenster.",
+   "Fenster: Die linke Leiste geht jetzt nahtlos in die obere Fensterleiste über, der Inhalt hat eine runde Ecke. Der Name steht in der Mitte, das Symbol links ist weg. Die Leiste nimmt die Farben vom Theme an."
   ]
  },
  {

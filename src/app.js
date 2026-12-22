@@ -948,7 +948,9 @@
     comp.saveNow = async () => { if (timer) { clearTimeout(timer); timer = null; } lastSaveAt = 0; await save(); };
     comp.quitApp = async () => { try { if (comp.perfFinish) await comp.perfFinish(); } catch (e) {} try { await comp.saveNow(); } catch (e) {} if (invoke) invoke('app_quit').catch(() => window.close()); };
     if (T && T.event) T.event.listen('quit-ask', () => { comp.setState({ quitDlg: { dont: false } }); });
+    const barSync = () => { try { if (window.bl0kzBar && window.bl0kzBar.sync) window.bl0kzBar.sync(document.querySelector('#app > div')); } catch (e) {} }; barSync();
     rt.onRender((s) => {
+      barSync();
       pop.sync();
       deck.sync();
       net.sync(); lnk.sync();

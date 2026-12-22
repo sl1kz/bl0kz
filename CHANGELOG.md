@@ -8,6 +8,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Updates: Was neu ist, siehst du jetzt beim ersten Start nach dem Update und kannst es in Ruhe lesen. Hast du Versionen übersprungen, stehen sie alle darin.
 - OBS: Automatisch verbinden versucht es jetzt so lange, bis es klappt – auch wenn OBS erst nach bl0kz startet oder neu gestartet wird. Vorher gab es beim Start nur einen einzigen Versuch. Trennst du selbst, bleibt es getrennt.
 - Popout-Deck: Beim Ziehen an der oberen Leiste bewegt sich jetzt das Deck-Fenster und nicht mehr das Hauptfenster.
+- Fenster: Die linke Leiste geht jetzt nahtlos in die obere Fensterleiste über, der Inhalt hat eine runde Ecke. Der Name steht in der Mitte, das Symbol links ist weg. Die Leiste nimmt die Farben vom Theme an.
 
 ## Version 0.1.202 – 22.12.2026
 - Aktive Trigger: Ein Klick auf den Namen öffnet den Button und springt zur Zeile, die gerade läuft oder hängt. Bei Commands springt er zum Command. Das geht auch bei Warteschlangen und Cooldowns.
