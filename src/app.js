@@ -982,6 +982,7 @@
     });
     window.addEventListener('beforeunload', () => { if (timer) { clearTimeout(timer); save(true); } });
     window.bl0kz = { comp: comp, save: comp.saveNow };
+    try { if (window.bl0kzEgg) window.bl0kzEgg.init(comp); } catch (e) {}
     // Läuft die Oberfläche auf der Grafikkarte oder nur in Software?
     try {
       const gl = document.createElement('canvas').getContext('webgl');
