@@ -5,7 +5,7 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.207",
   "date": "23.12.2026",
   "items": [
-   "Startanimation: Im Schneeberg läuft kein Pinguin mehr vor der Kamera mit. Dafür ist der Teich jetzt offenes Wasser, in dem ein Pinguin bis zum Bauch steht und planscht. Ein anderer steckt kopfüber im Schnee und strampelt."
+   "Startanimation: Im Schneeberg läuft kein Pinguin mehr vor der Kamera mit. Dafür ist der Teich jetzt offenes Wasser, in dem ein Pinguin bis zum Bauch steht und planscht. Weiter hinten steckt ein anderer kopfüber im Schnee und strampelt. Auf dem Rundweg sind acht rote bl0kz-Münzen versteckt."
   ]
  },
  {
