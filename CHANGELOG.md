@@ -5,6 +5,8 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.204 – 22.12.2026
 - Startanimation: Die Icons fliegen jetzt auch herein, wenn in Windows die „Animationseffekte“ ausgeschaltet sind oder das Fenster beim Start erst etwas später erscheint. Ob die Animation läuft, bestimmt nur noch der Schalter „Startanimation“ unter Einstellungen › Aussehen.
+- WebView2: Ist dieser Windows-Baustein für die Anzeige veraltet, bietet bl0kz beim Start an, ihn zu aktualisieren. Ein Klick lädt das Update direkt von Microsoft und installiert es. Den Knopf gibt es auch bei den Updates in den Einstellungen.
+- Fensterleiste: Neben dem Namen steht keine Version mehr. Du findest sie in den Einstellungen.
 - Event Log: Im Bereich „System“ steht jetzt, ob die Startanimation lief und falls nicht, warum.
 
 ## Version 0.1.203 – 22.12.2026

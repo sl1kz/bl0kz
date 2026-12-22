@@ -787,7 +787,6 @@
     try { window.BL0KZ_VERSION = invoke ? await invoke('app_version') : 'Browser'; } catch (e) { window.BL0KZ_VERSION = '?'; }
     try { window.BL0KZ_BUILD = invoke ? (await invoke('app_build')) || '' : ''; } catch (e) { window.BL0KZ_BUILD = ''; }
     if (window.BL0KZ_BUILD) window.BL0KZ_VERSION = '0.1.' + window.BL0KZ_BUILD; // Version = 0.1.<Build-Nummer>
-    try { if (window.bl0kzBar) window.bl0kzBar.setSub('Version ' + window.BL0KZ_VERSION); } catch (e) {}
     try { document.getElementById('bootVer').textContent = 'Version ' + window.BL0KZ_VERSION; } catch (e) {}
     // Hauptfenster gleich zeigen – der Startbildschirm liegt darin, bis alles fertig ist
     let autoStart = false, toTray = false;
@@ -818,7 +817,7 @@
       if (typeof saved.uid === 'number' && saved.uid > comp.uid) comp.uid = saved.uid;
     }
     // Veraltetes WebView2 (Windows-Bauteil für die Anzeige) melden
-    { const m = /Chrome\/(\d+)/.exec(navigator.userAgent); if (T && window.blCss && m) setTimeout(() => { comp.log('System', 'Microsoft WebView2 auf diesem PC ist veraltet (Version ' + m[1] + '). bl0kz gleicht fehlende Farben aus, ein Update von „Microsoft Edge WebView2 Runtime“ wird empfohlen.', navigator.userAgent); comp.notify('Die Anzeige-Komponente WebView2 ist veraltet (Version ' + m[1] + ') – bitte Windows bzw. WebView2 aktualisieren'); }, 6000); }
+    const wvFrage = () => { try { const v = comp.wvAlt && comp.wvAlt(); if (!v) return; comp.log('System', 'Microsoft WebView2 auf diesem PC ist veraltet (Version ' + v + ')', navigator.userAgent); let bis = 0; try { bis = +localStorage.getItem('bl0kz.wvLater') || 0; } catch (e) {} if (!toTray && Date.now() > bis) comp.wvAsk(); } catch (e) {} };
     if (comp.state.tg && comp.state.tg.quitWarn === undefined) comp.state.tg = Object.assign({}, comp.state.tg, { quitWarn: true }); // neu seit Build 44: Standard an
     // Twitch-Anmeldungen (nur lokal auf diesem PC, nie im Export ohne Schalter)
     if (saved && saved.secrets) {
@@ -912,6 +911,7 @@
     // Diagnose: Startzeiten, Fenster-Verschieben und blockierte Momente ins Event Log (Bereich „System“)
     try {
       comp.log('System', 'Start fertig nach ' + (Math.round(performance.now() - bootT0) / 1000).toFixed(1) + ' s', bootSteps.map((x) => (x[0] / 1000).toFixed(1) + ' s · ' + x[1]).join('\n'));
+      setTimeout(wvFrage, 3000);
       setTimeout(() => { try { const B = window.bl0kzBoot, w = B.why(), n = B.zahl(); if (w === 'aus' || toTray) return; const cr = (/Chrome\/([\d.]+)/.exec(navigator.userAgent) || [])[1] || '?'; const rm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
         comp.log('System', w ? 'Startanimation lief nicht: ' + w : 'Startanimation: ' + n + ' Icons', 'WebView2: ' + cr + '\nWindows-Animationseffekte: ' + (rm ? 'aus' : 'an') + '\nGrafik: ' + (window.BL0KZ_GPU || 'unbekannt')); } catch (e) {} }, 5000);
       const big = warm.slice().sort((a, b) => b[1] - a[1]).slice(0, 6); const tot = warm.reduce((a, x) => a + x[1], 0);

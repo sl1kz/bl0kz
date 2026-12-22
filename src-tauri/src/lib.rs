@@ -15,6 +15,7 @@ use tauri::{Emitter, Manager, WindowEvent};
 mod ccplay;
 mod sys;
 mod wavelink;
+mod webview;
 pub mod cable;
 mod link;
 pub mod linkworker;
@@ -3108,6 +3109,8 @@ pub fn run() {
             set_close_to_tray,
             update_download,
             update_install,
+            webview::webview_update,
+            webview::webview_restart,
             obs_running,
             plugin_install,
             fs_write_text,
