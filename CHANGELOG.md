@@ -4,7 +4,7 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.207 – 23.12.2026
-- Startanimation: Im Schneeberg läuft kein Pinguin mehr vor der Kamera mit. Dafür ist der Teich jetzt offenes Wasser, in dem ein Pinguin bis zum Bauch steht und planscht.
+- Startanimation: Im Schneeberg läuft kein Pinguin mehr vor der Kamera mit. Dafür ist der Teich jetzt offenes Wasser, in dem ein Pinguin bis zum Bauch steht und planscht. Ein anderer steckt kopfüber im Schnee und strampelt.
 
 ## Version 0.1.206 – 23.12.2026
 - Home: Bei der versteckten Überraschung fliegt das Logo jetzt in einer weichen Bewegung genau an seinen Platz in der linken Leiste zurück. Vorher landete es daneben und sprang.
