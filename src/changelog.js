@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 207,
+  "title": "0.1.207",
+  "date": "23.12.2026",
+  "items": [
+   "Startanimation: Im Schneeberg läuft kein Pinguin mehr vor der Kamera mit. Die Pinguine an der Hütte und am Teich bleiben."
+  ]
+ },
+ {
   "build": 206,
   "title": "0.1.206",
   "date": "23.12.2026",

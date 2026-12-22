@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.207 – 23.12.2026
+- Startanimation: Im Schneeberg läuft kein Pinguin mehr vor der Kamera mit. Die Pinguine an der Hütte und am Teich bleiben.
+
 ## Version 0.1.206 – 23.12.2026
 - Home: Bei der versteckten Überraschung fliegt das Logo jetzt in einer weichen Bewegung genau an seinen Platz in der linken Leiste zurück. Vorher landete es daneben und sprang.
 - Home: In der versteckten Überraschung wechselst du mit links und rechts die Szene (Pfeiltasten oder Steuerkreuz am Controller).
