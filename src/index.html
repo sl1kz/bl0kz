@@ -14,19 +14,19 @@
   #boot .bar i{position:absolute;left:0;top:0;bottom:0;width:6%;border-radius:99px;background:linear-gradient(90deg,#ff0082,#ff5cb0);transition:width .35s ease}
   #boot .step{font-size:13px;color:#c9c4ef;min-height:18px}
   #boot .stage{position:absolute;inset:0;overflow:hidden}
-  #boot .logo{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex}
+  #boot .logo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:flex}
   #boot .logo svg{display:block;width:auto}
   #boot .logo .lg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;mix-blend-mode:screen}
   #boot .logo .lg1{filter:blur(7px);opacity:.9;animation:lgp 3s ease-in-out infinite}
   #boot .logo .lg2{filter:blur(26px);opacity:.6;animation:lgp 3s ease-in-out infinite reverse}
   @keyframes lgp{0%,100%{opacity:.45}50%{opacity:.95}}
-  #boot .lower{position:absolute;left:0;right:0;top:64%;bottom:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 20px;box-sizing:border-box}
+  #boot .lower{position:absolute;left:0;right:0;bottom:28px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 20px;box-sizing:border-box}
   #boot .lbar{position:relative;overflow:hidden}
   #boot .lbar i{box-shadow:0 0 10px rgba(255,0,130,.45)}
   #boot .lbar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transform:translateX(-100%);animation:shim 1.8s ease-in-out infinite}
   @keyframes shim{to{transform:translateX(100%)}}
   @media (prefers-reduced-motion:reduce){#boot .logo .lg,#boot .lbar::after{animation:none !important}}
-  #boot .by{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:11px;color:#4a4478}</style>
+  #boot .by{position:absolute;bottom:28px;right:28px;font-size:11px;color:#4a4478}</style>
 </head>
 <body>
   <div id="app"></div>
@@ -47,6 +47,7 @@
   <script src="designer.js?v=dev"></script>
   <script src="ui/template.js?v=dev"></script>
   <script src="ui/component.js?v=dev"></script>
+  <script src="boot.js?v=dev"></script>
   <script src="app.js?v=dev"></script>
 </body>
 </html>

@@ -9,6 +9,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - OBS: Automatisch verbinden versucht es jetzt so lange, bis es klappt – auch wenn OBS erst nach bl0kz startet oder neu gestartet wird. Vorher gab es beim Start nur einen einzigen Versuch. Trennst du selbst, bleibt es getrennt.
 - Popout-Deck: Beim Ziehen an der oberen Leiste bewegt sich jetzt das Deck-Fenster und nicht mehr das Hauptfenster.
 - Fenster: Die linke Leiste geht jetzt nahtlos in die obere Fensterleiste über, der Inhalt hat eine runde Ecke. Der Name steht in der Mitte, das Symbol links ist weg. Die Leiste nimmt die Farben vom Theme an.
+- Start: Neuer Ladescreen. Die Knöpfe der linken Leiste fliegen herein, kreisen um das Logo und springen an ihren Platz, sobald alles geladen ist. Ladebalken und Text stehen jetzt ganz unten. Aus, wenn „Animationen“ unter Aussehen ausgeschaltet ist.
 
 ## Version 0.1.202 – 22.12.2026
 - Aktive Trigger: Ein Klick auf den Namen öffnet den Button und springt zur Zeile, die gerade läuft oder hängt. Bei Commands springt er zum Command. Das geht auch bei Warteschlangen und Cooldowns.

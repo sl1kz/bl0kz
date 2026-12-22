@@ -778,7 +778,7 @@
   // Zwischenspeicher: gespeicherte Teile als Text (für Speichern und Backup – große Decks nur einmal umwandeln)
   const jcache = {};
   const splash = (text, pct) => { try { bootSteps.push([Math.round(performance.now() - bootT0), text]); } catch (e) {} try { const s = document.getElementById('bootStep'); if (s && text) s.textContent = text; const b = document.getElementById('bootBar'); if (b && pct != null) b.style.width = Math.max(6, Math.min(100, pct)) + '%'; } catch (e) {} };
-  const bootDone = () => { const b = document.getElementById('boot'); if (!b) return; b.classList.add('out'); setTimeout(() => b.remove(), 400); };
+  const bootDone = () => { if (window.bl0kzBoot) { window.bl0kzBoot.finish(); return; } const b = document.getElementById('boot'); if (!b) return; b.classList.add('out'); setTimeout(() => b.remove(), 400); };
   async function start() {
     const DC = window.bl0kzDC;
     splash('Daten werden geladen …', 15);
@@ -875,6 +875,8 @@
     try { rt = DC.mount({ template: window.BL0KZ_TEMPLATE, host: host, component: comp, onSlow: onSlow }); }
     catch (e) { showError('Die Oberfläche konnte nicht starten. Deine Daten sind sicher (Ordner „Daten“ neben bl0kz). Bitte diesen Text als Screenshot schicken:\n\n' + (e && e.stack || e)); throw e; }
 
+    // Startanimation: Knöpfe der linken Leiste kreisen um das Logo (aus, wenn „Animationen“ aus ist)
+    try { if (window.bl0kzBoot && !toTray) { await new Promise((r) => { requestAnimationFrame(() => r()); setTimeout(r, 250); }); window.bl0kzBoot.begin({ off: safe || (comp.state.tg || {}).anim === false || !(comp.state.profiles || []).length }); } } catch (e) {}
     // Liste „schon mal im Chat geschrieben“ des aktiven Profils laden
     try { if (comp.ceLoad) comp.ceLoad(); } catch (e) {}
     // Content Creator: laufende Stream-Aufzeichnung nach einem Neustart fortsetzen
