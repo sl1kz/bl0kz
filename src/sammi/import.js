@@ -194,7 +194,11 @@
     // ---- Button selbst ----
     const hinw = [];
     const initT = leer(sb.init_variable) ? '' : str(sb.init_variable).replace(/,(\s*[}\]])/g, '$1').replace(/\s*\n\s*/g, ' ').trim(); let initOk = !initT || /^\{\s*\}$/.test(initT); if (!initOk) { try { JSON.parse(initT); initOk = true; } catch (e) { hinw.push('Startwerte sind kein gültiges JSON – bitte in den Optionen prüfen'); } }
-    if (!leer(sb.image)) hinw.push('Bild des Buttons nicht übernommen');
+    { const lr = (Array.isArray(sb.command_list) ? sb.command_list : []).length - cl.length; if (lr > 0) hinw.push(lr + ' Eintrag/Einträge ohne Befehlsnummer (in SAMMI wirkungslos)'); }
+    if (num(sb.press_type) > 0) hinw.push('Druck-Art ' + num(sb.press_type) + ' – Bedeutung unbekannt, als normaler Druck übernommen');
+    if (num(sb.is_transparent) === 1) hinw.push('durchsichtiger Hintergrund nicht übernommen');
+    if (num(sb.border) > 0 && num(sb.border_color) > 0) hinw.push('Rahmenfarbe nicht übernommen');
+    const sw = str(sb.switch_deck).trim(); if (sw) { const wb = ctx.mk('btn.deckGo', /^next deck$/i.test(sw) ? { ziel: 'Nächstes Deck' } : /^previous deck$/i.test(sw) ? { ziel: 'Vorheriges Deck' } : { ziel: 'Bestimmtes Deck', deck: (ctx.deckNamen || {})[sw] || sw }); wb.parent = null; blocks.unshift(wb); }
     if (Array.isArray(sb.release_list) && sb.release_list.length) hinw.push('Befehle beim Loslassen (' + sb.release_list.length + ') nicht übernommen');
     if (sb.functions && Object.keys(sb.functions).length) hinw.push('Funktionen des Buttons (' + Object.keys(sb.functions).length + ') nicht übernommen');
 
@@ -214,7 +218,7 @@
       } else if (k === '12' && !leer(t.message)) {
         trigger.push({ id: 't' + ctx.uid(), type: 'gen.ext', values: { v: str(t.message) } });
       } else if (k === '10' && /^(SAMMI (Startup|Reset|Deck Reload|Bridge Connected)|Lioranboard Deck Reload|Streamdeck\/Transmitter Connected)$/.test(str(t.type))) {
-        if (!trigger.some((x) => x.type === 'gen.start')) trigger.push({ id: 't' + ctx.uid(), type: 'gen.start', values: {} }); // Neustart, Reset und Bridge/Transmitter-Verbindung gibt es in bl0kz nur als Start
+        if (!trigger.some((x) => x.type === 'gen.start')) trigger.push({ id: 't' + ctx.uid(), type: 'gen.start', values: {} }); else rep.zeilen.push('Trigger „' + str(t.type) + '“ mit dem vorhandenen Start-Trigger zusammengefasst'); // Neustart, Reset und Bridge/Transmitter-Verbindung gibt es in bl0kz nur als Start
       } else if (k === '10' && str(t.type) === 'OBS Connected') {
         trigger.push({ id: 't' + ctx.uid(), type: 'obs.conn', values: { kind: 'Verbunden', obsn: '' } });
       } else if (k === '9' && !leer(t.updatetype)) {
@@ -229,14 +233,16 @@
       } else if (k === '17' && { 1: 1, 2: 1, 4: 1 }[str(t.type)]) { trigger.push({ id: 't' + ctx.uid(), type: 'tw.hype', values: { kind: { 1: 'Gestartet', 2: 'Fortschritt', 4: 'Beendet' }[str(t.type)] } });
       } else {
         rep.zeilen.push('Trigger Typ ' + k + (t.type ? ' („' + (NAME_OK.test(str(t.type)) ? str(t.type) : 'Text') + '“)' : '') + ' nicht übersetzt – Felder: ' + feldListe(t).replace(/(^|, )(group_id|button_id|trg):[^,]*/g, '').replace(/^, /, ''));
-        rep.stat.fehlt += 0; rep._trigFehlt = (rep._trigFehlt || 0) + 1;
+        const td = {}; Object.keys(t).forEach((x) => { if (!/^(button_id|group_id|trg)$/.test(x)) td[x] = t[x]; });
+        trigger.push({ id: 't' + ctx.uid(), type: 'sammi.trig', values: { nr: k, text: str(leer(t.message) ? t.type : t.message), daten: JSON.stringify(td) } });
+        rep._trigFehlt = (rep._trigFehlt || 0) + 1;
       }
     });
 
     const button = {
       id: 'b' + ctx.uid(), label: str(sb.text).replace(/\r/g, '').trim() || 'SAMMI-Button', color: farbe(sb.color) || '#5a3c8c', textColor: textfarbe(farbe(sb.color) || '#5a3c8c'), blocks: blocks, active: true, triggers: trigger,
       opts: { btnId: str(sb.button_id), groupId: str(sb.group_id), queue: num(sb.queueable) === 1, overlap: num(sb.overlappable) === 1, persist: num(sb.persistent) !== 0, sammi: true, init: /^\{\s*\}$/.test(initT) ? '' : initT },
-      bgImage: '', iconType: 'none', emoji: '⭐', iconImage: '', w: 1, h: 1,
+      bgImage: '', sammiBild: leer(sb.image) ? undefined : str(sb.image), iconType: 'none', emoji: '⭐', iconImage: '', w: 1, h: 1,
     };
     hinw.forEach((h) => rep.zeilen.push('Button: ' + h));
     if (rep.geheimnisse) rep.zeilen.push('Button enthält ' + rep.geheimnisse + ' Geheimnis-Feld(er) von Extensions – beim Teilen/Exportieren aufpassen');
@@ -266,7 +272,7 @@
 
   // Plätze der Buttons im Deck: SAMMI speichert x/y/Breite/Höhe als Bruchteil (0–1) des Decks
   function raster(bs) {
-    const n = bs.length; const flow = () => { const cols = Math.max(1, Math.min(8, n)); const rows = Math.max(1, Math.ceil(n / cols)); return { cols: cols, rows: rows, pos: bs.map((b, k) => ({ col: k % cols, row: Math.floor(k / cols), w: 1, h: 1 })) }; };
+    const n = bs.length; if (!n) return { cols: 4, rows: 3, pos: [] }; const flow = () => { const cols = Math.max(1, Math.min(8, n)); const rows = Math.max(1, Math.ceil(n / cols)); return { cols: cols, rows: rows, pos: bs.map((b, k) => ({ col: k % cols, row: Math.floor(k / cols), w: 1, h: 1 })) }; };
     if (n === 1) return { cols: 3, rows: 2, pos: [{ col: 0, row: 0, w: 1, h: 1 }] };
     const ws = bs.map((b) => num(b.width)).filter((x) => x > 0.001), hs = bs.map((b) => num(b.height)).filter((x) => x > 0.001);
     if (!ws.length || !hs.length) return flow();
@@ -287,14 +293,14 @@
   // Ergebnis von lies() → bl0kz-Paket (wie eine Paket-Datei), plus alle Berichte
   function zuPaket(r, ctx, name) {
     const reps = []; const stamp = Date.now().toString(36);
-    const wechsel = (b) => !leer(b.switch_deck) && !(b.command_list || []).length && !(b.triggers || []).length; let weg = 0; // alte Blätter-Knöpfe (Next/Previous Deck) braucht bl0kz nicht
-    const decks = r.decks.map((dk) => { const B2 = r.art === 'button' ? dk.buttons : dk.buttons.filter((b) => !wechsel(b)); weg += dk.buttons.length - B2.length; return Object.assign({}, dk, { buttons: B2 }); }).filter((dk) => dk.buttons.length).map((dk, di) => {
+    const dn = {}; r.decks.forEach((dk) => { if (dk.uid) dn[dk.uid] = dk.name; }); ctx = Object.assign({}, ctx, { deckNamen: dn });
+    const decks = r.decks.map((dk, di) => {
       const L = raster(dk.buttons); const slots = []; for (let k = 0; k < L.cols * L.rows; k++) slots.push(null);
       dk.buttons.forEach((sb, k) => { const o = uebersetzeButton(sb, ctx); o.bericht.deck = dk.name; reps.push(o.bericht); const p = L.pos[k]; o.button.w = p.w; o.button.h = p.h; slots[p.row * L.cols + p.col] = o.button; });
       const id = 'imp' + stamp + di;
-      return { id: id, deckId: id, name: dk.name + (r.art === 'button' ? ' (SAMMI-Import)' : ''), iconType: 'emoji', emoji: '🎛️', image: '', cols: L.cols, rows: L.rows, active: true, slots: slots };
+      return { id: id, deckId: id, name: dk.name + (r.art === 'button' ? ' (SAMMI-Import)' : ''), iconType: 'emoji', emoji: '🎛️', image: '', cols: L.cols, rows: L.rows, active: !dk.aus, sammiAus: dk.aus ? true : undefined, slots: slots };
     });
-    return { reps: reps, weg: weg, paket: { format: 'bl0kz-package', version: 2, name: name || 'SAMMI-Import', full: false, decks: decks, cmdGroups: [], extensions: [], files: [], obs: null, plugins: [], fonts: [] } };
+    return { reps: reps, paket: { format: 'bl0kz-package', version: 2, name: name || 'SAMMI-Import', full: false, decks: decks, cmdGroups: [], extensions: [], files: [], obs: null, plugins: [], fonts: [] } };
   }
 
   // Eine ganze Datei lesen: einzelner Button, Deck-Liste, ganze decks_data.json oder Deck-Export
@@ -308,7 +314,7 @@
     // Decks überall in der Datei suchen (SAMMI verpackt sie je nach Export unterschiedlich)
     const decks = []; const lose = []; const liste = (x) => (Array.isArray(x) ? x : x && typeof x === 'object' ? Object.keys(x).map((k) => x[k]) : []);
     const geh = (x, t, name) => { if (!x || t > 8) return; if (typeof x === 'string') { if (x.length > 20 && /^\s*[[{]/.test(x) && x.indexOf('command_list') >= 0) { try { geh(JSON.parse(x), t + 1, name); } catch (e) {} } return; } if (typeof x !== 'object') return;
-      let bl = x.button_list; if (typeof bl === 'string') { try { bl = JSON.parse(bl); } catch (e) {} } if (bl && typeof bl === 'object') { decks.push({ name: str(x.deck_name) || str(x.name) || name || 'Deck ' + (decks.length + 1), buttons: liste(bl).filter(isB) }); return; }
+      let bl = x.button_list; if (typeof bl === 'string') { try { bl = JSON.parse(bl); } catch (e) {} } if (bl && typeof bl === 'object') { decks.push({ name: str(x.deck_name) || str(x.name) || name || 'Deck ' + (decks.length + 1), uid: str(x.unique_id), aus: x.on === false || x.on === 0, buttons: liste(bl).filter(isB) }); return; }
       if (isB(x)) { lose.push(x); return; } Object.keys(x).forEach((k) => geh(x[k], t + 1, Array.isArray(x) || /^(default|decks?|deck_data|data)$/i.test(k) ? name : k)); };
     geh(d, 0, ''); if (lose.length) decks.push({ name: decks.length ? 'Einzelne Buttons' : 'SAMMI-Import', buttons: lose });
     if (!decks.length) return { fehler: 'In diesem JSON steckt weder ein SAMMI-Button noch ein SAMMI-Deck', hinweis: 'Aufbau: ' + (Array.isArray(d) ? 'Liste mit ' + d.length + ' Einträgen' : typeof d === 'object' && d ? 'Felder ' + Object.keys(d).filter((k) => NAME_OK.test(k)).slice(0, 25).join(', ') : typeof d) };

@@ -306,7 +306,7 @@
           if (b.path === 'popPrev' || b.path === 'popNext') { const i = Math.max(0, decks.findIndex((x) => x.id === c.deckId)); const n = decks[(i + (b.path === 'popPrev' ? -1 : 1) + decks.length) % decks.length]; if (n) c.deckId = n.id; reply({ ok: true }); return; }
           if (b.path === 'popClose' || b.path === 'popCopy') { reply({ ok: true }); return; }
           let f = c.vals; for (const k of String(b.path || '').split('.')) { if (f == null) break; f = f[k]; }
-          if (typeof f === 'function') { const args = (b.args || []).map((a) => (a && a.__ev ? Object.assign({}, a, { preventDefault() {}, stopPropagation() {}, currentTarget: a.target }) : a)); f.apply(null, args); }
+          if (typeof f === 'function') { const args = (b.args || []).map((a) => (a && a.__ev ? Object.assign({}, a, { preventDefault() {}, stopPropagation() {}, currentTarget: a.target }) : a)); comp._cli = c; try { f.apply(null, args); } finally { comp._cli = null; } }
           reply({ ok: true });
           return;
         }

@@ -655,7 +655,7 @@
   "felder": {
    "b0": "btn",
    "b1": "text",
-   "b2": "FEHLT: Button-Bild fehlt im Block",
+   "b2": "img",
    "v0": "-",
    "v1": "FEHLT: Bedeutung unklar",
    "v2": "color"
