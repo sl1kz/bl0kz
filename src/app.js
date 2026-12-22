@@ -905,6 +905,7 @@
     splash('Daten werden vorbereitet …', 96); const warm = [];
     for (const k of KEEP) { const v = comp.state[k]; if (v === undefined) continue; const t = performance.now(); try { jcache[k] = { v: v, j: JSON.stringify(v) }; } catch (e) { continue; } warm.push([k, jcache[k].j.length, performance.now() - t]); await new Promise((ok) => setTimeout(ok, 0)); }
     comp.keepJson = (k) => { const v = comp.state[k]; let c = jcache[k]; if (!c || c.v !== v) c = jcache[k] = { v: v, j: JSON.stringify(v) }; return c.j; };
+    const bootWhy = window.bl0kzBoot && window.bl0kzBoot.why ? window.bl0kzBoot.why() : '';
     splash('Fertig', 100);
     await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 150)));
     bootDone();
@@ -912,6 +913,7 @@
     // Diagnose: Startzeiten, Fenster-Verschieben und blockierte Momente ins Event Log (Bereich „System“)
     try {
       comp.log('System', 'Start fertig nach ' + (Math.round(performance.now() - bootT0) / 1000).toFixed(1) + ' s', bootSteps.map((x) => (x[0] / 1000).toFixed(1) + ' s · ' + x[1]).join('\n'));
+      if (bootWhy && bootWhy !== 'aus') comp.log('System', 'Startanimation lief nicht: ' + bootWhy);
       const big = warm.slice().sort((a, b) => b[1] - a[1]).slice(0, 6); const tot = warm.reduce((a, x) => a + x[1], 0);
       comp.log('System', 'Gespeicherte Daten: ' + (tot / 1048576).toFixed(1) + ' MB', big.map((x) => x[0] + ': ' + (x[1] / 1048576).toFixed(2) + ' MB (' + Math.round(x[2]) + ' ms)').join('\n'));
       window.__b0diagFn = (t) => { try { comp.log('System', t); } catch (e) {} }; (window.__b0diag || []).forEach((x) => window.__b0diagFn(x[1]));

@@ -64,12 +64,18 @@
   const fr = (p) => ({ transform: tf(p), opacity: p.o == null ? 1 : p.o, filter: 'blur(' + dof(p.z).toFixed(2) + 'px)' });
   const now = () => (S.t0 == null ? 0 : (document.timeline.currentTime - S.t0) / 1000);
 
+  // Ob die Animation läuft, entscheidet nur der Schalter „Startanimation“ in bl0kz – nicht die Windows-Einstellung „Animationseffekte“.
+  // Ist das Fenster noch nicht sichtbar, wird kurz gewartet. why = Grund, falls sie nicht läuft (steht dann im Event Log).
+  let why = '', zu = false, offen = false;
   function begin(opt) {
+    if (opt && opt.off) { why = 'aus'; return; }
+    const t = Date.now(); offen = true; (function go() { if (zu || S) return; if (document.hidden && Date.now() - t < 6000) { why = 'Fenster war noch nicht sichtbar'; setTimeout(go, 60); return; } offen = false; why = ''; if (!los() && !why) why = 'Fehler'; })();
+  }
+  function los() {
     try {
-      const boot = document.getElementById('boot'); const rail = document.querySelector('.rail'); if (S || !boot || !rail || !Element.prototype.animate || !document.timeline) return false;
-      if ((opt && opt.off) || document.hidden || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) return false;
+      const boot = document.getElementById('boot'); const rail = document.querySelector('.rail'); if (S || !boot || !rail || !Element.prototype.animate || !document.timeline) { why = 'Leiste fehlt (' + [!!boot, !!rail, !!Element.prototype.animate, !!document.timeline].join() + ')'; return false; }
       const all = Array.from(rail.querySelectorAll('.rl')).filter((b) => (+b.style.order || 0) < 100 && b.offsetHeight && b.querySelector('svg')).sort((a, b) => (+a.style.order || 0) - (+b.style.order || 0));
-      const logo = boot.querySelector('.logo'); const rl = rail.querySelector('img'); if (all.length < 3 || !logo || !rl) return false;
+      const logo = boot.querySelector('.logo'); const rl = rail.querySelector('img'); if (all.length < 3 || !logo || !rl) { why = 'zu wenig Knöpfe (' + all.length + ', ' + !!logo + ', ' + !!rl + ')'; return false; }
       const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
       const R = logo.getBoundingClientRect(); const W = window.innerWidth, H = window.innerHeight; const cx = R.left + R.width / 2, cy = R.top + R.height / 2;
       const n = all.length; const k = clamp(Math.min(W / 1250, H / 780), 0.6, 1.35);
@@ -90,7 +96,7 @@
       const LT = (p) => ({ transform: tf(p) + ' translate(-50%,-50%)' }); const L1 = [], L2 = []; for (let j = 0; j <= 90; j++) L1.push(LT(logoPose(WOB * j / 90))); for (let j = 0; j <= 90; j++) L2.push(LT(logoPose(WOB * (1 + j / 90))));
       const la = logo.animate(L1, { duration: WOB * 1000, fill: 'both' }), lb = logo.animate(L2, { duration: WOB * 1000, delay: WOB * 1000, iterations: Infinity }); la.startTime = S.t0; lb.startTime = S.t0;
       return true;
-    } catch (e) { console.error('[bl0kz] Startanimation', e); return false; }
+    } catch (e) { console.error('[bl0kz] Startanimation', e); why = 'Fehler: ' + (e && e.message || e); return false; }
   }
 
   // In die linke Leiste springen: kurz ausholen, im Bogen fliegen, beim Landen federn
@@ -109,6 +115,8 @@
   }
   const wait = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
   async function finish() {
+    for (let i = 0; offen && i < 50; i++) await wait(60); // Fenster kommt gerade erst: Animation noch zeigen
+    zu = true;
     const boot = document.getElementById('boot'); if (!boot) return;
     const plain = () => { boot.classList.remove('b3'); boot.classList.add('out'); setTimeout(() => { boot.remove(); if (window.bl0kzSky) window.bl0kzSky.stop(); }, 400); };
     if (!S) { plain(); return; }
@@ -142,5 +150,5 @@
     } catch (e) { console.error('[bl0kz] Startanimation', e); }
     hide.remove(); boot.remove(); if (window.bl0kzSky) window.bl0kzSky.stop(); s.css.remove(); S = null;
   }
-  window.bl0kzBoot = { begin: begin, finish: finish };
+  window.bl0kzBoot = { begin: begin, finish: finish, why: () => (S ? '' : why) };
 })();

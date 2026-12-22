@@ -28,7 +28,6 @@
   #boot .lbar i{box-shadow:0 0 10px rgba(255,0,130,.45)}
   #boot .lbar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transform:translateX(-100%);animation:shim 1.8s ease-in-out infinite}
   @keyframes shim{to{transform:translateX(100%)}}
-  @media (prefers-reduced-motion:reduce){#boot .logo .lg,#boot .lbar::after{animation:none !important}}
   #boot .by{position:absolute;bottom:28px;right:28px;font-size:11px;color:#4a4478}</style>
 </head>
 <body>
@@ -40,7 +39,7 @@
     var stage = document.querySelector('#boot .stage'); var c = document.createElement('canvas'); c.className = 'sky' + (/[?&]skyblur=1/.test(location.search) ? ' blur' : ''); c.setAttribute('aria-hidden', 'true'); stage.insertBefore(c, stage.firstChild);
     var q = Math.min(1, 1600 / Math.max(1, innerWidth)); c.width = Math.max(320, Math.round((innerWidth || 1280) * q)); c.height = Math.max(200, Math.round((innerHeight || 800) * q)); var w = new Worker('himmel.js?v=dev'); var o = c.transferControlToOffscreen();
     w.onmessage = function (e) { if (e.data === 'ok') requestAnimationFrame(function () { c.classList.add('an'); }); else c.remove(); }; w.onerror = function () { c.remove(); }; var pn = 8, alt = -1, pl; try { alt = parseInt(localStorage.getItem('bl0kz.sky'), 10); } catch (e) {} do { pl = Math.floor(Math.random() * pn); } while (pl === alt); var qp = /[?&]planet=(\d)/.exec(location.search), qs = /[?&]seed=(\d+)/.exec(location.search); if (qp) pl = +qp[1]; try { localStorage.setItem('bl0kz.sky', pl); } catch (e) {}
-    w.postMessage({ canvas: o, planet: pl, seed: qs ? +qs[1] : 1 + Math.floor(Math.random() * 2e9), still: !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) }, [o]);
+    w.postMessage({ canvas: o, planet: pl, seed: qs ? +qs[1] : 1 + Math.floor(Math.random() * 2e9) }, [o]);
     var rs = function () { var k = Math.min(1, 1600 / Math.max(1, innerWidth)); if (innerWidth && innerHeight) w.postMessage({ w: Math.round(innerWidth * k), h: Math.round(innerHeight * k) }); }; addEventListener('resize', rs);
     window.bl0kzSky = { el: c, stop: function () { removeEventListener('resize', rs); w.terminate(); window.bl0kzSky = null; } }; } catch (e) {} })();
   // Notausgang: hängt der Start länger als 60 s, Knopf „abgesicherter Modus“ zeigen

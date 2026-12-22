@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.204 – 22.12.2026
+- Startanimation: Die Icons fliegen jetzt auch herein, wenn in Windows die „Animationseffekte“ ausgeschaltet sind oder das Fenster beim Start erst etwas später erscheint. Ob die Animation läuft, bestimmt nur noch der Schalter „Startanimation“ unter Einstellungen › Aussehen.
+- Event Log: Läuft die Startanimation einmal nicht, steht der Grund im Bereich „System“.
+
 ## Version 0.1.203 – 22.12.2026
 - Updates: Nach dem Laden läuft ein Countdown von 10 Sekunden mit „Jetzt installieren“ und „Abbrechen“. Vorher startete bl0kz sofort neu.
 - Updates: Was neu ist, siehst du jetzt beim ersten Start nach dem Update und kannst es in Ruhe lesen. Hast du Versionen übersprungen, stehen sie alle darin.
