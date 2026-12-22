@@ -23,6 +23,8 @@ window.BL0KZ_CHANGELOG = [
    "SAMMI-Import: Text an eine Datei anhängen überschreibt die Datei nicht mehr.",
    "Blöcke: Neue Felder – „Create Source“ (Einstellungen), „Send OBS Request“ (nur ein Wert aus der Antwort), CSV „Set Box“ (Rechnen mit +=, -=, *=, /=).",
    "SAMMI-Import: Neu übersetzt aus Utilities › Miscellaneous: OBS Event Pull, HTTP Download File, URL Encode String, Date/Time Math, Diff und Duration, Send UDP Packet (ohne Buffer), Deck: Change Status und Get Status. „Overtime“ wird jetzt sicher in Millisekunden übernommen.",
+   "SAMMI-Import: Neu übersetzt aus Utilities › Deck Commands: Deck App: Switch Deck, Wait For Input, Wait For Confirmation und Wait For Multiple Choice. Die Abfragen erscheinen am PC, noch nicht auf dem Handy.",
+   "Blöcke: „Wait For User Choice“, „Wait For User Input“ und „Wait for Dialog“ haben einen Timeout, „Wait for Dialog“ nimmt auch ein Array als Optionen. „Deck: Switch“ kann das Deck dabei aktivieren.",
    "SAMMI-Import: Datums- und Zeitformate wie {DD}.{MM}.{YYYY} werden richtig umgewandelt (vorher blieb der Text leer).",
    "Blöcke: „HTTP Request“ und „HTTP Download File“ haben den Haken „Async“ (nicht auf die Antwort warten). Text in [eckigen Klammern] bleibt in Datumsformaten unverändert.",
    "Blöcke: Neu „Deck: Switch“ (nächstes, vorheriges oder ein bestimmtes Deck – im Hauptfenster, Popout und auf Handy/Dock).",

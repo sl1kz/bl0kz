@@ -1043,5 +1043,47 @@
   "block": null,
   "felder": {},
   "hinweis": "Sprachbefehle gibt es in bl0kz noch nicht"
+ },
+ "308": {
+  "name": "Deck App: Switch Deck",
+  "block": "btn.deckGo",
+  "felder": {
+   "b0": "FEHLT: Gerätename (Client) – es wechselt das Gerät, auf dem gedrückt wurde",
+   "b1": "deck",
+   "v0": "act"
+  }
+ },
+ "321": {
+  "name": "Deck App: Wait For Input",
+  "block": "core.askInput",
+  "felder": {
+   "b0": "FEHLT: Gerätename (Client) – die Abfrage erscheint in bl0kz am PC",
+   "b1": "save",
+   "b2": "timeout",
+   "b3": "msg",
+   "b4": "def"
+  }
+ },
+ "322": {
+  "name": "Deck App: Wait For Confirmation",
+  "block": "core.askChoice",
+  "felder": {
+   "b0": "FEHLT: Gerätename (Client) – die Abfrage erscheint in bl0kz am PC",
+   "b1": "save",
+   "b2": "timeout",
+   "b3": "msg"
+  }
+ },
+ "323": {
+  "name": "Deck App: Wait For Multiple Choice",
+  "block": "core.askDialog",
+  "felder": {
+   "b0": "FEHLT: Gerätename (Client) – die Abfrage erscheint in bl0kz am PC",
+   "b1": "save",
+   "b2": "timeout",
+   "b3": "msg",
+   "b4": "def",
+   "b5": "opts"
+  }
  }
 }
