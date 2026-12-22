@@ -66,7 +66,7 @@
 
   // Ob die Animation läuft, entscheidet nur der Schalter „Startanimation“ in bl0kz – nicht die Windows-Einstellung „Animationseffekte“.
   // Ist das Fenster noch nicht sichtbar, wird kurz gewartet. why = Grund, falls sie nicht läuft (steht dann im Event Log).
-  let why = '', zu = false, offen = false;
+  let why = '', anz = 0, zu = false, offen = false;
   function begin(opt) {
     if (opt && opt.off) { why = 'aus'; return; }
     const t = Date.now(); offen = true; (function go() { if (zu || S) return; if (document.hidden && Date.now() - t < 6000) { why = 'Fenster war noch nicht sichtbar'; setTimeout(go, 60); return; } offen = false; why = ''; if (!los() && !why) why = 'Fehler'; })();
@@ -91,7 +91,7 @@
         const a1 = e.animate(A, { duration: T * 1000, fill: 'both' }); a1.startTime = S.t0;
         const B = []; const th0 = theta(i, T); for (let j = 0; j <= 72; j++) { B.push(fr(onOrbit(i, th0 - 5 * j))); }
         const a2 = e.animate(B, { duration: loop, iterations: Infinity, delay: T * 1000 }); a2.startTime = S.t0;
-        S.items.push({ e: e, b: b, label: b.getAttribute('aria-label') || '', an: [a1, a2] });
+        anz++; S.items.push({ e: e, b: b, label: b.getAttribute('aria-label') || '', an: [a1, a2] });
       });
       const LT = (p) => ({ transform: tf(p) + ' translate(-50%,-50%)' }); const L1 = [], L2 = []; for (let j = 0; j <= 90; j++) L1.push(LT(logoPose(WOB * j / 90))); for (let j = 0; j <= 90; j++) L2.push(LT(logoPose(WOB * (1 + j / 90))));
       const la = logo.animate(L1, { duration: WOB * 1000, fill: 'both' }), lb = logo.animate(L2, { duration: WOB * 1000, delay: WOB * 1000, iterations: Infinity }); la.startTime = S.t0; lb.startTime = S.t0;
@@ -150,5 +150,5 @@
     } catch (e) { console.error('[bl0kz] Startanimation', e); }
     hide.remove(); boot.remove(); if (window.bl0kzSky) window.bl0kzSky.stop(); s.css.remove(); S = null;
   }
-  window.bl0kzBoot = { begin: begin, finish: finish, why: () => (S ? '' : why) };
+  window.bl0kzBoot = { begin: begin, finish: finish, why: () => why, zahl: () => anz };
 })();

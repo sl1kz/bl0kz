@@ -6,7 +6,7 @@ window.BL0KZ_CHANGELOG = [
   "date": "22.12.2026",
   "items": [
    "Startanimation: Die Icons fliegen jetzt auch herein, wenn in Windows die „Animationseffekte“ ausgeschaltet sind oder das Fenster beim Start erst etwas später erscheint. Ob die Animation läuft, bestimmt nur noch der Schalter „Startanimation“ unter Einstellungen › Aussehen.",
-   "Event Log: Läuft die Startanimation einmal nicht, steht der Grund im Bereich „System“."
+   "Event Log: Im Bereich „System“ steht jetzt, ob die Startanimation lief und falls nicht, warum."
   ]
  },
  {
