@@ -2362,7 +2362,7 @@ return cur;
 fmtDate(d, f) {
 const p2 = (n) => String(n).padStart(2, '0'); const WD = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag']; const MN = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const map = { YYYY: d.getFullYear(), YY: String(d.getFullYear()).slice(-2), MMMM: MN[d.getMonth()], MMM: MN[d.getMonth()].slice(0, 3), MM: p2(d.getMonth() + 1), M: d.getMonth() + 1, DDDD: WD[d.getDay()], DDD: WD[d.getDay()].slice(0, 2), DD: p2(d.getDate()), D: d.getDate(), HH: p2(d.getHours()), H: d.getHours(), mm: p2(d.getMinutes()), m: d.getMinutes(), ss: p2(d.getSeconds()), s: d.getSeconds(), SSS: String(d.getMilliseconds()).padStart(3, '0'), X: Math.floor(d.getTime() / 1000), x: d.getTime(), Do: d.getDate() + '.' };
-return String(f || 'DD.MM.YYYY HH:mm:ss').replace(/\[([^\]]*)\]|Do|YYYY|YY|MMMM|MMM|MM|M|DDDD|DDD|DD|D|HH|H|mm|m|ss|s|SSS|X|x/g, (t, lit) => (lit !== undefined ? lit : map[t]));
+return String(f || 'DD.MM.YYYY HH:mm:ss').replace(/\[([^\]]*)\]|Do|YYYY|YY|MMMM|MMM|MM|M|DDDD|DDD|DD|D|HH|H|mm|m|ss|s|SSS|X|x/g, (t, lit) => { if (lit === undefined) return map[t]; if (lit[0] !== ':') return lit; const h = d.getHours(), h12 = h % 12 || 12, k = h || 24; const X2 = { h: h12, hh: p2(h12), k: k, kk: p2(k), A: h < 12 ? 'AM' : 'PM', a: h < 12 ? 'am' : 'pm', d: d.getDay(), do: d.getDay() + '.', Mo: (d.getMonth() + 1) + '.' }; const z = -d.getTimezoneOffset(), zz = (z < 0 ? '-' : '+') + p2(Math.floor(Math.abs(z) / 60)); X2.Z = zz + ':' + p2(Math.abs(z) % 60); X2.ZZ = zz + p2(Math.abs(z) % 60); return X2[lit.slice(1)] === undefined ? lit : X2[lit.slice(1)]; });
 }
 parseDate(str, f) {
 str = String(str || '').trim(); if (!str) return new Date();
@@ -2371,6 +2371,7 @@ if (f) { const order = []; const re = String(f).replace(/[.*+?^${}()|[\]\\]/g, '
 if (m) { const o = { YYYY: 1970, MM: 1, DD: 1, HH: 0, mm: 0, ss: 0 }; order.forEach((t, i) => { const v = +m[i + 1]; const k = { YY: 'YYYY', M: 'MM', D: 'DD', H: 'HH', m: 'mm', s: 'ss' }[t] || t; o[k] = t === 'YY' ? 2000 + v : v; }); return new Date(o.YYYY, o.MM - 1, o.DD, o.HH, o.mm, o.ss); } }
 const d = new Date(str); return isNaN(d) ? new Date() : d;
 }
+durObj(ms, u) { const U = ['Sekunden', 'Minuten', 'Stunden', 'Tage', 'Monate', 'Jahre']; const K = ['second', 'minute', 'hour', 'day', 'month', 'year']; const n = U.indexOf(u); if (n < 0) return null; let r = Math.floor(Math.abs(ms) / 1000); const o = {}; const S = [1, 60, 3600, 86400, 2592000, 31536000]; for (let i = n; i >= 0; i--) { o[K[i]] = (ms < 0 ? -1 : 1) * Math.floor(r / S[i]) || 0; r %= S[i]; } return o; } // wie SAMMI: größte Einheit zuerst, Ergebnis als Objekt
 unitMs(u) { return { Millisekunden: 1, Sekunden: 1000, Minuten: 60000, Stunden: 3600000, Tage: 86400000, Wochen: 604800000, Monate: 2629800000, Jahre: 31557600000 }[u] || 1000; }
 fmtDur(ms, f) {
 const neg = ms < 0; ms = Math.abs(Math.round(ms)); const D = Math.floor(ms / 86400000), H = Math.floor(ms / 3600000), Hd = Math.floor((ms % 86400000) / 3600000), M = Math.floor(ms / 60000), Mh = Math.floor((ms % 3600000) / 60000), S = Math.floor(ms / 1000), Sm = Math.floor((ms % 60000) / 1000);
@@ -2632,7 +2633,7 @@ case 'obj.jsonGet': { let j; const raw = val(v.json); try { j = JSON.parse(raw);
 case 'dt.now': L[nm(v.save) || 'jetzt'] = this.fmtDate(new Date(), val(v.fmt)); break;
 case 'dt.math': { const d = this.parseDate(val(v.date), val(v.inFmt)); const n = num(val(v.n)) * (v.op === '-' ? -1 : 1); if (v.unit === 'Monate') d.setMonth(d.getMonth() + n); else if (v.unit === 'Jahre') d.setFullYear(d.getFullYear() + n); else d.setTime(d.getTime() + n * this.unitMs(v.unit)); L[nm(v.save) || 'datum'] = this.fmtDate(d, val(v.outFmt)); break; }
 case 'dt.diff': { const a = this.parseDate(val(v.d1), val(v.fmt)), e = this.parseDate(val(v.d2), val(v.fmt)); L[nm(v.save) || 'abstand'] = Math.floor((e - a) / this.unitMs(v.unit) * 100) / 100; break; }
-case 'dt.duration': { let ms = num(val(v.dur)) * this.unitMs(v.unit); if (v.op === '+' || v.op === '-') ms += (v.op === '-' ? -1 : 1) * num(val(v.n)) * this.unitMs(v.unit2); { const oU = { Millisekunden: 1, Sekunden: 1, Minuten: 1, Stunden: 1, Tage: 1, Wochen: 1 }[v.outFmt]; L[nm(v.save) || 'dauer'] = oU ? Math.round(ms / this.unitMs(v.outFmt) * 100) / 100 : this.fmtDur(ms, val(v.outFmt)); } break; }
+case 'dt.duration': { let ms = num(val(v.dur)) * this.unitMs(v.unit); if (v.op === '+' || v.op === '-') ms += (v.op === '-' ? -1 : 1) * num(val(v.n)) * this.unitMs(v.unit2); L[nm(v.save) || 'dauer'] = this.durObj(ms, v.outFmt) || this.fmtDur(ms, val(v.outFmt)); break; }
 case 'dt.convert': sv(this.fmtDur(num(val(v.val)) * this.unitMs(v.inUnit), val(v.outFmt))); break;
 default: break;
 }

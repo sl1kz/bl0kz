@@ -17,6 +17,7 @@
   const NAME_OK = /^[\w .-]{1,30}$/; // darf im Log im Klartext stehen (Eigenschaftsnamen u. ä.)
 
   // SAMMI-Zahlenwerte → bl0kz-Auswahl. Alles hier ist aus Messungen/Katalog geschätzt und wird im Bericht als „vermutet“ geführt.
+  const ZEIT = { '0': 'Sekunden', '1': 'Minuten', '2': 'Stunden', '3': 'Tage', '4': 'Monate', '5': 'Jahre' };
   const WERTE = {
     'obs.source': { state: { '0': 'Ausblenden', '1': 'Einblenden' } },
     'obs.filter': { state: { '0': 'Ausschalten', '1': 'Einschalten' } },
@@ -26,9 +27,9 @@
     'obs.mPos': { ease: { '0': 'Linear', '1': 'Ease In', '2': 'Ease Out', '3': 'Ease In-Out' } },
     'obs.mVol': { unit: { '0': '%', '1': 'dB' }, ease: { '0': 'Linear', '1': 'Ease In', '2': 'Ease Out', '3': 'Ease In-Out' } },
     'tw.announce': { color: { '0': 'primary', '1': 'blue', '2': 'green', '3': 'orange', '4': 'purple' } },
-    'dt.math': { op: { '0': '+', '1': '-' }, unit: { '0': 'Sekunden' } },
-    'dt.diff': { unit: { '0': 'Sekunden' } },
-    'dt.duration': { op: { '0': '+', '1': '-' }, unit: { '0': 'Sekunden' }, unit2: { '0': 'Sekunden' }, outFmt: { '0': 'Sekunden' } },
+    'dt.math': { op: { '0': '+', '1': '-' }, unit: ZEIT },
+    'dt.diff': { unit: ZEIT }, // SAMMI: erstes minus zweites Datum – darum sind Datum 1/2 in der Zuordnung vertauscht
+    'dt.duration': { op: { '0': '+', '1': '-' }, unit: ZEIT, unit2: ZEIT, outFmt: ZEIT },
     'btn.deckStatus': { mode: { Enable: 'Aktivieren', Disable: 'Deaktivieren', Toggle: 'Umschalten' } },
     'data.setString': { rel: { '0': 'Ersetzen', '1': 'Anhängen' } },
     'num.random': { float: { '0': 'Nein', '1': 'Ja' } },
@@ -180,7 +181,8 @@
       if (m.block === 'obs.mVol' && w.unit === '%') { const a = Number(str(w.from).trim() || 0), z = Number(str(w.vol).trim() || 0); if (Number.isFinite(a) && Number.isFinite(z) && Math.max(a, z) > 0 && Math.max(a, z) <= 1) { w.from = str(Math.round(a * 10000) / 100); w.vol = str(Math.round(z * 10000) / 100); Zeile(c, 'Lautstärke 0–1 in Prozent umgerechnet'); } }
       if (id === '293' && !leer(c.b0)) Zeile(c, 'Kanalname nicht übernommen – bl0kz ändert immer deinen eigenen Kanal');
       if (ft.obs) { const on = str(c.obsid); if (OM[on]) w.obs = OM[on].name; else if (/[$]/.test(on)) w.obs = on; }
-      if (/^dt\.(now|math|diff)$/.test(m.block)) ['fmt', 'inFmt', 'outFmt'].forEach((k) => { if (!w[k]) return; const un = {}; w[k] = str(w[k]).split(/(\{[A-Za-z]+\})/).filter((x) => x !== '').map((x) => { const t = /^\{(\w+)\}$/.exec(x); if (!t) return /[A-Za-z]/.test(x) && !/[$]/.test(x) ? '[' + x + ']' : x; if (!/^(YYYY|YY|MMMM|MMM|MM|M|DDDD|DDD|DD|Do|D|HH|H|mm|m|ss|s|SSS|X|x)$/.test(t[1])) { un[t[1]] = 1; return '[' + t[1] + ']'; } return t[1]; }).join(''); if (Object.keys(un).length) probleme.push(k + ' (Formatzeichen ' + Object.keys(un).join(', ') + ' unbekannt)'); });
+      if (/^dt\.(now|math|diff)$/.test(m.block)) ['fmt', 'inFmt', 'outFmt'].forEach((k) => { if (!w[k]) return; const un = {}; w[k] = str(w[k]).split(/(\{[A-Za-z]+\})/).filter((x) => x !== '').map((x) => { const t = /^\{(\w+)\}$/.exec(x); if (!t) return /[A-Za-z]/.test(x) && !/[$]/.test(x) ? '[' + x + ']' : x; if (!/^(YYYY|YY|MMMM|MMM|MM|M|DDDD|DDD|DD|Do|D|HH|H|mm|m|ss|s|SSS|X|x)$/.test(t[1])) { const g = { dddd: 'DDDD', ddd: 'DDD', dd: 'DDD' }[t[1]]; if (g) return g; if (/^(h|hh|k|kk|A|a|d|do|Mo|Z|ZZ)$/.test(t[1])) return '[:' + t[1] + ']'; un[t[1]] = 1; return '[' + t[1] + ']'; } return t[1]; }).join(''); if (Object.keys(un).length) probleme.push(k + ' (Formatzeichen ' + Object.keys(un).join(', ') + ' unbekannt)'); });
+      if (id === '248' && !w.outFmt) w.outFmt = w.inFmt || ''; // leer = wie das Eingabe-Format
       if (m.block === 'media.sound') { w.vol = str(Math.round(num(c.v0) * 100)); if (!w.dev) delete w.dev; } // SAMMI 0–1 → Prozent
       if (/^snd\./.test(m.block)) { const sn = str(w.id).trim(); if (/^[A-Za-z_][\w.]*$/.test(sn) && sn.toLowerCase() !== 'all') w.id = '{' + sn + '}'; } // SAMMI nennt hier den Namen der Variable
       if (m.block === 'snd.speed') { const t = str(w.speed).trim(); const n = Number(t.replace(',', '.')); if (t) w.speed = Number.isFinite(n) ? str(n / 100) : '(' + t + ') / 100'; }
