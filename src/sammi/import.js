@@ -227,7 +227,7 @@
       const k = str(t.trg);
       if (k === '0' && !leer(t.message)) {
         const o = chatOrt(t.message); const g = {}; if (num(t.moderator) === 1 || num(t.lead_moderator) === 1) g.mod = true; if (num(t.sub) === 1 || num(t.founder) === 1) g.sub = true; if (num(t.vip) === 1) g.vip = true; if (num(t.broadcaster) === 1) g.self = true;
-        const T0 = { id: 't' + ctx.uid(), type: 'tw.chat', values: { msg: o.msg, loc: o.loc, cs: num(t.case_sensitive) === 1 ? '1' : '', empty: num(t.allow_empty_wildcard) === 1 ? '1' : '', other: '' } };
+        const T0 = { id: 't' + ctx.uid(), type: 'tw.chat', values: { msg: o.msg, loc: o.loc, cs: num(t.case_sensitive) === 1 ? '1' : '', empty: num(t.allow_empty_wildcard) === 1 ? '1' : '', other: t.only_own_chat !== undefined && num(t.only_own_chat) === 0 ? '1' : '' } }; // fehlt der Haken „Nur im eigenen Chat“ (ältere Buttons), gilt er als gesetzt
         const un = str(t.user_name).trim().replace(/^@/, ''); if (un) T0.perm = { groups: {}, users: un.split(/\s*,\s*/).filter(Boolean).map((x) => ({ name: x, mode: 'Whitelisted' })) }; else if (Object.keys(g).length) T0.perm = { groups: g, users: [] };
         trigger.push(T0); if (un && Object.keys(g).length) rep.zeilen.push('Trigger Chat-Nachricht: Benutzername und Rollen gesetzt – nur der Benutzername übernommen');
       } else if (k === '3' && !leer(t.redeemname)) {
@@ -245,6 +245,8 @@
         trigger.push({ id: 't' + ctx.uid(), type: ty === 'CurrentProgramSceneChanged' ? 'gen.scene' : ty === 'StreamStateChanged' ? 'obs.stream' : 'obs.event', values: ty === 'CurrentProgramSceneChanged' ? { scene: '', obsn: ob } : ty === 'StreamStateChanged' ? { kind: 'Alle', obsn: ob } : { oev: ty, obsn: ob } });
       } else if (k === '8' && num(t.timer) > 0) {
         trigger.push({ id: 't' + ctx.uid(), type: 'gen.timer', values: { sec: str(Math.max(1, Math.round(num(t.timer) / 10) / 100)) } });
+      } else if (k === '29' && !leer(t.message)) {
+        trigger.push({ id: 't' + ctx.uid(), type: 'voice.cmd', values: { cmd: str(t.message), empty: num(t.allow_empty_wildcard) === 1 ? '1' : '' } }); rep.zeilen.push('Trigger SAMMI Voice: als Platzhalter übernommen – Sprachbefehle gibt es in bl0kz noch nicht');
       } else if (k === '4') { trigger.push({ id: 't' + ctx.uid(), type: 'tw.raid', values: { min: str(t.minimum) || '1' } });
       } else if (k === '6') { trigger.push({ id: 't' + ctx.uid(), type: 'tw.follow', values: {} });
       } else if (k === '1') { trigger.push({ id: 't' + ctx.uid(), type: 'tw.sub', values: { kind: 'Alle', min: '' } });
