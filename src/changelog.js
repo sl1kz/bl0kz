@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 206,
+  "title": "0.1.206",
+  "date": "22.12.2026",
+  "items": [
+   "Home: Bei der versteckten Überraschung fliegt das Logo jetzt in einer weichen Bewegung genau an seinen Platz in der linken Leiste zurück. Vorher landete es daneben und sprang.",
+   "Home: In der versteckten Überraschung wechselst du mit links und rechts die Szene (Pfeiltasten oder Steuerkreuz am Controller)."
+  ]
+ },
+ {
   "build": 205,
   "title": "0.1.205",
   "date": "22.12.2026",

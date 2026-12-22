@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.206 – 22.12.2026
+- Home: Bei der versteckten Überraschung fliegt das Logo jetzt in einer weichen Bewegung genau an seinen Platz in der linken Leiste zurück. Vorher landete es daneben und sprang.
+- Home: In der versteckten Überraschung wechselst du mit links und rechts die Szene (Pfeiltasten oder Steuerkreuz am Controller).
+
 ## Version 0.1.205 – 22.12.2026
 - Speichern: Änderungen gehen nicht mehr verloren, wenn du bl0kz direkt danach schließt, neu startest oder aktualisierst. Dadurch waren zum Beispiel „Animationen“ beim nächsten Start wieder aus und die Icons der Startanimation fehlten.
 - Startanimation: Neue Szene „Dschungelpfad bei Nacht“ im Stil alter PlayStation-Spiele, mit grober Auflösung wie damals (dadurch sehr sparsam), Gruben, Ruinen, Lianen, Bogenwurzeln, dichtem Blätterdach, bunten Pflanzen und Holzkisten. Sie kommt zufällig etwa bei jedem dritten Start, sonst siehst du den Himmel.
