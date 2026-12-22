@@ -639,7 +639,7 @@ this.TABS = [
 { id: 'net', name: 'Netzwerk', desc: 'Mit anderen bl0kz im Heimnetz verbinden – Decks teilen und Sound Link nutzen' },
 { id: 'content', name: 'Content Creator', desc: 'Streams, Chat und Clips automatisch aufzeichnen und ordnen – Grundlage für VODs, Clips und die spätere Seite „Content Creator“' },
 { id: 'inputs', name: 'Eingänge', desc: 'Webhooks, Tastenkürzel und MIDI – damit lösen andere Programme und Geräte deine Buttons aus' },
-{ id: 'interface', name: 'Interface', desc: 'Aussehen der App' },
+{ id: 'interface', name: 'Aussehen', desc: 'Theme, Farben, Schrift und Formen der App' },
 { id: 'backup', name: 'Backups', desc: 'Sicherungen deiner Profile, Decks und Buttons' },
 { id: 'updates', name: 'Updates', desc: 'Version und Update-Verhalten' },
 { id: 'changelog', name: 'Changelog', desc: 'Was sich in jeder Version geändert hat' },

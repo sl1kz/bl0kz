@@ -1119,5 +1119,21 @@
    "b0": "id",
    "b1": "speed"
   }
+ },
+ "296": {
+  "name": "Source Toggle Visibility",
+  "block": "obs.srcToggle",
+  "felder": {
+   "b0": "scene",
+   "b1": "source"
+  }
+ },
+ "297": {
+  "name": "Filter Toggle Visibility (vermutet)",
+  "block": "obs.filterToggle",
+  "felder": {
+   "b0": "source",
+   "b1": "filter"
+  }
  }
 }

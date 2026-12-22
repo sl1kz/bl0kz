@@ -27,6 +27,8 @@ window.BL0KZ_CHANGELOG = [
    "SAMMI-Import: Neu übersetzt aus Utilities › Sound Effects: Play Sound Effect, Stop, Change Volume und Change Speed.",
    "Blöcke: „Date/Time Duration“ liefert bei Ausgabe Sekunden, Minuten, Stunden … wie SAMMI ein Objekt (z. B. dauer.minute und dauer.second).",
    "Blöcke: „Wait For User Choice“, „Wait For User Input“ und „Wait for Dialog“ haben einen Timeout, „Wait for Dialog“ nimmt auch ein Array als Optionen. „Deck: Switch“ kann das Deck dabei aktivieren.",
+   "SAMMI-Import: Neu übersetzt: Source Toggle Visibility und Filter Toggle Visibility.",
+   "Einstellungen: „Interface“ heißt jetzt „Aussehen“.",
    "SAMMI-Import: Datums- und Zeitformate wie {DD}.{MM}.{YYYY} werden richtig umgewandelt (vorher blieb der Text leer).",
    "Variablen in JSON-Feldern: Texte mit Anführungszeichen, \\ oder Zeilenumbrüchen (z. B. aus dem Chat) machen das JSON nicht mehr kaputt.",
    "Blöcke: „HTTP Request“ kennt jetzt alle Methoden wie SAMMI (zusätzlich CONNECT, HEAD, OPTIONS, TRACE) und läuft direkt über das Programm. Dadurch gehen auch Adressen, die der Browser-Teil bisher blockiert hat.",
