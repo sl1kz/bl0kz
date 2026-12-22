@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 203,
+  "title": "0.1.203",
+  "date": "22.12.2026",
+  "items": [
+   "Updates: Nach dem Laden läuft ein Countdown von 10 Sekunden mit „Jetzt installieren“ und „Abbrechen“. Vorher startete bl0kz sofort neu.",
+   "Updates: Was neu ist, siehst du jetzt beim ersten Start nach dem Update und kannst es in Ruhe lesen. Hast du Versionen übersprungen, stehen sie alle darin."
+  ]
+ },
+ {
   "build": 202,
   "title": "0.1.202",
   "date": "22.12.2026",

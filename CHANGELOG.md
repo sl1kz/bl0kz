@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.203 – 22.12.2026
+- Updates: Nach dem Laden läuft ein Countdown von 10 Sekunden mit „Jetzt installieren“ und „Abbrechen“. Vorher startete bl0kz sofort neu.
+- Updates: Was neu ist, siehst du jetzt beim ersten Start nach dem Update und kannst es in Ruhe lesen. Hast du Versionen übersprungen, stehen sie alle darin.
+
 ## Version 0.1.202 – 22.12.2026
 - Aktive Trigger: Ein Klick auf den Namen öffnet den Button und springt zur Zeile, die gerade läuft oder hängt. Bei Commands springt er zum Command. Das geht auch bei Warteschlangen und Cooldowns.
 - Aktive Trigger: Unter dem Namen steht jetzt die aktuelle Zeile mit Nummer, z. B. „Zeile 12 · Wait For“, und ob sie noch auf ihr Delay wartet.
