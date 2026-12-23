@@ -7,6 +7,14 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Easter Egg, Küstenstraße: Blinker. R1 halten (Tastatur: B) und lenken, dann blinkt das Auto vorne und hinten orange in die gelenkte Richtung.
 - Easter Egg, Küstenstraße: Die Seitenblicke auf L2 und R2 sind getauscht (Tastatur: Q und E).
 - Easter Egg, Küstenstraße: Eingeschlagene Vorderräder verschwinden nicht mehr halb im Radkasten.
+- Easter Egg, Küstenstraße: Auch die anderen Autos blinken, bevor sie abbiegen.
+- Easter Egg, Küstenstraße: Radkappen. Bei Aufprallen, durchdrehenden Reifen und langem Driften springen sie einzeln ab, rollen über die Straße und kippen irgendwann um. Darunter sieht man die Stahlfelge.
+- Easter Egg, Küstenstraße: Mehr Drift beim vollen Einlenken, und dein Auto hält etwa ein Drittel mehr aus.
+- Easter Egg, Küstenstraße: Zeit oben in der Mitte mit Hundertsteln. Schaden und Gesucht sitzen tiefer und haben die passende Schrift mit Schatten.
+- Easter Egg, Küstenstraße: Geräusche auch dann, wenn die Szene von selbst fährt (ohne Musik), mit Lautstärke-Symbol rechts am Rand.
+- Easter Egg, Küstenstraße: Schärferes Bild (640 statt 512 Bildpunkte breit), Werbetafeln und Luftschiff mit bl0kz-Titelbild, Rücklichter und ihr Lichtschweif verschwinden nicht mehr im Heck.
+- Easter Egg, Küstenstraße: Unter den Fenstern des Autos kann man nicht mehr hindurchsehen.
+- Startanimation: Beim Programmstart läuft jetzt immer der Himmel. Dschungelpfad, Schneeberg und Küstenstraße gibt es im Easter Egg.
 
 ## Version 0.1.210 – 23.12.2026
 - Easter Egg, Küstenstraße: Echte Sounds. Anlasser, Leerlauf und ein Motor, dessen Tonhöhe durch alle Gänge mitgeht, Rollgeräusch, je zwei zufällige Brems- und Aufprallgeräusche, Hupen. Verkehr, Sirenen und Aufpralle kommen aus der richtigen Richtung, werden mit der Entfernung leiser und klingen beim Vorbeifahren höher und tiefer.

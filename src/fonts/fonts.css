@@ -92,3 +92,4 @@
 @font-face { font-family: 'Monoton'; src: url('Monoton.ttf') format('truetype'); font-weight: 100 900; font-style: normal; font-display: block; }
 /* Society (HiveHead, SIL OFL) – für bl0kz angepasst: neue Ziffer 0 mit zwei Augen, ergänzte Umlaute und Satzzeichen */
 @font-face { font-family: 'Society'; src: url('Society.ttf') format('truetype'); font-weight: 100 900; size-adjust: 92%; font-style: normal; font-display: block; }
+@font-face { font-family: 'Caprasimo'; src: url('Caprasimo.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }

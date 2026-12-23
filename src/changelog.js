@@ -7,7 +7,15 @@ window.BL0KZ_CHANGELOG = [
   "items": [
    "Easter Egg, Küstenstraße: Blinker. R1 halten (Tastatur: B) und lenken, dann blinkt das Auto vorne und hinten orange in die gelenkte Richtung.",
    "Easter Egg, Küstenstraße: Die Seitenblicke auf L2 und R2 sind getauscht (Tastatur: Q und E).",
-   "Easter Egg, Küstenstraße: Eingeschlagene Vorderräder verschwinden nicht mehr halb im Radkasten."
+   "Easter Egg, Küstenstraße: Eingeschlagene Vorderräder verschwinden nicht mehr halb im Radkasten.",
+   "Easter Egg, Küstenstraße: Auch die anderen Autos blinken, bevor sie abbiegen.",
+   "Easter Egg, Küstenstraße: Radkappen. Bei Aufprallen, durchdrehenden Reifen und langem Driften springen sie einzeln ab, rollen über die Straße und kippen irgendwann um. Darunter sieht man die Stahlfelge.",
+   "Easter Egg, Küstenstraße: Mehr Drift beim vollen Einlenken, und dein Auto hält etwa ein Drittel mehr aus.",
+   "Easter Egg, Küstenstraße: Zeit oben in der Mitte mit Hundertsteln. Schaden und Gesucht sitzen tiefer und haben die passende Schrift mit Schatten.",
+   "Easter Egg, Küstenstraße: Geräusche auch dann, wenn die Szene von selbst fährt (ohne Musik), mit Lautstärke-Symbol rechts am Rand.",
+   "Easter Egg, Küstenstraße: Schärferes Bild (640 statt 512 Bildpunkte breit), Werbetafeln und Luftschiff mit bl0kz-Titelbild, Rücklichter und ihr Lichtschweif verschwinden nicht mehr im Heck.",
+   "Easter Egg, Küstenstraße: Unter den Fenstern des Autos kann man nicht mehr hindurchsehen.",
+   "Startanimation: Beim Programmstart läuft jetzt immer der Himmel. Dschungelpfad, Schneeberg und Küstenstraße gibt es im Easter Egg."
   ]
  },
  {

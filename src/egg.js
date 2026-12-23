@@ -26,26 +26,28 @@
     fl.animate(flug({ x: o.x, y: o.y, s: o.b / lw }, m()), { duration: 1300, fill: 'both' }); requestAnimationFrame(() => box.classList.add('an'));
     X.rs = () => { if (X && !X.zu) { const p = m(); fl.getAnimations().forEach((a) => a.cancel()); fl.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) translate(-50%,-50%)'; } }; addEventListener('resize', X.rs);
     box.addEventListener('click', zu); addEventListener('keydown', taste, true);
-    zeig(1300);
+    zeig(1300); klang(X);
     await wait(1340); if (X && !X.zu) { X.bereit = true; const lg = box.querySelector('.logo'); if (lg) X.ruhe = lg.animate([{ transform: 'translateY(0) rotate(0deg)' }, { transform: 'translateY(-5px) rotate(.9deg)' }, { transform: 'translateY(0) rotate(0deg)' }, { transform: 'translateY(4px) rotate(-.9deg)' }, { transform: 'translateY(0) rotate(0deg)' }], { duration: 5200, iterations: Infinity, easing: 'ease-in-out' }); }
   }
   // Nächste oder vorige Szene: die neue blendet über die alte, erst danach wird die alte beendet
+  // Küstenstraße fährt von selbst: Geräusche dazu (spiel.js), ohne Musik
+  const still = (x) => { if (x && x.ton) { x.ton.zu(); x.ton = null; } }, klang = (x) => { still(x); if (X === x && x && !x.zu && !x.spiel && x.sky && x.sky.art === 'stadt' && window.bl0kzSelbstTon) x.ton = window.bl0kzSelbstTon(x.box, x.sky); };
   const szenen = () => window.bl0kzSzenen, fahrbar = () => X && szenen()[X.nr].id === 'stadt' && window.bl0kzSpiel;
   const tipp = () => { X.box.querySelector('.tip').textContent = (fahrbar() ? 'X  Selbst fahren · ' : '') + 'L3 / R3 oder ← → Szene wechseln · Klick oder andere Taste beendet'; };
   const zeig = (d) => { const e = X.box.querySelector('.tip'); e.getAnimations().forEach((a) => a.cancel()); e.animate([{ opacity: 0 }, { opacity: 0.85, offset: 0.15 }, { opacity: 0.85, offset: 0.8 }, { opacity: 0 }], { duration: 6000, delay: d, fill: 'both' }); };
   // Selbst fahren: Logo ausblenden, Spiel übernimmt die laufende Szene; danach kommt das Logo zurück
-  function spiel() { const x = X; if (!x || x.zu || !x.bereit || x.spiel || x.wechselt || !fahrbar() || !x.sky || !x.sky.el.classList.contains('an')) return; x.spiel = true; x.box.style.cursor = 'default'; x.box.querySelector('.tip').getAnimations().forEach((a) => a.cancel()); x.fl.style.transition = 'opacity .45s ease'; x.fl.style.opacity = '0';
-    window.bl0kzSpiel(x.box, x.sky, () => { if (X !== x) return; x.fl.style.opacity = ''; x.box.style.cursor = ''; setTimeout(() => { x.spiel = false; }, 350); zeig(400); }); }
+  function spiel() { const x = X; if (!x || x.zu || !x.bereit || x.spiel || x.wechselt || !fahrbar() || !x.sky || !x.sky.el.classList.contains('an')) return; x.spiel = true; still(x); x.box.style.cursor = 'default'; x.box.querySelector('.tip').getAnimations().forEach((a) => a.cancel()); x.fl.style.transition = 'opacity .45s ease'; x.fl.style.opacity = '0';
+    window.bl0kzSpiel(x.box, x.sky, () => { if (X !== x) return; x.fl.style.opacity = ''; x.box.style.cursor = ''; setTimeout(() => { x.spiel = false; klang(x); }, 350); zeig(400); }); }
   async function wechsel(d) {
     const x = X; if (!x || x.zu || !x.bereit || x.spiel) return; if (x.wechselt) { x.danach = d; return; } const L = szenen(); if (L.length < 2) return; x.wechselt = true; x.nr = (x.nr + d + L.length) % L.length;
     const neu = window.bl0kzSkyMake(x.box, x.fl, L[x.nr].id), alt0 = x.sky, nm = x.box.querySelector('.name'); x.neu = neu; nm.textContent = L[x.nr].name; tipp(); zeig(600); nm.getAnimations().forEach((a) => a.cancel()); nm.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: 2200 });
-    for (let i = 0; i < 100 && neu && neu.el.isConnected && !neu.el.classList.contains('an'); i++) await wait(40);
-    if (neu && neu.el.isConnected) { await wait(950); x.sky = neu; x.neu = null; if (alt0) { alt0.stop(); alt0.el.remove(); } } else x.neu = null;
+    still(x); for (let i = 0; i < 100 && neu && neu.el.isConnected && !neu.el.classList.contains('an'); i++) await wait(40);
+    if (neu && neu.el.isConnected) { await wait(950); x.sky = neu; x.neu = null; klang(x); if (alt0) { alt0.stop(); alt0.el.remove(); } } else x.neu = null;
     x.wechselt = false; const n = x.danach; x.danach = 0; if (n) wechsel(n);
   }
   const taste = (e) => { if (X && X.spiel) return; if (/^(Shift|Control|Alt|Meta)$/.test(e.key)) return; e.preventDefault(); e.stopPropagation(); if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (!e.repeat) wechsel(e.key === 'ArrowLeft' ? -1 : 1); return; } if (e.repeat) return; if (/^x$/i.test(e.key) && fahrbar()) spiel(); else zu(); };
   async function zu() {
-    const x = X; if (!x || x.zu || !x.bereit || x.spiel) return; x.zu = true; removeEventListener('keydown', taste, true); removeEventListener('resize', x.rs); x.box.classList.remove('an'); x.box.style.pointerEvents = 'none';
+    const x = X; if (!x || x.zu || !x.bereit || x.spiel) return; x.zu = true; still(x); removeEventListener('keydown', taste, true); removeEventListener('resize', x.rs); x.box.classList.remove('an'); x.box.style.pointerEvents = 'none';
     const o = ort() || x.o, D = 1300, lg = x.box.querySelector('.logo'), st = x.m(); o.el.style.visibility = 'hidden';
     // Das sanfte Schaukeln genau dort übernehmen, wo es gerade steht
     if (lg) { const t = getComputedStyle(lg).transform; if (t && t !== 'none') { const m = new DOMMatrix(t); st.y += m.f; st.x += m.e; st.r = Math.atan2(m.b, m.a) * 180 / Math.PI; } if (x.ruhe) x.ruhe.cancel(); }
