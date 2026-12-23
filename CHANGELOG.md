@@ -4,7 +4,7 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.208 – 23.12.2026
-- Startanimation: Neue Szene „Küstenstraße“ im Stil früher PlayStation-Autospiele: Fahrt im 70er-Sportwagen mit bl0kz-Kennzeichen durch eine eigene Küstenstadt, mit echter Fahrphysik (Drift, Gegenlenken, weiche Federung), Verkehr, Polizei, Kartonstapeln, Leuchtschildern und Luftschiff. Abends und nachts ziehen die Lichter in Kurven einen Schweif. Mal am Tag, mal bei Sonnenuntergang, zur blauen Stunde oder nachts.
+- Startanimation: Neue Szene „Küstenstraße“ im Stil früher PlayStation-Autospiele: Fahrt im 70er-Sportwagen mit bl0kz-Kennzeichen durch eine eigene Küstenstadt, mit echter Fahrphysik (Drift, Gegenlenken, weiche Federung), Verkehr, Polizei, Kartonstapeln, Leuchtschildern und Luftschiff. Abends und nachts ziehen die Lichter in Kurven einen Schweif. Mal am Tag, mal bei Sonnenuntergang, zur blauen Stunde oder nachts. Auf den Gehwegen und Zebrastreifen sind Fußgänger unterwegs, die zur Seite rennen, wenn das Auto zu nah kommt.
 - Startanimation: Im Schneeberg schimmert der Pinguin im Teich nicht mehr durch den Schnee davor.
 
 ## Version 0.1.207 – 23.12.2026
