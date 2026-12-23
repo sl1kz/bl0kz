@@ -3,7 +3,7 @@
  * Enthält: Fahrphysik mit 5 Gängen, Zusammenstöße, Schadensmodell für alle Autos, Verkehr, Polizei mit Blickfeld, Kamera ohne Häuser-Durchblick.
  * Eingaben kommen aus spiel.js: lenk (-1 links … 1 rechts), gas, voll (durchdrehende Reifen), br (Bremse/rückwärts), stop (Vollbremsung), blick.
  */
-const TACHO = 0.79; // Anzeige: Endtempo steht als 140 km/h auf dem Tacho
+const TACHO = 0.778; // Anzeige: Endtempo steht als 140 km/h auf dem Tacho
 const TEMPO = 60, KEGEL_W = 0.62, KEGEL_L = 68, SCHR = 1 / 120; // Tempolimit in km/h, halber Blickwinkel, Reichweite der Polizei
 const GANG = [0, 13, 23, 34, 46, 60], ZUG = [0, 12.5, 9.6, 7.4, 5.6, 4.4]; // Ende des Gangs in m/s, Beschleunigung im Gang
 const wk = (a) => Math.atan2(Math.sin(a), Math.cos(a)), kn = (a, b, x) => Math.max(a, Math.min(b, x));
@@ -43,11 +43,15 @@ function fahr(c, dt) {
   // Reifen je Achse: Das Rad rollt in seine Richtung und hält quer dazu. Bis etwa 15 Grad Schräglauf wächst der Halt, danach rutscht der Reifen mit deutlich weniger Halt weiter.
   // Vollbremsung: hinten blockiert (Reibung immer genau gegen die Rutschrichtung), vorne fast – deshalb länger als die normale Bremse, das Heck kommt herum
   const kg = sm(1.2, 4.5, vt), Nv = 0.5 - c.ax * 0.03 / g * 9.81 / 3, Nh = 1 - Nv, sl = Math.sin(c.lenk), cl = Math.cos(c.lenk), qv = vq + a * c.om, qh = vq - b * c.om, uv = vl * cl + qv * sl, wv = qv * cl - vl * sl;
-  const halt = (w, u, mu) => { const al = Math.atan2(Math.abs(w), Math.max(1.5, Math.abs(u))), k = Math.sin(1.45 * Math.atan(8 * al)) / 0.99 * (1 - 0.5 * sm(0.3, 0.95, al)); return -Math.sign(w) * Math.min(mu * k * g, Math.abs(w) * 0.45 / dt); }, kreis = br > 0 && !rueck ? 0.86 : 1;
-  let xV = 0, zV, xH, zH = 0; const muH = (1.6 - 1.1 * dreht - 0.2 * gas * (1 - sm(18, 34, vl))) * (br > 0 ? 1.06 : 1), ah = Math.atan2(qh, Math.max(3, v));
-  if (stop) { const n = Math.max(0.3, Math.hypot(vl, qh)), k = Math.min(0.84 * g, n * 0.45 / dt) / n; xH = -qh * k; zH = -vl * k; const lq = halt(wv, uv, 0.95), lz = -Math.sign(uv) * Math.min(0.74 * g, Math.abs(uv) * 0.45 / dt); xV = lq * cl + lz * sl; zV = lz * cl - lq * sl; } else { const lq = halt(wv, uv, 1.72 * kreis); xV = lq * cl; zV = -lq * sl * 0.6; xH = halt(qh, vl, muH * kreis); }
+  const halt = (w, u, mu) => { const al = Math.atan2(Math.abs(w), Math.max(1.5, Math.abs(u))), k = Math.sin(1.45 * Math.atan(8 * al)) / 0.99 * (1 - 0.26 * sm(0.35, 1.0, al)); return -Math.sign(w) * Math.min(mu * k * g, Math.abs(w) * 0.45 / dt); }, kreis = br > 0 && !rueck ? 0.8 : 1;
+  let xV = 0, zV, xH, zH = 0; const muH = (1.95 - 1.45 * dreht - 0.15 * gas * (1 - sm(18, 34, vl))) * (br > 0 && !rueck ? 1.3 : 1), ah = Math.atan2(qh, Math.max(3, v));
+  if (stop) { const n = Math.max(0.3, Math.hypot(vl, qh)), k = Math.min(0.96 * g, n * 0.45 / dt) / n; xH = -qh * k; zH = -vl * k; const lq = halt(wv, uv, 1.25), lz = -Math.sign(uv) * Math.min(0.84 * g, Math.abs(uv) * 0.45 / dt); xV = lq * cl + lz * sl; zV = lz * cl - lq * sl; } else { const lq = halt(wv, uv, 1.72 * kreis); xV = lq * cl; zV = -lq * sl * 0.6; xH = halt(qh, vl, muH * kreis); }
   xV *= Nv; zV *= Nv; xH *= Nh; zH *= Nh; const lang = F + (stop ? zV + zH : zV * kg), quer = (xV + xH) * (stop ? 1 : kg);
   c.ax += (lang - c.ax) * Math.min(1, dt * 14); c.ay = quer; const dom = (a * xV - b * xH) * c.m / c.I * kg; vl += lang * dt; vq += quer * dt; c.om += (dom - c.om * 0.6) * dt;
+  // Stabilisierung: Bricht das Heck ohne Dreieck oder Kreis aus, zieht das Auto wieder in Fahrtrichtung
+  if (!stop && dreht < 0.2 && vl > 3 && !(c.stoss > 0)) { const q = Math.atan2(vq, vl), u = Math.max(0, Math.abs(q) - 0.2) * Math.sign(q); c.om += (u * 6.5 - (u ? c.om * 2 : 0)) * dt; }
+  // Quer rutschende Reifen radieren Tempo weg: je schräger das Auto steht, desto stärker bremst es
+  if (vt > 2) { const q = Math.abs(vq) / vt, br2 = Math.min(vt * 0.5 / dt, 5 * sm(0.14, 0.75, q) * (dreht > 0.2 ? 0.5 : 1)) * dt / vt; vl -= vl * br2; vq -= vq * br2; }
   // Im Schritttempo und rückwärts rollt das Auto einfach dorthin, wo die Räder zeigen
   if (kg < 1 && !stop) { const k = (1 - kg) * Math.min(1, dt * 11), zi = vl * Math.tan(c.lenk) / L * (dreht > 0.3 && vl > 0.5 ? 1.9 : 1); c.om += (zi - c.om) * k * (c.stoss > 0 ? 0.25 : 1); vq *= 1 - k * (c.stoss > 0 ? 0.3 : 1); } c.stoss = Math.max(0, (c.stoss || 0) - dt);
   if (vt < 0.3 && !gas && !rueck) { vl *= 0.9; vq *= 0.9; c.om *= 0.9; }
