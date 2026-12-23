@@ -5,6 +5,10 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.213",
   "date": "23.12.2026",
   "items": [
+   "Easter Egg, Küstenstraße: Neue, etwa dreimal so große Karte nach dem Vorbild von Miami: Downtown mit Hochhäusern, Fluss mit drei Brücken, Villenviertel, lange Strandinsel mit Neon-Hotels, Nordinsel, Palminsel und Jachtinsel, verbunden über lange Brücken. Alles ist rundum geschlossen.",
+   "Easter Egg, Küstenstraße: Hafen mit leeren Hallen zum Durchfahren, Containern, Kränen, Frachter und Kreuzfahrtschiff; Jachthafen, Leuchtturm und große Parkplätze zum Driften.",
+   "Easter Egg, Küstenstraße: Seitengassen zwischen den Häusern und eine breite Strandpromenade mit Palmen, Bänken, Sonnenschirmen und Türmen der Rettungsschwimmer.",
+   "Easter Egg, Küstenstraße: Die kleine Karte zeigt die neue Stadt samt Gassen und Hafenflächen. Verkehr und Polizei sind immer in deiner Nähe unterwegs.",
    "Easter Egg, Küstenstraße: Die Steuerung steht jetzt übersichtlich links in der Mitte, mit den richtigen Tasten als Symbol. bl0kz erkennt, ob ein PlayStation- oder Xbox-Controller angeschlossen ist oder du die Tastatur benutzt. In der Pause ist sie auch zu sehen.",
    "Easter Egg, Küstenstraße: Weiter entfernte Autos haben wieder sichtbare Räder.",
    "Easter Egg, Küstenstraße: Nach einem Totalschaden bleibt das Auto stehen und fährt nicht mehr rückwärts weiter. Tempo und Gang am Tacho sind kleiner und stehen mittig übereinander.",
