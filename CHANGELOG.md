@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.217 – 23.12.2026
+- Drive around the bl0kz: Spiegelungen auf nasser Straße sind dezenter. Je höher ein Licht am Gebäude sitzt, desto schwächer und verschwommener spiegelt es sich
+
 ## Version 0.1.216 – 23.12.2026
 - Drive around the bl0kz: Regentropfen fallen jetzt senkrecht an festen Stellen und zerplatzen dort. Beim Fahren kommen sie auf die Kamera zu, und je schneller man fährt, desto schräger ziehen sie zum Fluchtpunkt
 - Drive around the bl0kz: Mauern, Häuser und Parkdecks halten Licht auf. Dahinter spiegelt sich nichts mehr im Boden

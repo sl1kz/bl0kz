@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 217,
+  "title": "0.1.217",
+  "date": "23.12.2026",
+  "items": [
+   "Drive around the bl0kz: Spiegelungen auf nasser Straße sind dezenter. Je höher ein Licht am Gebäude sitzt, desto schwächer und verschwommener spiegelt es sich"
+  ]
+ },
+ {
   "build": 216,
   "title": "0.1.216",
   "date": "23.12.2026",
