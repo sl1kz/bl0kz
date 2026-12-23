@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 213,
+  "title": "0.1.213",
+  "date": "23.12.2026",
+  "items": [
+   "Easter Egg, Küstenstraße: Die Steuerung steht jetzt übersichtlich links in der Mitte, mit den richtigen Tasten als Symbol. bl0kz erkennt, ob ein PlayStation- oder Xbox-Controller angeschlossen ist oder du die Tastatur benutzt. In der Pause ist sie auch zu sehen."
+  ]
+ },
+ {
   "build": 212,
   "title": "0.1.212",
   "date": "23.12.2026",

@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.213 – 23.12.2026
+- Easter Egg, Küstenstraße: Die Steuerung steht jetzt übersichtlich links in der Mitte, mit den richtigen Tasten als Symbol. bl0kz erkennt, ob ein PlayStation- oder Xbox-Controller angeschlossen ist oder du die Tastatur benutzt. In der Pause ist sie auch zu sehen.
+
 ## Version 0.1.212 – 23.12.2026
 - Easter Egg, Küstenstraße: Aufpralle anderer Autos bleiben hörbar an ihrem Ort und werden leiser, wenn du wegfährst. Vorher wanderte der Ton mit.
 - Easter Egg, Küstenstraße: L3 (Tastatur: H) hupt, solange du drückst. Andere Autos haben ihre eigene Hupe, und manche hupen, wenn du zu schnell an ihnen vorbeifährst.
