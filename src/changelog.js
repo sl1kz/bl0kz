@@ -8,10 +8,14 @@ window.BL0KZ_CHANGELOG = [
    "Easter Egg, Küstenstraße: Die Steuerung steht jetzt übersichtlich links in der Mitte, mit den richtigen Tasten als Symbol. bl0kz erkennt, ob ein PlayStation- oder Xbox-Controller angeschlossen ist oder du die Tastatur benutzt. In der Pause ist sie auch zu sehen.",
    "Easter Egg, Küstenstraße: Weiter entfernte Autos haben wieder sichtbare Räder.",
    "Easter Egg, Küstenstraße: Nach einem Totalschaden bleibt das Auto stehen und fährt nicht mehr rückwärts weiter. Tempo und Gang am Tacho sind kleiner und stehen mittig übereinander.",
-   "Easter Egg, Küstenstraße: Dein Auto hat eine neu gezeichnete Front (große runde Scheinwerfer, geteilter Grill) und ein neues Heck. Beides folgt jetzt der Form der Karosserie, auch bei den anderen Autos.",
+   "Easter Egg, Küstenstraße: Dein Auto hat eine neu gezeichnete Front (runde Scheinwerfer in einem schmalen, durchgehenden Grill, flache Haube) und ein neues Heck mit je drei senkrechten Rücklichtern. Der Unterboden ist geschlossen. Beides folgt jetzt der Form der Karosserie, auch bei den anderen Autos.",
    "Easter Egg, Küstenstraße: Räder eiern bei Schaden nicht mehr.",
    "Easter Egg, Küstenstraße: Passanten haben Gesichter, zum Beispiel mit Schnauzbart, Vollbart oder Sonnenbrille, manche tragen eine Mütze.",
    "Easter Egg, Küstenstraße: Anfangs sind nur noch fünf Streifenwagen unterwegs, mit steigendem Gesucht-Level werden es bis zu sechzehn.",
+   "Easter Egg, Küstenstraße: Rücklichter, Scheinwerfer, Blinker und Blaulicht bewegen sich jetzt mit dem Auto mit, wenn es sich neigt, nickt oder über den Bordstein fährt.",
+   "Easter Egg, Küstenstraße: Richtig driften: Hältst du Gas und Lenkung, bleibt das Auto quer stehen, und die Lenkung bestimmt den Winkel. Beim Loslassen fängt es sich.",
+   "Easter Egg, Küstenstraße: Neuer Schalter „Gas halten“ im Pausemenü. Einmal X antippen genügt, das Auto bleibt auf Gas, bis du bremst oder noch einmal tippst.",
+   "Easter Egg, Küstenstraße: Das Gesucht-Level sinkt nicht mehr von selbst. Hängst du die Polizei ab, bleibt sie nicht stehen, sondern sucht weiter nach dir und verfolgt dich, sobald sie dich wieder sieht.",
    "Easter Egg, Küstenstraße: Neben der Strandmauer waren zwei Lücken, durch die man aus der Stadt fahren konnte. Sie sind geschlossen."
   ]
  },
