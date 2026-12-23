@@ -3,8 +3,12 @@ window.BL0KZ_CHANGELOG = [
  {
   "build": 217,
   "title": "0.1.217",
-  "date": "23.12.2026",
+  "date": "24.12.2026",
   "items": [
+   "Drive around the bl0kz: „Gesucht“ steigt nur noch durch eigene Taten: in Autos fahren, Straßensperren durchbrechen oder vor der Polizei rasen. Wirst du gerammt, zählt das nicht mehr",
+   "Drive around the bl0kz: Verstärkung trifft erst nach etwa 5 bis 15 Sekunden (Zufall) ein",
+   "Drive around the bl0kz: Bonuspunkte werden angezeigt, wenn du sie bekommst (zum Beispiel +250 für „Entkommen“)",
+   "Drive around the bl0kz: Rampen haben schräge Seiten aus Erde. Man kommt aus fast jedem Winkel hinauf, statt an einer Kante hängen zu bleiben",
    "Drive around the bl0kz: Stärker einschlagen beim Lenken: L1 (Xbox LB) oder Taste F gedrückt halten, auf dem Handy den Finger weiter über den Lenkkreis hinausziehen",
    "Drive around the bl0kz: Dritte Kamera, etwas weiter weg und höher. Kamera-Taste schaltet reihum: normal, weit, Kühlergrill",
    "Drive around the bl0kz (Handy): Knöpfe neu angeordnet und etwas kleiner, die Einstellung „Lenkung“ ist entfallen. Der Lenkkreis bleibt beim Lenken an seiner Stelle",
