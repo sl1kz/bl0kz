@@ -5,6 +5,8 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.209",
   "date": "23.12.2026",
   "items": [
+   "Easter Egg, Küstenstraße: Neuer Stadtteil auf einer Insel, verbunden über zwei gewölbte Brücken über das Meer. Verkehr und Polizei fahren auch dorthin, die Karte zeigt beide Stadtteile.",
+   "Easter Egg, Küstenstraße: Zwei bl0kz-Werbetafeln standen mit den Pfosten auf der Fahrbahn, sie stehen jetzt auf dem Gehweg.",
    "Easter Egg, Küstenstraße: Der Tacho zeigt beim Höchsttempo jetzt 140 km/h. Das Tempolimit von 60 bezieht sich auf den Tacho.",
    "Easter Egg, Küstenstraße: Reifen und Bremsen neu berechnet. Viereck bremst am stärksten und bleibt lenkbar, Dreieck blockiert die Hinterräder und rutscht länger. Quer stehende Autos rutschen aus, statt abrupt anzuhalten. Der Rückwärtsgang kommt erst, wenn das Auto wirklich steht.",
    "Easter Egg, Küstenstraße: Reifenqualm ist dünner, damit man das Auto noch sieht.",
