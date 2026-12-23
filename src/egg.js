@@ -1,12 +1,13 @@
 /*
  * Kleines Geheimnis: Konami-Code (hoch hoch runter runter links rechts links rechts B A) auf einem verbundenen Controller,
  * nur auf der Seite „Home“. Das Logo fliegt aus der linken Leiste in die Mitte, dahinter läuft eine zufällige Startszene
- * als Endlosschleife. Links/rechts (Steuerkreuz oder Pfeiltasten) wechselt die Szene (Liste bl0kzSzenen in index.html).
+ * als Endlosschleife. L3/R3 (Sticks drücken), Steuerkreuz oder Pfeiltasten wechseln die Szene (Liste bl0kzSzenen in index.html).
+ * In der Szene „Küstenstraße“ startet X (Controller oder Tastatur) das Spiel zum Selberfahren (spiel.js).
  * Beenden: jede andere Taste am Controller oder auf der Tastatur, oder ein Klick.
  */
 (function () {
   'use strict';
-  const U = 12, D = 13, L = 14, R = 15; // Steuerkreuz (Standard-Belegung)
+  const U = 12, D = 13, L = 14, R = 15, L3 = 10, R3 = 11; // Steuerkreuz und Stick-Tasten (Standard-Belegung)
   const CODE = [U, U, D, D, L, R, L, R];
   let comp = null, iv = null, seq = [], alt = {}, X = null, zuletzt = 0;
   const css = '#b0egg{position:fixed;inset:0;z-index:2147482000;overflow:hidden;cursor:pointer}#b0egg .bg{position:absolute;inset:0;background:#0b0820;opacity:0}#b0egg .sky{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s ease}#b0egg .sky.an{opacity:1}#b0egg .fl{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}#b0egg .logo{display:flex;position:relative}#b0egg .logo svg{display:block;width:auto}#b0egg .logo .lg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;mix-blend-mode:screen;opacity:0;transition:opacity .8s ease .5s}#b0egg.an .logo .lg1{filter:blur(7px);opacity:.9}#b0egg.an .logo .lg2{filter:blur(26px);opacity:.6}#b0egg .name{position:absolute;left:0;right:0;bottom:52px;text-align:center;font:700 17px Inter,sans-serif;color:#fff;opacity:0;text-shadow:0 1px 8px #000}#b0egg .tip{position:absolute;left:0;right:0;bottom:26px;text-align:center;font:600 12.5px Inter,sans-serif;color:#d9d3ff;opacity:0;text-shadow:0 1px 6px #000}';
@@ -18,28 +19,33 @@
   const ort = () => { const li = document.querySelector('.rail img'); if (!li || !li.offsetWidth) return null; const r = li.getBoundingClientRect(); return { el: li, x: r.left + r.width / 2, y: r.top + r.height / 2, b: r.width }; };
   async function auf() {
     if (X || !window.bl0kzLogo || !window.bl0kzSkyMake) return; const o = ort(); if (!o) return;
-    const box = document.createElement('div'); box.id = 'b0egg'; box.innerHTML = '<style>' + css + '</style><div class="bg"></div>' + window.bl0kzLogo.defs + '<div class="fl">' + window.bl0kzLogo.logo + '</div><div class="name"></div><div class="tip">← → Szene wechseln · Klick oder andere Taste beendet</div>';
+    const box = document.createElement('div'); box.id = 'b0egg'; box.innerHTML = '<style>' + css + '</style><div class="bg"></div>' + window.bl0kzLogo.defs + '<div class="fl">' + window.bl0kzLogo.logo + '</div><div class="name"></div><div class="tip"></div>';
     document.body.appendChild(box); const fl = box.querySelector('.fl'), lw = fl.offsetWidth || 1; X = { box, fl, o, lw, zu: false, bereit: false, nr: Math.floor(Math.random() * szenen().length) };
-    X.sky = window.bl0kzSkyMake(box, box.querySelector('.fl'), szenen()[X.nr].id); o.el.style.visibility = 'hidden';
+    tipp(); X.sky = window.bl0kzSkyMake(box, box.querySelector('.fl'), szenen()[X.nr].id); o.el.style.visibility = 'hidden';
     const m = () => ({ x: innerWidth / 2, y: innerHeight * 0.46, s: 1 }); X.m = m; box.querySelector('.bg').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: 'forwards' });
     fl.animate(flug({ x: o.x, y: o.y, s: o.b / lw }, m()), { duration: 1300, fill: 'both' }); requestAnimationFrame(() => box.classList.add('an'));
     X.rs = () => { if (X && !X.zu) { const p = m(); fl.getAnimations().forEach((a) => a.cancel()); fl.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) translate(-50%,-50%)'; } }; addEventListener('resize', X.rs);
     box.addEventListener('click', zu); addEventListener('keydown', taste, true);
-    box.querySelector('.tip').animate([{ opacity: 0 }, { opacity: 0.85, offset: 0.2 }, { opacity: 0.85, offset: 0.75 }, { opacity: 0 }], { duration: 5000, delay: 1300, fill: 'both' });
+    zeig(1300);
     await wait(1340); if (X && !X.zu) { X.bereit = true; const lg = box.querySelector('.logo'); if (lg) X.ruhe = lg.animate([{ transform: 'translateY(0) rotate(0deg)' }, { transform: 'translateY(-5px) rotate(.9deg)' }, { transform: 'translateY(0) rotate(0deg)' }, { transform: 'translateY(4px) rotate(-.9deg)' }, { transform: 'translateY(0) rotate(0deg)' }], { duration: 5200, iterations: Infinity, easing: 'ease-in-out' }); }
   }
   // Nächste oder vorige Szene: die neue blendet über die alte, erst danach wird die alte beendet
-  const szenen = () => window.bl0kzSzenen;
+  const szenen = () => window.bl0kzSzenen, fahrbar = () => X && szenen()[X.nr].id === 'stadt' && window.bl0kzSpiel;
+  const tipp = () => { X.box.querySelector('.tip').textContent = (fahrbar() ? 'X  Selbst fahren · ' : '') + 'L3 / R3 oder ← → Szene wechseln · Klick oder andere Taste beendet'; };
+  const zeig = (d) => { const e = X.box.querySelector('.tip'); e.getAnimations().forEach((a) => a.cancel()); e.animate([{ opacity: 0 }, { opacity: 0.85, offset: 0.15 }, { opacity: 0.85, offset: 0.8 }, { opacity: 0 }], { duration: 6000, delay: d, fill: 'both' }); };
+  // Selbst fahren: Logo ausblenden, Spiel übernimmt die laufende Szene; danach kommt das Logo zurück
+  function spiel() { const x = X; if (!x || x.zu || !x.bereit || x.spiel || x.wechselt || !fahrbar() || !x.sky || !x.sky.el.classList.contains('an')) return; x.spiel = true; x.box.style.cursor = 'default'; x.box.querySelector('.tip').getAnimations().forEach((a) => a.cancel()); x.fl.style.transition = 'opacity .45s ease'; x.fl.style.opacity = '0';
+    window.bl0kzSpiel(x.box, x.sky, () => { if (X !== x) return; x.fl.style.opacity = ''; x.box.style.cursor = ''; setTimeout(() => { x.spiel = false; }, 350); zeig(400); }); }
   async function wechsel(d) {
-    const x = X; if (!x || x.zu || !x.bereit) return; if (x.wechselt) { x.danach = d; return; } const L = szenen(); if (L.length < 2) return; x.wechselt = true; x.nr = (x.nr + d + L.length) % L.length;
-    const neu = window.bl0kzSkyMake(x.box, x.fl, L[x.nr].id), alt0 = x.sky, nm = x.box.querySelector('.name'); x.neu = neu; nm.textContent = L[x.nr].name; nm.getAnimations().forEach((a) => a.cancel()); nm.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: 2200 });
+    const x = X; if (!x || x.zu || !x.bereit || x.spiel) return; if (x.wechselt) { x.danach = d; return; } const L = szenen(); if (L.length < 2) return; x.wechselt = true; x.nr = (x.nr + d + L.length) % L.length;
+    const neu = window.bl0kzSkyMake(x.box, x.fl, L[x.nr].id), alt0 = x.sky, nm = x.box.querySelector('.name'); x.neu = neu; nm.textContent = L[x.nr].name; tipp(); zeig(600); nm.getAnimations().forEach((a) => a.cancel()); nm.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: 2200 });
     for (let i = 0; i < 100 && neu && neu.el.isConnected && !neu.el.classList.contains('an'); i++) await wait(40);
     if (neu && neu.el.isConnected) { await wait(950); x.sky = neu; x.neu = null; if (alt0) { alt0.stop(); alt0.el.remove(); } } else x.neu = null;
     x.wechselt = false; const n = x.danach; x.danach = 0; if (n) wechsel(n);
   }
-  const taste = (e) => { if (/^(Shift|Control|Alt|Meta)$/.test(e.key)) return; e.preventDefault(); e.stopPropagation(); if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (!e.repeat) wechsel(e.key === 'ArrowLeft' ? -1 : 1); return; } if (!e.repeat) zu(); };
+  const taste = (e) => { if (X && X.spiel) return; if (/^(Shift|Control|Alt|Meta)$/.test(e.key)) return; e.preventDefault(); e.stopPropagation(); if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (!e.repeat) wechsel(e.key === 'ArrowLeft' ? -1 : 1); return; } if (e.repeat) return; if (/^x$/i.test(e.key) && fahrbar()) spiel(); else zu(); };
   async function zu() {
-    const x = X; if (!x || x.zu || !x.bereit) return; x.zu = true; removeEventListener('keydown', taste, true); removeEventListener('resize', x.rs); x.box.classList.remove('an'); x.box.style.pointerEvents = 'none';
+    const x = X; if (!x || x.zu || !x.bereit || x.spiel) return; x.zu = true; removeEventListener('keydown', taste, true); removeEventListener('resize', x.rs); x.box.classList.remove('an'); x.box.style.pointerEvents = 'none';
     const o = ort() || x.o, D = 1300, lg = x.box.querySelector('.logo'), st = x.m(); o.el.style.visibility = 'hidden';
     // Das sanfte Schaukeln genau dort übernehmen, wo es gerade steht
     if (lg) { const t = getComputedStyle(lg).transform; if (t && t !== 'none') { const m = new DOMMatrix(t); st.y += m.f; st.x += m.e; st.r = Math.atan2(m.b, m.a) * 180 / Math.PI; } if (x.ruhe) x.ruhe.cancel(); }
@@ -52,10 +58,10 @@
   function lesen() {
     let P = []; try { P = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean); } catch (e) {} if (!P.length) { clearInterval(iv); iv = null; return; }
     P.forEach((p) => { const v = alt[p.index] || [], n = p.buttons.map((b) => b.pressed); alt[p.index] = n; n.forEach((an, i) => { if (!an || v[i]) return;
-      if (X) { if (i === L || i === R) wechsel(i === L ? -1 : 1); else zu(); return; } if (!frei()) { seq = []; return; } const t = Date.now(); if (t - zuletzt > 2500) seq = []; zuletzt = t; seq.push(i); if (seq.length > 10) seq.shift();
+      if (X) { if (X.spiel) return; if (i === L || i === R || i === L3 || i === R3) wechsel(i === L || i === L3 ? -1 : 1); else if (i === 0 && fahrbar()) spiel(); else zu(); return; } if (!frei()) { seq = []; return; } const t = Date.now(); if (t - zuletzt > 2500) seq = []; zuletzt = t; seq.push(i); if (seq.length > 10) seq.shift();
       // B und A dürfen vertauscht sein (je nach Controller anders beschriftet)
       if (seq.length === 10 && CODE.every((c, k) => seq[k] === c) && ((seq[8] === 1 && seq[9] === 0) || (seq[8] === 0 && seq[9] === 1))) { seq = []; auf(); } }); });
   }
   const los = () => { if (!iv) iv = setInterval(lesen, 33); }; // läuft nur, solange ein Controller verbunden ist
-  window.bl0kzEgg = { init: (c) => { comp = c; addEventListener('gamepadconnected', los); try { if (Array.from(navigator.getGamepads()).some(Boolean)) los(); } catch (e) {} }, auf: auf, zu: zu, wechsel: wechsel };
+  window.bl0kzEgg = { init: (c) => { comp = c; addEventListener('gamepadconnected', los); try { if (Array.from(navigator.getGamepads()).some(Boolean)) los(); } catch (e) {} }, auf: auf, zu: zu, wechsel: wechsel, spiel: spiel };
 })();
