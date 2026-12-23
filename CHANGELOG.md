@@ -15,6 +15,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Drive around the bl0kz: Uhrzeit wählbar (Zufall, Tag, Abend, Nacht) und Regen an oder aus. Zu finden im Pausenmenü unter „Uhrzeit und Wetter“, in der Handy-App auch auf dem Startbild
 - Drive around the bl0kz: Bei Regen fallen Tropfen, es rauscht, die Straße ist nass und Lichter spiegeln sich senkrecht gezogen im Boden. Autos unterbrechen die Spiegelungen, wenn sie davor stehen. Umschaltbar: „Alle Lichter“ oder „Nur Autos und Ampeln“
 - Drive around the bl0kz: Autos werfen Schatten, tagsüber von der Sonne, nachts von den Laternen, und halten das eigene Scheinwerferlicht auf. Blinker leuchten nur noch in ihre echte Richtung
+- Drive around the bl0kz: Die Buchstaben BL0KZ liegen jetzt weit auseinander über die Karte verteilt, einer davon immer in einem Parkhaus
 - Drive around the bl0kz: Laternen beleuchten die Autos. Dach, Haube und die zugewandte Seite werden hell, wenn man darunter durchfährt
 - Drive around the bl0kz: Echte Ampeln mit drei Gläsern, die nur dem Verkehr entgegen zeigen, für den sie gelten
 - Drive around the bl0kz: Neue Hindernisse zum Umfahren: dunkle Tonnen, Holzsperren mit Warnlicht, Pylonen sowie Stopp-, Bushaltestellen- und Tempo-Schilder
