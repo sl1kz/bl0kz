@@ -5,7 +5,8 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.218",
   "date": "24.12.2026",
   "items": [
-   "Drive around the bl0kz: An den Brücken ist die Lücke zwischen Ufermauer und Geländer geschlossen (Eckpfeiler), der Bordstein läuft um die Ecke"
+   "Drive around the bl0kz: An den Brücken ist die Lücke zwischen Ufermauer und Geländer geschlossen (Eckpfeiler), der Bordstein läuft um die Ecke",
+   "Drive around the bl0kz: Parkhaus neu aufgebaut: keine flackernden Flächen und keine Risse mehr in Boden und Decke, glatte Mauern neben den Auffahrten, kein Regen mehr unter der Decke"
   ]
  },
  {
