@@ -7,7 +7,7 @@ window.BL0KZ_CHANGELOG = [
   "items": [
    "Drive around the bl0kz: Stärker einschlagen beim Lenken: L1 (Xbox LB) oder Taste F gedrückt halten, auf dem Handy den Finger weiter über den Lenkkreis hinausziehen",
    "Drive around the bl0kz: Dritte Kamera, etwas weiter weg und höher. Kamera-Taste schaltet reihum: normal, weit, Kühlergrill",
-   "Drive around the bl0kz (Handy): Knöpfe neu angeordnet und etwas kleiner, die Einstellung „Lenkung“ ist entfallen",
+   "Drive around the bl0kz (Handy): Knöpfe neu angeordnet und etwas kleiner, die Einstellung „Lenkung“ ist entfallen. Der Lenkkreis bleibt beim Lenken an seiner Stelle",
    "Drive around the bl0kz: Beim normalen Einlenken greifen die Reifen, das Auto rutscht nicht mehr endlos seitlich weg. Einen Drift gibt es, wenn du ihn auslöst: Bremse oder Handbremse mit Lenken, oder Burnout",
    "Drive around the bl0kz: Bei Regen wirbeln die Reifen links und rechts Wasser auf, je schneller desto mehr – auch bei den anderen Autos",
    "Drive around the bl0kz: Eigenes Logo auf dem Startbild, mittig in der oberen Hälfte (PC und Handy)",
