@@ -6,7 +6,13 @@ window.BL0KZ_CHANGELOG = [
   "date": "23.12.2026",
   "items": [
    "Easter Egg, Küstenstraße: Aufpralle anderer Autos bleiben hörbar an ihrem Ort und werden leiser, wenn du wegfährst. Vorher wanderte der Ton mit.",
-   "Easter Egg, Küstenstraße: L3 (Tastatur: H) hupt, solange du drückst. Andere Autos haben ihre eigene Hupe, und manche hupen, wenn du zu schnell an ihnen vorbeifährst."
+   "Easter Egg, Küstenstraße: L3 (Tastatur: H) hupt, solange du drückst. Andere Autos haben ihre eigene Hupe, und manche hupen, wenn du zu schnell an ihnen vorbeifährst.",
+   "Easter Egg, Küstenstraße: Verkehrsregeln. Autos halten bei Rot, warten, bis die Kreuzung frei ist, halten Abstand und fahren nicht mehr durcheinander hindurch. Ampeln haben jetzt auch Gelb.",
+   "Easter Egg, Küstenstraße: Schaden mit richtigen Texturen an der getroffenen Stelle: Kratzer, Beulen, aufgerissenes Blech, gesprungene Scheiben. Lampen gehen einzeln kaputt und leuchten dann nicht mehr.",
+   "Easter Egg, Küstenstraße: Motorhaube. Sie springt bei Frontschäden auf, klappert, schlägt bei Tempo gegen die Scheibe und reißt nach 3 Sekunden über 100 km/h ab. Darunter sieht man den Motor.",
+   "Easter Egg, Küstenstraße: Neues Polizeiauto mit rotem und blauem Lichtbalken, weißen Türen mit „B0PD“ und weißem Dach. Reifen sind jetzt rundum geschlossen.",
+   "Easter Egg, Küstenstraße: Tacho mit Drehzahl unten links, Tempo und Gang daneben. Alle Anzeigen und Meldungen in der Spielschrift, feiner gezeichnet und nur mit Schlagschatten.",
+   "Easter Egg, Küstenstraße: Highscores mit den zehn besten Fahrten und deinem Profilnamen. Die Lautstärke stellst du jetzt im Pausemenü ein."
   ]
  },
  {
