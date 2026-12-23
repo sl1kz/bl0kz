@@ -4,13 +4,13 @@
 @font-face{font-family:Inter;src:url(fonts/Inter.ttf);font-weight:100 900}@font-face{font-family:"Russo One";src:url(fonts/RussoOne.ttf)}@font-face{font-family:Caprasimo;src:url(fonts/Caprasimo.woff2)}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0820;color:#fff;font-family:Inter,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #b{position:fixed;inset:0;overflow:hidden}.sky{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}.sky.an{opacity:1}
-#t{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .35s}#t.weg{opacity:0;pointer-events:none}
+#t{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,3.4vh,18px);transition:opacity .35s}#t.weg{opacity:0;pointer-events:none}
 h1{margin:0;font:400 clamp(30px,11vh,72px)/1 Caprasimo,serif;color:#fff054;text-shadow:.06em .06em 0 #000;text-align:center}
 #t button{border:0;border-radius:16px;background:#7c5cff;color:#fff;font:800 20px Inter,sans-serif;padding:16px 40px}#t button:disabled{background:#2a2546;color:#b4acd4}
 #t label{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;background:#120e22d9;border-radius:12px;padding:6px 6px 6px 14px}#t input{width:150px;border:0;border-radius:8px;background:#2a2546;color:#fff;font:600 16px Inter,sans-serif;padding:8px 10px;-webkit-user-select:text;user-select:text}
-#f{font-size:14px;max-width:80vw;text-align:center;background:#120e22d9;border-radius:12px;padding:10px 14px;display:none}
+#w{display:flex;gap:10px}#t #w button{font-size:15px;padding:12px 18px;background:#2a2546;border-radius:12px}#f{font-size:14px;max-width:80vw;text-align:center;background:#120e22d9;border-radius:12px;padding:10px 14px;display:none}
 </style></head><body>
-<div id="b"><div id="t"><h1>Drive around the bl0kz</h1><button id="los" disabled>Stadt wird gebaut …</button><label>Name für Highscores <input id="n" maxlength="16" autocomplete="off" spellcheck="false" /></label><div id="f"></div></div></div>
+<div id="b"><div id="t"><h1>Drive around the bl0kz</h1><button id="los" disabled>Stadt wird gebaut …</button><label>Name für Highscores <input id="n" maxlength="16" autocomplete="off" spellcheck="false" /></label><div id="w"><button id="uz"></button><button id="rg"></button></div><div id="f"></div></div></div>
 <script>/*SZENE*/</script><script src="spiel.js"></script>
 <script>
 'use strict';
@@ -19,7 +19,10 @@ const fehler = (s) => { f.style.display = 'block'; f.textContent = s; los.textCo
 try { nf.value = localStorage.getItem('name') || ''; } catch (e) {} nf.addEventListener('input', () => { try { localStorage.setItem('name', nf.value.trim()); } catch (e) {} });
 window.bl0kzEgg = { name: () => nf.value.trim() }; window.bl0kzTasten.art = 'finger';
 fetch('stadt.js').then((r) => r.blob()).then((q) => { window.stadtUrl = URL.createObjectURL(new Blob([q], { type: 'text/javascript' })); sky = window.bl0kzSkyMake(b, t, 'stadt'); if (!sky) throw 0; let n = 0; const iv = setInterval(() => { if (sky.el.classList.contains('an')) { clearInterval(iv); los.disabled = false; los.textContent = 'Losfahren'; } else if (!sky.el.isConnected || ++n > 300) { clearInterval(iv); fehler('Die 3D-Anzeige startet auf diesem Gerät nicht. Aktualisiere bitte „Android System WebView“ und Chrome im Play Store und versuche es noch einmal.'); } }, 100); }).catch(() => fehler('Die 3D-Anzeige startet auf diesem Gerät nicht. Aktualisiere bitte „Android System WebView“ und Chrome im Play Store.'));
-los.addEventListener('click', () => { if (spiel || los.disabled) return; nf.blur(); t.classList.add('weg'); spiel = window.bl0kzSpiel(b, sky, () => { spiel = null; t.classList.remove('weg'); }); });
+los.addEventListener('click', () => { if (spiel || los.disabled) return; nf.blur(); t.classList.add('weg'); spiel = window.bl0kzSpiel(b, sky, () => { spiel = null; wt(); t.classList.remove('weg'); }); });
+// Uhrzeit und Regen: baut die Stadt im Hintergrund neu
+const TAGE = ['Zufall', 'Tag', 'Abend', 'Nacht'], uz = document.getElementById('uz'), rg = document.getElementById('rg'), lz = (k) => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } }, wt = () => { uz.textContent = 'Uhrzeit: ' + TAGE[lz('bl0kz.spielTag')]; rg.textContent = 'Regen: ' + (lz('bl0kz.spielRegen') ? 'An' : 'Aus'); }; wt(); let warte = 0;
+const um = (k, n) => { if (spiel || !sky) return; try { localStorage.setItem(k, (lz(k) + 1) % n); } catch (e) {} wt(); los.disabled = true; los.textContent = 'Stadt wird gebaut …'; clearTimeout(warte); warte = setTimeout(() => sky.neu(() => { los.disabled = false; los.textContent = 'Losfahren'; }, () => fehler('Das hat nicht geklappt. Starte die App bitte neu.')), 700); }; uz.addEventListener('click', () => um('bl0kz.spielTag', 4)); rg.addEventListener('click', () => um('bl0kz.spielRegen', 2));
 addEventListener('contextmenu', (e) => e.preventDefault());
 let iv0 = false; setInterval(() => { const P = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean), a = P.some((p) => p.buttons[0] && p.buttons[0].pressed); if (a && !iv0 && !spiel) los.click(); iv0 = a; }, 50); // mit Controller: A oder X startet
 window.appZurueck = () => { if (!spiel) return 0; spiel.zurueck(); return 1; }; window.appPause = (an) => { if (an && spiel) dispatchEvent(new Event('blur')); };
