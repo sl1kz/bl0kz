@@ -8,6 +8,8 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Drive around the bl0kz: Mauern, Häuser und Parkdecks halten Licht auf. Dahinter spiegelt sich nichts mehr im Boden
 - Drive around the bl0kz: In Parkhäusern und Hallen bleibt der Boden trocken und es regnet nicht hinein. Nass sind nur das oberste Parkdeck und die offene Auffahrt
 - Drive around the bl0kz: Laternen leuchten nicht mehr durch Parkdecks auf die Autos darunter
+- Drive around the bl0kz: Höchstens sechs Polizeiautos statt sechzehn. Ab 80 % gesucht stehen ab und zu Straßensperren mit Blaulicht, Absperrzäunen und einer Lücke zum Durchfahren
+- Drive around the bl0kz: Wer ein Polizeiauto berührt, wird von ihm verfolgt, auch von den Wagen an der Sperre
 - Drive around the bl0kz: Parkbänke stehen auf einem Betonsockel
 - Drive around the bl0kz: Startmenü am PC mit Losfahren, Uhrzeit, Regen und eigenem Namen für die Highscores. Bedienbar mit Maus, Pfeiltasten oder Controller
 - Drive around the bl0kz: Scheinwerfer leuchten weiter und breiter und treffen jetzt auch Wände, Autos und Gegenstände. Das gilt auch für die anderen Autos
