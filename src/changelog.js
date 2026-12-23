@@ -7,6 +7,7 @@ window.BL0KZ_CHANGELOG = [
   "items": [
    "Easter Egg, Küstenstraße: Der Tacho zeigt beim Höchsttempo jetzt 140 km/h. Das Tempolimit von 60 bezieht sich auf den Tacho.",
    "Easter Egg, Küstenstraße: Reifen und Bremsen neu berechnet. Viereck bremst am stärksten und bleibt lenkbar, Dreieck blockiert die Hinterräder und rutscht länger. Quer stehende Autos rutschen aus, statt abrupt anzuhalten. Der Rückwärtsgang kommt erst, wenn das Auto wirklich steht.",
+   "Easter Egg, Küstenstraße: Reifenqualm ist dünner, damit man das Auto noch sieht.",
    "Startanimation, Küstenstraße: Am Bordstein und an Straßenkanten scheint der Himmel nicht mehr durch."
   ]
  },
