@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.211 – 23.12.2026
+- Easter Egg, Küstenstraße: Blinker. R1 halten (Tastatur: B) und lenken, dann blinkt das Auto vorne und hinten orange in die gelenkte Richtung.
+- Easter Egg, Küstenstraße: Die Seitenblicke auf L2 und R2 sind getauscht (Tastatur: Q und E).
+- Easter Egg, Küstenstraße: Eingeschlagene Vorderräder verschwinden nicht mehr halb im Radkasten.
+
 ## Version 0.1.210 – 23.12.2026
 - Easter Egg, Küstenstraße: Echte Sounds. Anlasser, Leerlauf und ein Motor, dessen Tonhöhe durch alle Gänge mitgeht, Rollgeräusch, je zwei zufällige Brems- und Aufprallgeräusche, Hupen. Verkehr, Sirenen und Aufpralle kommen aus der richtigen Richtung, werden mit der Entfernung leiser und klingen beim Vorbeifahren höher und tiefer.
 - Easter Egg, Küstenstraße: Hintergrundmusik, die sich der Lage anpasst (normal, Verfolgung, entkommen). Im Pause-Menü (Esc) lässt sie sich ausschalten.

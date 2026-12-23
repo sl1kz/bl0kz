@@ -117,7 +117,8 @@ function polizei(X, dt) {
 
 // ---------- Ein Schritt der Spielwelt
 function schritt(X, dt) {
-  const p = X.ich; X.sim += dt; p.schutz = Math.max(0, (p.schutz || 0) - dt); const E = X.ein; p.e = X.start > X.sim ? { lenk: 0, gas: 0, br: 0, voll: 0, stop: 0 } : E; fahr(p, dt); X.sek = (X.sek || 0) - dt; const blk = X.sek <= 0; if (blk) X.sek = 0.1;
+  const p = X.ich; X.sim += dt; p.schutz = Math.max(0, (p.schutz || 0) - dt); const E = X.ein; p.e = X.start > X.sim ? { lenk: 0, gas: 0, br: 0, voll: 0, stop: 0 } : E; fahr(p, dt); // Blinker: R1 halten und lenken; die Richtung bleibt, bis R1 losgelassen oder anders herum gelenkt wird
+  if (!E.blink || p.tot) X.bl = 0; else if (Math.abs(E.lenk) > 0.2 && Math.sign(E.lenk) !== X.bl) { X.bl = Math.sign(E.lenk); X.blT = X.sim; } X.sek = (X.sek || 0) - dt; const blk = X.sek <= 0; if (blk) X.sek = 0.1;
   if (blk) X.kp = knoten(p.x, p.z); polizei(X, dt); X.autos.forEach((c) => { if (c.art === 'pfad') { if (blk) schau(c, X); c.v += kn(-9 * dt, 3 * dt, (c.zv == null ? c.v : c.zv) - c.v); pfad(c, dt); return; } if (c.jagt && !c.tot) jage(c, X, dt); if (c.art === 'frei' && Math.abs(c.vx) + Math.abs(c.vz) + Math.abs(c.om) < 0.05) { c.vx = c.vz = c.om = 0; return; } if (c.art === 'frei') c.e = { lenk: 0, gas: 0, br: 0, voll: 0, stop: Math.hypot(c.vx, c.vz) > 0.2 ? 1 : 0 }; fahr(c, dt); });
   // Zusammenstöße
   const akt = [p].concat(X.autos.filter((c) => c.art !== 'pfad')); for (let i = 0; i < akt.length; i++) { const A = akt[i]; if (A !== p && !A.vx && !A.vz && !A.om) continue;

@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 211,
+  "title": "0.1.211",
+  "date": "23.12.2026",
+  "items": [
+   "Easter Egg, Küstenstraße: Blinker. R1 halten (Tastatur: B) und lenken, dann blinkt das Auto vorne und hinten orange in die gelenkte Richtung.",
+   "Easter Egg, Küstenstraße: Die Seitenblicke auf L2 und R2 sind getauscht (Tastatur: Q und E).",
+   "Easter Egg, Küstenstraße: Eingeschlagene Vorderräder verschwinden nicht mehr halb im Radkasten."
+  ]
+ },
+ {
   "build": 210,
   "title": "0.1.210",
   "date": "23.12.2026",
