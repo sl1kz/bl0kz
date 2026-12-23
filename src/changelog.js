@@ -5,6 +5,10 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.210",
   "date": "23.12.2026",
   "items": [
+   "Easter Egg, Küstenstraße: Echte Sounds. Anlasser, Leerlauf und ein Motor, dessen Tonhöhe durch alle Gänge mitgeht, Rollgeräusch, je zwei zufällige Brems- und Aufprallgeräusche, Hupen. Verkehr, Sirenen und Aufpralle kommen aus der richtigen Richtung, werden mit der Entfernung leiser und klingen beim Vorbeifahren höher und tiefer.",
+   "Easter Egg, Küstenstraße: Hintergrundmusik, die sich der Lage anpasst (normal, Verfolgung, entkommen). Im Pause-Menü (Esc) lässt sie sich ausschalten.",
+   "Easter Egg, Küstenstraße: Erschrockene Passanten rufen beim Ausweichen.",
+   "Easter Egg, Küstenstraße: Das Spiel beginnt jetzt im Stand mit dem Anlassen des Motors.",
    "Easter Egg, Küstenstraße: Das Auto bleibt besser unter Kontrolle. Es kann sich noch quer stellen, verliert dabei aber schnell Tempo und fängt sich wieder. Ausbrechen lässt sich das Heck gezielt mit Dreieck.",
    "Easter Egg, Küstenstraße: Palmen, Laternen, Ampeln und Werbetafeln stehen direkt an der Bordsteinkante, auf allen Gehwegen kann man durchfahren.",
    "Easter Egg, Küstenstraße: Viele Passanten waren unvollständig (nur ein Rock oder gar nichts zu sehen). Jetzt sind alle wieder ganz da, laufen nicht mehr durch Mauern und gehen um ein stehendes Auto ruhig herum.",
