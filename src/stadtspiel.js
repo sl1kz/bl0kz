@@ -3,6 +3,7 @@
  * Enthält: Fahrphysik mit 5 Gängen, Zusammenstöße, Schadensmodell für alle Autos, Verkehr, Polizei mit Blickfeld, Kamera ohne Häuser-Durchblick.
  * Eingaben kommen aus spiel.js: lenk (-1 links … 1 rechts), gas, voll (durchdrehende Reifen), br (Bremse/rückwärts), stop (Vollbremsung), blick.
  */
+const TACHO = 0.79; // Anzeige: Endtempo steht als 140 km/h auf dem Tacho
 const TEMPO = 60, KEGEL_W = 0.62, KEGEL_L = 68, SCHR = 1 / 120; // Tempolimit in km/h, halber Blickwinkel, Reichweite der Polizei
 const GANG = [0, 13, 23, 34, 46, 60], ZUG = [0, 12.5, 9.6, 7.4, 5.6, 4.4]; // Ende des Gangs in m/s, Beschleunigung im Gang
 const wk = (a) => Math.atan2(Math.sin(a), Math.cos(a)), kn = (a, b, x) => Math.max(a, Math.min(b, x));
@@ -23,32 +24,37 @@ const vor = (c) => c.vx * Math.sin(c.w) + c.vz * Math.cos(c.w);
 const hoehe = (x, z) => (x < XA || x > XE || z > ZE || z < -HB || (Math.min(...SX.map((q) => Math.abs(x - q))) > HB && Math.min(...SZ.map((q) => Math.abs(z - q))) > HB) ? 0.16 : 0);
 
 function fahr(c, dt) {
-  const e = c.e, si = Math.sin(c.w), co = Math.cos(c.w), a = 1.45, b = 1.45, L = a + b, g = 9.81, tot = c.schaden >= 1; let vl = c.vx * si + c.vz * co, vq = c.vx * co - c.vz * si; const v = Math.abs(vl);
+  const e = c.e, si = Math.sin(c.w), co = Math.cos(c.w), a = 1.45, b = 1.45, L = a + b, g = 9.81, tot = c.schaden >= 1; let vl = c.vx * si + c.vz * co, vq = c.vx * co - c.vz * si; const v = Math.abs(vl), vt = Math.hypot(vl, vq);
   let gas = tot ? 0 : e.gas, br = tot ? 0.35 : e.br, voll = !tot && e.voll, rueck = false; const stop = !tot && e.stop;
   // Lenkung: bei Tempo weniger Einschlag, im Drift hilft das Auto beim Gegenlenken. Rechts lenken heißt hier: Winkel wird kleiner
   const mx = 0.62 / (1 + Math.pow(v / 21, 1.5)), be = v > 5 && vl > 0 ? Math.atan2(vq, vl) : 0, ziel = kn(-0.66, 0.66, -e.lenk * mx + be * 0.72); c.lenk += kn(-4.6 * dt, 4.6 * dt, ziel - c.lenk);
+  if (!br) c.rg = false; // Rückwärtsgang erst, wenn das Auto wirklich steht
   // Getriebe: 5 Gänge, beim Schalten reißt der Zug kurz ab
   c.schalt = Math.max(0, c.schalt - dt); if (vl > GANG[c.gang] * 0.97 && c.gang < 5) { c.gang++; c.schalt = 0.22; } else if (c.gang > 1 && vl < GANG[c.gang - 1] * 0.78) c.gang--;
   // Kreis: Vollgas, die Hinterräder drehen durch, bis das Auto schnell genug ist und die Reifen wieder greifen
   const dreht = voll && vl > -2 && vl < 17 ? 1 - sm(11, 17, vl) : 0; if (voll) gas = 1;
   let F; if (gas > 0) F = vl < -0.5 ? 13 : gas * ZUG[c.gang] * c.kraft * (c.schalt > 0 ? 0.12 : 1) * (1 - Math.pow(kn(0, 1, vl / c.vmax), 4)) * (1 - 0.42 * dreht) * (1 - 0.35 * sm(0.5, 1, c.schaden)); else F = 0;
-  if (stop) F = -Math.sign(vl) * Math.min(13.5, v / dt); else if (br > 0) { if (vl > 0.4) F = -br * 10.5; else { rueck = true; F = vl > -13 ? -br * 6.5 : 0; } }
+  if (stop) F = 0; else if (br > 0) { if (vt < 1) c.rg = true; if (!c.rg || vl > 0.4) F = -Math.sign(vl) * Math.min(v / dt, br * 12.5 * Math.max(0.35, v / Math.max(0.1, vt))); else { rueck = true; F = vl > -13 ? -br * 6.5 : 0; } }
   F -= Math.sign(vl) * Math.min(v / dt, (gas > 0 || rueck ? 0.05 : 0.9) + 0.0006 * vl * vl + (c.y > 0.1 ? 0.6 : 0));
-  // Reifen: vorne und hinten getrennt, hinten reißen sie bei Vollbremsung und durchdrehenden Rädern ab
-  const vx = Math.max(3, v), kg = sm(2.5, 7, vl), Fv = g * b / L - c.ax * 0.3 / L, Fh = g * a / L + c.ax * 0.3 / L, av = Math.atan2(vq + a * c.om, vx) - c.lenk, ah = Math.atan2(vq - b * c.om, vx), rf = (al, D) => -D * Math.sin(1.45 * Math.atan(8 * al)), muH = stop ? 0.42 : 1.6 - 1.1 * dreht - 0.22 * gas * (1 - sm(18, 34, vl)), Yv = rf(av, (stop ? 1.1 : 1.75) * Fv), Yh = rf(ah, muH * Fh);
-  c.ax += (F - c.ax) * Math.min(1, dt * 14); c.ay = (Yh + Yv * Math.cos(c.lenk)) * kg; const dom = (a * Yv * Math.cos(c.lenk) - b * Yh) * c.m / c.I * kg;
-  vl += (F - Yv * Math.sin(c.lenk) * kg * 0.6) * dt; vq += c.ay * dt; c.om += (dom - c.om * 0.5) * dt;
+  // Reifen je Achse: Das Rad rollt in seine Richtung und hält quer dazu. Bis etwa 15 Grad Schräglauf wächst der Halt, danach rutscht der Reifen mit deutlich weniger Halt weiter.
+  // Vollbremsung: hinten blockiert (Reibung immer genau gegen die Rutschrichtung), vorne fast – deshalb länger als die normale Bremse, das Heck kommt herum
+  const kg = sm(1.2, 4.5, vt), Nv = 0.5 - c.ax * 0.03 / g * 9.81 / 3, Nh = 1 - Nv, sl = Math.sin(c.lenk), cl = Math.cos(c.lenk), qv = vq + a * c.om, qh = vq - b * c.om, uv = vl * cl + qv * sl, wv = qv * cl - vl * sl;
+  const halt = (w, u, mu) => { const al = Math.atan2(Math.abs(w), Math.max(1.5, Math.abs(u))), k = Math.sin(1.45 * Math.atan(8 * al)) / 0.99 * (1 - 0.5 * sm(0.3, 0.95, al)); return -Math.sign(w) * Math.min(mu * k * g, Math.abs(w) * 0.45 / dt); }, kreis = br > 0 && !rueck ? 0.86 : 1;
+  let xV = 0, zV, xH, zH = 0; const muH = (1.6 - 1.1 * dreht - 0.2 * gas * (1 - sm(18, 34, vl))) * (br > 0 ? 1.06 : 1), ah = Math.atan2(qh, Math.max(3, v));
+  if (stop) { const n = Math.max(0.3, Math.hypot(vl, qh)), k = Math.min(0.84 * g, n * 0.45 / dt) / n; xH = -qh * k; zH = -vl * k; const lq = halt(wv, uv, 0.95), lz = -Math.sign(uv) * Math.min(0.74 * g, Math.abs(uv) * 0.45 / dt); xV = lq * cl + lz * sl; zV = lz * cl - lq * sl; } else { const lq = halt(wv, uv, 1.72 * kreis); xV = lq * cl; zV = -lq * sl * 0.6; xH = halt(qh, vl, muH * kreis); }
+  xV *= Nv; zV *= Nv; xH *= Nh; zH *= Nh; const lang = F + (stop ? zV + zH : zV * kg), quer = (xV + xH) * (stop ? 1 : kg);
+  c.ax += (lang - c.ax) * Math.min(1, dt * 14); c.ay = quer; const dom = (a * xV - b * xH) * c.m / c.I * kg; vl += lang * dt; vq += quer * dt; c.om += (dom - c.om * 0.6) * dt;
   // Im Schritttempo und rückwärts rollt das Auto einfach dorthin, wo die Räder zeigen
-  if (kg < 1) { const k = (1 - kg) * Math.min(1, dt * 11), zi = vl * Math.tan(c.lenk) / L * (dreht > 0.3 && vl > 0.5 ? 1.9 : 1); c.om += (zi - c.om) * k * (c.stoss > 0 ? 0.25 : 1); vq *= 1 - k * (c.stoss > 0 ? 0.3 : 1); } c.stoss = Math.max(0, (c.stoss || 0) - dt);
-  if (v < 0.25 && !gas && !rueck) { vl *= 0.9; vq *= 0.9; c.om *= 0.9; }
+  if (kg < 1 && !stop) { const k = (1 - kg) * Math.min(1, dt * 11), zi = vl * Math.tan(c.lenk) / L * (dreht > 0.3 && vl > 0.5 ? 1.9 : 1); c.om += (zi - c.om) * k * (c.stoss > 0 ? 0.25 : 1); vq *= 1 - k * (c.stoss > 0 ? 0.3 : 1); } c.stoss = Math.max(0, (c.stoss || 0) - dt);
+  if (vt < 0.3 && !gas && !rueck) { vl *= 0.9; vq *= 0.9; c.om *= 0.9; }
   c.w += c.om * dt; const s2 = Math.sin(c.w), c2 = Math.cos(c.w); // Geschwindigkeit bleibt in der Welt erhalten, das Auto dreht sich darunter
   c.vx = vl * si + vq * co; c.vz = vl * co - vq * si; c.x += c.vx * dt; c.z += c.vz * dt; if (kg < 0.5) { const l = c.vx * s2 + c.vz * c2, q = c.vx * c2 - c.vz * s2; c.vx = l * s2 + q * c2 * 0.9; c.vz = l * c2 - q * s2 * 0.9; }
-  c.dz = kn(0.13, 1.02, dreht > 0.05 ? 0.72 + 0.2 * dreht : 0.13 + 0.87 * Math.abs(vl) / GANG[c.gang] * (c.gang > 1 ? 1 : 0.95)); c.last = gas > 0 && !c.schalt ? 1 : rueck ? 0.6 : 0; c.rutsch = kl((Math.abs(ah) - 0.13) * 7) * (v > 5 ? 1 : 0) + dreht * 1.1 + (stop && v > 2 ? 1 : 0); c.bremst = !tot && (stop || (br > 0 && vl > 0.4)) ? 1 : 0; c.rueck = rueck;
+  c.dz = kn(0.13, 1.02, dreht > 0.05 ? 0.72 + 0.2 * dreht : 0.13 + 0.87 * Math.abs(vl) / GANG[c.gang] * (c.gang > 1 ? 1 : 0.95)); c.last = gas > 0 && !c.schalt ? 1 : rueck ? 0.6 : 0; c.rutsch = kl((Math.abs(ah) - 0.13) * 7) * (vt > 4 ? 1 : 0) + dreht * 1.1 + (stop && vt > 2 ? 1 : 0); c.bremst = !tot && (stop || (br > 0 && !rueck)) ? 1 : 0; c.rueck = rueck;
   // Räder: Drehzahl folgt der Straße, blockiert bei Vollbremsung, dreht beim Kreis-Start hinten durch. Jedes Rad steht auf seinem eigenen Boden
-  const rollV = c.vx * Math.sin(c.w + c.lenk) + c.vz * Math.cos(c.w + c.lenk), rollH = c.vx * s2 + c.vz * c2; c.uv += ((stop ? 0 : rollV) - c.uv) * Math.min(1, dt * (stop ? 26 : 40)); c.uh += ((stop ? 0 : rollH + dreht * 19) - c.uh) * Math.min(1, dt * (dreht ? 9 : stop ? 26 : 40)); c.wv = (c.wv + c.uv / 0.372 * dt) % TAU; c.wh = (c.wh + c.uh / 0.372 * dt) % TAU;
+  const rollV = c.vx * Math.sin(c.w + c.lenk) + c.vz * Math.cos(c.w + c.lenk), rollH = c.vx * s2 + c.vz * c2; c.uv += ((stop ? rollV * 0.12 : rollV) - c.uv) * Math.min(1, dt * (stop ? 26 : 40)); c.uh += ((stop ? 0 : rollH + dreht * 19) - c.uh) * Math.min(1, dt * (dreht ? 9 : stop ? 26 : 40)); c.wv = (c.wv + c.uv / 0.372 * dt) % TAU; c.wh = (c.wh + c.uh / 0.372 * dt) % TAU;
   // Federung
   const st = Math.sin((c.x + c.z) * 1.9) * 0.5 + Math.sin((c.x - c.z) * 0.73) * 0.5; if (!c.boden || v > 0.1) { const B = [[0.95, 1.5], [-0.95, 1.5], [0.95, -1.5], [-0.95, -1.5]].map((q) => hoehe(c.x + q[0] * c2 + q[1] * s2, c.z - q[0] * s2 + q[1] * c2)); c.boden = B; c.yz = (B[0] + B[1] + B[2] + B[3]) / 4; } const B = c.boden, sf = Math.min(1, dt * 45); c.y += (c.yz - c.y) * Math.min(1, dt * 13); c.hb = c.hb || B.slice(); for (let i = 0; i < 4; i++) { c.hb[i] += (B[i] - c.hb[i]) * sf; c.rh[i] = c.hb[i] - c.y; } const hq = (B[0] + B[2] - B[1] - B[3]) / 3.8, hl = (B[0] + B[1] - B[2] - B[3]) / 6;
-  c.rv += ((kn(-14, 14, c.ay) * 0.0072 + st * 0.0022 * Math.min(1.4, v / 25) + hq - c.ro) * 78 - c.rv * 4.4) * dt; c.ro += c.rv * dt; c.nv += ((kn(-13, 13, F) * 0.004 + st * 0.0016 * Math.min(1.4, v / 25) + hl - c.ni) * 92 - c.nv * 4.6) * dt; c.ni += c.nv * dt;
+  c.rv += ((kn(-14, 14, c.ay) * 0.0072 + st * 0.0022 * Math.min(1.4, v / 25) + hq - c.ro) * 78 - c.rv * 4.4) * dt; c.ro += c.rv * dt; c.nv += ((kn(-13, 13, lang) * 0.004 + st * 0.0016 * Math.min(1.4, v / 25) + hl - c.ni) * 92 - c.nv * 4.6) * dt; c.ni += c.nv * dt;
 }
 
 // ---------- Zusammenstöße: zwei gedrehte Kästen (Trennachsen), Stoß mit Reibung und Drehung
@@ -94,7 +100,7 @@ function jage(c, X, dt) {
   const err = wk(Math.atan2(c.zx - c.x, c.zz - c.z) - c.w), dz = Math.hypot(c.zx - c.x, c.zz - c.z), ae = Math.abs(err); if (c.zur > 0) { c.zur -= dt; e.gas = 0; e.br = 1; e.stop = 0; e.lenk = err > 0 ? 1 : -1; return; } if (Math.abs(v) < 1.5) { c.fest = (c.fest || 0) + dt; if (c.fest > 1.1) { c.fest = 0; c.zur = 1.2; } } else c.fest = 0;
   const vs = Math.min(c.direkt ? 70 : Math.sqrt(13 * 13 + 2 * 8 * Math.max(0, dz - 9)), ae < 0.14 ? 70 : ae < 0.4 ? 27 : ae < 0.9 ? 15 : 10); e.lenk = kn(-1, 1, -err * 2.6); e.gas = v < vs ? 1 : 0; e.br = v > vs + 2.5 ? kn(0.2, 1, (v - vs) * 0.14) : 0; e.stop = 0; e.voll = 0; }
 function polizei(X, dt) {
-  const p = X.ich, km = Math.hypot(p.vx, p.vz) * 3.6; X.pt = (X.pt || 0) - dt; const L = X.autos.filter((c) => c.pol && !c.tot), J = L.filter((c) => c.jagt);
+  const p = X.ich, km = Math.hypot(p.vx, p.vz) * 3.6 * TACHO; X.pt = (X.pt || 0) - dt; const L = X.autos.filter((c) => c.pol && !c.tot), J = L.filter((c) => c.jagt);
   if (X.pt <= 0) { X.pt = 0.1; X.imBlick = false; if (!p.tot && X.sim - X.T0 > 4) L.forEach((c) => { if (c.jagt) return; const s = sieht(c, X), kr = X.sim - (X.unfall || -9) < 0.5 && Math.hypot(c.x - p.x, c.z - p.z) < 60 && sieht(c, X, true); if (s) X.imBlick = true; if ((s && km > TEMPO) || kr) { c.jagt = true; c.art = 'fahr'; c.e = { lenk: 0, gas: 1, br: 0, voll: 0, stop: 0 }; c.vmax = 60; c.kraft = 1.12; X.gesucht = Math.min(1, X.gesucht + 0.14); X.blind = 0; } });
     // Je länger die Jagd, desto mehr Wagen kommen dazu
     if (J.length && J.length < 1 + Math.floor(X.gesucht * 4) && !p.tot) { const n = L.filter((c) => !c.jagt).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; if (n && Math.hypot(n.x - p.x, n.z - p.z) < 240 && X.T > (X.ruf || 0)) { X.ruf = X.T + 6; n.jagt = true; n.art = 'fahr'; n.vmax = 60; n.kraft = 1.12; } } }
@@ -116,7 +122,7 @@ function schritt(X, dt) {
   X.rauch.forEach((k) => { k.t += dt; k.p = add(k.p, k.v, dt); }); if (blk) { X.rauch = X.rauch.filter((k) => k.t < 1.9); X.funken = X.funken.filter((k) => k.t < 0.6); X.teile = X.teile.filter((k) => k.t < 9); }
   // Kamera zieht nach; Verlauf für Reifenspuren, Qualm und Lichtschweife
   X.kam += wk(p.w - X.kam) * (1 - Math.exp(-dt * (Math.hypot(p.vx, p.vz) < 2 ? 1.6 : 3))); const v = Math.hypot(p.vx, p.vz); X.weite += v * dt; X.vmax = Math.max(X.vmax, v); X.wackel = Math.max(0, X.wackel - dt * 2.2);
-  X.H.push([p.x, p.z, p.w, X.weite, p.lenk, p.ro, p.ni, X.kam, p.bremst, p.rutsch, v, p.y, p.wv, p.wh, p.uv, p.uh]); if (X.H.length > 1400) X.H.splice(0, 700); if (p.tot && !X.ende && X.sim - p.tot > 2.2) { X.ende = true; self.postMessage({ ende: { zeit: p.tot - X.T0, strecke: X.weite, vmax: X.vmax * 3.6, entkommen: X.entkommen || 0, wracks: X.wracks || 0 } }); }
+  X.H.push([p.x, p.z, p.w, X.weite, p.lenk, p.ro, p.ni, X.kam, p.bremst, p.rutsch, v, p.y, p.wv, p.wh, p.uv, p.uh]); if (X.H.length > 1400) X.H.splice(0, 700); if (p.tot && !X.ende && X.sim - p.tot > 2.2) { X.ende = true; self.postMessage({ ende: { zeit: p.tot - X.T0, strecke: X.weite, vmax: X.vmax * 3.6 * TACHO, entkommen: X.entkommen || 0, wracks: X.wracks || 0 } }); }
   // Wracks und weit entfernte Autos verschwinden außer Sicht, neue fahren nach
   if (blk) { const weg = (c) => Math.hypot(c.x - p.x, c.z - p.z) > 190 && c.art !== 'pfad' && !c.jagt; if (X.autos.some(weg)) X.autos = X.autos.filter((c) => !weg(c)); const n = X.autos.filter((c) => !c.aus && !c.pol && c.art === 'pfad').length, q = X.autos.filter((c) => c.pol && !c.tot).length; if (n < 26) neuerVerkehr(false); if (q < 9) neuerVerkehr(true); } }
 
@@ -136,7 +142,7 @@ function spielStart(neu) {
   self.postMessage({ plan: { SX, SZ, HB, XA, XE, ZE, park: S.W.plan || welt.plan, tempo: TEMPO, kegel: [KEGEL_W, KEGEL_L] } }); }
 function spielAus(neu) { const X = S.sp; if (!X) return; gl.bindBuffer(gl.ARRAY_BUFFER, S.B); X.weg.forEach((e) => gl.bufferSubData(gl.ARRAY_BUFFER, e[0] * 32, S.F0.subarray(e[0] * 8, (e[0] + e[1]) * 8))); S.leute.forEach((m) => { m.x = m.z = m.panik = 0; }); S.sp = null; S.TL = null; if (!neu) { S.zu = S.zuA; S.weg = S.wegA; S.ich = S.ichA; } }
 function spielZeit(dt) { // dt = vergangene echte Zeit
-  const X = S.sp; if (X.pause) return; dt = Math.min(dt, 0.1); X.T += dt; let n = 0; while (X.sim < X.T && n++ < 14) schritt(X, SCHR); if (X.sim < X.T) X.T = X.sim; S.ich = X.ich.T; kamera(X, S.zu(X.T), dt); X.ht = (X.ht || 0) - dt; if (X.ht <= 0) { X.ht = 0.045; const p = X.ich; self.postMessage({ hud: { s: p.schaden, g: X.gesucht, jagd: X.jagd, blind: X.blind, blick: X.imBlick, x: p.x, z: p.z, w: X.kam, a: p.w, km: Math.hypot(p.vx, p.vz) * 3.6, gang: p.rueck || vor(p) < -0.5 ? 'R' : p.gang, u: p.dz, l: p.last, r: Math.min(1.2, p.rutsch), k: X.knall, b: X.bums, hu: X.hupe, zeit: X.T - X.T0, tot: !!p.tot, m: X.meldung && X.T - X.meldung[1] < 2.5 ? X.meldung[0] : '', pol: X.autos.filter((c) => c.pol && !c.tot).map((c) => [c.x, c.z, c.w, c.jagt ? 1 : 0]) } }); X.knall = X.bums = X.hupe = null; } }
+  const X = S.sp; if (X.pause) return; dt = Math.min(dt, 0.1); X.T += dt; let n = 0; while (X.sim < X.T && n++ < 14) schritt(X, SCHR); if (X.sim < X.T) X.T = X.sim; S.ich = X.ich.T; kamera(X, S.zu(X.T), dt); X.ht = (X.ht || 0) - dt; if (X.ht <= 0) { X.ht = 0.045; const p = X.ich; self.postMessage({ hud: { s: p.schaden, g: X.gesucht, jagd: X.jagd, blind: X.blind, blick: X.imBlick, x: p.x, z: p.z, w: X.kam, a: p.w, km: Math.hypot(p.vx, p.vz) * 3.6 * TACHO, v: Math.hypot(p.vx, p.vz), gang: p.rueck || vor(p) < -0.5 ? 'R' : p.gang, u: p.dz, l: p.last, r: Math.min(1.2, p.rutsch), k: X.knall, b: X.bums, hu: X.hupe, zeit: X.T - X.T0, tot: !!p.tot, m: X.meldung && X.T - X.meldung[1] < 2.5 ? X.meldung[0] : '', pol: X.autos.filter((c) => c.pol && !c.tot).map((c) => [c.x, c.z, c.w, c.jagt ? 1 : 0]) } }); X.knall = X.bums = X.hupe = null; } }
 function spielBild(X, Q, h) { // h = Zeichenhilfen aus stadt.js
   const wuerfel = (m, g, a1, a2, k, c) => { const A = ma([Math.cos(a1), 0, -Math.sin(a1)], g), Z0 = [Math.sin(a1), 0, Math.cos(a1)], Y = ma(add(ma([0, 1, 0], Math.cos(a2)), Z0, Math.sin(a2)), g), Z1 = ma(add(ma(Z0, Math.cos(a2)), [0, 1, 0], -Math.sin(a2)), g); [[A, Y, Z1, 0.75], [A, Y, ma(Z1, -1), 0.95], [Z1, Y, A, 0.8], [Z1, Y, ma(A, -1), 0.8], [A, Z1, Y, 1.15], [A, Z1, ma(Y, -1), 0.5]].forEach((q) => h.flach(k, add(m, q[2]), q[0], q[1], ma(c, q[3] * 1.2))); };
   X.kisten.forEach((k) => { if ((k.t == null || k.t < 6) && h.vorn(k.p, 150)) wuerfel(k.p, 0.45, k.w[0], k.w[1], 'karton', h.OB); });

@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 209,
+  "title": "0.1.209",
+  "date": "23.12.2026",
+  "items": [
+   "Easter Egg, Küstenstraße: Der Tacho zeigt beim Höchsttempo jetzt 140 km/h. Das Tempolimit von 60 bezieht sich auf den Tacho.",
+   "Easter Egg, Küstenstraße: Reifen und Bremsen neu berechnet. Viereck bremst am stärksten und bleibt lenkbar, Dreieck blockiert die Hinterräder und rutscht länger. Quer stehende Autos rutschen aus, statt abrupt anzuhalten. Der Rückwärtsgang kommt erst, wenn das Auto wirklich steht.",
+   "Startanimation, Küstenstraße: Am Bordstein und an Straßenkanten scheint der Himmel nicht mehr durch."
+  ]
+ },
+ {
   "build": 208,
   "title": "0.1.208",
   "date": "23.12.2026",
