@@ -9,7 +9,7 @@ window.BL0KZ_CHANGELOG = [
    "Drive around the bl0kz: Mauern, Häuser und Parkdecks halten Licht auf. Dahinter spiegelt sich nichts mehr im Boden",
    "Drive around the bl0kz: In Parkhäusern und Hallen bleibt der Boden trocken und es regnet nicht hinein. Nass sind nur das oberste Parkdeck und die offene Auffahrt",
    "Drive around the bl0kz: Laternen leuchten nicht mehr durch Parkdecks auf die Autos darunter",
-   "Drive around the bl0kz: Höchstens sechs Polizeiautos statt sechzehn. Ab 80 % gesucht stehen ab und zu Straßensperren: Absperrzäune mittig über die ganze Straße mit einer Lücke zum Durchfahren, links und rechts je ein Polizeiauto mit Blaulicht",
+   "Drive around the bl0kz: Höchstens sechs Polizeiautos statt sechzehn. Ab 80 % gesucht stehen ab und zu Straßensperren: in jeder Spur ein Absperrzaun, außen links und rechts je ein Polizeiauto mit Blaulicht. Die Zäune zerbrechen, wenn man durchfährt. Im Wechsel dazu stehen beide Polizeiautos in der Mitte und die Zäune links und rechts in den Lücken zum Bordstein. Der Verkehr hält vor der Sperre an",
    "Drive around the bl0kz: Wer ein Polizeiauto berührt, wird von ihm verfolgt, auch von den Wagen an der Sperre",
    "Drive around the bl0kz: Parkbänke stehen auf einem Betonsockel",
    "Drive around the bl0kz: Startmenü am PC mit Losfahren, Uhrzeit, Regen und eigenem Namen für die Highscores. Bedienbar mit Maus, Pfeiltasten oder Controller",
