@@ -5,7 +5,12 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.215 – 23.12.2026
 
-- Drive around the bl0kz: Steuerung mit einem Finger auf Touchscreens. Auflegen gibt Gas, seitlich ziehen lenkt, nach unten ziehen bremst. Dazu Knöpfe für Pause, Kamera und Hupe.
+- Drive around the bl0kz: Saubere Sprünge landen jetzt auf den Rädern. Vorher kippte das Auto nach der Landung um, sobald es leicht schräg stand. Wer nur halb auf eine Rampe fährt oder seitlich gegen eine Mauer rutscht, überschlägt sich weiterhin.
+- Drive around the bl0kz: Rampen haben keine unsichtbaren Sperren mehr, an denen das Auto hängen bleibt.
+- Drive around the bl0kz: Sprünge und Überschläge machen nur noch wenig Schaden. Auf Dach oder Seite schaukelt man sich mit Lenken zurück auf die Räder; erst nach 3 Sekunden Liegen brennt das Auto.
+- Drive around the bl0kz: In den Parkhäusern ist der Raum unter und hinter den Auffahrten zugemauert.
+- Drive around the bl0kz: Vor jeder Fahrt wird geprüft, dass alle Buchstaben an erreichbaren Stellen liegen.
+- Drive around the bl0kz: Steuerung für Touchscreens. Links irgendwo auflegen und ziehen lenkt, rechts sind Knöpfe für Gas, Burnout, Bremse und Handbremse. „Umsehen“ halten und rechts ziehen dreht die Kamera. In der Pause unter „Steuerung anpassen“ lassen sich Knöpfe verschieben, Größe und Lenkung einstellen oder alles auf einen Finger umstellen.
 - Drive around the bl0kz: Menüs passen jetzt auch auf niedrige Bildschirme.
 
 ## Version 0.1.214 – 23.12.2026
