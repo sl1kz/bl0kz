@@ -5,6 +5,7 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.217",
   "date": "23.12.2026",
   "items": [
+   "Drive around the bl0kz: Beim normalen Einlenken greifen die Reifen, das Auto rutscht nicht mehr endlos seitlich weg. Einen Drift gibt es, wenn du ihn auslöst: Bremse oder Handbremse mit Lenken, oder Burnout",
    "Drive around the bl0kz: Bei Regen wirbeln die Reifen links und rechts Wasser auf, je schneller desto mehr – auch bei den anderen Autos",
    "Drive around the bl0kz: Eigenes Logo auf dem Startbild, mittig in der oberen Hälfte (PC und Handy)",
    "Drive around the bl0kz: Spiegelungen auf nasser Straße sind dezenter. Je höher ein Licht am Gebäude sitzt, desto schwächer und verschwommener spiegelt es sich",
