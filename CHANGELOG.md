@@ -12,7 +12,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Drive around the bl0kz: Startmenü am PC mit Losfahren, Uhrzeit, Regen und eigenem Namen für die Highscores. Bedienbar mit Maus, Pfeiltasten oder Controller
 - Drive around the bl0kz: Scheinwerfer leuchten weiter und breiter und treffen jetzt auch Wände, Autos und Gegenstände. Das gilt auch für die anderen Autos
 - Drive around the bl0kz: Jedes Auto hat nur noch einen Schatten, tagsüber von der Sonne, nachts von der nächsten Laterne
-- Drive around the bl0kz: Leichter Glanz auf dem Lack, als würde sich die Umgebung im Auto spiegeln
+- Drive around the bl0kz: Leichter Glanz auf dem Lack: Laternen, Häuser und Himmel spiegeln sich im Auto und ziehen beim Fahren von der Haube zum Heck
 - Drive around the bl0kz: Viel weniger Pixel-Effekt: feinere Auflösung, glattere Oberflächen, weniger Raster. Kommt ein Gerät nicht mit, senkt das Spiel die Auflösung von selbst
 
 ## Version 0.1.215 – 23.12.2026
