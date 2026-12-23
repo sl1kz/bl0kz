@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.214 – 23.12.2026
+
+- Easter Egg, Küstenstraße: In der Stadt sind die goldenen Buchstaben B L 0 K Z versteckt, bei jeder Fahrt woanders. Jeder gibt 1000 Punkte, alle fünf geben 2500 extra und du gewinnst. Über der Karte siehst du, welche du schon hast; ist einer ganz in der Nähe, blinkt er golden auf der Karte.
+- Easter Egg, Küstenstraße: Driften mit Gas. Rutscht das Auto durch Lenken oder Bremsen, bringt Gas wieder Kraft auf die Straße und hält den Drift, statt nur Tempo zu verlieren.
+- Easter Egg, Küstenstraße: Die kleine Karte zeigt am Rand, wo Norden ist.
+- Easter Egg, Küstenstraße: Bild etwas feiner (720 statt 640 Bildpunkte breit).
+
 ## Version 0.1.213 – 23.12.2026
 - Easter Egg, Küstenstraße: Neue, etwa dreimal so große Karte nach dem Vorbild von Miami: Downtown mit Hochhäusern, Fluss mit drei Brücken, Villenviertel, lange Strandinsel mit Neon-Hotels, Nordinsel, Palminsel und Jachtinsel, verbunden über lange Brücken. Alles ist rundum geschlossen.
 - Easter Egg, Küstenstraße: Hafen mit leeren Hallen zum Durchfahren, Containern, Kränen, Frachter und Kreuzfahrtschiff; Jachthafen, Leuchtturm und große Parkplätze zum Driften.

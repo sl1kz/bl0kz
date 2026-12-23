@@ -541,6 +541,6 @@ const fr1 = (v) => ((v % 1) + 1) % 1;
 const raf = self.requestAnimationFrame ? (f) => self.requestAnimationFrame(f) : (f) => setTimeout(() => f(performance.now()), 16);
 let tonAn = false; // Geräusche auch, wenn die Szene von selbst fährt
 let tv = 0; function loop(n) { if (!t0) t0 = n; const d = (n - tv) / 1000; tv = n; if (S.sp) { t0 += d * 1000; spielZeit(d); } draw((n - t0) / 1000); if (tonAn && !S.sp && self.selbstTon) selbstTon(n); if (!still) raf(loop); }
-const groesse = (w, h) => { const k = Math.min(1, 640 / w); cv.width = Math.round(w * k); cv.height = Math.round(h * k); };
+const groesse = (w, h) => { const k = Math.min(1, 720 / w); cv.width = Math.round(w * k); cv.height = Math.round(h * k); };
 self.onmessage = (e) => { const d = e.data || {}; try { if (d.canvas) { still = !!d.still; cv = d.canvas; groesse(cv.width, cv.height); if (start(d.canvas, (d.seed | 0) || 7)) { loop(performance.now()); self.postMessage('ok'); } else self.postMessage('err'); } else if (d.spiel && S) { if (d.spiel === 'aus') spielAus(); else if (d.spiel === 'pause') { if (S.sp) S.sp.pause = !!d.an; } else spielStart(d.spiel === 'neu'); } else if ('ton' in d) { tonAn = !!d.ton; if (S) S.whoa = []; } else if (d.ein) { if (S && S.sp) S.sp.ein = d.ein; } else if (d.w && cv) { groesse(d.w, d.h); if (still) draw(0); } } catch (x) { self.fehler = String(x && x.stack || x); self.postMessage('err'); } };
 try { importScripts('stadtspiel.js' + (self.location.search || '')); } catch (e) {} // Selberfahren (nur im Easter Egg)

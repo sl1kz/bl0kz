@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 214,
+  "title": "0.1.214",
+  "date": "23.12.2026",
+  "items": [
+   "Easter Egg, Küstenstraße: In der Stadt sind die goldenen Buchstaben B L 0 K Z versteckt, bei jeder Fahrt woanders. Jeder gibt 1000 Punkte, alle fünf geben 2500 extra und du gewinnst. Über der Karte siehst du, welche du schon hast; ist einer ganz in der Nähe, blinkt er golden auf der Karte.",
+   "Easter Egg, Küstenstraße: Driften mit Gas. Rutscht das Auto durch Lenken oder Bremsen, bringt Gas wieder Kraft auf die Straße und hält den Drift, statt nur Tempo zu verlieren.",
+   "Easter Egg, Küstenstraße: Die kleine Karte zeigt am Rand, wo Norden ist.",
+   "Easter Egg, Küstenstraße: Bild etwas feiner (720 statt 640 Bildpunkte breit)."
+  ]
+ },
+ {
   "build": 213,
   "title": "0.1.213",
   "date": "23.12.2026",
