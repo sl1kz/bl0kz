@@ -7,7 +7,12 @@ window.BL0KZ_CHANGELOG = [
   "items": [
    "Easter Egg, Küstenstraße: Die Steuerung steht jetzt übersichtlich links in der Mitte, mit den richtigen Tasten als Symbol. bl0kz erkennt, ob ein PlayStation- oder Xbox-Controller angeschlossen ist oder du die Tastatur benutzt. In der Pause ist sie auch zu sehen.",
    "Easter Egg, Küstenstraße: Weiter entfernte Autos haben wieder sichtbare Räder.",
-   "Easter Egg, Küstenstraße: Nach einem Totalschaden bleibt das Auto stehen und fährt nicht mehr rückwärts weiter. Tempo und Gang am Tacho sind kleiner."
+   "Easter Egg, Küstenstraße: Nach einem Totalschaden bleibt das Auto stehen und fährt nicht mehr rückwärts weiter. Tempo und Gang am Tacho sind kleiner und stehen mittig übereinander.",
+   "Easter Egg, Küstenstraße: Dein Auto hat eine modellierte Front mit vier runden Scheinwerfern, ein passendes Heck und echte Chrom-Stoßstangen. Auch bei den anderen Autos folgen Front und Heck jetzt der Karosserie.",
+   "Easter Egg, Küstenstraße: Räder eiern bei Schaden nicht mehr.",
+   "Easter Egg, Küstenstraße: Passanten haben Gesichter, zum Beispiel mit Schnauzbart, Vollbart oder Sonnenbrille, manche tragen eine Mütze.",
+   "Easter Egg, Küstenstraße: Anfangs sind nur noch fünf Streifenwagen unterwegs, mit steigendem Gesucht-Level werden es bis zu sechzehn.",
+   "Easter Egg, Küstenstraße: Neben der Strandmauer waren zwei Lücken, durch die man aus der Stadt fahren konnte. Sie sind geschlossen."
   ]
  },
  {
