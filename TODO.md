@@ -109,6 +109,7 @@ Wichtig vor dem Test mit anderen: Warteschlange/Gruppen-ID und Autostart.
 - Controller-Profile (ähnlich wie die bl0kz-Profile): mehrere anlegen und aktivieren; jedes Profil hat seine eigene URL und seinen eigenen Skin – so lassen sich verschiedene Controller-Overlays nutzen (z. B. pro Spiel oder pro Controller).
 - Controller-Overlay als Adresse (URL) für eine OBS-Browserquelle: Zuschauer sehen live, welche Tasten im Spiel gedrückt werden.
 - Gängige Controller als Standard-Skins (Xbox, PlayStation, Switch Pro, …).
+- Schlichter Standard-Skin „Tastenleiste“ als HTML (Kevin, 23.12.2026, gefiel ihm im Testvideo der Küstenstraße): dunkle runde Felder nebeneinander, X blau, Kreis rot, Viereck rosa, Dreieck grün; nicht gedrückt = grau und halb durchsichtig, gedrückt = Rand und Symbol leuchten in der Farbe. Daneben der Stick als Kreis mit weißem Punkt, der mitwandert; L2/R2 als Text darunter. Durchsichtiger Hintergrund. Soll für den Gamepad-Support in bl0kz und als Browserquelle in OBS dienen. Maße im Entwurf: Feld 36 px, Abstand 8 px, Rand 3 px, Fläche #100e1e, Farben #6aa0ff / #ff6a6a / #ff8ad8 / #5ce0a0.
 - Eigene Skins: Grafiken exportieren (Vorlage), anpassen, wieder importieren. Jederzeit zwischen Standard und eigenem Skin wechseln – die Browserquelle aktualisiert sich sofort, ohne neu zu laden.
 - Zwei-PC-Setup (Gaming-PC ≠ Streaming-PC): offen, ob bl0kz zusätzlich auf dem Gaming-PC läuft oder ein kleines Zusatzprogramm/Plugin dort nur die Gamepads abgreift und an bl0kz schickt.
 
