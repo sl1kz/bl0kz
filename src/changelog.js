@@ -9,7 +9,11 @@ window.BL0KZ_CHANGELOG = [
    "Drive around the bl0kz: Mauern, Häuser und Parkdecks halten Licht auf. Dahinter spiegelt sich nichts mehr im Boden",
    "Drive around the bl0kz: In Parkhäusern und Hallen bleibt der Boden trocken und es regnet nicht hinein. Nass sind nur das oberste Parkdeck und die offene Auffahrt",
    "Drive around the bl0kz: Laternen leuchten nicht mehr durch Parkdecks auf die Autos darunter",
-   "Drive around the bl0kz: Parkbänke stehen auf einem Betonsockel"
+   "Drive around the bl0kz: Parkbänke stehen auf einem Betonsockel",
+   "Drive around the bl0kz: Scheinwerfer leuchten weiter und breiter und treffen jetzt auch Wände, Autos und Gegenstände. Das gilt auch für die anderen Autos",
+   "Drive around the bl0kz: Jedes Auto hat nur noch einen Schatten, tagsüber von der Sonne, nachts von der nächsten Laterne",
+   "Drive around the bl0kz: Leichter Glanz auf dem Lack, als würde sich die Umgebung im Auto spiegeln",
+   "Drive around the bl0kz: Viel weniger Pixel-Effekt: feinere Auflösung, glattere Oberflächen, weniger Raster. Kommt ein Gerät nicht mit, senkt das Spiel die Auflösung von selbst"
   ]
  },
  {
