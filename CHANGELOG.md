@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.210 – 23.12.2026
+- Easter Egg, Küstenstraße: Die Sonne scheint nicht mehr durch Häuser. Verschwindet sie hinter einem Haus, blendet auch ihr Schimmer weich aus.
+
 ## Version 0.1.209 – 23.12.2026
 - Easter Egg, Küstenstraße: Neuer Stadtteil auf einer Insel, verbunden über zwei gewölbte Brücken über das Meer. Verkehr und Polizei fahren auch dorthin, die Karte zeigt beide Stadtteile.
 - Easter Egg, Küstenstraße: Zwei bl0kz-Werbetafeln standen mit den Pfosten auf der Fahrbahn, sie stehen jetzt auf dem Gehweg.

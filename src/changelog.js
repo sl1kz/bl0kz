@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 210,
+  "title": "0.1.210",
+  "date": "23.12.2026",
+  "items": [
+   "Easter Egg, Küstenstraße: Die Sonne scheint nicht mehr durch Häuser. Verschwindet sie hinter einem Haus, blendet auch ihr Schimmer weich aus."
+  ]
+ },
+ {
   "build": 209,
   "title": "0.1.209",
   "date": "23.12.2026",
