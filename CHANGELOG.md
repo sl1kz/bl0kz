@@ -4,6 +4,7 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.210 – 23.12.2026
+- Easter Egg, Küstenstraße: Viele Passanten waren unvollständig (nur ein Rock oder gar nichts zu sehen). Jetzt sind alle wieder ganz da, laufen nicht mehr durch Mauern und gehen um ein stehendes Auto ruhig herum.
 - Easter Egg, Küstenstraße: Die Sonne scheint nicht mehr durch Häuser. Verschwindet sie hinter einem Haus, blendet auch ihr Schimmer weich aus.
 
 ## Version 0.1.209 – 23.12.2026

@@ -5,6 +5,7 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.210",
   "date": "23.12.2026",
   "items": [
+   "Easter Egg, Küstenstraße: Viele Passanten waren unvollständig (nur ein Rock oder gar nichts zu sehen). Jetzt sind alle wieder ganz da, laufen nicht mehr durch Mauern und gehen um ein stehendes Auto ruhig herum.",
    "Easter Egg, Küstenstraße: Die Sonne scheint nicht mehr durch Häuser. Verschwindet sie hinter einem Haus, blendet auch ihr Schimmer weich aus."
   ]
  },
