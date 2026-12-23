@@ -13,6 +13,7 @@ window.BL0KZ_CHANGELOG = [
    "Drive around the bl0kz: Wer ein Polizeiauto berührt, wird von ihm verfolgt, auch von den Wagen an der Sperre",
    "Drive around the bl0kz: Keine Mikroruckler mehr alle paar Sekunden. Das Spiel verwendet seinen Speicher jetzt wieder, statt ihn in jedem Bild neu anzulegen, und rechnet insgesamt schneller",
    "Drive around the bl0kz: Neonröhren und Leuchtschilder glühen richtig und spiegeln sich farbig auf der nassen Straße",
+   "Drive around the bl0kz: Echtes Spiegelbild auf nasser Straße: Schaufenster, Fenster, Neonröhren und Schilder spiegeln sich in der richtigen Reihenfolge und als durchgehende, senkrecht verwischte Flächen",
    "Drive around the bl0kz: Lichter auf Brücken liegen richtig auf der gewölbten Fahrbahn, und hinter der Kuppe spiegelt sich nichts mehr",
    "Drive around the bl0kz: Parkhausdecken sind auch von unten fest. Man wird nicht mehr nach oben durchgedrückt",
    "Drive around the bl0kz: Parkbänke stehen auf einem Betonsockel",
