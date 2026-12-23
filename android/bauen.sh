@@ -8,7 +8,7 @@ S,I,Z=sys.argv[1:]; r=lambda n:open(S+'/'+n,encoding='utf-8').read()
 def eins(s,a,b): assert s.count(a)==1,a; return s.replace(a,b)
 x=r('index.html'); m=x[x.index('window.bl0kzSkyMake = function'):x.index('// Logo und Farbverlauf')]
 m=re.sub(r"new Worker\(.*?'himmel\.js\?v=dev'\)","new Worker(window.stadtUrl)",m); assert 'stadtUrl' in m
-open(Z+'/index.html','w',encoding='utf-8').write(eins(open(I,encoding='utf-8').read(),'/*SZENE*/',m)); open(Z+'/spiel.js','w',encoding='utf-8').write(r('spiel.js'))
+open(Z+'/index.html','w',encoding='utf-8').write(eins(eins(open(I,encoding='utf-8').read(),'/*SZENE*/',m),'img/drive.svg','data:image/svg+xml;base64,'+base64.b64encode(open(S+'/img/drive.svg','rb').read()).decode())); open(Z+'/spiel.js','w',encoding='utf-8').write(r('spiel.js'))
 s=r('stadt.js'); s=eins(s,"(self.BASIS || '') + 'img/tafel.jpg'","'data:image/jpeg;base64,"+base64.b64encode(open(S+'/img/tafel.jpg','rb').read()).decode()+"'")
 z=[l for l in s.split('\n') if l.startswith("try { importScripts('stadtspiel.js'")]; assert len(z)==1; open(Z+'/stadt.js','w',encoding='utf-8').write(eins(s,z[0],r('stadtspiel.js')))
 PY

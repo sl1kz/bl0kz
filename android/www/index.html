@@ -4,13 +4,13 @@
 @font-face{font-family:Inter;src:url(fonts/Inter.ttf);font-weight:100 900}@font-face{font-family:"Russo One";src:url(fonts/RussoOne.ttf)}@font-face{font-family:Caprasimo;src:url(fonts/Caprasimo.woff2)}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0820;color:#fff;font-family:Inter,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #b{position:fixed;inset:0;overflow:hidden}.sky{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}.sky.an{opacity:1}
-#t{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,3.4vh,18px);transition:opacity .35s}#t.weg{opacity:0;pointer-events:none}
-h1{margin:0;font:400 clamp(30px,11vh,72px)/1 Caprasimo,serif;color:#fff054;text-shadow:.06em .06em 0 #000;text-align:center}
-#t button{border:0;border-radius:16px;background:#7c5cff;color:#fff;font:800 20px Inter,sans-serif;padding:16px 40px}#t button:disabled{background:#2a2546;color:#b4acd4}
+#t{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;padding-bottom:10px;box-sizing:border-box;gap:clamp(8px,2.6vh,16px);transition:opacity .35s}#t.weg{opacity:0;pointer-events:none}
+h1{margin:0;flex:none;height:50%;width:100%;display:flex;align-items:center;justify-content:center}h1 img{display:block;height:86%;max-width:86vw;object-fit:contain}
+#t button{border:0;border-radius:16px;background:#7c5cff;color:#fff;font:800 20px Inter,sans-serif;padding:14px 40px}#t button:disabled{background:#2a2546;color:#b4acd4}
 #t label{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;background:#120e22d9;border-radius:12px;padding:6px 6px 6px 14px}#t input{width:150px;border:0;border-radius:8px;background:#2a2546;color:#fff;font:600 16px Inter,sans-serif;padding:8px 10px;-webkit-user-select:text;user-select:text}
 #w{display:flex;gap:10px}#t #w button{font-size:15px;padding:12px 18px;background:#2a2546;border-radius:12px}#f{font-size:14px;max-width:80vw;text-align:center;background:#120e22d9;border-radius:12px;padding:10px 14px;display:none}
 </style></head><body>
-<div id="b"><div id="t"><h1>Drive around the bl0kz</h1><button id="los" disabled>Stadt wird gebaut …</button><label>Name für Highscores <input id="n" maxlength="16" autocomplete="off" spellcheck="false" /></label><div id="w"><button id="uz"></button><button id="rg"></button></div><div id="f"></div></div></div>
+<div id="b"><div id="t"><h1><img src="img/drive.svg" alt="Drive around the bl0kz" draggable="false" /></h1><button id="los" disabled>Stadt wird gebaut …</button><label>Name für Highscores <input id="n" maxlength="16" autocomplete="off" spellcheck="false" /></label><div id="w"><button id="uz"></button><button id="rg"></button></div><div id="f"></div></div></div>
 <script>/*SZENE*/</script><script src="spiel.js"></script>
 <script>
 'use strict';
