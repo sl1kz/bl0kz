@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 218,
+  "title": "0.1.218",
+  "date": "24.12.2026",
+  "items": [
+   "Drive around the bl0kz: An den Brücken ist die Lücke zwischen Ufermauer und Geländer geschlossen (Eckpfeiler), der Bordstein läuft um die Ecke"
+  ]
+ },
+ {
   "build": 217,
   "title": "0.1.217",
   "date": "24.12.2026",

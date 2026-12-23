@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.218 – 24.12.2026
+- Drive around the bl0kz: An den Brücken ist die Lücke zwischen Ufermauer und Geländer geschlossen (Eckpfeiler), der Bordstein läuft um die Ecke
+
 ## Version 0.1.217 – 24.12.2026
 - Drive around the bl0kz: „Gesucht“ steigt nur noch durch eigene Taten: in Autos fahren, Straßensperren durchbrechen oder vor der Polizei rasen. Wirst du gerammt, zählt das nicht mehr
 - Drive around the bl0kz: Verstärkung trifft erst nach etwa 5 bis 15 Sekunden (Zufall) ein
