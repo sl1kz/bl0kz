@@ -36,7 +36,7 @@
   <script>
   // Himmel hinter dem Ladescreen (himmel.js, eigener Faden). Aus, wenn die Startanimation abgeschaltet ist.
   // Beim Programmstart läuft immer der Himmel. Die übrigen Szenen und Spiele gibt es im Easter Egg (Konami-Code); neue hier eintragen.
-  window.bl0kzSzenen = [{ id: 'himmel', name: 'Himmel' }, { id: 'dschungel', name: 'Dschungelpfad' }, { id: 'schnee', name: 'Schneeberg' }, { id: 'stadt', name: 'Küstenstraße' }];
+  window.bl0kzSzenen = [{ id: 'himmel', name: 'Himmel', aus: 1 }, { id: 'dschungel', name: 'Dschungelpfad', aus: 1 }, { id: 'schnee', name: 'Schneeberg', aus: 1 }, { id: 'stadt', name: 'Drive around the bl0kz' }]; // aus: 1 = erscheint nicht im Easter Egg
   window.bl0kzSkyMake = function (stage, vor, art) { try { if (!HTMLCanvasElement.prototype.transferControlToOffscreen || !window.Worker) return null;
     var c = document.createElement('canvas'); c.className = 'sky' + (/[?&]skyblur=1/.test(location.search) ? ' blur' : ''); c.setAttribute('aria-hidden', 'true'); stage.insertBefore(c, vor || stage.firstChild);
     var q = Math.min(1, 1600 / Math.max(1, innerWidth)); c.width = Math.max(320, Math.round((innerWidth || 1280) * q)); c.height = Math.max(200, Math.round((innerHeight || 800) * q)); var qd = /[?&]szene=(\w+)/.exec(location.search); if (!art) art = qd ? qd[1] : 'himmel'; var w = new Worker(art === 'schnee' ? 'schnee.js?v=dev' : art === 'stadt' ? 'stadt.js?v=dev' : 'himmel.js?v=dev'); var o = c.transferControlToOffscreen();

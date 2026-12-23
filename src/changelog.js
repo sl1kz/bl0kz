@@ -5,10 +5,19 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.214",
   "date": "23.12.2026",
   "items": [
-   "Easter Egg, Küstenstraße: In der Stadt sind die goldenen Buchstaben B L 0 K Z versteckt, bei jeder Fahrt woanders. Jeder gibt 1000 Punkte, alle fünf geben 2500 extra und du gewinnst. Über der Karte siehst du, welche du schon hast; ist einer ganz in der Nähe, blinkt er golden auf der Karte.",
+   "Easter Egg, Küstenstraße: In der Stadt sind die goldenen Buchstaben B L 0 K Z versteckt, bei jeder Fahrt woanders. Jeder gibt 1000 Punkte, alle fünf geben 2500 extra und du gewinnst. Oben rechts siehst du, welche du schon hast; ist einer ganz in der Nähe, blinkt er golden auf der Karte.",
    "Easter Egg, Küstenstraße: Driften mit Gas. Rutscht das Auto durch Lenken oder Bremsen, bringt Gas wieder Kraft auf die Straße und hält den Drift, statt nur Tempo zu verlieren.",
    "Easter Egg, Küstenstraße: Die kleine Karte zeigt am Rand, wo Norden ist.",
-   "Easter Egg, Küstenstraße: Bild etwas feiner (720 statt 640 Bildpunkte breit)."
+   "Easter Egg, Küstenstraße: Bild etwas feiner (720 statt 640 Bildpunkte breit).",
+   "Easter Egg: Heißt jetzt „Drive around the bl0kz“ und ist vorerst die einzige Szene beim Konami-Code. Die anderen Szenen bleiben im Programm, erscheinen dort aber nicht.",
+   "Easter Egg, Fahren: Auf den Grünflächen stehen Rampen. Das Auto springt, kann sich überschlagen und rollt über Dach und Seite. Bleibt es auf dem Dach oder der Seite liegen, fängt es an zu brennen.",
+   "Easter Egg, Fahren: Zwei Parkhäuser mit drei Ebenen. Unten fährt man von einer Straße zur Parallelstraße hindurch, vom Dach kann man über die Straße springen. Auf der Karte sind sie mit P markiert.",
+   "Easter Egg, Fahren: Select (Tastatur: C) schaltet auf die Sicht vom Kühlergrill.",
+   "Easter Egg, Steuerung: Im Pausemenü umschaltbar zwischen „Gas X, Bremse Viereck“ und „Gas R2, Bremse L2“ (stufenlos). Umsehen geht immer mit dem rechten Stick, nach unten heißt zurückschauen. „Gas halten“ ist entfernt.",
+   "Easter Egg, Anzeige: Größe im Pausemenü wählbar (Groß oder Klein). Punkte und gefundene Buchstaben stehen oben rechts.",
+   "Easter Egg, Ton: Erschrockene Fußgänger rufen jetzt „Oha!“ mit der Stimme von sl1kz (acht Aufnahmen).",
+   "Easter Egg, Fahren: Tempolimit 80 statt 60 km/h.",
+   "Easter Egg, Fahren: Bei kaputten Autos stoßen Blech und Scheiben nicht mehr durcheinander und flackern nicht mehr. Brennende Autos haben richtige Flammen."
   ]
  },
  {

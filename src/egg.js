@@ -2,7 +2,7 @@
  * Kleines Geheimnis: Konami-Code (hoch hoch runter runter links rechts links rechts B A) auf einem verbundenen Controller,
  * nur auf der Seite „Home“. Das Logo fliegt aus der linken Leiste in die Mitte, dahinter läuft eine zufällige Startszene
  * als Endlosschleife. L3/R3 (Sticks drücken), Steuerkreuz oder Pfeiltasten wechseln die Szene (Liste bl0kzSzenen in index.html).
- * In der Szene „Küstenstraße“ startet X (Controller oder Tastatur) das Spiel zum Selberfahren (spiel.js).
+ * In der Szene „Drive around the bl0kz“ startet X (Controller oder Tastatur) das Spiel zum Selberfahren (spiel.js).
  * Beenden: jede andere Taste am Controller oder auf der Tastatur, oder ein Klick.
  */
 (function () {
@@ -26,14 +26,14 @@
     fl.animate(flug({ x: o.x, y: o.y, s: o.b / lw }, m()), { duration: 1300, fill: 'both' }); requestAnimationFrame(() => box.classList.add('an'));
     X.rs = () => { if (X && !X.zu) { const p = m(); fl.getAnimations().forEach((a) => a.cancel()); fl.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) translate(-50%,-50%)'; } }; addEventListener('resize', X.rs);
     box.addEventListener('click', zu); addEventListener('keydown', taste, true);
-    zeig(1300); klang(X);
+    zeig(1300); klang(X); { const nm = box.querySelector('.name'); nm.textContent = szenen()[X.nr].name; nm.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 4200, delay: 1200, fill: 'both' }); }
     await wait(1340); if (X && !X.zu) { X.bereit = true; const lg = box.querySelector('.logo'); if (lg) X.ruhe = lg.animate([{ transform: 'translateY(0) rotate(0deg)' }, { transform: 'translateY(-5px) rotate(.9deg)' }, { transform: 'translateY(0) rotate(0deg)' }, { transform: 'translateY(4px) rotate(-.9deg)' }, { transform: 'translateY(0) rotate(0deg)' }], { duration: 5200, iterations: Infinity, easing: 'ease-in-out' }); }
   }
   // Nächste oder vorige Szene: die neue blendet über die alte, erst danach wird die alte beendet
-  // Küstenstraße fährt von selbst: Geräusche dazu (spiel.js), ohne Musik
+  // Drive around the bl0kz fährt von selbst: Geräusche dazu (spiel.js), ohne Musik
   const still = (x) => { if (x && x.ton) { x.ton.zu(); x.ton = null; } }, klang = (x) => { still(x); if (X === x && x && !x.zu && !x.spiel && x.sky && x.sky.art === 'stadt' && window.bl0kzSelbstTon) x.ton = window.bl0kzSelbstTon(x.box, x.sky); };
-  const szenen = () => window.bl0kzSzenen, fahrbar = () => X && szenen()[X.nr].id === 'stadt' && window.bl0kzSpiel;
-  const tipp = () => { const T = window.bl0kzTasten, b = (k) => (T ? T.bild(k) : ''), a = T ? T.jetzt() : ''; X.tArt = a; X.box.querySelector('.tip').innerHTML = (T ? '<style>' + T.css + '</style>' : '') + (fahrbar() ? '<span>' + b('start') + ' Selbst fahren</span>' : '') + '<span>' + b('links') + ' ' + b('R3') + ' Szene wechseln</span><span>Andere Taste: Beenden</span>'; };
+  const szenen = () => window.bl0kzSzenen.filter((q) => !q.aus), fahrbar = () => X && szenen()[X.nr].id === 'stadt' && window.bl0kzSpiel;
+  const tipp = () => { const T = window.bl0kzTasten, b = (k) => (T ? T.bild(k) : ''), a = T ? T.jetzt() : ''; X.tArt = a; X.box.querySelector('.tip').innerHTML = (T ? '<style>' + T.css + '</style>' : '') + (fahrbar() ? '<span>' + b('start') + ' Selbst fahren</span>' : '') + (szenen().length > 1 ? '<span>' + b('links') + ' ' + b('R3') + ' Szene wechseln</span>' : '') + '<span>Andere Taste: Beenden</span>'; };
   const zeig = (d) => { const e = X.box.querySelector('.tip'); e.getAnimations().forEach((a) => a.cancel()); e.animate([{ opacity: 0 }, { opacity: 0.85, offset: 0.15 }, { opacity: 0.85, offset: 0.8 }, { opacity: 0 }], { duration: 6000, delay: d, fill: 'both' }); };
   // Selbst fahren: Logo ausblenden, Spiel übernimmt die laufende Szene; danach kommt das Logo zurück
   function spiel() { const x = X; if (!x || x.zu || !x.bereit || x.spiel || x.wechselt || !fahrbar() || !x.sky || !x.sky.el.classList.contains('an')) return; x.spiel = true; still(x); x.box.style.cursor = 'default'; x.box.querySelector('.tip').getAnimations().forEach((a) => a.cancel()); x.fl.style.transition = 'opacity .45s ease'; x.fl.style.opacity = '0';
