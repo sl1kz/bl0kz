@@ -30,3 +30,6 @@
 ## Testbuilds und Releases
 - Jeder Push auf `main` baut einen **Testbuild** (Tag `build-N`, Name „bl0kz 0.1.N (Testbuild)“, auf GitHub als Vorabversion markiert). Die App zeigt unter Einstellungen › Updates mit dem Schalter „Releases | Testbuilds“, was angeboten wird.
 - Ein **Release** ist ein getesteter Testbuild, der freigegeben wird: GitHub › Actions › „Release freigeben“ › die Zahl hinter 0.1. eintragen (oder `gh workflow run release.yml -f build=N`). Es wird nichts neu gebaut. Wieder zurück: Haken „zurueck“ setzen. Nur auf Kevins Wunsch freigeben.
+
+## Android (nur das Spiel)
+- `android/` enthält die Hülle für „Drive around the bl0kz“ als APK; `android/bauen.sh` baut sie direkt aus `src/` (Debian-Pakete siehe Skript, kein Gradle nötig). Der Signaturschlüssel liegt außerhalb des Repositorys und gehört nie hinein.

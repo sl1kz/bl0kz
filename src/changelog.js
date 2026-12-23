@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 215,
+  "title": "0.1.215",
+  "date": "23.12.2026",
+  "items": [
+   "Drive around the bl0kz: Steuerung mit einem Finger auf Touchscreens. Auflegen gibt Gas, seitlich ziehen lenkt, nach unten ziehen bremst. Dazu Knöpfe für Pause, Kamera und Hupe.",
+   "Drive around the bl0kz: Menüs passen jetzt auch auf niedrige Bildschirme."
+  ]
+ },
+ {
   "build": 214,
   "title": "0.1.214",
   "date": "23.12.2026",

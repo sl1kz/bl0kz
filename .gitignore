@@ -18,3 +18,9 @@ Thumbs.db
 *.pem
 dist-ext/
 src/streamdeck/
+
+# Android-Schlüssel und Pakete nie einchecken
+*.jks
+*.keystore
+*.apk
+*.idsig

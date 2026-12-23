@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.215 – 23.12.2026
+
+- Drive around the bl0kz: Steuerung mit einem Finger auf Touchscreens. Auflegen gibt Gas, seitlich ziehen lenkt, nach unten ziehen bremst. Dazu Knöpfe für Pause, Kamera und Hupe.
+- Drive around the bl0kz: Menüs passen jetzt auch auf niedrige Bildschirme.
+
 ## Version 0.1.214 – 23.12.2026
 
 - Easter Egg, Küstenstraße: In der Stadt sind die goldenen Buchstaben B L 0 K Z versteckt, bei jeder Fahrt woanders. Jeder gibt 1000 Punkte, alle fünf geben 2500 extra und du gewinnst. Oben rechts siehst du, welche du schon hast; ist einer ganz in der Nähe, blinkt er golden auf der Karte.
