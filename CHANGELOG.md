@@ -15,6 +15,8 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Drive around the bl0kz: Lichter auf Brücken liegen richtig auf der gewölbten Fahrbahn, und hinter der Kuppe spiegelt sich nichts mehr
 - Drive around the bl0kz: Parkhausdecken sind auch von unten fest. Man wird nicht mehr nach oben durchgedrückt
 - Drive around the bl0kz: Parkbänke stehen auf einem Betonsockel
+- Easter Egg: Es gibt einen neuen Weg hinein, auch ohne Controller. Tipp: Das Logo links oben mag Aufmerksamkeit
+- Easter Egg: Das Logo fliegt nicht mehr in die Mitte, das Spiel erscheint direkt mit seinem Titel
 - Drive around the bl0kz: Startmenü am PC mit Losfahren, Uhrzeit, Regen und eigenem Namen für die Highscores. Bedienbar mit Maus, Pfeiltasten oder Controller
 - Drive around the bl0kz: Scheinwerfer leuchten weiter und breiter und treffen jetzt auch Wände, Autos und Gegenstände. Das gilt auch für die anderen Autos
 - Drive around the bl0kz: Jedes Auto hat nur noch einen Schatten, tagsüber von der Sonne, nachts von der nächsten Laterne
