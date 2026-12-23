@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 212,
+  "title": "0.1.212",
+  "date": "23.12.2026",
+  "items": [
+   "Easter Egg, Küstenstraße: Aufpralle anderer Autos bleiben hörbar an ihrem Ort und werden leiser, wenn du wegfährst. Vorher wanderte der Ton mit.",
+   "Easter Egg, Küstenstraße: L3 (Tastatur: H) hupt, solange du drückst. Andere Autos haben ihre eigene Hupe, und manche hupen, wenn du zu schnell an ihnen vorbeifährst."
+  ]
+ },
+ {
   "build": 211,
   "title": "0.1.211",
   "date": "23.12.2026",

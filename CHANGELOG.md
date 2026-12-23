@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.212 – 23.12.2026
+- Easter Egg, Küstenstraße: Aufpralle anderer Autos bleiben hörbar an ihrem Ort und werden leiser, wenn du wegfährst. Vorher wanderte der Ton mit.
+- Easter Egg, Küstenstraße: L3 (Tastatur: H) hupt, solange du drückst. Andere Autos haben ihre eigene Hupe, und manche hupen, wenn du zu schnell an ihnen vorbeifährst.
+
 ## Version 0.1.211 – 23.12.2026
 - Easter Egg, Küstenstraße: Blinker. R1 halten (Tastatur: B) und lenken, dann blinkt das Auto vorne und hinten orange in die gelenkte Richtung.
 - Easter Egg, Küstenstraße: Die Seitenblicke auf L2 und R2 sind getauscht (Tastatur: Q und E).
