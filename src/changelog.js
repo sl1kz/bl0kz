@@ -5,7 +5,12 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.217",
   "date": "23.12.2026",
   "items": [
-   "Drive around the bl0kz: Spiegelungen auf nasser Straße sind dezenter. Je höher ein Licht am Gebäude sitzt, desto schwächer und verschwommener spiegelt es sich"
+   "Drive around the bl0kz: Spiegelungen auf nasser Straße sind dezenter. Je höher ein Licht am Gebäude sitzt, desto schwächer und verschwommener spiegelt es sich",
+   "Drive around the bl0kz: Pfützen liegen nur noch auf der Fahrbahn, die Bordsteine sind wieder zu sehen. Rasen spiegelt nicht mehr, feuchter Asphalt zwischen den Pfützen nur noch leicht",
+   "Drive around the bl0kz: Neues Menü „Grafik“ in der Pause: Spiegelungen, Spiegelungen Weite (Normal oder Weit), Pfützen, Schatten, Lackglanz und Auflösung",
+   "Drive around the bl0kz: Spiegelungen blenden weich ein, statt aufzuploppen",
+   "Drive around the bl0kz: Polizeiautos fahren nicht mehr durch stehende Autos hindurch und weichen ihnen aus",
+   "Drive around the bl0kz: Das Scheinwerferlicht auf Rasen und Gehweg ist nicht mehr abgeschnitten"
   ]
  },
  {
