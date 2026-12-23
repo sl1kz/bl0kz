@@ -9,6 +9,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Easter Egg, Küstenstraße: Nach einem Totalschaden bleibt das Auto stehen und fährt nicht mehr rückwärts weiter. Tempo und Gang am Tacho sind kleiner und stehen mittig übereinander.
 - Easter Egg, Küstenstraße: Dein Auto hat eine neu gezeichnete Front (runde Scheinwerfer in einem schmalen, durchgehenden Grill, flache Haube) und ein neues Heck mit je drei senkrechten Rücklichtern. Der Unterboden ist geschlossen. Beides folgt jetzt der Form der Karosserie, auch bei den anderen Autos.
 - Easter Egg, Küstenstraße: Räder eiern bei Schaden nicht mehr.
+- Easter Egg, Küstenstraße: Die Motorhaube reißt jetzt schon nach 3 Sekunden über 80 km/h ab.
 - Easter Egg, Küstenstraße: Passanten haben Gesichter, zum Beispiel mit Schnauzbart, Vollbart oder Sonnenbrille, manche tragen eine Mütze.
 - Easter Egg, Küstenstraße: Anfangs sind nur noch fünf Streifenwagen unterwegs, mit steigendem Gesucht-Level werden es bis zu sechzehn.
 - Easter Egg, Küstenstraße: Rücklichter, Scheinwerfer, Blinker und Blaulicht bewegen sich jetzt mit dem Auto mit, wenn es sich neigt, nickt oder über den Bordstein fährt.
