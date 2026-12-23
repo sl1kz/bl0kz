@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.216 – 23.12.2026
+- Drive around the bl0kz: Regentropfen fallen jetzt senkrecht an festen Stellen und zerplatzen dort. Beim Fahren kommen sie auf die Kamera zu, und je schneller man fährt, desto schräger ziehen sie zum Fluchtpunkt
+- Drive around the bl0kz: Mauern, Häuser und Parkdecks halten Licht auf. Dahinter spiegelt sich nichts mehr im Boden
+- Drive around the bl0kz: In Parkhäusern und Hallen bleibt der Boden trocken und es regnet nicht hinein. Nass sind nur das oberste Parkdeck und die offene Auffahrt
+- Drive around the bl0kz: Laternen leuchten nicht mehr durch Parkdecks auf die Autos darunter
+- Drive around the bl0kz: Parkbänke stehen auf einem Betonsockel
+
 ## Version 0.1.215 – 23.12.2026
 
 - Drive around the bl0kz: Saubere Sprünge landen jetzt auf den Rädern. Vorher kippte das Auto nach der Landung um, sobald es leicht schräg stand. Wer nur halb auf eine Rampe fährt oder seitlich gegen eine Mauer rutscht, überschlägt sich weiterhin.
