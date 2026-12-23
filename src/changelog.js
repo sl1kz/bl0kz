@@ -6,7 +6,7 @@ window.BL0KZ_CHANGELOG = [
   "date": "23.12.2026",
   "items": [
    "Startanimation: Neue Szene „Küstenstraße“ im Stil früher PlayStation-Autospiele: Fahrt im schwarzen 70er-Muscle-Car mit bl0kz-Kennzeichen durch eine eigene Küstenstadt, mit echter Fahrphysik (Drift, Gegenlenken, weiche Federung), Verkehr, Polizei, Kartonstapeln, Leuchtschildern und Luftschiff. Abends und nachts ziehen die Lichter in Kurven einen Schweif. Mal am Tag, mal bei Sonnenuntergang, zur blauen Stunde oder nachts. Auf den Gehwegen und Zebrastreifen sind Fußgänger unterwegs, die zur Seite rennen, wenn das Auto zu nah kommt.",
-   "Easter Egg: Die Küstenstraße lässt sich selbst fahren. X startet das Spiel: freie, geschlossene Stadt, 5 Gänge, Zusammenstöße mit sichtbarem Schaden an allen Autos, Polizei mit Blickfeld auf der Karte (verfolgt dich ab 60 km/h oder wenn du vor ihren Augen jemanden rammst), Anzeigen für Schaden und Gesucht, eigene Motor-, Reifen-, Crash-, Hupen- und Sirenengeräusche mit Lautstärkeregler rechts und ein Menü mit „Nochmal versuchen“.",
+   "Easter Egg: Die Küstenstraße lässt sich selbst fahren. X startet das Spiel: freie, geschlossene Stadt, 5 Gänge, Zusammenstöße mit sichtbarem Schaden an allen Autos, Räder, die sich bei jedem Auto echt drehen, lenken, blockieren und einzeln federn, Polizei mit Blickfeld auf der Karte (verfolgt dich ab 60 km/h oder wenn du vor ihren Augen jemanden rammst), Anzeigen für Schaden und Gesucht, eigene Motor-, Reifen-, Crash-, Hupen- und Sirenengeräusche mit Lautstärkeregler rechts und ein Menü mit „Nochmal versuchen“.",
    "Easter Egg: L3 und R3 wechseln die Szene nach links und rechts.",
    "Startanimation: Im Schneeberg schimmert der Pinguin im Teich nicht mehr durch den Schnee davor."
   ]
