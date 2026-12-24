@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 221,
+  "title": "0.1.221",
+  "date": "25.12.2026",
+  "items": [
+   "Drive around the bl0kz: Rampen katapultieren wieder richtig: Das Auto hebt an der Kante mit seinem vollen Schwung ab, geradeaus, schräg und von der Seite, auch bei wenig Tempo"
+  ]
+ },
+ {
   "build": 220,
   "title": "0.1.220",
   "date": "24.12.2026",
