@@ -4,6 +4,8 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.220 – 24.12.2026
+- Drive around the bl0kz: Nach etwa einer halben Stunde verschwindet das 3D-Bild nicht mehr (der Speicher lief voll). Fällt die Grafikkarte kurz aus, geht das Spiel danach an derselben Stelle weiter
+- Drive around the bl0kz: Unter Highscores stehen alle Aktionen, die Punkte geben
 - Drive around the bl0kz: Rampen in den Parks sind von allen Seiten befahrbar, nichts blockiert mehr. Neue Rampen auf Parkplätzen und im Containerhof
 - Drive around the bl0kz: Baustellen mit offenem Container am Straßenrand: hineinfahren und über drei steile Bretter abheben
 - Drive around the bl0kz: Die Ufermauern sind niedriger, man kann darüber springen. Dahinter liegen Strände (viele neu oder breiter). Zurück in die Stadt geht es mit Anlauf über Sandrampen am Strand
