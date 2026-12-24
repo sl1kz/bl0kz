@@ -10,7 +10,10 @@ window.BL0KZ_CHANGELOG = [
    "Drive around the bl0kz: Die Kamera zittert bei hohem Tempo minimal mit",
    "Drive around the bl0kz: Pfützen und Spiegelungen liegen flach auf der Fahrbahn und ragen nicht mehr in die Räder",
    "Drive around the bl0kz: 1000 Punkte für die Höchstgeschwindigkeit (ab 140 km/h, einmal pro Fahrt)",
-   "Drive around the bl0kz: Palmen sind am Tag grün statt golden"
+   "Drive around the bl0kz: Palmen sind am Tag grün statt golden",
+   "Drive around the bl0kz: 25 Punkte, wenn du bei Tempo knapp an einem Auto vorbeifährst, ohne es zu berühren",
+   "Drive around the bl0kz: Punkte für Drifts: je länger der Drift, desto mehr (1 Sekunde 40, 3 Sekunden 240, höchstens 1000). Die Punkte laufen während des Drifts mit",
+   "Drive around the bl0kz: Autoscheiben flackern nicht mehr, der Glanz vom Blech darunter schien durch"
   ]
  },
  {
