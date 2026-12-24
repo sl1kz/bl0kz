@@ -3,6 +3,17 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.220 – 24.12.2026
+- Drive around the bl0kz: Rampen in den Parks sind von allen Seiten befahrbar, nichts blockiert mehr. Neue Rampen auf Parkplätzen und im Containerhof
+- Drive around the bl0kz: Baustellen mit offenem Container am Straßenrand: hineinfahren und über drei steile Bretter abheben
+- Drive around the bl0kz: Die Ufermauern sind niedriger, man kann darüber springen. Dahinter liegen Strände (viele neu oder breiter). Zurück in die Stadt geht es mit Anlauf über Sandrampen am Strand
+- Drive around the bl0kz: Bei Regen enden Pfützen vor den Brücken nicht mehr mit einer geraden Kante
+- Drive around the bl0kz: Im Wasser säuft der Motor nach fünf Sekunden ab, dann ist die Fahrt vorbei. Boote, Stege und Rettungstürme sind fest, Sonnenschirme fliegen weg
+- Drive around the bl0kz: Punkte für Sprünge: je länger in der Luft, desto mehr (1 Sekunde 100, 2 Sekunden 285, höchstens 1500)
+- Drive around the bl0kz: Der rechte Stick dreht die Kamera frei, wie „Umsehen“ am Handy
+- Drive around the bl0kz: Sicht aus dem Auto etwas höher und ruhiger. Der linke und rechte Bildrand passt jetzt zur Breite des Autos
+- Drive around the bl0kz: Beim Beschleunigen zieht das Auto weiter von der Kamera weg
+
 ## Version 0.1.219 – 24.12.2026
 - Drive around the bl0kz: Mehr Gefühl für Tempo. Beim Losfahren zieht das Auto der Kamera davon. Bei weiterem Beschleunigen wird das Blickfeld weiter und das Auto wieder so groß wie im Stand, während am Rand alles schneller vorbeirauscht. Erst beim Langsamwerden geht die Kamera zurück. Abschaltbar unter Grafik › „Kamera bei Tempo“
 - Drive around the bl0kz: Unschärfe bei Tempo: Ab 90 km/h verwischen Straße und Häuser zum Bildrand hin, das eigene Auto bleibt scharf. Abschaltbar unter Grafik
