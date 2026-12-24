@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 219,
+  "title": "0.1.219",
+  "date": "24.12.2026",
+  "items": [
+   "Drive around the bl0kz: Mehr Gefühl für Tempo. Beim Beschleunigen zieht das Auto der Kamera davon und sie holt wieder auf, beim Bremsen rückt sie auf. Bei hohem Tempo wird das Blickfeld weiter, dazu kommt ein ganz leichtes Vibrieren. Abschaltbar unter Grafik › „Kamera bei Tempo“"
+  ]
+ },
+ {
   "build": 218,
   "title": "0.1.218",
   "date": "24.12.2026",
