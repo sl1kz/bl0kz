@@ -5,8 +5,10 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.219 – 24.12.2026
 - Drive around the bl0kz: Mehr Gefühl für Tempo. Beim Losfahren zieht das Auto der Kamera davon. Bei weiterem Beschleunigen wird das Blickfeld weiter und das Auto wieder so groß wie im Stand, während am Rand alles schneller vorbeirauscht. Erst beim Langsamwerden geht die Kamera zurück. Abschaltbar unter Grafik › „Kamera bei Tempo“
-- Drive around the bl0kz: Unschärfe bei Tempo: Ab etwa 55 km/h verwischen Straße und Häuser zum Bildrand hin, das eigene Auto bleibt scharf. Abschaltbar unter Grafik
+- Drive around the bl0kz: Unschärfe bei Tempo: Ab 90 km/h verwischen Straße und Häuser zum Bildrand hin, das eigene Auto bleibt scharf. Abschaltbar unter Grafik
 - Drive around the bl0kz: Die Kamera zittert bei hohem Tempo minimal mit
+- Drive around the bl0kz: Pfützen und Spiegelungen liegen flach auf der Fahrbahn und ragen nicht mehr in die Räder
+- Drive around the bl0kz: 1000 Punkte für die Höchstgeschwindigkeit (ab 140 km/h, einmal pro Fahrt)
 - Drive around the bl0kz: Palmen sind am Tag grün statt golden
 
 ## Version 0.1.218 – 24.12.2026
