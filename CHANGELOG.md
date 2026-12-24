@@ -4,7 +4,7 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.219 – 24.12.2026
-- Drive around the bl0kz: Mehr Gefühl für Tempo. Beim Beschleunigen zieht das Auto der Kamera davon und sie holt wieder auf, beim Bremsen rückt sie auf. Bei hohem Tempo wird das Blickfeld weiter, dazu kommt ein ganz leichtes Vibrieren. Abschaltbar unter Grafik › „Kamera bei Tempo“
+- Drive around the bl0kz: Mehr Gefühl für Tempo. Beim Losfahren zieht das Auto der Kamera davon. Bei weiterem Beschleunigen wird das Blickfeld weiter und das Auto wieder so groß wie im Stand, während am Rand alles schneller vorbeirauscht. Erst beim Langsamwerden geht die Kamera zurück. Abschaltbar unter Grafik › „Kamera bei Tempo“
 
 ## Version 0.1.218 – 24.12.2026
 - Drive around the bl0kz: An den Brücken ist die Lücke zwischen Ufermauer und Geländer geschlossen (Eckpfeiler), der Bordstein läuft um die Ecke

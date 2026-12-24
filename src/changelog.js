@@ -5,7 +5,7 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.219",
   "date": "24.12.2026",
   "items": [
-   "Drive around the bl0kz: Mehr Gefühl für Tempo. Beim Beschleunigen zieht das Auto der Kamera davon und sie holt wieder auf, beim Bremsen rückt sie auf. Bei hohem Tempo wird das Blickfeld weiter, dazu kommt ein ganz leichtes Vibrieren. Abschaltbar unter Grafik › „Kamera bei Tempo“"
+   "Drive around the bl0kz: Mehr Gefühl für Tempo. Beim Losfahren zieht das Auto der Kamera davon. Bei weiterem Beschleunigen wird das Blickfeld weiter und das Auto wieder so groß wie im Stand, während am Rand alles schneller vorbeirauscht. Erst beim Langsamwerden geht die Kamera zurück. Abschaltbar unter Grafik › „Kamera bei Tempo“"
   ]
  },
  {
