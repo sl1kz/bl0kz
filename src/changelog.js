@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 232,
+  "title": "0.1.232",
+  "date": "26.12.2026",
+  "items": [
+   "Gamepad: Richtungspfeil an den Analog-Sticks (2D und 3D). Er dreht sich in die Richtung, in die du drückst, wird bei stärkerem Druck etwas größer und bleibt immer außerhalb des Leuchtkreises. Größe einstellbar, wahlweise unter oder über dem Finger"
+  ]
+ },
+ {
   "build": 231,
   "title": "0.1.231",
   "date": "26.12.2026",
