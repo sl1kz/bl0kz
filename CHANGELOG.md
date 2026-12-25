@@ -5,6 +5,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.231 – 26.12.2026
 - Gamepad: Farben, Logo und Regler reagieren viel schneller. Die Vorschau baut nicht mehr bei jeder kleinen Bewegung alles neu auf
+- Gamepad in OBS: Die 3D-Anzeige braucht weniger Grafikleistung. Ruckelt sie neben einem Spiel, zeichnet sie von selbst sparsamer. Mit dem Schalter „Sparsam zeichnen“ geht das auch fest
 - Gamepad in OBS: Zeichnet OBS ohne Grafikkarte, schaltet die 3D-Anzeige von selbst auf eine sparsame Darstellung. Auch kurze Tastendrücke sind dann zu sehen
 - Gamepad in OBS: Kommt die Dauerverbindung zu bl0kz nicht zustande, holt sich die Anzeige die Tasten auf einem zweiten Weg
 - Gamepad in OBS: Der Controller bleibt auch dann beweglich, wenn OBS als Administrator läuft und du ins OBS-Fenster klickst. Windows gibt bl0kz dann keine Tasten mehr, deshalb liest die Anzeige den Controller in OBS jetzt selbst mit. Notfalls nutzt sie das OBS-Plugin „input-overlay“
