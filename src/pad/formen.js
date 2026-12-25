@@ -1,0 +1,190 @@
+/*
+ * bl0kz – Gamepad: Formen und Tasten aller Controller (für 2D, 3D und die Felder in der App)
+ * Eigene, vereinfachte Zeichnungen – keine Logos, keine fremden Modelle.
+ * Maße: x nach rechts, y nach oben (Oberkante ≈ 0, Griffe bis ≈ -10), Vorderseite z = 1,3.
+ */
+(function (root) {
+  'use strict';
+  // Umrisse: rechte Hälfte von oben Mitte bis unten Mitte (wird gespiegelt), weiche Kurve durch die Punkte
+  const U = {
+    ps: [[0, -.95], [2.7, -.95], [3.5, -.72], [5.1, -.72], [6.1, -1.25], [6.75, -3.2], [7.2, -6], [7.25, -8.2], [6.6, -9.75], [5.4, -9.7], [4.5, -8], [3.75, -6.8], [2.6, -6.35], [0, -6.3]],
+    ps5: [[0, -.85], [3, -.85], [4.9, -.78], [6.2, -1.3], [6.95, -3.4], [7.5, -6.2], [7.45, -8.6], [6.6, -9.9], [5.3, -9.5], [4.55, -8], [3.6, -7], [2.2, -6.7], [0, -6.7]],
+    ps1: [[0, -1.05], [2.4, -1.1], [3.2, -.75], [5.3, -.75], [6.3, -1.6], [6.7, -3.4], [7.05, -6], [7.1, -8], [6.45, -9.4], [5.35, -9.3], [4.6, -7.6], [3.7, -5.9], [2.6, -5.2], [0, -5.15]],
+    xbox: [[0, -.95], [2.2, -.95], [3.6, -.8], [5.2, -.95], [6.35, -2], [7.05, -4.4], [7.45, -7], [7.15, -9.1], [6.1, -9.9], [4.95, -9], [4, -7.6], [2.7, -6.95], [0, -6.9]],
+    pro: [[0, -.75], [3.2, -.75], [5.1, -.9], [6.4, -1.9], [7, -4.2], [7.3, -6.8], [7, -8.9], [6, -9.7], [4.95, -8.9], [4.15, -7.4], [2.9, -6.7], [0, -6.65]],
+    gc: [[0, -1.25], [2.4, -1.15], [4.2, -.65], [6, -1.2], [7.1, -3], [7.25, -5], [7, -7.2], [6.6, -9.2], [5.7, -9.8], [4.9, -8.8], [4.4, -7.2], [3.6, -6.5], [2.2, -6.4], [0, -5.7]],
+    n64: [[0, -.8], [2.6, -.9], [4.6, -.7], [6.4, -1.2], [7.2, -2.8], [7.1, -5], [6.9, -7.2], [6.2, -8.4], [5.2, -7.9], [4.6, -6.2], [3.3, -5.1], [2.1, -5.4], [1.5, -7.2], [1.15, -9.6], [0, -10.1]],
+    dc: [[0, -.7], [2.6, -.7], [4.9, -.95], [6.6, -2], [7.2, -4], [7.05, -6.4], [6.4, -8.4], [5.2, -8.7], [4.1, -7.6], [2.6, -7], [0, -6.9]],
+    md: [[0, -1.35], [2.4, -1.25], [4.6, -.95], [6.3, -1.4], [7.25, -3], [7.3, -5], [6.5, -7], [5, -7.6], [3.6, -6.8], [2, -6], [0, -5.75]],
+    sat: [[0, -1.2], [2.6, -1.1], [4.8, -.9], [6.6, -1.6], [7.4, -3.4], [7.1, -5.8], [5.9, -7.2], [4.4, -6.8], [2.6, -5.9], [0, -5.7]],
+    snes: [[0, -1.75], [2.5, -1.6], [3.7, -1.05], [4.6, -.95], [5.9, -1.3], [6.9, -2.3], [7.2, -3.6], [6.9, -4.9], [5.9, -5.9], [4.6, -6.25], [3.5, -6.05], [2.4, -5.35], [0, -5.2]],
+    wii: [[0, -1.2], [3, -1.2], [5.3, -1.1], [6.7, -1.8], [7.2, -3.6], [6.8, -5.4], [5.4, -6.3], [3, -6.35], [0, -6.35]]
+  };
+  const box = (w, h, r, cy) => ({ box: [w, h, r, cy] });
+  // Taste: k = Name, x/y = Mitte, r = Radius oder w/h/rot, t = Beschriftung, f = eigene Farbe
+  const R = (k, x, y, r, t, f, o) => Object.assign({ a: 'rund', k: k, x: x, y: y, r: r, t: t || '', f: f || '' }, o);
+  const P = (k, x, y, w, h, rot, t, f, o) => Object.assign({ a: 'pille', k: k, x: x, y: y, w: w, h: h, rot: rot || 0, t: t || '', f: f || '' }, o);
+  const K = (x, y, s, o) => Object.assign({ a: 'kreuz', x: x, y: y, s: s }, o);
+  const S = (k, x, y, r, o) => Object.assign({ a: 'stick', k: k, x: x, y: y, r: r }, o);
+  const SH = (y1, x, w, o) => [Object.assign({ a: 'schulter', k: 'l1', x: -x, y: y1, w: w, h: .95 }, o), Object.assign({ a: 'schulter', k: 'r1', x: x, y: y1, w: w, h: .95 }, o)];
+  const TR = (x, w, o) => [Object.assign({ a: 'trigger', k: 'l2', x: -x, y: -.35, w: w, h: 1.5 }, o), Object.assign({ a: 'trigger', k: 'r2', x: x, y: -.35, w: w, h: 1.5 }, o)];
+  const raute = (cx, cy, d, r, t, f) => [R('b0', cx, cy - d, r, t[0], f && f[0]), R('b1', cx + d, cy, r, t[1], f && f[1]), R('b2', cx - d, cy, r, t[2], f && f[2]), R('b3', cx, cy + d, r, t[3], f && f[3])];
+  const PSZ = ['✕', '○', '□', '△'], PSF = ['#6f9bff', '#ff6b6b', '#e98be0', '#4fd1a5'], XF = ['#5fcf5a', '#e8524a', '#4b8df0', '#f0c23c'];
+  const A = [
+    { id: 'ps5', name: 'PlayStation 5', kurz: 'PS5', u: U.ps5, g: '#eceef2', s: '#22242c', th: '#e2e5ec', teile: [K(-4.45, -3.35, 2.35, { vier: 1 })].concat(raute(4.45, -3.35, 1.08, .56, PSZ), S('ls', -2.35, -5.3, 1.02), S('rs', 2.35, -5.3, 1.02), P('touch', 0, -2.35, 5.1, 2.35, 0, '', '', { flach: 1, ecke: .45 }), P('sel', -3.1, -1.75, .32, .85, .22), P('start', 3.1, -1.75, .32, .85, -.22), R('home', 0, -5.05, .34), SH(-.72, 4.6, 2.3), TR(4.65, 2.1)) },
+    { id: 'ps4', name: 'PlayStation 4', kurz: 'PS4', u: U.ps, g: '#2a2d36', s: '#15161c', th: '#3a3e4b', teile: [K(-4.45, -3.39, 2.3, { vier: 1 })].concat(raute(4.45, -3.39, 1.05, .56, PSZ, PSF), S('ls', -2.3, -5.34, 1), S('rs', 2.3, -5.34, 1), P('touch', 0, -2.4, 4.9, 2.3, 0, '', '', { flach: 1, ecke: .3 }), P('sel', -3.05, -1.7, .32, .85, 0), P('start', 3.05, -1.7, .32, .85, 0), R('home', 0, -5.3, .38), SH(-.72, 4.45, 2.2), TR(4.5, 1.95)) },
+    { id: 'ps3', name: 'PlayStation 3', kurz: 'PS3', u: U.ps1, g: '#33363f', s: '#191a20', th: '#4a4e5b', teile: [K(-4.55, -3.05, 2.35, { vier: 1 })].concat(raute(4.55, -3.05, 1.08, .56, PSZ, PSF), S('ls', -2.15, -4.95, 1.08), S('rs', 2.15, -4.95, 1.08), P('sel', -1.05, -2.75, .85, .36, 0, '', ''), P('start', 1.05, -2.75, .85, .36, 0), R('home', 0, -3.75, .3), SH(-.72, 4.6, 2), TR(4.6, 1.8)) },
+    { id: 'ps1', name: 'PlayStation 1', kurz: 'PS1', u: U.ps1, g: '#b9bcc4', s: '#8d909a', th: '#6d7079', teile: [K(-4.55, -3.05, 2.35, { vier: 1 })].concat(raute(4.55, -3.05, 1.08, .56, PSZ, PSF), P('sel', -1.05, -3.2, .85, .36, 0), P('start', 1.05, -3.2, .85, .36, 0), SH(-.72, 4.6, 2), TR(4.6, 1.8)) },
+    { id: 'xbox', name: 'Xbox One / Series', kurz: 'Xbox', u: U.xbox, g: '#23262e', s: '#101116', th: '#343844', teile: [K(-2.35, -5.35, 2.2, { teller: 1 })].concat(raute(4.35, -3.15, 1.02, .58, ['A', 'B', 'X', 'Y'], XF), S('ls', -4.4, -3.1, 1.08), S('rs', 2.35, -5.35, 1.08), R('sel', -1.05, -3.1, .27), R('start', 1.05, -3.1, .27), R('home', 0, -1.95, .5, '', '#dfe6ee'), P('touch', 0, -3.75, .62, .32, 0), SH(-.78, 4.5, 2.9), TR(4.7, 2)) },
+    { id: 'x360', name: 'Xbox 360', kurz: '360', u: U.xbox, g: '#e4e6ea', s: '#6e7480', th: '#c9ced8', teile: [K(-2.35, -5.35, 2.2, { teller: 1 })].concat(raute(4.35, -3.15, 1.02, .58, ['A', 'B', 'X', 'Y'], XF), S('ls', -4.4, -3.1, 1.08), S('rs', 2.35, -5.35, 1.08), P('sel', -1.3, -3.1, .72, .4, 0), P('start', 1.3, -3.1, .72, .4, 0), R('home', 0, -3.1, .62, '', '#9fd35b'), SH(-.78, 4.5, 2.9), TR(4.7, 2)) },
+    { id: 'switch', name: 'Nintendo Switch Pro', kurz: 'Switch', u: U.pro, g: '#2c2e35', s: '#17181d', th: '#4a4d58', teile: [K(-2.45, -5.1, 2.2)].concat(raute(4.45, -3, 1.05, .6, ['B', 'A', 'Y', 'X']), S('ls', -4.45, -2.9, 1.08), S('rs', 2.45, -5, 1.08), P('sel', -2, -1.95, .55, .2, 0, '', ''), P('start', 2, -1.95, .55, .55, 0), P('touch', -.95, -3.1, .5, .5, 0, '', '', { ecke: .1 }), R('home', .95, -3.1, .33), SH(-.72, 4.5, 2.9), TR(4.65, 2.3)) },
+    { id: 'joycon', name: 'Nintendo Switch Joy-Con (im Griff)', kurz: 'Joy-Con', u: U.pro, g: '#33363f', s: '#17181d', th: '#4a4d58', seiten: ['#22b8d6', '#ff5a4d'], teile: [R('up', -4.75, -4.35, .42, '▲'), R('down', -4.75, -6.05, .42, '▼'), R('left', -5.6, -5.2, .42, '◀'), R('right', -3.9, -5.2, .42, '▶'), S('ls', -4.75, -2.55, .92), S('rs', 4.75, -5.2, .92)].concat(raute(4.75, -2.6, .85, .44, ['B', 'A', 'Y', 'X']), P('sel', -3.6, -1.45, .5, .18, 0), P('start', 3.6, -1.45, .5, .5, 0), P('touch', -3.8, -6.9, .42, .42, 0, '', '', { ecke: .06 }), R('home', 3.8, -6.9, .26), SH(-.72, 4.9, 2.4), TR(4.95, 2)) },
+    { id: 'gc', name: 'Nintendo GameCube', kurz: 'GameCube', u: U.gc, g: '#5b4fa8', s: '#8b8f9c', th: '#c9ccd6', teile: [S('ls', -4.6, -2.9, 1.15), K(-2.35, -5.15, 1.75), S('rs', 2.35, -5.15, .85, { f: '#f2c94c' }), R('b0', 4.6, -3, .92, 'A', '#3fbf8f'), R('b2', 3.15, -3.95, .5, 'B', '#e8524a'), P('b1', 6.05, -2.6, .62, 1.3, -.35, 'X', '#c9ccd6'), P('b3', 4.2, -1.55, 1.3, .62, .3, 'Y', '#c9ccd6'), R('start', 0, -3.1, .32), P('r1', 4.9, -.75, 2.3, .5, 0, '', '#6b5fd0', { hinten: 1 })].concat(TR(4.9, 2.4)) },
+    { id: 'n64', name: 'Nintendo 64', kurz: 'N64', u: U.n64, g: '#8f939c', s: '#5b5f69', th: '#d5d8df', mittelhand: 1, teile: [K(-4.75, -2.95, 2.1), S('ls', 0, -5.35, 1), R('b0', 3.65, -4.05, .52, 'A', '#4b7bec'), R('b2', 2.75, -3.15, .52, 'B', '#3fbf6f'), R('cu', 5.35, -2.05, .38, '▲', '#f2c94c'), R('cd', 5.35, -3.65, .38, '▼', '#f2c94c'), R('cl', 4.55, -2.85, .38, '◀', '#f2c94c'), R('cr', 6.15, -2.85, .38, '▶', '#f2c94c'), R('start', 0, -2.9, .45, '', '#e8524a')].concat(SH(-.72, 4.7, 2.4), [{ a: 'trigger', k: 'l2', x: 0, y: -.35, w: 1.5, h: 1.2 }]) },
+    { id: 'snes', name: 'Super Nintendo', kurz: 'SNES', u: U.snes, g: '#d6d8df', s: '#b3b6c2', th: '#4a4c57', teller: [4.6, -3.6, 2.15], flachhand: 1, teile: [K(-4.6, -3.6, 2.35, { f: '#4a4c57' })].concat(raute(4.6, -3.6, 1.1, .6, ['B', 'A', 'Y', 'X'], ['#f0c23c', '#e8524a', '#3fbf6f', '#4b7bec']), P('sel', -1, -4, 1.05, .38, .6, '', '#6d707c'), P('start', .75, -4, 1.05, .38, .6, '', '#6d707c'), SH(-1.02, 4.5, 3)) },
+    { id: 'nes', name: 'Nintendo Entertainment System', kurz: 'NES', u: box(14, 5.7, .4, -3.65), g: '#cfd1d6', s: '#2b2c32', th: '#1e1f24', platte: [13, 4.3, .25, -3.8], flachhand: 1, teile: [K(-4.6, -3.7, 2.4), R('b1', 5.2, -4.15, .72, 'A', '#e8483f'), R('b0', 3.35, -4.15, .72, 'B', '#e8483f'), P('sel', -1, -4.2, 1.1, .38, 0, '', '#55565e'), P('start', .8, -4.2, 1.1, .38, 0, '', '#55565e')] },
+    { id: 'wiiclassic', name: 'Nintendo Wii Classic', kurz: 'Wii', u: U.wii, g: '#eceef2', s: '#b9bdc8', th: '#cfd3dc', flachhand: 1, teile: [K(-4.75, -3.05, 2.2)].concat(raute(4.75, -3.05, 1, .54, ['b', 'a', 'y', 'x']), S('ls', -2.1, -5, .95), S('rs', 2.1, -5, .95), R('sel', -.85, -3, .27, '−'), R('start', .85, -3, .27, '+'), R('home', 0, -3, .3), SH(-1.0, 4.9, 2.6), TR(2.4, 1.1)) },
+    { id: 'md3', name: 'Sega Mega Drive (3 Tasten)', kurz: 'Mega Drive', u: U.md, g: '#26272d', s: '#131419', th: '#3b3d47', flachhand: 1, teile: [K(-4.65, -3.55, 2.4, { teller: 1 }), R('b2', 3.15, -4.35, .62, 'A'), R('b0', 4.6, -3.75, .62, 'B'), R('b1', 6, -3.1, .62, 'C'), P('start', 3, -2.6, 1.15, .42, .25, '', '#d9dbe2')] },
+    { id: 'md6', name: 'Sega Mega Drive (6 Tasten)', kurz: 'Mega Drive 6', u: U.md, g: '#26272d', s: '#131419', th: '#3b3d47', flachhand: 1, teile: [K(-4.65, -3.55, 2.4, { teller: 1 }), R('b2', 3.4, -4.75, .56, 'A'), R('b0', 4.7, -4.2, .56, 'B'), R('b1', 5.95, -3.6, .56, 'C'), R('l1', 2.95, -3.5, .42, 'X'), R('b3', 4.1, -2.95, .42, 'Y'), R('r1', 5.25, -2.4, .42, 'Z'), P('start', .8, -3.2, 1, .4, .1, '', '#d9dbe2'), P('sel', -.9, -3.2, .8, .32, 0)] },
+    { id: 'saturn', name: 'Sega Saturn', kurz: 'Saturn', u: U.sat, g: '#26272d', s: '#131419', th: '#3b3d47', flachhand: 1, teile: [K(-4.7, -3.45, 2.4, { teller: 1 }), R('b2', 3.3, -4.6, .56, 'A'), R('b0', 4.6, -4.05, .56, 'B'), R('b1', 5.85, -3.4, .56, 'C'), R('l1', 2.95, -3.35, .42, 'X'), R('b3', 4.1, -2.8, .42, 'Y'), R('r1', 5.25, -2.25, .42, 'Z'), P('start', 0, -4.2, 1, .45, 0, '', '#d9dbe2')].concat([{ a: 'schulter', k: 'l2', x: -4.8, y: -.98, w: 2.6, h: .95 }, { a: 'schulter', k: 'r2', x: 4.8, y: -.98, w: 2.6, h: .95 }]) },
+    { id: 'dreamcast', name: 'Sega Dreamcast', kurz: 'Dreamcast', u: U.dc, g: '#e6e7ea', s: '#b2b5bf', th: '#c5c8d0', teile: [S('ls', -4.7, -2.75, 1.1), K(-4.55, -5.35, 1.8)].concat(raute(4.6, -3.1, 1.05, .6, ['A', 'B', 'X', 'Y'], ['#e8524a', '#4b8df0', '#f0c23c', '#5fcf5a']), P('start', 0, -5.75, .75, .7, 0, '▲', '', { ecke: .15 }), P('schirm', 0, -2.6, 3.6, 2.3, 0, '', '#1b1c22', { flach: 1, ecke: .3 }), TR(4.7, 2.2)) }
+  ];
+  { // PS1 mit Sticks (grau) und PS2 (schwarz) haben dieselbe Form
+    const i = A.findIndex((t) => t.id === 'ps3'), v = A[i], T2 = v.teile.filter((e) => e.k !== 'home').concat([P('analog', 0, -3.95, .7, .34, 0, '', '', { deko: 1 })]);
+    A.splice(i + 1, 0, Object.assign({}, v, { id: 'ps2', name: 'PlayStation 2', kurz: 'PS2', g: '#24262d', teile: T2 }), Object.assign({}, v, { id: 'ps1d', name: 'PlayStation 1 (mit Sticks)', kurz: 'PS1 Sticks', g: '#b9bcc4', s: '#5d606a', th: '#6d7079', teile: T2 }));
+  }
+  // Mitgelieferte 3D-Modelle (src/pad/modelle, Namensnennung siehe QUELLEN.md dort)
+  const MODELLE = [['ps4', 'ps4', 'PlayStation 4', '„Game Controller - Version 1“ von Reality_3D'], ['ps3', 'ps3', 'PlayStation 3', '„PS3 Controller Scan“ von isaaclehmann'], ['ps2', 'ps3', 'PlayStation 2 / PS1 mit Sticks', ''], ['ps1d', 'ps3', 'PlayStation 2 / PS1 mit Sticks', ''], ['ps1', 'ps1', 'PlayStation 1', '„Sony Playstation One Controller“ und „Nintendo 64 Controller“ von synthetic worlds'], ['n64', 'n64', 'Nintendo 64', ''], ['gc', 'gc', 'Nintendo GameCube', '„Nintendo GameCube Controller“ von Josevan Danusastra']].map((m) => ({ typ: m[0], id: 'std-' + m[1], name: m[2], quelle: m[3] }));
+  const nach = {}; A.forEach((t) => { nach[t.id] = t; });
+
+  // Lichter, die der echte Controller auch hat: f = Farbe, e = Formen (rand = nur Umriss, h = hell ohne Hof, home = Home-Taste leuchtet)
+  const LED = (x, y, n, d, an) => Array.from({ length: n }, (q, i) => ({ x: x + (i - (n - 1) / 2) * d, y: y, w: .16, h: .16, r: .08, aus: an.indexOf(i) < 0 }));
+  const LI = {
+    ps5: { f: '#2f7bff', e: [{ x: 0, y: -2.35, w: 5.2, h: 2.45, r: .48, rand: 1 }].concat(LED(0, -3.85, 5, .32, [2]).map((q) => Object.assign(q, { f: '#ffffff' }))) },
+    ps4: { f: '#2f6bff', e: [{ x: 0, y: -1.42, w: 4.2, h: .13, r: .06, oben: 1 }] },
+    ps3: { f: '#ff3b3b', e: LED(0, -1.55, 4, .5, [0]) },
+    ps2: { f: '#ff3b3b', e: LED(0, -3.55, 1, 0, [0]) },
+    ps1d: { f: '#ff3b3b', e: LED(0, -3.55, 1, 0, [0]) },
+    xbox: { f: '#ffffff', home: 1, e: [{ x: 0, y: -1.95, w: 1.06, h: 1.06, r: .53, rand: 1 }] },
+    x360: { f: '#7dff3a', home: 1, e: [{ x: 0, y: -3.1, w: 1.3, h: 1.3, r: .65, rand: 1 }] },
+    switch: { f: '#3dff7a', e: LED(0, -6.2, 4, .36, [0]) },
+    joycon: { f: '#3dff7a', e: LED(-3.35, -3.6, 4, .3, [0]).map((q, i) => Object.assign(q, { x: -3.32, y: -3 - i * .32 })).concat(LED(3.35, -3.6, 4, .3, [0]).map((q, i) => Object.assign(q, { x: 3.32, y: -3 - i * .32 }))) },
+    wiiclassic: { f: '#4aa8ff', home: 1, e: [{ x: 0, y: -3, w: .66, h: .66, r: .33, rand: 1 }] }
+  };
+  /** Lichter eines Controllers: { f, e, home } oder null (gibt es nicht / ausgeschaltet) */
+  const lichter = (typ, c, an) => (an === false || !LI[typ] ? null : Object.assign({}, LI[typ], (c || {}).licht ? { f: c.licht } : {}));
+
+  // Standard-Zuordnung (Reihenfolge wie im Browser: b = Taste, a = Achse)
+  const STD = { b0: 'b0', b1: 'b1', b2: 'b2', b3: 'b3', l1: 'b4', r1: 'b5', l2: 'b6', r2: 'b7', sel: 'b8', start: 'b9', l3: 'b10', r3: 'b11', up: 'b12', down: 'b13', left: 'b14', right: 'b15', home: 'b16', touch: 'b17', cu: 'a3-', cd: 'a3+', cl: 'a2-', cr: 'a2+', lx: 'a0', ly: 'a1', rx: 'a2', ry: 'a3' };
+  const NAMEN = { up: 'Steuerkreuz hoch', down: 'Steuerkreuz runter', left: 'Steuerkreuz links', right: 'Steuerkreuz rechts', l1: 'L1 / LB', r1: 'R1 / RB', l2: 'L2 / LT', r2: 'R2 / RT', l3: 'Linker Stick gedrückt', r3: 'Rechter Stick gedrückt', sel: 'Select / Share / Minus', start: 'Start / Options / Plus', home: 'Home-Taste', touch: 'Touchpad / Aufnahme', cu: 'C hoch', cd: 'C runter', cl: 'C links', cr: 'C rechts', lx: 'Linker Stick links/rechts', ly: 'Linker Stick hoch/runter', rx: 'Rechter Stick links/rechts', ry: 'Rechter Stick hoch/runter' };
+  const LAGE = { b0: 'unten', b1: 'rechts', b2: 'links', b3: 'oben' };
+  /** Alle Tasten eines Controllers mit lesbarem Namen */
+  function tasten(typ) {
+    const t = nach[typ] || A[0]; const L = []; const da = {}; const add = (k, n) => { if (!da[k]) { da[k] = 1; L.push({ k: k, n: n }); } };
+    t.teile.forEach((e) => {
+      if (e.k === 'schirm' || e.deko) return;
+      if (e.a === 'kreuz') ['up', 'down', 'left', 'right'].forEach((k) => add(k, NAMEN[k]));
+      else if (e.a === 'stick') { const s = e.k[0]; add(s + 'x', NAMEN[s + 'x']); add(s + 'y', NAMEN[s + 'y']); if (!/^(gc|n64|dreamcast|wiiclassic)$/.test(t.id)) add(s + '3', NAMEN[s + '3']); }
+      else if (/^b\d$/.test(e.k) || (/^[A-Z]$/.test(e.t) && !NAMEN[e.k])) add(e.k, 'Taste ' + (e.t || e.k) + (LAGE[e.k] && t.teile.filter((q) => /^b\d$/.test(q.k || '')).length === 4 ? ' (' + LAGE[e.k] + ')' : ''));
+      else add(e.k, /^[A-Z]$/.test(e.t) ? 'Taste ' + e.t : t.id === 'n64' && e.k === 'l2' ? 'Z-Taste (hinten)' : t.id === 'gc' && e.k === 'r1' ? 'Z-Taste' : NAMEN[e.k] || e.k);
+    });
+    return L;
+  }
+  const hat = (v) => (v < -1.05 || v > 1.05 ? -1 : Math.round((v + 1) * 3.5));
+  /** Wert einer Quelle: 'b3' Taste, 'a2+' halbe Achse, 'a2' / '-a2' ganze Achse, 'h9:2' Steuerkreuz als Achse */
+  function wert(q, st) {
+    if (!q || q === '-' || !st) return 0; let m;
+    if ((m = /^b(\d+)$/.exec(q))) return +(st.b || [])[+m[1]] || 0;
+    if ((m = /^a(\d+)([+-])$/.exec(q))) { const v = (+(st.a || [])[+m[1]] || 0) * (m[2] === '+' ? 1 : -1); return v > .14 ? Math.min(1, (v - .14) / .8) : 0; }
+    if ((m = /^(-?)a(\d+)$/.exec(q))) return (+(st.a || [])[+m[2]] || 0) * (m[1] ? -1 : 1);
+    if ((m = /^h(\d+):(\d)$/.exec(q))) { const v = (st.a || [])[+m[1]]; if (v == null) return 0; const i = hat(+v); if (i < 0) return 0; const d = Math.abs(i - +m[2]) % 8; return Math.min(d, 8 - d) <= 1 ? 1 : 0; }
+    return 0;
+  }
+  /** Rohdaten + Zuordnung → Zustand aller Tasten (0…1) und Sticks (-1…1) */
+  function lies(st, map) {
+    const o = {}; map = map || {};
+    Object.keys(STD).forEach((k) => { const q = map[k] == null || map[k] === '' ? STD[k] : map[k]; o[k] = wert(q, st); });
+    [['lx', 'ly'], ['rx', 'ry']].forEach((p) => { const x = o[p[0]], y = -o[p[1]]; const h = Math.hypot(x, y); if (h < .12) { o[p[0]] = 0; o[p[1]] = 0; return; } const f = Math.min(1, (h - .12) / .84) / h; o[p[0]] = x * f; o[p[1]] = y * f; });
+    return o;
+  }
+
+  // ---- Umriss als dichte Punktliste
+  function umriss(u, n) {
+    n = n || 10;
+    if (u.box) { const w = u.box[0] / 2, h = u.box[1] / 2, r = u.box[2], cy = u.box[3] || 0, L = []; [[1, 1, 0], [1, -1, -90], [-1, -1, -180], [-1, 1, -270]].forEach((q) => { for (let i = 0; i <= n; i++) { const a = (90 - i / n * 90 + q[2]) * Math.PI / 180; L.push([q[0] * (w - r) + Math.cos(a) * r, cy + q[1] * (h - r) + Math.sin(a) * r]); } }); return L; }
+    const V = u.concat(u.slice(1, -1).reverse().map((p) => [-p[0], p[1]])); const m = V.length, L = [];
+    for (let i = 0; i < m; i++) { const a = V[(i + m - 1) % m], b = V[i], c = V[(i + 1) % m], d = V[(i + 2) % m]; for (let j = 0; j < n; j++) { const t = j / n, q = (k) => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); L.push([q(0), q(1)]); } }
+    return L;
+  }
+  const f2 = (x) => Math.round(x * 100) / 100;
+  const hex = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); const n = m ? parseInt(m[1], 16) : 0x888888; return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const mix = (a, b, k) => { const x = hex(a), y = hex(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+  const hell = (h) => { const c = hex(h); return (c[0] * .299 + c[1] * .587 + c[2] * .114) / 255; };
+  const F0 = { haut: '#ffb491', aermel: '#1b1c22', druck: '#ff0082', nagel: '#e0185e' };
+  /** Farben eines Controllers: eigene Wahl oder Vorgabe */
+  function farben(typ, c) { const t = nach[typ] || A[0]; c = c || {}; const g = c.gehaeuse || t.g; return { gehaeuse: g, tasten: c.tasten || (c.gehaeuse ? (hell(g) > .5 ? '#2a2d36' : '#dfe3ea') : t.th), stick: c.tasten ? mix(c.tasten, '#000000', .25) : t.s, mulde: mix(g, '#000000', .28), eigen: !!c.tasten, druck: c.druck || F0.druck, haut: c.haut || F0.haut, aermel: c.aermel || F0.aermel, nagel: c.nagel || F0.nagel }; }
+
+  // ---- 2D-Zeichnung als SVG-Text
+  function kreuzPfad(s, b, r) { const e = s / 2, u = b / 2; const P = [[u, e], [u, u], [e, u], [e, -u], [u, -u], [u, -e], [-u, -e], [-u, -u], [-e, -u], [-e, u], [-u, u], [-u, e]]; let d = ''; P.forEach((g, i) => { const v = P[(i + 11) % 12], n = P[(i + 1) % 12]; const z = (q) => { const l = Math.hypot(q[0] - g[0], q[1] - g[1]); return [f2(g[0] + (q[0] - g[0]) / l * r), f2(g[1] + (q[1] - g[1]) / l * r)]; }; const a = z(v), c = z(n); d += (i ? 'L' : 'M') + a[0] + ' ' + a[1] + 'Q' + g[0] + ' ' + g[1] + ' ' + c[0] + ' ' + c[1]; }); return d + 'Z'; }
+  const PF = { up: 0, right: -90, down: 180, left: 90 };
+  function zeichen(t, x, y, g, f) { // Beschriftung: Symbole als Formen, Buchstaben als Text
+    const s = g, w = f2(g * .24); const L = (d, o) => '<path d="' + d + '" fill="' + (o || 'none') + '" stroke="' + f + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round" transform="translate(' + f2(x) + ' ' + f2(-y) + ')"/>';
+    if (t === '✕') return L('M' + -s * .55 + ' ' + -s * .55 + 'L' + s * .55 + ' ' + s * .55 + 'M' + s * .55 + ' ' + -s * .55 + 'L' + -s * .55 + ' ' + s * .55);
+    if (t === '○') return '<circle cx="' + x + '" cy="' + -y + '" r="' + s * .62 + '" fill="none" stroke="' + f + '" stroke-width="' + w + '"/>';
+    if (t === '□') return L('M' + -s * .55 + ' ' + -s * .55 + 'h' + s * 1.1 + 'v' + s * 1.1 + 'h' + -s * 1.1 + 'z');
+    if (t === '△') return L('M0 ' + -s * .7 + 'L' + s * .65 + ' ' + s * .45 + 'H' + -s * .65 + 'z');
+    const d = { '▲': 0, '▶': 90, '▼': 180, '◀': 270 }[t]; if (d != null) return '<path d="M0 ' + -s * .5 + 'L' + s * .5 + ' ' + s * .38 + 'H' + -s * .5 + 'z" fill="' + f + '" transform="translate(' + x + ' ' + -y + ') rotate(' + d + ')"/>';
+    return '<text x="' + f2(x) + '" y="' + f2(-y + s * .7) + '" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="' + f2(s * 1.95) + '" fill="' + f + '">' + t + '</text>';
+  }
+  const KANTE = 9.6;
+  /** opt: { farben, schrift, haende, klein } → SVG. Bewegliche Teile tragen data-k, Leuchten data-l. */
+  function svg(typ, opt) {
+    const t = nach[typ] || A[0]; opt = opt || {}; const F = farben(typ, opt.farben); const G = F.gehaeuse, dunkel = mix(G, '#000000', .35), licht = mix(G, '#ffffff', hell(G) > .7 ? .5 : .14); let hint = '', vorn = '', mitte = '';
+    const Li = lichter(t.id, opt.farben, opt.licht); const D = umriss(t.u, 8).map((p, i) => (i ? 'L' : 'M') + f2(p[0]) + ' ' + f2(-p[1])).join('') + 'Z';
+    const txt = (f) => (hell(f) > .55 ? '#16171d' : '#ffffff');
+    const glanz = (k, x, y, r, ry) => '<ellipse data-l="' + k + '" cx="' + f2(x) + '" cy="' + f2(-y) + '" rx="' + f2(r) + '" ry="' + f2(ry || r) + '" fill="url(#gl)" opacity="0"/>';
+    t.teile.forEach((e) => {
+      const c = !F.eigen && e.f && !/^[✕○□△]$/.test(e.t || '') ? e.f : F.tasten; const zf = /^[✕○□△]$/.test(e.t || '') && !F.eigen && e.f && hell(e.f) > hell(c) - .1 ? e.f : txt(c);
+      if (e.a === 'rund') { vorn += glanz(e.k, e.x, e.y, e.r * 2.3) + '<circle cx="' + e.x + '" cy="' + f2(-e.y + .08) + '" r="' + f2(e.r * 1.12) + '" fill="' + F.mulde + '"/><g data-k="' + e.k + '"><circle data-f="' + e.k + '" cx="' + e.x + '" cy="' + -e.y + '" r="' + e.r + '" fill="' + c + '"/>' + (e.t && opt.schrift !== false ? zeichen(e.t, e.x, e.y, e.r * .62, zf) : '') + '</g>'; }
+      else if (e.a === 'pille') { const r = e.ecke || Math.min(e.w, e.h) / 2; const q = '<g transform="translate(' + e.x + ' ' + -e.y + ') rotate(' + f2(-e.rot * 57.3) + ')">'; const fl = e.flach ? (e.k === 'schirm' ? e.f : mix(G, hell(G) > .5 ? '#ffffff' : '#000000', .35)) : c; const s = q + '<rect x="' + f2(-e.w / 2 - .07) + '" y="' + f2(-e.h / 2) + '" width="' + f2(e.w + .14) + '" height="' + f2(e.h + .1) + '" rx="' + f2(r + .05) + '" fill="' + F.mulde + '"/><g data-k="' + e.k + '"><rect data-f="' + e.k + '" x="' + f2(-e.w / 2) + '" y="' + f2(-e.h / 2) + '" width="' + e.w + '" height="' + e.h + '" rx="' + r + '" fill="' + fl + '"/></g></g>' + (e.t && opt.schrift !== false && e.t.length < 2 ? zeichen(e.t, e.x, e.y, .3, txt(c)) : ''); if (e.hinten) hint += s; else vorn += glanz(e.k, e.x, e.y, e.w * .5 + .8, e.h * .5 + .8) + s; }
+      else if (e.a === 'kreuz') {
+        const b = e.s * .33, kf = !F.eigen && e.f ? e.f : F.tasten; ['up', 'down', 'left', 'right'].forEach((k) => { const o = e.s * .36, dx = k === 'left' ? -o : k === 'right' ? o : 0, dy = k === 'up' ? o : k === 'down' ? -o : 0; mitte += glanz(k, e.x + dx, e.y + dy, e.s * .55); });
+        if (e.teller) mitte += '<circle cx="' + e.x + '" cy="' + -e.y + '" r="' + f2(e.s * .62) + '" fill="' + F.mulde + '"/>';
+        mitte += '<g transform="translate(' + e.x + ' ' + -e.y + ')"><path d="' + kreuzPfad(e.s + .16, b + .16, .14) + '" fill="' + F.mulde + '" transform="translate(0 .06)"/>';
+        const arm = (k, w) => { const l = e.vier ? e.s * .13 : 0; return '<g transform="rotate(' + w + ')"><path data-k="' + k + '" data-f="' + k + '" d="M' + -b / 2 + ' ' + f2(-e.s / 2 + .1) + 'q0 -.1 .1 -.1h' + f2(b - .2) + 'q.1 0 .1 .1V' + f2(-l - b * .3) + 'L0 ' + f2(-l * .4) + 'L' + -b / 2 + ' ' + f2(-l - b * .3) + 'z" fill="' + kf + '"/>' + (opt.schrift !== false ? '<path d="M0 ' + f2(-e.s * .4) + 'l.16 .22h-.32z" fill="' + txt(kf) + '" opacity=".4"/>' : '') + '</g>'; };
+        if (!e.vier) mitte += '<path d="' + kreuzPfad(e.s, b, .1) + '" fill="' + kf + '"/>';
+        mitte += arm('up', 0) + arm('right', 90) + arm('down', 180) + arm('left', 270) + '</g>';
+      } else if (e.a === 'stick') { const sf = !F.eigen && e.f ? e.f : F.stick; vorn += glanz(e.k, e.x, e.y, e.r * 1.9) + '<circle cx="' + e.x + '" cy="' + -e.y + '" r="' + f2(e.r * 1.14) + '" fill="' + F.mulde + '"/><circle cx="' + e.x + '" cy="' + -e.y + '" r="' + f2(e.r * 1.02) + '" fill="' + mix(sf, '#000000', .45) + '"/><g data-k="' + e.k + '"><circle data-f="' + e.k + '" cx="' + e.x + '" cy="' + -e.y + '" r="' + f2(e.r * .82) + '" fill="' + sf + '"/><circle cx="' + e.x + '" cy="' + -e.y + '" r="' + f2(e.r * .56) + '" fill="' + mix(sf, '#ffffff', .12) + '"/></g>'; }
+      else { const tr = e.a === 'trigger'; const y = tr ? e.y + .15 : e.y + .22, h = tr ? 1.5 : 1.05; const cf = tr ? mix(F.tasten, '#000000', .25) : F.tasten; hint = tr ? '<g data-k="' + e.k + '"><rect data-f="' + e.k + '" x="' + f2(e.x - e.w / 2) + '" y="' + f2(-y - h / 2) + '" width="' + e.w + '" height="' + h + '" rx=".5" fill="' + cf + '"/></g>' + hint : hint + '<g data-k="' + e.k + '"><rect data-f="' + e.k + '" x="' + f2(e.x - e.w / 2) + '" y="' + f2(-y - h / 2) + '" width="' + e.w + '" height="' + h + '" rx=".42" fill="' + cf + '"/></g>'; }
+    });
+    let ex = ''; if (t.platte) ex += '<rect x="' + -t.platte[0] / 2 + '" y="' + f2(-t.platte[3] - t.platte[1] / 2) + '" width="' + t.platte[0] + '" height="' + t.platte[1] + '" rx="' + t.platte[2] + '" fill="' + F.stick + '"/>';
+    if (t.teller) ex += '<circle cx="' + t.teller[0] + '" cy="' + -t.teller[1] + '" r="' + t.teller[2] + '" fill="' + mix(G, '#000000', .13) + '"/>';
+    if (t.seiten && !(opt.farben || {}).gehaeuse) ex += '<clipPath id="kl"><path d="' + D + '"/></clipPath><g clip-path="url(#kl)"><rect x="-9" y="0" width="5.9" height="7.6" fill="' + t.seiten[0] + '"/><rect x="3.1" y="0" width="5.9" height="7.6" fill="' + t.seiten[1] + '"/></g>';
+    let lh = '', lv = ''; if (Li) Li.e.forEach((q) => { const f = q.aus ? '#0c0d12' : q.f || Li.f; const r = (g, o) => '<rect x="' + f2(q.x - q.w / 2) + '" y="' + f2(-q.y - q.h / 2) + '" width="' + q.w + '" height="' + q.h + '" rx="' + q.r + '" ' + (q.rand ? 'fill="none" stroke="' + f + '" stroke-width="' + g + '"' : 'fill="' + f + '"') + ' ' + o + '/>'; if (!q.aus) lh += r(.55, 'filter="url(#lb)" opacity=".95"') + (q.oben || !q.rand ? '' : r(.2, '')); if (!q.rand) lv += (q.aus ? '' : r(0, 'filter="url(#lb)"')) + r(0, 'opacity="' + (q.aus ? .55 : 1) + '"'); });
+    if (Li && Li.home) { const h = t.teile.find((e) => e.k === 'home'); vorn = vorn.replace('data-f="home" cx="' + h.x + '" cy="' + -h.y + '" r="' + h.r + '" fill="' + (!F.eigen && h.f ? h.f : F.tasten) + '"', 'data-f="home" cx="' + h.x + '" cy="' + -h.y + '" r="' + h.r + '" fill="' + mix(Li.f, '#ffffff', .35) + '"'); }
+    const vb = opt.haende ? '-13 -2.6 26 16' : '-8.4 -1.6 16.8 12.4';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '" width="100%" height="100%"><defs><filter id="lb" filterUnits="userSpaceOnUse" x="-9" y="-2" width="18" height="14"><feGaussianBlur stdDeviation=".22"/></filter><radialGradient id="gl"><stop offset="0" stop-color="' + F.druck + '"/><stop offset=".5" stop-color="' + F.druck + '" stop-opacity=".8"/><stop offset="1" stop-color="' + F.druck + '" stop-opacity="0"/></radialGradient></defs><g data-rig="1"><g data-h="hinten"></g>' + hint + '<path d="' + D + '" fill="' + dunkel + '" transform="translate(0 .22)"/><path d="' + D + '" fill="' + licht + '"/><path d="' + D + '" fill="' + G + '" transform="translate(0 .09)"/>' + ex + lh + mitte + vorn + lv + '<g data-h="vorn"></g></g></svg>';
+  }
+
+  // ---- Daumen: wohin zeigen sie gerade?  mem merkt sich den letzten Ort je Seite
+  function daumen(typ, z, mem) {
+    const t = nach[typ] || A[0]; const L = { l: [], r: [] }; const st = {};
+    t.teile.forEach((e) => {
+      if (e.a === 'schulter' || e.a === 'trigger' || e.hinten || e.deko || e.k === 'schirm') return; const seite = e.x < -.01 ? 'l' : 'r';
+      if (e.a === 'stick') { const s = e.k[0]; st[t.id === 'n64' ? 'l' : seite] = e; if (Math.hypot(z[s + 'x'], z[s + 'y']) > .05 || z[s + '3'] > .3) (t.id === 'n64' ? L.l : L[seite]).push({ x: e.x + z[s + 'x'] * .42, y: e.y + z[s + 'y'] * .42, h: .8 - .12 * z[s + '3'], stick: 1, d: z[s + '3'] }); return; }
+      if (e.a === 'kreuz') { const x = (z.right > .4 ? 1 : 0) - (z.left > .4 ? 1 : 0), y = (z.up > .4 ? 1 : 0) - (z.down > .4 ? 1 : 0); if (x || y) { const q = e.s * .36 * (x && y ? .76 : 1); L[seite].push({ x: e.x + x * q, y: e.y + y * q, h: .3, d: 1 }); } return; }
+      if (z[e.k] > .4) L[seite].push({ x: e.x, y: e.y, h: e.flach ? .1 : .25, d: 1, mitte: /^(sel|start|home|touch)$/.test(e.k) });
+    });
+    const ruhe = { l: () => { const k = t.teile.find((e) => e.a === 'kreuz' && e.x < 0) || t.teile.find((e) => e.k === 'down'); return st.l && t.id !== 'n64' ? { x: st.l.x, y: st.l.y, h: .8, d: 0 } : { x: k.x, y: k.y, h: .5, d: 0 }; }, r: () => { const q = (k) => t.teile.find((e) => e.k === k), B = [q('b0'), q('b1') || q('b2')]; return { x: (B[0].x + B[1].x) / 2, y: (B[0].y + B[1].y) / 2, h: .5, d: 0 }; } };
+    const o = {}; ['l', 'r'].forEach((s) => { const T = L[s].filter((q) => !q.stick), Q = T.length ? T : L[s]; if (Q.length) { const m = { x: 0, y: 0, h: 0, d: 1 }; Q.forEach((q) => { m.x += q.x / Q.length; m.y += q.y / Q.length; m.h = Math.max(m.h, q.h); }); if (Q[0].stick) m.d = Q[0].d; o[s] = m; const e = Q[0].stick ? st[s] : null; if (Q[0].mitte) { mem[s] = mem[s] || ruhe[s](); return; } mem[s] = e ? { x: e.x, y: e.y, h: .8, d: 0 } : { x: m.x, y: m.y, h: .5, d: 0 }; } else o[s] = mem[s] || (mem[s] = ruhe[s]()); });
+    o.li = Math.max(z.l1, z.l2); o.ri = Math.max(z.r1, z.r2); return o;
+  }
+  /** Zielwerte für das Kippen: [vor/zurück, links/rechts, drehen, einsinken, absenken] */
+  function kippen(typ, z) {
+    const t = nach[typ] || A[0]; const a = (n) => Math.max(-1, Math.min(1, n)); let l = 0, r = 0, vx = 0, vy = 0;
+    t.teile.forEach((e) => { const g = e.a === 'stick' ? .7 * Math.hypot(z[e.k[0] + 'x'], z[e.k[0] + 'y']) + .5 * z[e.k[0] + '3'] : e.a === 'kreuz' ? Math.max(z.up, z.down, z.left, z.right) : /^[lr][12]$/.test(e.k) ? .7 * z[e.k] : z[e.k] || 0; if (e.x < -.01) l = Math.max(l, g); else if (e.x > .01) r = Math.max(r, g); });
+    vx = (z.right - z.left) + .6 * (z.lx + z.rx) + (z.b1 - z.b2); vy = (z.up - z.down) + .7 * (z.ly + z.ry) + (z.b3 - z.b0);
+    const B = a(vy), d = a(r - l + .45 * vx), y = Math.min(1.5, l + r), I = Math.max(z.l1, z.l2) + Math.max(z.r1, z.r2), D = Math.PI / 180; return [-6 * B * D, 5.5 * d * D, -2.4 * d * D, -.16 * y, -.11 * I];
+  }
+  root.PADFORM = { liste: A.map((t) => ({ id: t.id, name: t.name, kurz: t.kurz })), nach: nach, STD: STD, NAMEN: NAMEN, tasten: tasten, wert: wert, hat: hat, lies: lies, umriss: umriss, farben: farben, mix: mix, hell: hell, modelle: MODELLE, svg: svg, licht: lichter, daumen: daumen, kippen: kippen, zeichen: zeichen, F0: F0 };
+})(typeof window !== 'undefined' ? window : globalThis);

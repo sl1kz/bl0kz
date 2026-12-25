@@ -1,0 +1,184 @@
+//! Gamepad: Controller lesen (unsichtbares Hilfsfenster), Modelle verwalten, Befehle für die Oberfläche.
+//! Gelesen wird über die Gamepad-Schnittstelle von WebView2: Sie kennt die Tastenbelegung aller
+//! gängigen Controller und liefert auch dann Werte, wenn gerade ein Spiel im Vordergrund ist.
+
+use crate::padserver;
+use serde_json::{json, Value};
+use std::fs;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+use tauri::{Emitter, Manager};
+
+static SEND: AtomicBool = AtomicBool::new(false);
+static LIVE: AtomicBool = AtomicBool::new(false);
+static WANT: AtomicBool = AtomicBool::new(false);
+const WIN: &str = "padin";
+
+fn models_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    let d = crate::data_dir(app)?.join("Gamepad-Modelle");
+    fs::create_dir_all(&d).map_err(|e| e.to_string())?;
+    Ok(d)
+}
+fn clean(id: &str) -> String {
+    id.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_').take(60).collect()
+}
+fn model_file(app: &tauri::AppHandle, id: &str) -> Option<Vec<u8>> {
+    let d = models_dir(app).ok()?;
+    fs::read(d.join(format!("{}.json", clean(id)))).ok()
+}
+
+/// Server für die OBS-Browserquellen starten. Gibt den Anschluss zurück.
+#[tauri::command]
+pub fn pad_start(app: tauri::AppHandle) -> Result<u16, String> {
+    let a = app.clone();
+    padserver::start(Arc::new(move |p: &str| {
+        let f = p.strip_prefix("/gamepad/").unwrap_or("");
+        const JS: &str = "text/javascript; charset=utf-8";
+        if let Some(id) = f.strip_prefix("modell/").and_then(|x| x.strip_suffix(".json")) {
+            return model_file(&a, id).map(|b| (b, "application/json; charset=utf-8"));
+        }
+        let (file, typ) = match f {
+            "" | "index.html" => ("pad/pad.html", "text/html; charset=utf-8"),
+            "three.min.js" => ("pad/three.min.js", JS),
+            "formen.js" => ("pad/formen.js", JS),
+            "pad3d.js" => ("pad/pad3d.js", JS),
+            "pad.js" => ("pad/pad.js", JS),
+            "modelle/hand.json" => ("pad/modelle/hand.json", "application/json; charset=utf-8"),
+            "modelle/ps1.json" => ("pad/modelle/ps1.json", "application/json; charset=utf-8"),
+            "modelle/ps3.json" => ("pad/modelle/ps3.json", "application/json; charset=utf-8"),
+            "modelle/n64.json" => ("pad/modelle/n64.json", "application/json; charset=utf-8"),
+            "modelle/gc.json" => ("pad/modelle/gc.json", "application/json; charset=utf-8"),
+            "modelle/ps4.json" => ("pad/modelle/ps4.json", "application/json; charset=utf-8"),
+            _ => return None,
+        };
+        a.asset_resolver().get(file.to_string()).map(|x| (x.bytes, typ))
+    }))
+}
+
+/// Hilfsfenster an oder aus: Es liest die Controller dieses PCs.
+#[tauri::command]
+pub async fn pad_input(app: tauri::AppHandle, on: bool) -> Result<(), String> {
+    WANT.store(on, Ordering::SeqCst);
+    if !on {
+        if let Some(w) = app.get_webview_window(WIN) {
+            let _ = w.destroy();
+        }
+        padserver::gone("lokal", None);
+        return Ok(());
+    }
+    if app.get_webview_window(WIN).is_some() {
+        return Ok(());
+    }
+    // eigener Browser-Speicher, weil dieses Fenster andere Browser-Schalter braucht (nicht einschlafen, wenn es niemand sieht)
+    let dir = app.path().app_local_data_dir().map_err(|e| e.to_string())?.join("gamepad-web");
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let b = tauri::WebviewWindowBuilder::new(&app, WIN, tauri::WebviewUrl::App("pad/eingabe.html".into()))
+        .title("bl0kz Gamepad-Eingabe")
+        .inner_size(160.0, 120.0)
+        .position(-4000.0, -4000.0)
+        .decorations(false)
+        .resizable(false)
+        .skip_taskbar(true)
+        .focused(false)
+        .shadow(false)
+        .data_directory(dir)
+        .visible(true);
+    #[cfg(windows)]
+    let b = b.additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-background-timer-throttling --disable-renderer-backgrounding");
+    b.build().map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+/// Vom Hilfsfenster: Stand eines Controllers an diesem PC
+#[tauri::command]
+pub fn pad_melde(app: tauri::AppHandle, n: u8, name: String, b: Vec<f32>, a: Vec<f32>, weg: Option<bool>) {
+    if !WANT.load(Ordering::SeqCst) || n > 15 || b.len() > 64 || a.len() > 32 {
+        return;
+    }
+    let weg = weg.unwrap_or(false);
+    let r = |v: &[f32]| -> Vec<f64> { v.iter().map(|x| ((*x as f64) * 1000.0).round() / 1000.0).collect() };
+    let (b, a) = (r(&b), r(&a));
+    let name: String = name.chars().take(80).collect();
+    if weg {
+        padserver::gone("lokal", Some(n));
+    } else {
+        padserver::input("lokal", n, json!({ "t": "e", "q": "lokal", "n": n, "name": name, "b": b, "a": a }).to_string());
+    }
+    if LIVE.load(Ordering::SeqCst) {
+        let _ = app.emit("pad-in", json!({ "q": "lokal", "n": n, "name": name, "b": b, "a": a, "weg": weg }));
+    }
+    if SEND.load(Ordering::SeqCst) {
+        crate::link::send_pad(&json!({ "n": n, "name": name, "b": b, "a": a, "weg": weg }));
+    }
+}
+
+/// Von einem anderen bl0kz im Netzwerk (link.rs hat Absender und Code schon geprüft)
+pub fn from_net(app: &tauri::AppHandle, peer: &str, pc: &str, v: &Value) {
+    let n = v["n"].as_u64().unwrap_or(99);
+    let nums = |k: &str, max: usize| -> Vec<f64> { v[k].as_array().map(|x| x.iter().take(max).map(|y| y.as_f64().unwrap_or(0.0)).collect()).unwrap_or_default() };
+    if n > 15 {
+        return;
+    }
+    let (b, a, weg) = (nums("b", 64), nums("a", 32), v["weg"].as_bool().unwrap_or(false));
+    let name: String = v["name"].as_str().unwrap_or("").chars().take(80).collect();
+    if weg {
+        padserver::gone(peer, Some(n as u8));
+    } else {
+        padserver::input(peer, n as u8, json!({ "t": "e", "q": peer, "n": n, "name": name, "b": b, "a": a }).to_string());
+    }
+    if LIVE.load(Ordering::SeqCst) {
+        let _ = app.emit("pad-in", json!({ "q": peer, "pc": pc, "n": n, "name": name, "b": b, "a": a, "weg": weg }));
+    }
+}
+/// Anderer PC nicht mehr da: Tasten loslassen
+pub fn net_lost(peer: &str) {
+    padserver::gone(peer, None);
+}
+
+/// senden = Controller dieses PCs ins Netzwerk schicken, live = Oberfläche will mitlesen
+#[tauri::command]
+pub fn pad_cfg(senden: bool, live: bool) {
+    SEND.store(senden, Ordering::SeqCst);
+    LIVE.store(live, Ordering::SeqCst);
+}
+
+#[tauri::command]
+pub fn pad_show(id: String, an: bool, art: String, ms: u32) {
+    padserver::show(&id, an, &art, ms.min(60_000));
+}
+
+/// Installierte Modellpakete (Ordner Daten/Gamepad-Modelle)
+#[tauri::command]
+pub async fn pad_models(app: tauri::AppHandle) -> Result<Vec<Value>, String> {
+    let mut out = vec![];
+    for e in fs::read_dir(models_dir(&app)?).map_err(|e| e.to_string())?.flatten() {
+        let id = e.path().file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+        if let Some(v) = fs::read(e.path()).ok().and_then(|t| serde_json::from_slice::<Value>(&t).ok()) {
+            if v["art"] == "bl0kz-gamepad-modell" {
+                out.push(json!({ "id": id, "name": v["name"], "typ": v["typ"], "hand": v["hand"].is_object(), "teile": v["teile"].is_object() }));
+            }
+        }
+    }
+    Ok(out)
+}
+#[tauri::command]
+pub async fn pad_model_save(app: tauri::AppHandle, data: String) -> Result<String, String> {
+    if data.len() > 80_000_000 {
+        return Err("Die Datei ist zu groß (höchstens 80 MB)".into());
+    }
+    let v: Value = serde_json::from_str(&data).map_err(|_| "Das ist kein bl0kz-Modellpaket".to_string())?;
+    if v["art"] != "bl0kz-gamepad-modell" || !(v["teile"].is_object() || v["hand"].is_object()) {
+        return Err("Das ist kein bl0kz-Modellpaket".into());
+    }
+    let id = clean(v["id"].as_str().unwrap_or(""));
+    if id.is_empty() {
+        return Err("Dem Modellpaket fehlt der Name".into());
+    }
+    fs::write(models_dir(&app)?.join(format!("{id}.json")), data).map_err(|e| e.to_string())?;
+    Ok(id)
+}
+#[tauri::command]
+pub fn pad_model_delete(app: tauri::AppHandle, id: String) -> Result<(), String> {
+    fs::remove_file(models_dir(&app)?.join(format!("{}.json", clean(&id)))).map_err(|e| e.to_string())
+}

@@ -399,6 +399,38 @@ fn hello(i: &Inner) -> Vec<u8> {
     v
 }
 
+/// Verspätete Gamepad-Pakete aussortieren (sonst „klemmt“ eine Taste)
+fn pad_fresh(id: &str, nr: u32) -> bool {
+    static L: OnceLock<Mutex<HashMap<String, (u32, Instant)>>> = OnceLock::new();
+    let Ok(mut m) = L.get_or_init(|| Mutex::new(HashMap::new())).lock() else { return false };
+    if let Some((alt, t)) = m.get(id) {
+        // nach 2 s Pause gilt alles wieder (der andere PC wurde neu gestartet)
+        if t.elapsed() < Duration::from_secs(2) && nr.wrapping_sub(*alt) as i32 <= 0 {
+            return false;
+        }
+    }
+    m.insert(id.to_string(), (nr, Instant::now()));
+    true
+}
+/// Controller-Stand an alle verbundenen bl0kz schicken
+pub fn send_pad(v: &Value) {
+    static NR: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(1);
+    let nr = NR.fetch_add(1, Ordering::SeqCst);
+    let r = with(|i| {
+        let a: Vec<SocketAddr> = i.peers.values().map(|p| p.addr).collect();
+        Some((a, code_hash(&i.cfg.code), i.rsock.as_ref()?.try_clone().ok()?))
+    })
+    .flatten();
+    let Some((addrs, hash, s)) = r else { return };
+    let mut pkt = b"BLG".to_vec();
+    pkt.extend_from_slice(&hash.to_le_bytes());
+    pkt.extend_from_slice(&nr.to_le_bytes());
+    pkt.extend_from_slice(v.to_string().as_bytes());
+    for a in addrs {
+        let _ = s.send_to(&pkt, a);
+    }
+}
+
 fn handle_remote(buf: &[u8], from: SocketAddr) {
     if buf.len() < 3 || &buf[..2] != b"BL" {
         return;
@@ -455,6 +487,30 @@ fn handle_remote(buf: &[u8], from: SocketAddr) {
                     i.subs.entry(bid).or_default().insert(from, Instant::now());
                 }
             });
+        }
+        // Gamepad: "BLG" + Code-Prüfwert (8) + Zähler (4) + JSON
+        b'G' => {
+            if buf.len() < 16 {
+                return;
+            }
+            let h = u64::from_le_bytes(buf[3..11].try_into().unwrap());
+            let nr = u32::from_le_bytes(buf[11..15].try_into().unwrap());
+            let r = with(|i| {
+                if h != code_hash(&i.cfg.code) {
+                    return None;
+                }
+                let p = i.peers.values().find(|p| p.addr == from)?;
+                Some((p.id.clone(), p.name.clone()))
+            })
+            .flatten();
+            let Some((id, name)) = r else { return };
+            if !pad_fresh(&id, nr) {
+                return;
+            }
+            let Ok(v) = serde_json::from_slice::<Value>(&buf[15..]) else { return };
+            if let Some(a) = app_h().lock().ok().and_then(|a| a.clone()) {
+                crate::pad::from_net(&a, &id, &name, &v);
+            }
         }
         b'A' => {
             if buf.len() < 17 {
@@ -567,7 +623,13 @@ fn net_up() -> Result<(), String> {
         while GEN.load(Ordering::SeqCst) == gen {
             let r = with(|i| {
                 let before = i.peers.len();
-                i.peers.retain(|_, p| p.seen.elapsed() < Duration::from_secs(6));
+                i.peers.retain(|id, p| {
+                    let da = p.seen.elapsed() < Duration::from_secs(6);
+                    if !da {
+                        crate::pad::net_lost(id);
+                    }
+                    da
+                });
                 let lost = i.peers.len() != before;
                 for m in i.subs.values_mut() {
                     m.retain(|_, t| t.elapsed() < Duration::from_secs(3));

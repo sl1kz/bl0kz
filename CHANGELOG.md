@@ -3,6 +3,19 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.222 – 25.12.2026
+- Gamepad: Neue Seite zwischen Streamplan und Sound Link. Lege in den Feldern beliebig viele Controller an – PlayStation, Xbox, Nintendo und Sega, 19 Stück – und zeige sie in OBS.
+- Gamepad: Jeder Controller lässt sich in 2D oder 3D zeigen, mit oder ohne Hände (mit Ärmeln). Daumen und Zeigefinger drücken die Tasten wirklich mit.
+- Gamepad: Einstellbar sind Kippen beim Drücken, Leuchten der Tasten, Beschriftung, Blickwinkel, Fingernägel (Länge und Farbe) und alle Farben (Gehäuse, Tasten, Haut, Ärmel).
+- Gamepad: Controller mit Licht leuchten wie das Original, zum Beispiel der Rand am Touchpad beim PS5-Controller. Die Farbe kannst du ändern oder das Licht ausschalten.
+- Gamepad: Jeder Controller hat seinen eigenen Link für OBS, in dem alle Einstellungen stehen. bl0kz trägt ihn auf Wunsch direkt in OBS ein und hält ihn dort aktuell.
+- Gamepad: Tasten zuordnen – für jeden Controller einzeln, falls die falsche Taste leuchtet. Einzeln oder alle nacheinander.
+- Gamepad: Eingabe von einem anderen PC. Auf dem Gaming-PC „Controller dieses PCs ins Netzwerk senden“ einschalten, auf dem Streaming-PC diesen PC als Eingabe wählen (beide mit demselben Netzwerk-Code).
+- Gamepad: Sieben Controller sind als echte 3D-Modelle dabei: PS1, PS1 mit Sticks, PS2, PS3, PS4, Nintendo 64 und GameCube (Modelle von Reality_3D, isaaclehmann, synthetic worlds und Josevan Danusastra, Lizenz CC BY 4.0).
+- Gamepad: Eigene 3D-Modelle lassen sich als Modellpaket laden.
+- Blöcke: „Gamepad: Show/Hide“ blendet ein Gamepad mit Animation ein oder aus.
+- Blöcke: „Gamepad: Switch in Browser Source“ zeigt in einer Browserquelle ein anderes Gamepad, der Link in OBS wird automatisch geändert.
+
 ## Version 0.1.221 – 25.12.2026
 - Drive around the bl0kz: Rampen katapultieren wieder richtig: Das Auto hebt an der Kante mit seinem vollen Schwung ab, geradeaus, schräg und von der Seite, auch bei wenig Tempo
 

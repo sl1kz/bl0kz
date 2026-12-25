@@ -315,3 +315,7 @@ Defender meldete „Trojan:Win32/Bearfoos.A!ml“ für `bl0kz.exe` (samt Verknü
 ## Schrift Society
 - [ ] Society (Standard für Überschriften seit 0.1.197) gilt nur in der Hauptoberfläche. Content-Creator-Designer, Player/Untertitel, Popout, Docks und die Sound-Link-Fenster nutzen weiter Montserrat bzw. ihre eigene Auswahl.
 - [ ] Society hat keine Klammern, %, &, @, #, € – dort springt Montserrat ein. Bei Bedarf im gleichen Stil nachzeichnen.
+
+## Gamepad
+- 3D-Modelle der übrigen Controller einbauen, sobald Kevin sie schickt. Nur offizielle Downloads mit freier Lizenz (z. B. CC BY 4.0); mitgelieferte liegen in `src/pad/modelle` mit Namensnennung.
+- PS5-Modell aus Kevins Overlay fest einbauen, sobald er die Quelle (Link/Lizenz) nennt.

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>bl0kz Gamepad-Eingabe</title></head><body>
+<script>
+// Liest alle Controller dieses PCs und meldet Änderungen an bl0kz (dazu 4× pro Sekunde ein Lebenszeichen).
+(function () {
+  var T = window.__TAURI__; if (!T || !T.core) return; var war = {};
+  function lauf() {
+    var L = navigator.getGamepads ? navigator.getGamepads() : [], jetzt = performance.now(), da = {};
+    for (var i = 0; i < L.length; i++) { var g = L[i]; if (!g || !g.connected) continue; da[g.index] = 1; var w = war[g.index] || (war[g.index] = { s: '', t: 0 });
+      var b = g.buttons.map(function (x) { return Math.round((x.pressed ? Math.max(x.value, .5) : x.value) * 100) / 100; }), a = Array.prototype.map.call(g.axes, function (x) { return Math.round(x * 100) / 100; }); var s = b.join() + '|' + a.join();
+      if (s !== w.s || jetzt - w.t > 250) { w.s = s; w.t = jetzt; T.core.invoke('pad_melde', { n: g.index, name: String(g.id || ''), b: b, a: a }).catch(function () {}); } }
+    for (var k in war) if (!da[k]) { delete war[k]; T.core.invoke('pad_melde', { n: +k, name: '', b: [], a: [], weg: true }).catch(function () {}); }
+  }
+  setInterval(lauf, 8);
+})();
+</script></body></html>

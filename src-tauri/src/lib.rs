@@ -18,6 +18,8 @@ mod wavelink;
 pub mod webview;
 pub mod cable;
 mod link;
+mod pad;
+mod padserver;
 pub mod linkworker;
 mod snd;
 
@@ -3162,6 +3164,14 @@ pub fn run() {
             backup_list,
             oauth_wait,
             link::link_state,
+            pad::pad_start,
+            pad::pad_input,
+            pad::pad_melde,
+            pad::pad_cfg,
+            pad::pad_show,
+            pad::pad_models,
+            pad::pad_model_save,
+            pad::pad_model_delete,
             link::link_power,
             link::link_name,
             link::link_code,

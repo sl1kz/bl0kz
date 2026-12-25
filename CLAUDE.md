@@ -27,6 +27,12 @@
 
 - SAMMI-Import: **Nie etwas still weglassen.** Alles wird in passende Blöcke/Trigger übersetzt; was bl0kz noch nicht kann, kommt als sichtbarer, ausgeschalteter Platzhalter mit Originaldaten in den Button und steht im Event Log.
 
+## Gamepad
+- `src/pad/`: `formen.js` (alle Controller, 2D-Zeichnung, Zuordnung, Daumen/Kippen), `pad3d.js` (3D mit three.js), `pad.js`/`pad.html` (Anzeige für OBS und Vorschau, alles steht im Link), `eingabe.html` (unsichtbares Fenster, liest die Controller).
+- `src-tauri/src/pad.rs` (Befehle, Modellpakete), `padserver.rs` (127.0.0.1:47890, Seite + WebSocket), `link.rs` Paket `BLG` (Controller übers Netzwerk). Oberfläche: `pad…`-Funktionen in `design/Main.dc.html`, Anbindung `padHost` in `src/app.js`.
+- Mitgelieferte 3D-Modelle (`src/pad/modelle`, nur freie Lizenz, Namensnennung in `QUELLEN.md` und in der App) sind in `MODELLE` (formen.js) und in `pad.rs` eingetragen.
+- Die Hände (`src/pad/modelle/hand.json`) sind Kevins Hände aus einem früheren Claude-Chat und fest eingebaut: Aussehen nicht verändern. Das PS5-Modell kommt erst ins (öffentliche) Repository, wenn Herkunft und Lizenz bekannt sind.
+
 ## Testbuilds und Releases
 - Jeder Push auf `main` baut einen **Testbuild** (Tag `build-N`, Name „bl0kz 0.1.N (Testbuild)“, auf GitHub als Vorabversion markiert). Die App zeigt unter Einstellungen › Updates mit dem Schalter „Releases | Testbuilds“, was angeboten wird.
 - Ein **Release** ist ein getesteter Testbuild, der freigegeben wird: GitHub › Actions › „Release freigeben“ › die Zahl hinter 0.1. eintragen (oder `gh workflow run release.yml -f build=N`). Es wird nichts neu gebaut. Wieder zurück: Haken „zurueck“ setzen. Nur auf Kevins Wunsch freigeben.

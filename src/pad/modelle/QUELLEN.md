@@ -1,0 +1,11 @@
+# Mitgelieferte 3D-Modelle
+
+Alle Modelle stehen unter [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Für bl0kz wurden sie ausgerichtet, in bewegliche Einzelteile zerlegt und ohne Texturen übernommen.
+
+- `ps4.json`: „Game Controller- Version 1“ von Reality_3D – https://sketchfab.com/3d-models/game-controller-version-1-370605dc38244553bc339afb5cab4e2c
+- `ps1.json`: „Sony Playstation One Controller“ von synthetic worlds – https://sketchfab.com/3d-models/sony-playstation-one-controller-972c17a0fdaa4760ad9a624b3f3e081e
+- `ps3.json` (auch für PS2 und PS1 mit Sticks): „PS3 Controller Scan“ von isaaclehmann – https://sketchfab.com/3d-models/ps3-controller-scan-8d5d9abae19d4042934b4b7c0151ad89
+- `n64.json`: „Nintendo 64 Controller“ von synthetic worlds – https://sketchfab.com/3d-models/nintendo-64-controller-0cec163531b5428a8b77114314364712
+- `gc.json`: „Nintendo GameCube Controller“ von Josevan Danusastra – https://sketchfab.com/3d-models/nintendo-gamecube-controller-01d506e601b64668b82195e914af54f1
+
+`hand.json` (Hände) wurde für bl0kz in Claude erstellt und gehört nicht zu dieser Lizenz.
