@@ -3172,6 +3172,7 @@ pub fn run() {
             pad::pad_spieler,
             pad::pad_spieler_merk,
             pad::pad_show,
+            pad::pad_logo,
             pad::pad_models,
             pad::pad_model_save,
             pad::pad_model_delete,

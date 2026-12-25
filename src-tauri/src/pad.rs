@@ -75,6 +75,28 @@ fn colors_for(n: u8, sp: Option<u8>) -> (Value, Option<String>) {
     c.iter().find(|x| x.0 == sp.map(|s| (true, s)) && sp.is_some()).or_else(|| c.iter().find(|x| x.0 == Some((false, n)))).or_else(|| c.iter().find(|x| x.0.is_none())).map(|x| (x.1.clone(), x.2.clone())).unwrap_or((Value::Null, None))
 }
 
+/// Eigene Logos für die Anzeige (Nummer → PNG). Gespeichert sind sie bei den Gamepads in state.json, hier liegen sie nur bereit
+fn logos() -> &'static std::sync::Mutex<std::collections::HashMap<String, Vec<u8>>> {
+    static L: std::sync::OnceLock<std::sync::Mutex<std::collections::HashMap<String, Vec<u8>>>> = std::sync::OnceLock::new();
+    L.get_or_init(Default::default)
+}
+#[tauri::command]
+pub fn pad_logo(id: String, data: String) -> Result<(), String> {
+    use base64::Engine;
+    let id = clean(&id);
+    let b = base64::engine::general_purpose::STANDARD.decode(data.trim()).map_err(|e| format!("Logo: {e}"))?;
+    if id.is_empty() || b.len() > 2_000_000 || !b.starts_with(b"\x89PNG\r\n\x1a\n") {
+        return Err("Logo ist keine PNG-Datei oder zu groß".into());
+    }
+    let mut l = logos().lock().map_err(|e| e.to_string())?;
+    if l.len() >= 64 && !l.contains_key(&id) {
+        l.clear();
+    }
+    l.insert(id.clone(), b);
+    drop(l);
+    padserver::logo(&id);
+    Ok(())
+}
 fn models_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     let d = crate::data_dir(app)?.join("Gamepad-Modelle");
     fs::create_dir_all(&d).map_err(|e| e.to_string())?;
@@ -91,12 +113,16 @@ fn model_file(app: &tauri::AppHandle, id: &str) -> Option<Vec<u8>> {
 /// Server für die OBS-Browserquellen starten. Gibt den Anschluss zurück.
 #[tauri::command]
 pub fn pad_start(app: tauri::AppHandle) -> Result<u16, String> {
+    padserver::set_pc(&crate::link::own_id());
     let a = app.clone();
     padserver::start(Arc::new(move |p: &str| {
         let f = p.strip_prefix("/gamepad/").unwrap_or("");
         const JS: &str = "text/javascript; charset=utf-8";
         if let Some(id) = f.strip_prefix("modell/").and_then(|x| x.strip_suffix(".json")) {
             return model_file(&a, id).map(|b| (b, "application/json; charset=utf-8"));
+        }
+        if let Some(id) = f.strip_prefix("logo/").and_then(|x| x.strip_suffix(".png")) {
+            return logos().lock().ok()?.get(id).cloned().map(|b| (b, "image/png"));
         }
         let (file, typ) = match f {
             "" | "index.html" => ("pad/pad.html", "text/html; charset=utf-8"),

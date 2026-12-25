@@ -142,6 +142,11 @@ fn with<R>(f: impl FnOnce(&mut Inner) -> R) -> Option<R> {
     g.as_mut().map(f)
 }
 
+/// Nummer dieses PCs im bl0kz-Netzwerk
+pub fn own_id() -> String {
+    with(|i| i.cfg.id.clone()).unwrap_or_default()
+}
+
 pub fn fnv(s: &str) -> u64 {
     let mut h: u64 = 0xcbf29ce484222325;
     for b in s.bytes() {
@@ -986,7 +991,7 @@ pub fn link_vol(slot: usize, vol: f32) {
 /// Anfrage an das bl0kz eines anderen PCs (nur Remote-Decks): Ansicht holen oder Button drücken
 #[tauri::command(async)]
 pub fn link_fetch(peer: String, path: String, body: String) -> Result<String, String> {
-    if path != "/api/rdeck" && path != "/api/rpress" && path != "/api/rknob" {
+    if path != "/api/rdeck" && path != "/api/rpress" && path != "/api/rknob" && path != "/api/plogo" {
         return Err("Nicht erlaubt".into());
     }
     let (ip, http, key) = with(|i| {

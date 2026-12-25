@@ -19,6 +19,7 @@ struct Hub {
     clients: Vec<Sender<Arc<str>>>,
     inputs: HashMap<(String, u8), Arc<str>>,
     shown: HashMap<String, Arc<str>>,
+    pc: String,
     port: u16,
 }
 fn hub() -> &'static Mutex<Hub> {
@@ -53,6 +54,15 @@ pub fn show(id: &str, an: bool, art: &str, ms: u32) {
     h.shown.insert(id.to_string(), v(0)); // wer später dazukommt, sieht den Zustand ohne Animation
     let m = v(ms);
     h.clients.retain(|c| c.send(m.clone()).is_ok());
+}
+/// Ein Logo ist da: Anzeigen, die darauf warten, laden es nach
+pub fn logo(id: &str) {
+    let m: Arc<str> = serde_json::json!({ "t": "l", "id": id }).to_string().into();
+    lock().clients.retain(|c| c.send(m.clone()).is_ok());
+}
+/// Nummer dieses PCs im bl0kz-Netzwerk: Die Anzeige erkennt daran, ob ein Link von einem anderen PC stammt
+pub fn set_pc(id: &str) {
+    lock().pc = id.to_string();
 }
 /// Läuft der Server schon? Sonst starten.
 pub fn start(files: Files) -> Result<u16, String> {
@@ -133,7 +143,8 @@ fn live(s: TcpStream) -> std::io::Result<()> {
     let mut ws = WebSocket::from_raw_socket(s, Role::Server, None);
     let now: Vec<Arc<str>> = {
         let mut h = lock();
-        let v = h.shown.values().chain(h.inputs.values()).cloned().collect();
+        let hallo: Arc<str> = serde_json::json!({ "t": "h", "pc": h.pc }).to_string().into();
+        let v = std::iter::once(&hallo).chain(h.shown.values()).chain(h.inputs.values()).cloned().collect();
         h.clients.push(tx);
         v
     };

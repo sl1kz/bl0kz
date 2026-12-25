@@ -5,6 +5,9 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.230",
   "date": "26.12.2026",
   "items": [
+   "Gamepad: Eigenes Logo auf dem Controller (PNG, SVG, JPG), in 2D und 3D. Größe und Platz sind einstellbar. Hat es höchstens 3 Farben, passt es sich an, wenn es auf dem Gehäuse schlecht zu sehen wäre (abschaltbar)",
+   "Gamepad: Tastendrücke werden in OBS auch angezeigt, wenn OBS auf einem anderen PC läuft als der Controller. Dafür bl0kz auf beiden PCs öffnen, verbinden und „Controller dieses PCs ins Netzwerk senden“ einschalten; bl0kz weist darauf hin",
+   "Gamepad: Die Animationen in OBS hängen nicht mehr vom Bildtakt der Browserquelle ab",
    "Gamepad: Es gibt immer nur ein leeres Feld zum Hinzufügen. Sobald ein Controller drin ist, erscheint daneben das nächste",
    "Gamepad: Controller lassen sich direkt am Feld mit dem Mülleimer löschen (zweimal klicken)",
    "Gamepad: „Modellpaket laden“ und die Hinweise zu den 3D-Modellen stehen jetzt unter Einstellungen › Über",

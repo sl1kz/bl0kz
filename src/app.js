@@ -275,6 +275,7 @@
       try {
         // Remote-Deck von einem anderen bl0kz: nur geteilte Decks anzeigen und drücken – sonst nichts
         if (p.remote) {
+          if (p.path === '/api/plogo') { const id = String((JSON.parse(p.body || '{}') || {}).id || ''), g = comp.state.padSend ? (comp.state.gamepads || []).find((x) => x && x.logo && x.logo.id === id) : null; reply(g ? { d: g.logo.d } : { error: 'Kein Logo' }); return; } // Logo zum mitgeschickten Aussehen
           const b0 = JSON.parse(p.body || '{}'); const sd = (comp.state.decks || []).find((x) => String(x.id) === String(b0.d) && x.share);
           if (p.path !== '/api/rdeck' && p.path !== '/api/rpress' && p.path !== '/api/rknob') { reply({ error: 'Nicht erlaubt' }); return; }
           if (!sd) { reply({ error: 'Dieses Deck wird nicht mehr geteilt' }); return; }
@@ -321,7 +322,7 @@
         netRev++;
         const tg = comp.state.tg || {}; const shared = (comp.state.decks || []).filter((d) => d.share);
         // Webserver läuft für die Fernbedienung – oder wenn im bl0kz-Netzwerk Decks geteilt werden
-        const on = !!(tg.remote || (tg.lnk && shared.length));
+        const on = !!(tg.remote || (tg.lnk && (shared.length || (comp.state.padSend && (comp.state.gamepads || []).some((g) => g && g.logo))))); // auch für das Gamepad-Logo, das andere PCs hier abholen
         const sj = JSON.stringify([on && running ? PORT : 0, tg.lnk ? shared.map((d) => [d.id, d.name, d.emoji || '']) : []]);
         if (sj !== lastShare) { lastShare = sj; invoke('link_share', { decks: tg.lnk ? shared.map((d) => ({ id: d.id, name: d.name, emoji: d.iconType === 'emoji' ? (d.emoji || '') : '' })) : [], http: on && running ? PORT : 0 }).catch(() => {}); }
         if (busy) return;
@@ -342,23 +343,27 @@
       return { sync() {} };
     }
     let port = 0, failAt = 0, ein = null, cfg = '', gezeigt = false; const obsWar = {};
-    T.event.listen('pad-in', (ev) => { try { comp.padIn(ev.payload || {}); } catch (e) {} });
+    T.event.listen('pad-in', (ev) => { try { const p = ev.payload || {}; comp.padIn(p); const m = p.k && p.q !== 'lokal' && /(?:^|&)logo=([\w-]+)/.exec(p.k); if (m) logoHol(p.q, m[1]); } catch (e) {} });
     // Spieler 1–4: Rust vergibt die Plätze; die Namen werden gemerkt, damit nach einem Neustart jeder seinen Platz behält
     T.event.listen('pad-spieler', (ev) => { const p = ev.payload || {}; comp.padSp = p.jetzt || []; const m = p.merk || []; if (JSON.stringify(m) !== JSON.stringify(comp.state.padSpieler || [])) comp.setState({ padSpieler: m }); else comp.forceUpdate(); });
     comp.padZuweisen = (platz, n) => invoke('pad_spieler', { platz: platz, n: n }).catch(() => {});
     let merk = false;
     comp.padShow = (g, an, art, ms) => invoke('pad_show', { id: g.id, an: !!an, art: art || 'Blende', ms: ms | 0 }).catch(() => {});
     comp.padLade = () => invoke('pad_models').then((L) => { const j = JSON.stringify(L); if (j !== JSON.stringify(comp.padMods)) { comp.padMods = L || []; comp.forceUpdate(); comp.padObsAktuell(true); } }).catch(() => {});
+    // Logos: eigene an den Server geben, fremde (mitgeschickte Einstellungen) einmal vom anderen PC holen
+    const logoWar = {}, logoNr = {}; comp.padLogos = {}; const logoAn = (id, d) => { if (logoWar[id]) return; logoWar[id] = 1; invoke('pad_logo', { id: id, data: String(d).replace(/^data:image\/png;base64,/, '') }).catch(() => { delete logoWar[id]; }); };
+    const logoHol = (peer, id) => { if (comp.padLogos[id] || Date.now() - (logoNr[id] || 0) < 10000) return; logoNr[id] = Date.now(); invoke('link_fetch', { peer: peer, path: '/api/plogo', body: JSON.stringify({ id: id }) }).then((t) => { const j = JSON.parse(t); if (!/^data:image\/png;base64,/.test(j.d || '')) return; comp.padLogos[id] = j.d; logoAn(id, j.d); comp.forceUpdate(); }).catch(() => {}); };
     comp.padModLade = datei; comp.padModWeg = (id) => invoke('pad_model_delete', { id: id }).then(comp.padLade).catch((e) => comp.notify(String(e)));
     return {
       sync() {
         const s = comp.state, L = (s.gamepads || []).filter(Boolean), seite = s.view === 'pad', senden = !!(s.padSend && (s.tg || {}).lnk); const brauch = L.length > 0 || seite;
         if (brauch && !port && Date.now() - failAt > 15000) { failAt = Date.now(); invoke('pad_start').then((p) => { port = p; comp._padErr = ''; comp.padLade(); comp.forceUpdate(); }).catch((e) => { comp._padErr = String(e); comp.forceUpdate(); }); }
         if (port && !gezeigt) { gezeigt = true; L.forEach((g) => comp.padShow(g, g.an !== false, 'Hart', 0)); }
+        if (port) L.forEach((g) => { if (g.logo && g.logo.d) logoAn(g.logo.id, g.logo.d); }); const mitlesen = seite || L.some((g) => g.fnetz && /^netz/.test(g.eingabe || ''));
         const e = seite || senden || L.some((g) => !/^netz/.test(g.eingabe || 'lokal')); if (!merk) { merk = true; if ((s.padSpieler || []).length) invoke('pad_spieler_merk', { namen: s.padSpieler }).catch(() => {}); }
         if (e !== ein) { ein = e; invoke('pad_input', { on: e }).catch((x) => { comp._padErr = 'Controller können nicht gelesen werden: ' + x; comp.forceUpdate(); }); }
         const fa = senden ? L.map((g) => { const m = /^lokal(?:-(s?)(\d+))?$/.exec(g.eingabe || 'lokal'); return m && { s: m[1] ? +m[2] : null, n: m[2] && !m[1] ? +m[2] - 1 : null, f: g.farben || {}, k: comp.padQueryNetz(g) }; }).filter(Boolean) : []; // eigenes Aussehen mitschicken: f = Farben (für ältere Versionen), k = alle Einstellungen
-        const c = senden + '|' + seite + JSON.stringify(fa); if (c !== cfg) { cfg = c; invoke('pad_cfg', { senden: senden, live: seite, farben: fa }).catch(() => {}); }
+        const c = senden + '|' + mitlesen + JSON.stringify(fa); if (c !== cfg) { cfg = c; invoke('pad_cfg', { senden: senden, live: mitlesen, farben: fa }).catch(() => {}); }
         // Neu verbundenes OBS: Links abgleichen und Quellen einmal frisch laden (falls OBS vor bl0kz gestartet wurde)
         if (port && L.length) (s.obsConns || []).forEach((o) => { const w = comp.obsW && comp.obsW[o.id], ok = !!(w && w.ok); if (ok && obsWar[o.id] !== w) { obsWar[o.id] = w; setTimeout(() => comp.padObsAktuell(true, o.id), 1500); } });
       },
