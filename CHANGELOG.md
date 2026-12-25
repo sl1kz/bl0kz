@@ -4,6 +4,8 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.224 – 25.12.2026
+- Gamepad: Vorlagen – speichere das ganze Aussehen eines Gamepads (Controller, 3D-Modell, Hände, Farben, Schalter) unter einem Namen und wende es auf andere an. Mit „Rückgängig“ kommst du zum vorherigen Aussehen zurück.
+- Gamepad: Neuer Schalter „Farben vom gesendeten Controller übernehmen“ bei Eingabe von einem anderen PC. Er nimmt die Farben, die dort eingestellt sind, und zeigt Änderungen sofort. Ausgeschaltet gelten wieder deine eigenen Farben. Beide PCs brauchen mindestens diese Version.
 - Gamepad: Beim N64-Controller hält die linke Hand den mittleren Griff jetzt locker von links unten. Der Daumen liegt entspannt auf dem Stick statt abgeknickt, und so liegt die Hand auch, wenn du nichts drückst.
 
 ## Version 0.1.223 – 25.12.2026

@@ -8,18 +8,21 @@
   let cfg = {}, d3 = null, d2 = null, z = P.lies(null, {}), roh = null, sichtbar = true, demo = false, demoT = 0; const test = {}; const quellen = {}; let zuletzt = '';
   const farbe = (s) => (/^[0-9a-f]{6}$/i.test(s || '') ? '#' + s : '');
   function lies(q) {
-    const u = new URLSearchParams(q), an = (k, v) => (u.has(k) ? /^(an|1|ja|true)$/i.test(u.get(k)) : v), c = { id: u.get('id') || '', typ: P.nach[u.get('typ')] ? u.get('typ') : 'ps5', d3: (u.get('ansicht') || '3d') === '3d', haende: an('haende', true), tilt: an('tilt', true), leuchten: an('leuchten', true), schrift: an('beschriftung', true), naegel: an('naegel', false), licht: u.get('licht') !== 'aus', nagellaenge: u.get('nagellaenge') || 'mittel', blick: u.get('blick') || 'oben', modell: (u.get('modell') || '').replace(/[^\w-]/g, ''), eingabe: u.get('eingabe') || 'lokal', farben: {}, map: {} };
+    const u = new URLSearchParams(q), an = (k, v) => (u.has(k) ? /^(an|1|ja|true)$/i.test(u.get(k)) : v), c = { id: u.get('id') || '', typ: P.nach[u.get('typ')] ? u.get('typ') : 'ps5', d3: (u.get('ansicht') || '3d') === '3d', haende: an('haende', true), tilt: an('tilt', true), leuchten: an('leuchten', true), schrift: an('beschriftung', true), naegel: an('naegel', false), fnetz: u.get('farben') === 'netz', licht: u.get('licht') !== 'aus', nagellaenge: u.get('nagellaenge') || 'mittel', blick: u.get('blick') || 'oben', modell: (u.get('modell') || '').replace(/[^\w-]/g, ''), eingabe: u.get('eingabe') || 'lokal', farben: {}, map: {} };
     const s = parseFloat(u.get('tiltstaerke')); c.tiltStaerke = isNaN(s) ? 1 : s / 100; ['gehaeuse', 'tasten', 'druck', 'haut', 'aermel', 'nagel', 'licht', 'innen'].forEach((k) => { const f = farbe(u.get(k)); if (f) c.farben[k] = f; });
     (u.get('map') || '').split(',').forEach((e) => { const m = /^(\w+)~(.+)$/.exec(e); if (m) c.map[m[1]] = m[2]; }); c.obs = !!window.obsstudio; return c;
   }
   const pakete = {}; const holen = (id) => pakete[id] || (pakete[id] = fetch(/^std-/.test(id) ? 'modelle/' + id.slice(4) + '.json' : 'modell/' + encodeURIComponent(id) + '.json').then((r) => (r.ok ? r.json() : null)).catch(() => null));
-  let nr = 0;
+  let nr = 0, geladen = {}, eigen = {}, fText = '';
+  /** Farben vom sendenden PC übernehmen (Schalter „farben=netz“ im Link); ohne gesendete Farben gelten die eigenen */
+  function netzFarben() { if (!cfg.fnetz) return false; const t = roh && roh.f && typeof roh.f === 'object' ? JSON.stringify(roh.f) : ''; if (t === fText) return false; fText = t; const F = {}; if (t) for (const k in roh.f) if (/^#[0-9a-f]{6}$/i.test(roh.f[k])) F[k] = roh.f[k]; cfg.farben = t ? F : eigen; return true; }
+  function neuFaerben() { if (cfg.d3 && d3) d3.bauen(cfg, geladen.pk, geladen.hp); else if (!cfg.d3) zweid(); }
   async function setze(q) {
-    const alt = cfg; cfg = lies(q); const n = ++nr; if (cfg.eingabe !== alt.eingabe) { roh = null; z = P.lies(null, {}); neueEingabe(); }
+    const alt = cfg; cfg = lies(q); eigen = cfg.farben; fText = ''; const n = ++nr; if (cfg.eingabe !== alt.eingabe) { roh = null; z = P.lies(null, {}); neueEingabe(); }
     if (cfg.d3) {
-      let pk = null, hp = null; if (cfg.modell) { const eig = P.modelle.filter((m) => m.id === cfg.modell); if (eig.length && !eig.some((m) => m.typ === cfg.typ)) cfg.typ = eig[0].typ; pk = await holen(cfg.modell); if (n === nr && pk && !eig.length && P.nach[pk.typ]) cfg.typ = pk.typ; } /* das Modell bestimmt, welcher Controller gezeigt wird */ if (cfg.haende) { if (pk && pk.hand) hp = pk.hand; else { const h = await holen('std-hand'); if (h && h.hand) hp = h.hand; } } if (n !== nr) return;
+      let pk = null, hp = null; if (cfg.modell) { const eig = P.modelle.filter((m) => m.id === cfg.modell); if (eig.length && !eig.some((m) => m.typ === cfg.typ)) cfg.typ = eig[0].typ; pk = await holen(cfg.modell); if (n === nr && pk && !eig.length && P.nach[pk.typ]) cfg.typ = pk.typ; } /* das Modell bestimmt, welcher Controller gezeigt wird */ if (cfg.haende) { if (pk && pk.hand) hp = pk.hand; else { const h = await holen('std-hand'); if (h && h.hand) hp = h.hand; } } if (n !== nr) return; geladen = { pk: pk, hp: hp }; netzFarben();
       try { if (!d3) { d3 = window.PAD3D.start(Z); } d3.el.style.display = 'block'; if (d2) { d2.remove(); d2 = null; } d3.bauen(cfg, pk, hp); hinweis(''); } catch (e) { console.error(e); d3 = null; cfg.d3 = false; zweid(); hinweis(''); }
-    } else zweid();
+    } else { netzFarben(); zweid(); }
     wecken();
   }
   function hinweis(t) { const h = document.getElementById('h'); h.textContent = t; h.style.display = t ? 'grid' : 'none'; }
@@ -53,7 +56,7 @@
   function passt(m) { const e = /^(lokal|netz-(.+?))(?:-(\d+))?$/.exec(cfg.eingabe); if (!e) return false; const q = e[2] || 'lokal'; if (m.q !== q) return false; return e[3] ? m.n === +e[3] - 1 : true; }
   const ruhig = (m) => !(m.b || []).some((x) => x > .3) && !(m.a || []).slice(0, 4).some((x) => Math.abs(x) > .4);
   function neueEingabe() { zuletzt = ''; for (const k in quellen) if (passt(quellen[k])) { eingabe(quellen[k]); break; } }
-  function eingabe(m) { quellen[m.q + '/' + m.n] = m; if (!passt(m)) return; const k = m.q + '/' + m.n; if (zuletzt && zuletzt !== k) { if (ruhig(m)) return; } zuletzt = k; roh = m; wecken(); }
+  function eingabe(m) { quellen[m.q + '/' + m.n] = m; if (!passt(m)) return; const k = m.q + '/' + m.n; if (zuletzt && zuletzt !== k) { if (ruhig(m)) return; } zuletzt = k; roh = m; if (netzFarben()) neuFaerben(); wecken(); }
   function verbinden() {
     if (!/^http/.test(location.protocol)) { direkt(); return; } let s; try { s = new WebSocket('ws://' + location.host + '/ws?id=' + encodeURIComponent(cfg.id || '')); } catch (e) { setTimeout(verbinden, 2000); return; }
     let da = false; s.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } da = true; if (m.t === 'e') eingabe(m); else if (m.t === 's' && m.id === cfg.id && !eingebettet) zeigen(m.an, m.art, m.ms); };

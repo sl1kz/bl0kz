@@ -14,6 +14,30 @@ static SEND: AtomicBool = AtomicBool::new(false);
 static LIVE: AtomicBool = AtomicBool::new(false);
 static WANT: AtomicBool = AtomicBool::new(false);
 const WIN: &str = "padin";
+const FARBEN: [&str; 8] = ["gehaeuse", "innen", "tasten", "druck", "licht", "haut", "aermel", "nagel"];
+
+/// Farben der hier angelegten Gamepads, die mitgeschickt werden: (Controller-Nummer oder „egal welcher“, Farben)
+fn colors() -> &'static std::sync::Mutex<Vec<(Option<u8>, Value)>> {
+    static C: std::sync::OnceLock<std::sync::Mutex<Vec<(Option<u8>, Value)>>> = std::sync::OnceLock::new();
+    C.get_or_init(Default::default)
+}
+/// Nur bekannte Farben im Format #rrggbb durchlassen
+fn clean_colors(v: &Value) -> Option<Value> {
+    let o = v.as_object()?;
+    let mut out = serde_json::Map::new();
+    for k in FARBEN {
+        if let Some(c) = o.get(k).and_then(|c| c.as_str()) {
+            if c.len() == 7 && c.starts_with('#') && c[1..].bytes().all(|b| b.is_ascii_hexdigit()) {
+                out.insert(k.into(), json!(c));
+            }
+        }
+    }
+    Some(Value::Object(out))
+}
+fn colors_for(n: u8) -> Value {
+    let Ok(c) = colors().lock() else { return Value::Null };
+    c.iter().find(|x| x.0 == Some(n)).or_else(|| c.iter().find(|x| x.0.is_none())).map(|x| x.1.clone()).unwrap_or(Value::Null)
+}
 
 fn models_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     let d = crate::data_dir(app)?.join("Gamepad-Modelle");
@@ -133,7 +157,7 @@ pub fn pad_melde(app: tauri::AppHandle, n: u8, name: String, b: Vec<f32>, a: Vec
         let _ = app.emit("pad-in", json!({ "q": "lokal", "n": n, "name": name, "b": b, "a": a, "weg": weg }));
     }
     if SEND.load(Ordering::SeqCst) {
-        crate::link::send_pad(&json!({ "n": n, "name": name, "b": b, "a": a, "weg": weg }));
+        crate::link::send_pad(&json!({ "n": n, "name": name, "b": b, "a": a, "weg": weg, "f": colors_for(n) }));
     }
 }
 
@@ -146,13 +170,14 @@ pub fn from_net(app: &tauri::AppHandle, peer: &str, pc: &str, v: &Value) {
     }
     let (b, a, weg) = (nums("b", 64), nums("a", 32), v["weg"].as_bool().unwrap_or(false));
     let name: String = v["name"].as_str().unwrap_or("").chars().take(80).collect();
+    let f = clean_colors(&v["f"]).unwrap_or(Value::Null);
     if weg {
         padserver::gone(peer, Some(n as u8));
     } else {
-        padserver::input(peer, n as u8, json!({ "t": "e", "q": peer, "n": n, "name": name, "b": b, "a": a }).to_string());
+        padserver::input(peer, n as u8, json!({ "t": "e", "q": peer, "n": n, "name": name, "b": b, "a": a, "f": f }).to_string());
     }
     if LIVE.load(Ordering::SeqCst) {
-        let _ = app.emit("pad-in", json!({ "q": peer, "pc": pc, "n": n, "name": name, "b": b, "a": a, "weg": weg }));
+        let _ = app.emit("pad-in", json!({ "q": peer, "pc": pc, "n": n, "name": name, "b": b, "a": a, "weg": weg, "f": f }));
     }
 }
 /// Anderer PC nicht mehr da: Tasten loslassen
@@ -160,9 +185,12 @@ pub fn net_lost(peer: &str) {
     padserver::gone(peer, None);
 }
 
-/// senden = Controller dieses PCs ins Netzwerk schicken, live = Oberfläche will mitlesen
+/// senden = Controller dieses PCs ins Netzwerk schicken, live = Oberfläche will mitlesen, farben = [{ n, f }] zum Mitschicken
 #[tauri::command]
-pub fn pad_cfg(senden: bool, live: bool) {
+pub fn pad_cfg(senden: bool, live: bool, farben: Option<Vec<Value>>) {
+    if let Ok(mut c) = colors().lock() {
+        *c = farben.unwrap_or_default().iter().filter_map(|x| Some((x["n"].as_u64().map(|n| n as u8), clean_colors(&x["f"])?))).take(32).collect();
+    }
     SEND.store(senden, Ordering::SeqCst);
     LIVE.store(live, Ordering::SeqCst);
 }

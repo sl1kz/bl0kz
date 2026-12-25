@@ -5,6 +5,8 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.224",
   "date": "25.12.2026",
   "items": [
+   "Gamepad: Vorlagen – speichere das ganze Aussehen eines Gamepads (Controller, 3D-Modell, Hände, Farben, Schalter) unter einem Namen und wende es auf andere an. Mit „Rückgängig“ kommst du zum vorherigen Aussehen zurück.",
+   "Gamepad: Neuer Schalter „Farben vom gesendeten Controller übernehmen“ bei Eingabe von einem anderen PC. Er nimmt die Farben, die dort eingestellt sind, und zeigt Änderungen sofort. Ausgeschaltet gelten wieder deine eigenen Farben. Beide PCs brauchen mindestens diese Version.",
    "Gamepad: Beim N64-Controller hält die linke Hand den mittleren Griff jetzt locker von links unten. Der Daumen liegt entspannt auf dem Stick statt abgeknickt, und so liegt die Hand auch, wenn du nichts drückst."
   ]
  },

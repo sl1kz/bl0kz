@@ -17,7 +17,7 @@
     'bg0Color', 'bg1Color', 'bg2Color', 'surfBtn', 'thMut', 'thMut2', 'thDim', 'thLnk', 'thTint', 'thShape', 'noise', 'railOrder', 'uiScale', 'uiDens', 'uiRad', 'uiGlow', 'thHead', 'thBody', 'customThemes', 'thActive', 'thTxt', 'thOvl', 'bg0ColorHex', 'bg1ColorHex', 'bg2ColorHex', 'surfBtnHex',
     'sideW', 'vars', 'tg', 'val', 'seTok', 'pkeys', 'pvars', 'cmdCounts', 'cmdUCounts', 'cdStore',
     'stats', 'obsConns', 'favs0', 'knobVals', 'knobMuted', 'knobTgt', 'logFilter',
-    'extRemoved', 'secOpen', 'ccLive', 'ccTpl', 'ccKv', 'obsCfg', 'view', 'trigTab', 'setTab', 'libMini', 'dashShow', 'ttPins', 'updDone', 'extInst', 'extSet', 'extStore', 'extKnown', 'extKnownTrig', 'bvSize', 'extPh', 'lgHide', 'chatEver', 'remoteDecks', 'rdSel', 'plan', 'planDsg', 'planImg', 'planTpl', 'sammiObs', 'deckScroll', 'gamepads', 'padSend'
+    'extRemoved', 'secOpen', 'ccLive', 'ccTpl', 'ccKv', 'obsCfg', 'view', 'trigTab', 'setTab', 'libMini', 'dashShow', 'ttPins', 'updDone', 'extInst', 'extSet', 'extStore', 'extKnown', 'extKnownTrig', 'bvSize', 'extPh', 'lgHide', 'chatEver', 'remoteDecks', 'rdSel', 'plan', 'planDsg', 'planImg', 'planTpl', 'sammiObs', 'deckScroll', 'gamepads', 'padSend', 'padVorl'
   ];
   const FILE_VERSION = 1;
   window.BL0KZ_KEEP = KEEP; // für Backups
@@ -352,7 +352,8 @@
         if (brauch && !port && Date.now() - failAt > 15000) { failAt = Date.now(); invoke('pad_start').then((p) => { port = p; comp._padErr = ''; comp.padLade(); comp.forceUpdate(); }).catch((e) => { comp._padErr = String(e); comp.forceUpdate(); }); }
         if (port && !gezeigt) { gezeigt = true; L.forEach((g) => comp.padShow(g, g.an !== false, 'Hart', 0)); }
         const e = seite || senden || L.some((g) => !/^netz/.test(g.eingabe || 'lokal')); if (e !== ein) { ein = e; invoke('pad_input', { on: e }).catch((x) => { comp._padErr = 'Controller können nicht gelesen werden: ' + x; comp.forceUpdate(); }); }
-        const c = senden + '|' + seite; if (c !== cfg) { cfg = c; invoke('pad_cfg', { senden: senden, live: seite }).catch(() => {}); }
+        const fa = senden ? L.map((g) => { const m = /^lokal(?:-(\d+))?$/.exec(g.eingabe || 'lokal'); return m && { n: m[1] ? +m[1] - 1 : null, f: g.farben || {} }; }).filter(Boolean) : []; // eigene Farben mitschicken
+        const c = senden + '|' + seite + JSON.stringify(fa); if (c !== cfg) { cfg = c; invoke('pad_cfg', { senden: senden, live: seite, farben: fa }).catch(() => {}); }
         // Neu verbundenes OBS: Links abgleichen und Quellen einmal frisch laden (falls OBS vor bl0kz gestartet wurde)
         if (port && L.length) (s.obsConns || []).forEach((o) => { const w = comp.obsW && comp.obsW[o.id], ok = !!(w && w.ok); if (ok && obsWar[o.id] !== w) { obsWar[o.id] = w; setTimeout(() => comp.padObsAktuell(true, o.id), 1500); } });
       },
