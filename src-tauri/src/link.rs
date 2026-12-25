@@ -431,6 +431,20 @@ pub fn send_pad(v: &Value) {
     }
 }
 
+/// Nachricht des Fahrspiels (Multiplayer) an genau einen anderen PC schicken
+#[tauri::command]
+pub fn link_game(peer: String, data: String) -> bool {
+    if data.len() > 7000 {
+        return false;
+    }
+    let r = with(|i| Some((i.peers.get(&peer)?.addr, code_hash(&i.cfg.code), i.rsock.as_ref()?.try_clone().ok()?))).flatten();
+    let Some((addr, hash, s)) = r else { return false };
+    let mut pkt = b"BLD".to_vec();
+    pkt.extend_from_slice(&hash.to_le_bytes());
+    pkt.extend_from_slice(data.as_bytes());
+    s.send_to(&pkt, addr).is_ok()
+}
+
 fn handle_remote(buf: &[u8], from: SocketAddr) {
     if buf.len() < 3 || &buf[..2] != b"BL" {
         return;
@@ -511,6 +525,24 @@ fn handle_remote(buf: &[u8], from: SocketAddr) {
             if let Some(a) = app_h().lock().ok().and_then(|a| a.clone()) {
                 crate::pad::from_net(&a, &id, &name, &v);
             }
+        }
+        // Fahrspiel (Multiplayer): "BLD" + Code-Prüfwert (8) + JSON, geht unverändert an die Oberfläche
+        b'D' => {
+            if buf.len() < 12 {
+                return;
+            }
+            let h = u64::from_le_bytes(buf[3..11].try_into().unwrap());
+            let r = with(|i| {
+                if h != code_hash(&i.cfg.code) {
+                    return None;
+                }
+                let p = i.peers.values().find(|p| p.addr == from)?;
+                Some((p.id.clone(), p.name.clone()))
+            })
+            .flatten();
+            let Some((id, name)) = r else { return };
+            let Ok(d) = std::str::from_utf8(&buf[11..]) else { return };
+            emit("spiel-netz", json!({ "id": id, "name": name, "d": d }));
         }
         b'A' => {
             if buf.len() < 17 {

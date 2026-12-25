@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.226 – 25.12.2026
+- Drive around the bl0kz: Zu zweit im Netzwerk fahren. Sind zwei PCs über das bl0kz-Netzwerk verbunden, auf beiden „Zu zweit fahren“ › „Im Netzwerk“ öffnen und auf einem auf „losfahren“ klicken. Jeder hat sein eigenes ganzes Bild
+- Drive around the bl0kz: Der andere Spieler ist auf der Karte als grüner Punkt zu sehen, auch im Splitscreen
+- Drive around the bl0kz: Wartet jemand im Netzwerk auf dich, kommt auf dem anderen PC ein Hinweis
+- Gamepad: Leuchten beim Drücken einstellbar: Stärke, Radius und wie weich oder hart der Rand ist. Auf Wunsch leuchtet es auch über dem Finger
+- Gamepad: Das Leuchten ist ab Werk größer, damit man die gedrückte Taste neben dem Daumen sieht. In 2D gibt es den Schein jetzt auch
+
 ## Version 0.1.225 – 25.12.2026
 - Drive around the bl0kz: Splitscreen für zwei Spieler. „Zu zweit fahren“ erscheint im Startmenü und in der Pause, sobald ein Controller angeschlossen ist
 - Drive around the bl0kz: Beide melden sich mit dem Gerät an, mit dem sie fahren wollen (Leertaste für die Tastatur, Start am Controller). Zwei Controller oder Tastatur und Controller

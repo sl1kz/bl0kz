@@ -402,6 +402,9 @@
     setInterval(() => { const st = comp.state; if (!st || st.view !== 'remote' || !(st.tg || {}).lnk) return; const r = (st.remoteDecks || []).find((x) => x.id === st.rdSel); if (r) comp.rdFetch(r); }, 250);
     comp.invokeLk = (cmd, args) => invoke(cmd, args).catch(() => {});
     comp.lkVol = (slot, v) => invoke('link_vol', { slot: slot, vol: v }).catch(() => {});
+    // Fahrspiel über das Netzwerk (spiel.js): Nachrichten an einen anderen PC, der gerade verbunden ist
+    let gerufen = 0; const SN = (window.bl0kzNetz = { peers: () => ((comp.state.tg || {}).lnk ? (comp.lk.peers || []).map((p) => ({ id: p.id, name: p.name })) : []), id: () => comp.lk.id || '', name: () => comp.lk.name || 'Dieser PC', sende: (id, v) => { invoke('link_game', { peer: id, data: JSON.stringify(v) }).catch(() => {}); }, auf: null });
+    T.event.listen('spiel-netz', (ev) => { const p = ev.payload || {}; let v; try { v = JSON.parse(p.d); } catch (e) { return; } if (SN.auf) { SN.auf(p.id, p.name, v); return; } if (v && v.t === 'da' && Date.now() - gerufen > 120000) { gerufen = Date.now(); comp.notify && comp.notify('„' + p.name + '“ wartet auf dich: Drive around the bl0kz › Zu zweit fahren'); } });
     return {
       sync() {
         if (!ready) return;
