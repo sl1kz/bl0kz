@@ -228,39 +228,37 @@ float h2(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 const mat2 M=mat2(1.62,1.18,-1.18,1.62);
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n2(p);p=M*p+7.3;a*=.5;}return s/.9375;}
-// Adern: helle, feine Linien wie in echtem Feuer
-float ad(vec2 p){float s=0.,a=.55;for(int i=0;i<4;i++){float n=1.-abs(2.*n2(p)-1.);s+=a*n*n;p=M*p+3.1;a*=.52;}return s;}
+// Reifenprofil wie in spurBild(): 1 = Gummi
+float prof(vec2 p){float Y=(1.-p.y)*56.,X=p.x*560./uB.x,r=0.;if(Y>3.&&Y<25.)X-=10.*(Y-3.)/22.;else if(Y>31.&&Y<53.)X-=10.*(53.-Y)/22.;else return 0.;r=mod(X+20.,14.);return smoothstep(0.,1.2,r)*smoothstep(9.2,8.,r);}
 void main(){
-  vec2 p=vec2(v.x*uR.x-uR.z,v.y*uR.y-uR.w);float t=uT*(1.+.4*uB.w),f=uB.y*uB.x,an=smoothstep(0.,.35,f);
-  float hoch=max(0.,p.y-.7);vec2 q=vec2(p.x-hoch*.75,p.y);
-  // Wirbel in zwei Stufen: grob und fein, wandern nach vorn und oben
-  vec2 w=vec2(fb(vec2(q.x*.75-t*1.5,q.y*.9-t*1.2)),fb(vec2(q.x*.75-t*1.3+9.,q.y*.9-t*1.6+4.)))-.5;
-  vec2 z=q+w*vec2(1.3,.8)*(.45+hoch*.8);vec2 w2=vec2(fb(z*2.1-vec2(t*3.1,t*2.2)),fb(z*2.1-vec2(t*2.8,t*2.6)+5.))-.5;z+=w2*vec2(.34,.28);
-  float a=fb(vec2(z.x*1.45-t*3.3,z.y*1.2-t*3.6)),g=ad(vec2(z.x*1.15-t*3.5,z.y*1.6-t*2.9));
-  // Umriss: überall gleich dick, nur das vordere Ende ist größer. Der Anfang franst kurz und weich aus
-  float x=z.x,vo=f-x+(p.y-.5)*.25,kopf=exp(-pow(max(0.,vo-.55)/.95,2.))*smoothstep(.1,1.4,f+.4);
-  // Zungen: an wechselnden Stellen schießt die Flamme kurz hoch und fällt wieder zusammen
-  float zx=q.x+w.x*.5,zu=.62*n2(vec2(zx*1.55-t*2.6,t*2.9))+.38*n2(vec2(zx*3.9-t*4.4,t*5.6+9.));zu=smoothstep(.34,.92,zu);
-  float o=(p.y-.74-.10*zu)/(.13+1.05*zu+.62*kopf+.08*uB.w),u=(.13-.10*n2(vec2(zx*2.6-t*3.8,t*4.8+4.))-p.y)/.20;
-  float riss=.55*smoothstep(.95,-.1,x);
-  float k=1.15-max(0.,o)*1.05-max(0.,u)*1.3-smoothstep(.45,-.65,vo)*1.35-smoothstep(.5,-.6,p.x)*1.1-riss+(a-.5)*1.9;
-  k*=an*smoothstep(-1.5,-.7,f-p.x+hoch*.8);float ma=smoothstep(.0,.62,k);
-  float hz=ma*(.26+.80*g+.16*min(k,1.2)+.12*kopf+.05*uB.w)-.10*smoothstep(.8,2.2,p.y);
-  // Flimmern: Helligkeit springt schnell und stellenweise, dazwischen dunklere Lücken
-  float fli=.74+.52*n2(vec2(p.x*1.1-t*5.2,t*8.5+p.y*1.4)),lue=smoothstep(.30,.52,fb(vec2(z.x*1.9-t*3.6,z.y*2.3-t*1.4)+20.));hz*=fli*mix(.60,1.,lue);
-  // Abgerissene Fetzen über der Flamme
-  float fe=fb(vec2(z.x*2.1-t*3.4,z.y*1.35-t*4.1)+31.),fh=p.y-.95,fm=smoothstep(.56,.72,fe-max(0.,fh)*.13+.10*kopf)*smoothstep(-.05,.25,fh)*smoothstep(1.55,.5,fh)*smoothstep(.1,.9,p.x)*smoothstep(-.5,.3,f-p.x+hoch*.7)*an*(1.-ma);
-  vec3 c=mix(vec3(.42,.08,.015),vec3(.93,.34,.04),smoothstep(.12,.46,hz));c=mix(c,vec3(1.,.63,.13),smoothstep(.40,.68,hz));c=mix(c,vec3(1.,.90,.50),smoothstep(.66,1.0,hz));c=mix(c,vec3(1.,.98,.85),smoothstep(.98,1.3,hz));
-  float al=ma*smoothstep(.06,.50,hz);
-  // Wärmeschein um die Flamme, ganz schwach
-  float sc=an*exp(-pow(max(0.,abs(p.y-.62)-.45)/.55,2.))*smoothstep(-.9,.9,p.x)*smoothstep(-1.1,.5,f-p.x);
-  vec3 co=c*al*(.92+.05*uB.w)+vec3(1.,.38,.06)*sc*.10*(1.-al);float ao=al*mix(.72,.84,smoothstep(.9,1.25,p.y))+sc*.04;
-  co+=mix(vec3(.80,.20,.02),vec3(1.,.58,.12),smoothstep(.62,.80,fe))*fm*.80;ao+=fm*.45*(1.-ao);
-  // Funken an der Spitze
-  for(int i=0;i<2;i++){float s=float(i);vec2 r=vec2(p.x*(4.2+s*1.7)-t*(6.+s*2.),p.y*(4.2+s*1.7)-t*(3.4+s*1.6)),ri=floor(r);float e=h2(ri+s*17.);if(e>.90){vec2 m=fract(r)-.5-.55*(vec2(h2(ri+1.3),h2(ri+2.7))-.5);float l=smoothstep(.13,.03,length(m))*smoothstep(-3.4,-.4,p.x-f)*smoothstep(1.5,.3,p.x-f)*smoothstep(2.2,1.2,abs(p.y-.7))*smoothstep(.5,1.6,f)*(.4+.6*h2(ri+5.));co+=vec3(1.,.72,.30)*l*(1.-al*.7);ao=max(ao,l*.6);}}
+  vec2 p=vec2(v.x*uR.x-uR.z,v.y*uR.y-uR.w);float t=uT*(1.+.35*uB.w),f=uB.y*uB.x,an=smoothstep(0.,.35,f);
+  float fl=.90+.20*n2(vec2(t*9.,3.))+.10*(n2(vec2(p.x*.9-t*3.,t*7.))-.5);
+  // 1. Glut auf der Spur: überall gleich hoch, feine Längsstreifen, vorn schräg angeschnitten
+  float st=fb(vec2(p.x*.55-t*1.7,p.y*6.5+.35*sin(p.x*.7-t))),gr=n2(vec2(p.x*.9-t*2.2,p.y*1.6+t*.6));
+  float vo=f-p.x+(p.y-.5)*.75,rand=.16*(n2(vec2(p.x*2.3-t*3.,t*3.))-.35);
+  float gb=smoothstep(-.10,.05,p.y+rand)*smoothstep(1.16,.93,p.y)*smoothstep(-.12,.30,p.x+(st-.5)*.35)*smoothstep(-.12,.30,vo+(st-.5)*.3)*an;
+  vec2 gz=vec2(p.x*1.25-t*3.,p.y*2.6-t*1.1);gz+=(vec2(fb(gz*.8+3.),fb(gz*.8-4.))-.5)*1.5;float ge=fb(gz),gf=1.-abs(2.*n2(gz*1.7+vec2(-t*1.4,0.))-1.);
+  float gh=(.30+.70*(st-.28)+.62*(ge-.32)+.24*gf*gf+.18*(gr-.3))*fl;vec3 gc=mix(vec3(.80,.24,.03),vec3(1.,.54,.09),smoothstep(.12,.40,gh));gc=mix(gc,vec3(1.,.78,.22),smoothstep(.38,.64,gh));gc=mix(gc,vec3(1.,.93,.52),smoothstep(.62,.92,gh));
+  float pr=prof(p);gc*=mix(vec3(1.),vec3(.84,.58,.42),pr*(1.-.45*smoothstep(.45,.9,gh)));
+  vec3 co=gc*gb*.96;float ao=gb*.74;
+  // 2. Viele kleine Flämmchen: feine Strähnen, die nach vorn wehen, ausbrechen und abreißen
+  float h=p.y-.90,u=p.x-h*1.25;vec2 w=vec2(n2(vec2(u*1.4-t*2.,h*2.2-t*2.4)),n2(vec2(u*1.4-t*1.7+8.,h*2.2-t*2.8+3.)))-.5;vec2 z=vec2(u,h)+w*vec2(.42,.22);
+  float fa=.60*n2(vec2(z.x*3.3-t*4.4,z.y*1.5-t*4.6))+.28*n2(vec2(z.x*7.6-t*8.2,z.y*3.-t*8.4)+5.)+.12*n2(vec2(z.x*15.-t*13.,z.y*6.-t*13.)+11.);
+  float hm=(.46+.62*pow(n2(vec2(z.x*.85-t*1.3,t*1.5+2.)),1.6))*smoothstep(-.1,1.3,p.x)*(1.+.25*uB.w);
+  float fk=smoothstep(.0,.17,fa-.17-.46*max(0.,h)/max(.08,hm))*smoothstep(-.30,.0,h)*smoothstep(-.05,.25,p.x)*smoothstep(-.15,.35,f-p.x+h*.9)*an*smoothstep(1.55,1.,h);
+  float fh=fa*1.25+.30-h*.62;vec3 fc=mix(vec3(.88,.26,.03),vec3(1.,.55,.10),smoothstep(.35,.72,fh));fc=mix(fc,vec3(1.,.80,.25),smoothstep(.72,1.05,fh));
+  float fo=fk*mix(.92,.45,smoothstep(.1,.9,h))*fl;co=co*(1.-fo*.35)+fc*fo*(1.-.55*ao);ao+=fo*.62*(1.-ao);
+  // 3. Spitze: weiche Flammenwolke, lehnt sich schräg nach vorn oben. Unten gelb und heiß, oben rot
+  vec2 b=p-vec2(f-.70,.36);b+=(vec2(fb(vec2(p.x*1.5-t*2.4,p.y*1.5-t*2.6)),fb(vec2(p.x*1.5-t*2.1+6.,p.y*1.5-t*3.+2.)))-.5)*vec2(.55,.50);
+  float s=dot(b,vec2(.60,.80)),q=dot(b,vec2(.80,-.60)),gros=smoothstep(.15,1.5,f+.3)*(1.+.12*uB.w+.14*(n2(vec2(t*2.6,1.))-.5)),lg=2.35*gros;float br=.90*(1.-.35*smoothstep(.9,1.7,s/max(.3,gros)))*mix(.6,1.,gros);
+  float kp=smoothstep(1.,.22,abs(q)/max(.05,br))*smoothstep(-.65,.25,s)*smoothstep(lg,lg*.48,s)*smoothstep(-.12,.12,p.y)*an;float sf=.78+.85*(fb(vec2(q*3.2-t*.6,s*1.5-t*3.6))-.36);
+  vec3 kc=mix(vec3(1.,.84,.30),vec3(1.,.52,.10),smoothstep(.20,.85,s));kc=mix(kc,vec3(.98,.27,.08),smoothstep(.72,1.45,s));
+  kc*=mix(vec3(1.),vec3(.84,.58,.42),pr*.7);float ko=kp*sf*mix(.94,.84,smoothstep(.5,1.6,s));co=co*(1.-ko*.75)+kc*ko;ao=ao*(1.-ko*.4)+ko*.55*(1.-ao*.6);
+  // einzelne Funken an der Spitze
+  {vec2 r=vec2(p.x*4.6-t*7.,p.y*4.6-t*4.4),ri=floor(r);float e=h2(ri);if(e>.94){vec2 m=fract(r)-.5-.5*(vec2(h2(ri+1.3),h2(ri+2.7))-.5);float l=smoothstep(.12,.03,length(m))*smoothstep(-2.2,-.2,p.x-f)*smoothstep(1.5,.4,p.x-f)*smoothstep(.9,1.2,p.y)*smoothstep(2.6,1.7,p.y)*smoothstep(.5,1.6,f);co+=vec3(1.,.62,.22)*l*.8;ao=max(ao,l*.5);}}
   // Glühen beim Laden: reines Licht, glatt und ohne Struktur, wird dazugemischt. Auf dem Feuer wird es weiß, außen bleibt ein blauer Hauch
-  float gl=uB.z*uB.z*(3.-2.*uB.z)*(.86+.14*sin(t*13.+sin(t*5.)*1.7));vec2 e=vec2((p.x-.72)/(p.x<.72?1.0:1.55),(p.y-.47)/.86);float d=dot(e,e),ha=exp(-d*1.55)*smoothstep(3.4,1.,d),ke=exp(-d*5.2);
-  vec3 li=vec3(.16,.24,.95)*ha*.62+vec3(.62,.72,1.)*ke*(.24+.34*al);
+  float gl=uB.z*uB.z*(3.-2.*uB.z)*(.86+.14*sin(t*13.+sin(t*5.)*1.7));vec2 e=vec2((p.x-.80)/(p.x<.80?1.05:1.75),(p.y-.47)/.88);float d=dot(e,e),ha=exp(-d*1.55)*smoothstep(3.4,1.,d),ke=exp(-d*5.2);
+  vec3 li=vec3(.16,.24,.95)*ha*.62+vec3(.62,.72,1.)*ke*(.22+.38*gb);
   co+=li*gl;ao=ao+(1.-ao)*gl*(ha*.20+ke*.30);
   gl_FragColor=vec4(min(co,vec3(1.)),clamp(ao,0.,1.));
 }`;
