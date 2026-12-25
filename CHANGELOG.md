@@ -5,7 +5,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.227 – 25.12.2026
 - Drive around the bl0kz: Boost auf R1 (Tastatur: R). Er lädt sich beim Driften, knapp Vorbeifahren, Springen und auf der Gegenspur auf. Er schiebt kräftig an, die Spitze steigt um etwa 10 km/h, und aus dem Auspuff kommen blaue Flammen
-- Drive around the bl0kz: Boost-Anzeige unten in der Mitte: Feuer auf einer Reifenspur, überall gleich dick, vorne mit größerer Spitze und Funken. Beim Laden blendet links ein weicher blauer Schein ein
+- Drive around the bl0kz: Boost-Anzeige unten in der Mitte: Feuer auf einer Reifenspur, mit ausbrechenden Zungen, Flimmern und größerer Spitze. Beim Laden blendet links ein weicher blauer Schein ein
 - Drive around the bl0kz: Blinker als Schalter. Steuerkreuz runter (Tastatur: B): blinkt von selbst in die Richtung, in die du lenkst. Steuerkreuz hoch (Tastatur: N): Warnblinker. Das Zeichen steht neben dem Tacho
 - Drive around the bl0kz: Fahren auf der Gegenspur gibt Punkte (20 pro Sekunde, höchstens 500 am Stück)
 - Drive around the bl0kz: Drift, Sprung und Gegenverkehr erscheinen groß, werden dann kleiner und zählen weiter, solange es läuft

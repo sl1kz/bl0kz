@@ -236,19 +236,26 @@ void main(){
   // Wirbel in zwei Stufen: grob und fein, wandern nach vorn und oben
   vec2 w=vec2(fb(vec2(q.x*.75-t*1.5,q.y*.9-t*1.2)),fb(vec2(q.x*.75-t*1.3+9.,q.y*.9-t*1.6+4.)))-.5;
   vec2 z=q+w*vec2(1.3,.8)*(.45+hoch*.8);vec2 w2=vec2(fb(z*2.1-vec2(t*3.1,t*2.2)),fb(z*2.1-vec2(t*2.8,t*2.6)+5.))-.5;z+=w2*vec2(.34,.28);
-  float a=fb(vec2(z.x*1.25-t*2.4,z.y*1.1-t*2.3)),g=ad(vec2(z.x*1.05-t*2.7,z.y*1.7-t*1.9));
+  float a=fb(vec2(z.x*1.45-t*3.3,z.y*1.2-t*3.6)),g=ad(vec2(z.x*1.15-t*3.5,z.y*1.6-t*2.9));
   // Umriss: überall gleich dick, nur das vordere Ende ist größer. Der Anfang franst kurz und weich aus
   float x=z.x,vo=f-x+(p.y-.5)*.25,kopf=exp(-pow(max(0.,vo-.55)/.95,2.))*smoothstep(.1,1.4,f+.4);
-  float o=(p.y-.86)/(.34+.72*kopf+.08*uB.w),u=(.10-p.y)/.26;
+  // Zungen: an wechselnden Stellen schießt die Flamme kurz hoch und fällt wieder zusammen
+  float zx=q.x+w.x*.5,zu=.62*n2(vec2(zx*1.55-t*2.6,t*2.9))+.38*n2(vec2(zx*3.9-t*4.4,t*5.6+9.));zu=smoothstep(.34,.92,zu);
+  float o=(p.y-.74-.10*zu)/(.13+1.05*zu+.62*kopf+.08*uB.w),u=(.13-.10*n2(vec2(zx*2.6-t*3.8,t*4.8+4.))-p.y)/.20;
   float riss=.55*smoothstep(.95,-.1,x);
-  float k=1.15-max(0.,o)*1.05-max(0.,u)*1.3-smoothstep(.45,-.65,vo)*1.35-smoothstep(.5,-.6,p.x)*1.1-riss+(a-.5)*1.55;
+  float k=1.15-max(0.,o)*1.05-max(0.,u)*1.3-smoothstep(.45,-.65,vo)*1.35-smoothstep(.5,-.6,p.x)*1.1-riss+(a-.5)*1.9;
   k*=an*smoothstep(-1.5,-.7,f-p.x+hoch*.8);float ma=smoothstep(.0,.62,k);
   float hz=ma*(.26+.80*g+.16*min(k,1.2)+.12*kopf+.05*uB.w)-.10*smoothstep(.8,2.2,p.y);
+  // Flimmern: Helligkeit springt schnell und stellenweise, dazwischen dunklere Lücken
+  float fli=.74+.52*n2(vec2(p.x*1.1-t*5.2,t*8.5+p.y*1.4)),lue=smoothstep(.30,.52,fb(vec2(z.x*1.9-t*3.6,z.y*2.3-t*1.4)+20.));hz*=fli*mix(.60,1.,lue);
+  // Abgerissene Fetzen über der Flamme
+  float fe=fb(vec2(z.x*2.1-t*3.4,z.y*1.35-t*4.1)+31.),fh=p.y-.95,fm=smoothstep(.56,.72,fe-max(0.,fh)*.13+.10*kopf)*smoothstep(-.05,.25,fh)*smoothstep(1.55,.5,fh)*smoothstep(.1,.9,p.x)*smoothstep(-.5,.3,f-p.x+hoch*.7)*an*(1.-ma);
   vec3 c=mix(vec3(.42,.08,.015),vec3(.93,.34,.04),smoothstep(.12,.46,hz));c=mix(c,vec3(1.,.63,.13),smoothstep(.40,.68,hz));c=mix(c,vec3(1.,.90,.50),smoothstep(.66,1.0,hz));c=mix(c,vec3(1.,.98,.85),smoothstep(.98,1.3,hz));
   float al=ma*smoothstep(.06,.50,hz);
   // Wärmeschein um die Flamme, ganz schwach
   float sc=an*exp(-pow(max(0.,abs(p.y-.62)-.45)/.55,2.))*smoothstep(-.9,.9,p.x)*smoothstep(-1.1,.5,f-p.x);
   vec3 co=c*al*(.92+.05*uB.w)+vec3(1.,.38,.06)*sc*.10*(1.-al);float ao=al*mix(.72,.84,smoothstep(.9,1.25,p.y))+sc*.04;
+  co+=mix(vec3(.80,.20,.02),vec3(1.,.58,.12),smoothstep(.62,.80,fe))*fm*.80;ao+=fm*.45*(1.-ao);
   // Funken an der Spitze
   for(int i=0;i<2;i++){float s=float(i);vec2 r=vec2(p.x*(4.2+s*1.7)-t*(6.+s*2.),p.y*(4.2+s*1.7)-t*(3.4+s*1.6)),ri=floor(r);float e=h2(ri+s*17.);if(e>.90){vec2 m=fract(r)-.5-.55*(vec2(h2(ri+1.3),h2(ri+2.7))-.5);float l=smoothstep(.13,.03,length(m))*smoothstep(-3.4,-.4,p.x-f)*smoothstep(1.5,.3,p.x-f)*smoothstep(2.2,1.2,abs(p.y-.7))*smoothstep(.5,1.6,f)*(.4+.6*h2(ri+5.));co+=vec3(1.,.72,.30)*l*(1.-al*.7);ao=max(ao,l*.6);}}
   // Glühen beim Laden: reines Licht, glatt und ohne Struktur, wird dazugemischt. Auf dem Feuer wird es weiß, außen bleibt ein blauer Hauch
