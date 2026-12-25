@@ -231,7 +231,7 @@ float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n2(p);p=M*p+7.3;a*=.5
 // Reifenprofil wie in spurBild(): 1 = Gummi
 float prof(vec2 p){float Y=(1.-p.y)*56.,X=p.x*560./uB.x,r=0.;if(Y>3.&&Y<25.)X-=10.*(Y-3.)/22.;else if(Y>31.&&Y<53.)X-=10.*(53.-Y)/22.;else return 0.;r=mod(X+20.,14.);return smoothstep(0.,1.2,r)*smoothstep(9.2,8.,r);}
 void main(){
-  vec2 p=vec2(v.x*uR.x-uR.z,v.y*uR.y-uR.w);float t=uT*(1.+.35*uB.w),f=uB.y*uB.x,an=smoothstep(0.,.35,f);
+  vec2 p=vec2(v.x*uR.x-uR.z,v.y*uR.y-uR.w);float t=uT,f=uB.y*uB.x,an=smoothstep(0.,.35,f);
   float fl=.90+.20*n2(vec2(t*9.,3.))+.10*(n2(vec2(p.x*.9-t*3.,t*7.))-.5);
   // 1. Glut auf der Spur: überall gleich hoch, feine Längsstreifen, vorn schräg angeschnitten
   float st=fb(vec2(p.x*.55-t*1.7,p.y*6.5+.35*sin(p.x*.7-t))),gr=n2(vec2(p.x*.9-t*2.2,p.y*1.6+t*.6));
@@ -268,7 +268,7 @@ void main(){
           // x, y, b, h = Fläche in Bildpunkten (y von unten), R = [Breite, Höhe, links, unten] in Balkenhöhen, S = erlaubter Ausschnitt
           mal: (x, y, b, h, R, B, t, S) => { l.enable(l.SCISSOR_TEST); l.scissor(...S.map(Math.round)); l.viewport(Math.round(x), Math.round(y), Math.round(b), Math.round(h)); l.uniform4f(U.uR, ...R); l.uniform4f(U.uB, ...B); l.uniform1f(U.uT, t); l.drawArrays(l.TRIANGLES, 0, 3); } }; } catch (e) { return null; } })();
     // fx, fy = Ecke der eigenen Bildhälfte. Das Glühen blendet weich ein und aus (rund eine Drittelsekunde), Pausen beim Laden fallen dadurch nicht auf
-    const boost = (h, W, H, q, Z, li, re, fx, fy) => { const n = performance.now(), F = Z.fl || (Z.fl = { t: n, v: h.bo, l: 0, an: 0, u: Math.random() * 40 }), dt = Math.min(0.1, (n - F.t) / 1000); F.t = n; if (!offen) F.u = (F.u + dt) % 600; F.v += (h.bo - F.v) * (1 - Math.exp(-dt * 7)); F.l = Math.max(0, Math.min(1, F.l + (h.lad && !offen ? dt / 0.4 : -dt / 0.65))); F.an += ((h.bon ? 1 : 0) - F.an) * (1 - Math.exp(-dt * 7));
+    const boost = (h, W, H, q, Z, li, re, fx, fy) => { const n = performance.now(), F = Z.fl || (Z.fl = { t: n, v: h.bo, l: 0, an: 0, u: Math.random() * 40 }), dt = Math.min(0.1, (n - F.t) / 1000); F.t = n; if (!offen) F.u = (F.u + dt * (0.85 + 0.12 * F.an)) % 600; /* Tempo nur hier ändern: Im Shader würde die ganze Zeit springen und das Feuer wirkt vorgespult */ F.v += (h.bo - F.v) * (1 - Math.exp(-dt * 7)); F.l = Math.max(0, Math.min(1, F.l + (h.lad && !offen ? dt / 0.4 : -dt / 0.65))); F.an += ((h.bon ? 1 : 0) - F.an) * (1 - Math.exp(-dt * 7));
       const b = Math.min(240 * q, 2 * Math.min(W / 2 - li, re - W / 2) - 10 * q); if (b < 40) return; const hs = 18 * q * Math.max(0.72, Math.min(1, b / (190 * q))), x = fx + (W - b) / 2, y = fy + H - 12 * q - hs, m = fcv.width / Math.min(640, innerWidth), HG = fcv.height; f2.setTransform(m, 0, 0, m, 0, 0); f2.drawImage(spurBild(), x, y, b, hs); const lang = b / hs, v = F.v < 0.004 ? 0 : F.v;
       if (feuer && feuer.ok()) { if (v || F.l) feuer.mal((x - 1.6 * hs) * m, HG - (y + 1.6 * hs) * m, (lang + 3.4) * hs * m, 3.7 * hs * m, [lang + 3.4, 3.7, 1.6, 0.6], [lang, v, F.l, F.an], F.u, [fx * m, HG - (fy + H) * m, W * m, H * m]); } else { f2.fillStyle = '#ff9a1f'; f2.fillRect(x, y + hs * 0.2, b * v, hs * 0.6); } };
     // Blinker-Zeichen neben dem Tacho: zwei Pfeile (automatisch) oder das Warndreieck
