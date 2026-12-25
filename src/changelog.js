@@ -8,6 +8,7 @@ window.BL0KZ_CHANGELOG = [
    "Drive around the bl0kz: Zu zweit im Netzwerk fahren. Sind zwei PCs über das bl0kz-Netzwerk verbunden, auf beiden „Zu zweit fahren“ › „Im Netzwerk“ öffnen und auf einem auf „losfahren“ klicken. Jeder hat sein eigenes ganzes Bild",
    "Drive around the bl0kz: Der andere Spieler ist auf der Karte als grüner Punkt zu sehen, auch im Splitscreen",
    "Drive around the bl0kz: Wartet jemand im Netzwerk auf dich, kommt auf dem anderen PC ein Hinweis",
+   "Drive around the bl0kz: Schrift bei kleinem HUD und im Splitscreen dünner und feiner, damit sie nicht zuläuft. Die Uhr klebt nicht mehr am oberen Rand",
    "Gamepad: Leuchten beim Drücken einstellbar: Stärke, Radius und wie weich oder hart der Rand ist. Auf Wunsch leuchtet es auch über dem Finger",
    "Gamepad: Das Leuchten ist ab Werk größer, damit man die gedrückte Taste neben dem Daumen sieht. In 2D gibt es den Schein jetzt auch"
   ]
