@@ -49,6 +49,7 @@ pub fn pad_start(app: tauri::AppHandle) -> Result<u16, String> {
             "modelle/ps3.json" => ("pad/modelle/ps3.json", "application/json; charset=utf-8"),
             "modelle/n64.json" => ("pad/modelle/n64.json", "application/json; charset=utf-8"),
             "modelle/gc.json" => ("pad/modelle/gc.json", "application/json; charset=utf-8"),
+            "modelle/ps5.json" => ("pad/modelle/ps5.json", "application/json; charset=utf-8"),
             "modelle/ps4.json" => ("pad/modelle/ps4.json", "application/json; charset=utf-8"),
             _ => return None,
         };
@@ -83,10 +84,33 @@ pub async fn pad_input(app: tauri::AppHandle, on: bool) -> Result<(), String> {
         .focused(false)
         .shadow(false)
         .data_directory(dir)
-        .visible(true);
+        .visible(false);
     #[cfg(windows)]
     let b = b.additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-background-timer-throttling --disable-renderer-backgrounding");
-    b.build().map_err(|e| e.to_string())?;
+    let w = b.build().map_err(|e| e.to_string())?;
+    // Windows schiebt Fenster außerhalb des Bildschirms gern zurück: deshalb zusätzlich ganz durchsichtig und nicht anklickbar
+    #[cfg(windows)]
+    unsichtbar(&w)?;
+    #[cfg(not(windows))]
+    let _ = w.show();
+    Ok(())
+}
+
+/// Fenster bleibt für WebView2 „sichtbar“ (sonst liefert es keine Controller-Werte), ist aber für den Nutzer nicht zu sehen.
+#[cfg(windows)]
+fn unsichtbar(w: &tauri::WebviewWindow) -> Result<(), String> {
+    use windows_sys::Win32::Foundation::HWND;
+    use windows_sys::Win32::UI::WindowsAndMessaging::*;
+    let h = w.hwnd().map_err(|e| e.to_string())?.0 as isize as HWND;
+    unsafe {
+        let ex = GetWindowLongPtrW(h, GWL_EXSTYLE) as u32;
+        let neu = (ex | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE) & !WS_EX_APPWINDOW;
+        SetWindowLongPtrW(h, GWL_EXSTYLE, neu as isize);
+        SetLayeredWindowAttributes(h, 0, 0, LWA_ALPHA);
+        SetWindowPos(h, HWND_BOTTOM, -20000, -20000, 8, 8, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+        ShowWindow(h, SW_SHOWNOACTIVATE);
+        SetWindowPos(h, HWND_BOTTOM, -20000, -20000, 8, 8, SWP_NOACTIVATE);
+    }
     Ok(())
 }
 

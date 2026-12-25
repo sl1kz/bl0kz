@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 223,
+  "title": "0.1.223",
+  "date": "25.12.2026",
+  "items": [
+   "Gamepad: Der PS5-Controller ist jetzt ein echtes 3D-Modell (von AHarmlessPotato, Lizenz CC BY 4.0), die gezeichnete 3D-Fassung ist weg. Steuerkreuz und rechte Tasten glänzen wie beim Original.",
+   "Gamepad: Beim PS5-Controller lassen sich der weiße und der schwarze Teil getrennt einfärben.",
+   "Gamepad: Unter „3D-Modell“ kannst du jeden Controller wählen, egal welchen du in der Hand hast. Er wird vollständig gezeigt; vorher mischten sich die Tasten zweier Controller.",
+   "Gamepad: Die Finger liegen jetzt bei jedem Controller genau auf der gedrückten Taste, auch bei den 3D-Modellen und aus jedem Blickwinkel.",
+   "Gamepad: Beim N64-Controller drückt der linke Daumen die Start-Taste, mit der Hand am mittleren Griff.",
+   "Gamepad: Das weiße Feld oben links ist weg (das unsichtbare Hilfsfenster zum Lesen der Controller war zu sehen)."
+  ]
+ },
+ {
   "build": 222,
   "title": "0.1.222",
   "date": "25.12.2026",

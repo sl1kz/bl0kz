@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.223 – 25.12.2026
+- Gamepad: Der PS5-Controller ist jetzt ein echtes 3D-Modell (von AHarmlessPotato, Lizenz CC BY 4.0), die gezeichnete 3D-Fassung ist weg. Steuerkreuz und rechte Tasten glänzen wie beim Original.
+- Gamepad: Beim PS5-Controller lassen sich der weiße und der schwarze Teil getrennt einfärben.
+- Gamepad: Unter „3D-Modell“ kannst du jeden Controller wählen, egal welchen du in der Hand hast. Er wird vollständig gezeigt; vorher mischten sich die Tasten zweier Controller.
+- Gamepad: Die Finger liegen jetzt bei jedem Controller genau auf der gedrückten Taste, auch bei den 3D-Modellen und aus jedem Blickwinkel.
+- Gamepad: Beim N64-Controller drückt der linke Daumen die Start-Taste, mit der Hand am mittleren Griff.
+- Gamepad: Das weiße Feld oben links ist weg (das unsichtbare Hilfsfenster zum Lesen der Controller war zu sehen).
+
 ## Version 0.1.222 – 25.12.2026
 - Gamepad: Neue Seite zwischen Streamplan und Sound Link. Lege in den Feldern beliebig viele Controller an – PlayStation, Xbox, Nintendo und Sega, 19 Stück – und zeige sie in OBS.
 - Gamepad: Jeder Controller lässt sich in 2D oder 3D zeigen, mit oder ohne Hände (mit Ärmeln). Daumen und Zeigefinger drücken die Tasten wirklich mit.
