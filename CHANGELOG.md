@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.230 – 26.12.2026
+- Gamepad: Es gibt immer nur ein leeres Feld zum Hinzufügen. Sobald ein Controller drin ist, erscheint daneben das nächste
+- Gamepad: Controller lassen sich direkt am Feld mit dem Mülleimer löschen (zweimal klicken)
+- Gamepad: „Modellpaket laden“ und die Hinweise zu den 3D-Modellen stehen jetzt unter Einstellungen › Über
+- Drive around the bl0kz: Boost im Drift zieht das Auto kräftig nach vorne, statt es weiter seitlich rutschen zu lassen
+- Drive around the bl0kz: Jede Tankstelle hat nach dem Benutzen drei Minuten Pause. Auf der Karte ist sie so lange grau und zeigt die Restzeit
+- Drive around the bl0kz: Der Kasten mit der Tastenbelegung ist kleiner
+
 ## Version 0.1.229 – 25.12.2026
 - Drive around the bl0kz: Fünf Tankstellen, je eine in Downtown, Coral, auf der Nordinsel, im Hafen und in Beach. Unter dem Dach durchfahren repariert das Auto und füllt den Boost ganz auf (danach 20 Sekunden Pause). Auf der Karte sind sie pink mit einer Zapfsäule
 - Drive around the bl0kz: Auf Dächern von Häusern, Villen, Hallen und Containern kann man stehen, fahren und wieder herunterfahren. Vorher fiel man durch das Dach ins Haus

@@ -1,6 +1,19 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 230,
+  "title": "0.1.230",
+  "date": "26.12.2026",
+  "items": [
+   "Gamepad: Es gibt immer nur ein leeres Feld zum Hinzufügen. Sobald ein Controller drin ist, erscheint daneben das nächste",
+   "Gamepad: Controller lassen sich direkt am Feld mit dem Mülleimer löschen (zweimal klicken)",
+   "Gamepad: „Modellpaket laden“ und die Hinweise zu den 3D-Modellen stehen jetzt unter Einstellungen › Über",
+   "Drive around the bl0kz: Boost im Drift zieht das Auto kräftig nach vorne, statt es weiter seitlich rutschen zu lassen",
+   "Drive around the bl0kz: Jede Tankstelle hat nach dem Benutzen drei Minuten Pause. Auf der Karte ist sie so lange grau und zeigt die Restzeit",
+   "Drive around the bl0kz: Der Kasten mit der Tastenbelegung ist kleiner"
+  ]
+ },
+ {
   "build": 229,
   "title": "0.1.229",
   "date": "25.12.2026",
