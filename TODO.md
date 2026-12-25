@@ -320,11 +320,18 @@ Defender meldete „Trojan:Win32/Bearfoos.A!ml“ für `bl0kz.exe` (samt Verknü
 - 3D-Modelle der übrigen Controller einbauen, sobald Kevin sie schickt. Nur offizielle Downloads mit freier Lizenz (z. B. CC BY 4.0); mitgelieferte liegen in `src/pad/modelle` mit Namensnennung.
 
 ## Fahrspiel „Drive around the bl0kz“ (Ideen von Kevin, 25.12.2026 – Bau erst nach Kevins Go)
-**1. Splitscreen für zwei Spieler**
-- Wird angeboten, sobald ein Controller angeschlossen ist. Beitreten: Spieler 1 drückt Leertaste oder Start auf dem Controller, danach Spieler 2 ebenso (je nachdem, was angeschlossen ist). Dann fahren beide zusammen.
-- Technik: `X.ich` ist in `stadtspiel.js`/`stadt.js` fest als einziges Spielerauto verdrahtet (Kamera `X.kam`, Schaden, Polizei, Punkte, Ton) → pro Spieler führen. Zeichnen: ein `gl.viewport` über das ganze Bild → zwei Hälften mit eigener Kamera und eigenen Spiegelungen. Leistung messen, bei zwei Bildern Details senken.
-- Kevin (25.12.): Trennung einstellbar (nebeneinander oder übereinander). Polizei jagt den, der mehr angestellt hat (Vorschlag Claude, kein Widerspruch).
+**1. Splitscreen:** gebaut in Version 0.1.225. Offen: mit echten Controllern und auf Kevins PC testen (läuft es flüssig?).
+- Technik: `X` in `stadtspiel.js` gehört immer dem Spieler, der gerade dran ist; `als(X, i)` tauscht die Werte aus `EIGEN`, `jeder(X, fn)` geht beide durch. `zeichne()` in `stadt.js` malt die Ansichten.
 
 **2. Später, wenn die Karte größer ist: Auswahl „Freie Fahrt“ (wie jetzt) oder „Rennen“**
 - 3 Boost-Flaschen: Schub für eine bestimmte Zeit, Höchstgeschwindigkeit +10 km/h. Kamera kommt kurz nicht hinterher, mit Zoom.
 - 3 Leben: Auto kaputt = ein Leben weg, danach endgültig kaputt. Leben und Flaschen müssen sichtbar angezeigt werden.
+
+**3. Später: Münzen, Werkstatt, neue Autos**
+- Münzen je nach bl0kz-Profil verdienen. Damit das Auto aufwerten und andere Autos mit besseren Werten freischalten.
+
+**4. Später: Multiplayer über zwei verbundene bl0kz**
+- Über die vorhandene Verbindung (link.rs, neues Paket): ein PC rechnet Verkehr und Polizei, beide schicken Lage und Eingaben ihres Autos. Der zweite Spieler aus dem Splitscreen ist die Grundlage.
+
+**5. Eigene Bilder für Läden, Schilder und Hauswände**
+- Kevin hat am 25.12.2026 alle Bilder als ZIP bekommen (Laden 1–8, Schilder, Werbetafel, Häuser, Straßenschilder, Kennzeichen, Karton, Polizeiauto). Was er zurückschickt, als Bilddateien einbauen und in `texturen()` (stadt.js) laden, auch größer als bisher. Laden 1–4 = `laden0`, 5–8 = `laden1` (je 64 Punkte breit). Fehlt ein Nachtbild, aus dem Tagbild ableiten.

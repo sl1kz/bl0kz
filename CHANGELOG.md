@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.225 – 25.12.2026
+- Drive around the bl0kz: Splitscreen für zwei Spieler. „Zu zweit fahren“ erscheint im Startmenü und in der Pause, sobald ein Controller angeschlossen ist
+- Drive around the bl0kz: Beide melden sich mit dem Gerät an, mit dem sie fahren wollen (Leertaste für die Tastatur, Start am Controller). Zwei Controller oder Tastatur und Controller
+- Drive around the bl0kz: Bild übereinander oder nebeneinander, umschaltbar in der Pause
+- Drive around the bl0kz: Jeder hat eigene Punkte, Schaden, Karte und Kamera. Die Polizei jagt den, der mehr angestellt hat. Die Buchstaben sucht man zusammen
+- Drive around the bl0kz: Zu zweit werden Spiegelungen und Unschärfe automatisch verringert, damit es flüssig bleibt
+
 ## Version 0.1.224 – 25.12.2026
 - Gamepad: Bis zu vier Spieler. Auf „Zuweisen“ klicken, Taste am Controller drücken, fertig. Jeder Controller behält seinen Platz, auch wenn er sich kurz trennt. Bei „Eingabe von“ wählst du dann Spieler 1 bis 4, auch von einem anderen PC. „Duplizieren“ nimmt gleich den nächsten Spieler.
 - Gamepad: Vorlagen – speichere das ganze Aussehen eines Gamepads (Controller, 3D-Modell, Hände, Farben, Schalter) unter einem Namen und wende es auf andere an. Mit „Rückgängig“ kommst du zum vorherigen Aussehen zurück.

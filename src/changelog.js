@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 225,
+  "title": "0.1.225",
+  "date": "25.12.2026",
+  "items": [
+   "Drive around the bl0kz: Splitscreen für zwei Spieler. „Zu zweit fahren“ erscheint im Startmenü und in der Pause, sobald ein Controller angeschlossen ist",
+   "Drive around the bl0kz: Beide melden sich mit dem Gerät an, mit dem sie fahren wollen (Leertaste für die Tastatur, Start am Controller). Zwei Controller oder Tastatur und Controller",
+   "Drive around the bl0kz: Bild übereinander oder nebeneinander, umschaltbar in der Pause",
+   "Drive around the bl0kz: Jeder hat eigene Punkte, Schaden, Karte und Kamera. Die Polizei jagt den, der mehr angestellt hat. Die Buchstaben sucht man zusammen",
+   "Drive around the bl0kz: Zu zweit werden Spiegelungen und Unschärfe automatisch verringert, damit es flüssig bleibt"
+  ]
+ },
+ {
   "build": 224,
   "title": "0.1.224",
   "date": "25.12.2026",
