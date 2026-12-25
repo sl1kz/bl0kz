@@ -8,7 +8,7 @@ window.BL0KZ_CHANGELOG = [
    "Gamepad: Farben, Logo und Regler reagieren viel schneller. Die Vorschau baut nicht mehr bei jeder kleinen Bewegung alles neu auf",
    "Gamepad in OBS: Zeichnet OBS ohne Grafikkarte, schaltet die 3D-Anzeige von selbst auf eine sparsame Darstellung. Auch kurze Tastendrücke sind dann zu sehen",
    "Gamepad in OBS: Kommt die Dauerverbindung zu bl0kz nicht zustande, holt sich die Anzeige die Tasten auf einem zweiten Weg",
-   "Gamepad in OBS: Kommt von bl0kz gar nichts an, liest die Anzeige den Controller selbst (wie eine lokale Datei) oder über das OBS-Plugin „input-overlay“",
+   "Gamepad in OBS: Der Controller bleibt auch dann beweglich, wenn OBS als Administrator läuft und du ins OBS-Fenster klickst. Windows gibt bl0kz dann keine Tasten mehr, deshalb liest die Anzeige den Controller in OBS jetzt selbst mit. Notfalls nutzt sie das OBS-Plugin „input-overlay“",
    "Gamepad: Unter „Link für OBS“ steht, ob die Anzeige in OBS läuft, ob dort Tasten ankommen und was sonst zu tun ist",
    "Gamepad (3D): Die Hand dreht sich nur noch für Select, Start und Home über den Controller, nicht mehr bei den Sticks",
    "Drive around the bl0kz: Boost im Drift zieht nur noch halb so stark nach vorne",
