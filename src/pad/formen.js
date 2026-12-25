@@ -62,17 +62,18 @@
   const LI = {
     ps5: { f: '#2f7bff', e: [{ x: 0, y: -2.35, w: 5.2, h: 2.45, r: .48, rand: 1 }].concat(LED(0, -3.85, 5, .32, [2]).map((q) => Object.assign(q, { f: '#ffffff' }))) },
     ps4: { f: '#2f6bff', e: [{ x: 0, y: -1.42, w: 4.2, h: .13, r: .06, oben: 1 }] },
-    ps3: { f: '#ff3b3b', e: LED(0, -1.55, 4, .5, [0]) },
+    ps3: { f: '#ff3b3b', reihe: 1, e: LED(-1.3, -1.6, 4, .4, [0]) },
     ps2: { f: '#ff3b3b', e: LED(0, -3.55, 1, 0, [0]) },
     ps1d: { f: '#ff3b3b', e: LED(0, -3.55, 1, 0, [0]) },
     xbox: { f: '#ffffff', home: 1, e: [{ x: 0, y: -1.95, w: 1.06, h: 1.06, r: .53, rand: 1 }] },
     x360: { f: '#7dff3a', home: 1, e: [{ x: 0, y: -3.1, w: 1.3, h: 1.3, r: .65, rand: 1 }] },
-    switch: { f: '#3dff7a', e: LED(0, -6.2, 4, .36, [0]) },
+    switch: { f: '#3dff7a', reihe: 1, e: LED(0, -6.2, 4, .36, [0]) },
     joycon: { f: '#3dff7a', e: LED(-3.35, -3.6, 4, .3, [0]).map((q, i) => Object.assign(q, { x: -3.32, y: -3 - i * .32 })).concat(LED(3.35, -3.6, 4, .3, [0]).map((q, i) => Object.assign(q, { x: 3.32, y: -3 - i * .32 }))) },
     wiiclassic: { f: '#4aa8ff', home: 1, e: [{ x: 0, y: -3, w: .66, h: .66, r: .33, rand: 1 }] }
   };
   /** Lichter eines Controllers: { f, e, home } oder null (gibt es nicht / ausgeschaltet) */
-  const lichter = (typ, c, an) => (an === false || !LI[typ] ? null : Object.assign({}, LI[typ], (c || {}).licht ? { f: c.licht } : {}));
+  // sp = Spieler 1–4: bei Controllern mit einer Reihe Spieler-Lichter leuchtet das passende
+  const lichter = (typ, c, an, sp) => (an === false || !LI[typ] ? null : Object.assign({}, LI[typ], (c || {}).licht ? { f: c.licht } : {}, LI[typ].reihe && sp > 1 ? { e: LI[typ].e.map((q, i) => Object.assign({}, q, { aus: i !== sp - 1 })) } : {}));
 
   // Standard-Zuordnung (Reihenfolge wie im Browser: b = Taste, a = Achse)
   const STD = { b0: 'b0', b1: 'b1', b2: 'b2', b3: 'b3', l1: 'b4', r1: 'b5', l2: 'b6', r2: 'b7', sel: 'b8', start: 'b9', l3: 'b10', r3: 'b11', up: 'b12', down: 'b13', left: 'b14', right: 'b15', home: 'b16', touch: 'b17', cu: 'a3-', cd: 'a3+', cl: 'a2-', cr: 'a2+', lx: 'a0', ly: 'a1', rx: 'a2', ry: 'a3' };
@@ -166,7 +167,7 @@
   /** opt: { farben, schrift, haende, klein } → SVG. Bewegliche Teile tragen data-k, Leuchten data-l. */
   function svg(typ, opt) {
     const t = nach[typ] || A[0]; opt = opt || {}; const F = farben(typ, opt.farben); const G = F.gehaeuse, dunkel = mix(G, '#000000', .35), licht = mix(G, '#ffffff', hell(G) > .7 ? .5 : .14); let hint = '', vorn = '', mitte = '';
-    const Li = lichter(t.id, opt.farben, opt.licht); const D = umriss(t.u, 8).map((p, i) => (i ? 'L' : 'M') + f2(p[0]) + ' ' + f2(-p[1])).join('') + 'Z';
+    const Li = lichter(t.id, opt.farben, opt.licht, opt.spieler); const D = umriss(t.u, 8).map((p, i) => (i ? 'L' : 'M') + f2(p[0]) + ' ' + f2(-p[1])).join('') + 'Z';
     const txt = (f) => (hell(f) > .55 ? '#16171d' : '#ffffff');
     const glanz = (k, x, y, r, ry) => '<ellipse data-l="' + k + '" cx="' + f2(x) + '" cy="' + f2(-y) + '" rx="' + f2(r) + '" ry="' + f2(ry || r) + '" fill="url(#gl)" opacity="0"/>';
     t.teile.forEach((e) => {
