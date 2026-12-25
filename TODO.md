@@ -324,6 +324,7 @@ Defender meldete „Trojan:Win32/Bearfoos.A!ml“ für `bl0kz.exe` (samt Verknü
 - Technik: `X` in `stadtspiel.js` gehört immer dem Spieler, der gerade dran ist; `als(X, i)` tauscht die Werte aus `EIGEN`, `jeder(X, fn)` geht beide durch. `zeichne()` in `stadt.js` malt die Ansichten.
 
 **2. Später, wenn die Karte größer ist: Auswahl „Freie Fahrt“ (wie jetzt) oder „Rennen“**
+- (Boost mit Leiste gibt es seit 0.1.227 in der freien Fahrt, `X.boost`; im Rennen dafür die Flaschen.)
 - 3 Boost-Flaschen: Schub für eine bestimmte Zeit, Höchstgeschwindigkeit +10 km/h. Kamera kommt kurz nicht hinterher, mit Zoom.
 - 3 Leben: Auto kaputt = ein Leben weg, danach endgültig kaputt. Leben und Flaschen müssen sichtbar angezeigt werden.
 
