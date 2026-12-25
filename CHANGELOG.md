@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.229 – 25.12.2026
+- Drive around the bl0kz: Fünf Tankstellen, je eine in Downtown, Coral, auf der Nordinsel, im Hafen und in Beach. Unter dem Dach durchfahren repariert das Auto und füllt den Boost ganz auf (danach 20 Sekunden Pause). Auf der Karte sind sie pink mit einer Zapfsäule
+- Drive around the bl0kz: Auf Dächern von Häusern, Villen, Hallen und Containern kann man stehen, fahren und wieder herunterfahren. Vorher fiel man durch das Dach ins Haus
+- Drive around the bl0kz: Keine unsichtbaren Hindernisse mehr in der Luft. Laternen, Ampeln, Palmen, Werbetafeln und Brückengeländer hören jetzt dort auf, wo man sie sieht
+
 ## Version 0.1.228 – 25.12.2026
 - Gamepad: Kommt der Controller von einem anderen PC, übernimmt ein Schalter jetzt alle Einstellungen von dort: Controller, 3D-Modell, Hände, Farben, Leuchten und Tasten-Zuordnung. Schalter aus: Es gelten wieder die eigenen. Auf beiden PCs muss Version 0.1.228 oder neuer laufen
 - Gamepad (3D): Die Hände stecken nicht mehr im Controller. Für Tasten in der Mitte wie Select und Start dreht sich die Hand über den Controller

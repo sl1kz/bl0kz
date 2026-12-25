@@ -10,7 +10,7 @@ const wk = (a) => Math.atan2(Math.sin(a), Math.cos(a)), kn = (a, b, x) => Math.m
 
 // ---------- Hindernisse in einem Raster, damit die Suche schnell bleibt
 function raster() {
-  const R = {}, F = 20, k = (i, j) => i + ',' + j, C = S.W.fest.map((q) => ({ x: (q[0] + q[1]) / 2, z: (q[2] + q[3]) / 2, w: 0, hx: (q[1] - q[0]) / 2, hz: (q[3] - q[2]) / 2, flach: q[4], h: q[5], u: q[6], pl: q[7] })), P = S.W.pfosten.map((q) => ({ x: q[0], z: q[1], r: q[2] }));
+  const R = {}, F = 20, k = (i, j) => i + ',' + j, C = S.W.fest.map((q) => ({ x: (q[0] + q[1]) / 2, z: (q[2] + q[3]) / 2, w: 0, hx: (q[1] - q[0]) / 2, hz: (q[3] - q[2]) / 2, flach: q[4], h: q[8] || q[5], u: q[6], pl: q[7] })), P = S.W.pfosten.map((q) => ({ x: q[0], z: q[1], r: q[2], h: q[3] || 0, u: q[4] || 0 }));
   const rein = (o, x0, x1, z0, z1) => { for (let i = Math.floor(x0 / F); i <= Math.floor(x1 / F); i++) for (let j = Math.floor(z0 / F); j <= Math.floor(z1 / F); j++) (R[k(i, j)] || (R[k(i, j)] = [])).push(o); };
   C.forEach((o) => rein(o, o.x - o.hx, o.x + o.hx, o.z - o.hz, o.z + o.hz)); P.forEach((o) => rein(o, o.x - o.r, o.x + o.r, o.z - o.r, o.z + o.r));
   return { C, nah: (x, z, r) => { const M = new Set(); for (let i = Math.floor((x - r) / F); i <= Math.floor((x + r) / F); i++) for (let j = Math.floor((z - r) / F); j <= Math.floor((z + r) / F); j++) (R[k(i, j)] || []).forEach((o) => M.add(o)); return M; } }; }
@@ -41,7 +41,7 @@ let plN = null, plX = 0, plZ = 0; const plRaster = () => { const R = {}, F = 20;
 function bodenH(x, z, y, wer) { // wer = Auto, das sich merkt, auf welcher Rampe es gerade steht
   let h = hoehe(x, z); plN = null; plX = x; plZ = z; const R = S.plR || (S.plR = plRaster()), L = R[Math.floor(x / 20) * 1000 + Math.floor(z / 20)]; if (L) for (const p of L) if (x >= p[0] && x <= p[1] && z >= p[2] && z <= p[3]) { const k = p[7] ? p[7].f(x, z) : p[4] + (p[5] - p[4]) * (p[6] ? (x - p[0]) / (p[1] - p[0]) : (z - p[2]) / (p[3] - p[2])); if (k > h && k <= y + 0.5) { h = k; plN = p; } } if (wer && plN) wer.auf = [plN[7] ? plN[7].basis : plN, S.sp.sim]; return h; }
 // Unterseite der nächsten Decke über einem Punkt: Parkdecks sind 35 cm dick und auch von unten fest
-function deckeH(x, z, y) { let h = 1e9; const L = (S.plR || (S.plR = plRaster()))[Math.floor(x / 20) * 1000 + Math.floor(z / 20)]; if (L) for (const p of L) if (!p[7] && x >= p[0] && x <= p[1] && z >= p[2] && z <= p[3]) { const k = p[4] + (p[5] - p[4]) * (p[6] ? (x - p[0]) / (p[1] - p[0]) : (z - p[2]) / (p[3] - p[2])); if (k > y && k < h) h = k; } return h - 0.35; }
+function deckeH(x, z, y) { let h = 1e9; const L = (S.plR || (S.plR = plRaster()))[Math.floor(x / 20) * 1000 + Math.floor(z / 20)]; if (L) for (const p of L) if (!p[7] && !p[8] && x >= p[0] && x <= p[1] && z >= p[2] && z <= p[3]) { const k = p[4] + (p[5] - p[4]) * (p[6] ? (x - p[0]) / (p[1] - p[0]) : (z - p[2]) / (p[3] - p[2])); if (k > y && k < h) h = k; } return h - 0.35; }
 const plSteig = (p) => (p[7] ? p[7].s(plX, plZ) : p[6] ? [(p[5] - p[4]) / (p[1] - p[0]), 0] : [0, (p[5] - p[4]) / (p[3] - p[2])]);
 // Drehmatrix (zeilenweise; Spalten = Achsen rechts/oben/vorn des Autos in der Welt) aus Fahrtrichtung, Neigung und Nicken
 const lageM = (w, ro, ni) => { const Z = nrm([Math.sin(w), ni, Math.cos(w)]), X0 = nrm([Math.cos(w), ro, -Math.sin(w)]), Y = nrm(crs(Z, X0)), X = crs(Y, Z); return [X[0], Y[0], Z[0], X[1], Y[1], Z[1], X[2], Y[2], Z[2]]; };
@@ -367,7 +367,12 @@ function koennen(X, dt, v) { const p = X.ich; if (p.tot) { if (X.gvt > 0.6) X.gv
   if (!quer && !p.fl && v > 14 && geisterfahrt(p)) { laden(X, dt * 0.0375, 4); X.gvt = (X.gvt || 0) + dt; X.gva = 0; if (X.gvt > 0.6) klein('Gegenverkehr  +' + geistWert(X.gvt)); } else if (X.gvt) { X.gva = (X.gva || 0) + dt; if (X.gva > 0.5 || p.fl) { if (X.gvt > 0.6) { const n = geistWert(X.gvt); X.gvP = (X.gvP || 0) + n; klein('Gegenverkehr!  +' + n); } X.gvt = 0; } }
   if (quer) { X.dt0 = (X.dt0 || 0) + dt; X.dpause = 0; if (X.dt0 > 0.25) laden(X, dt * 0.055, 1); if (X.dt0 > 0.6) klein('Drift  +' + driftWert(X.dt0)); } else if (X.dt0) { X.dpause += dt; if (X.dpause > 0.45) { if (X.dt0 > 0.6) { const n = driftWert(X.dt0); X.driftP = (X.driftP || 0) + n; X.drifts = (X.drifts || 0) + 1; klein('Drift!  +' + n); } X.dt0 = 0; } } } // kurzer Seitenwechsel zählt als ein Drift
 
-function sammeln(X) { const p = X.ich; if (p.tot) return; // zu zweit sucht man gemeinsam: Punkte bekommt, wer den Buchstaben holt
+// Tankstelle: unter dem Dach durchfahren macht das Auto heil und den Boost voll (danach 20 s Pause)
+function tanken(X) { const p = X.ich; if (p.tot || p.y > 3 || X.sim - (p.tankT == null ? -99 : p.tankT) < 20 || !TANKEN.some((q) => Math.abs(p.x - q[0]) < 11.5 && Math.abs(p.z - q[1]) < 8.5)) return; if (!(p.schaden > 0.005 || p.eigen || p.brennt || p.ohne || (X.boost || 0) < 0.97)) return; p.tankT = X.sim;
+  p.T = p.nr ? S.ichB : S.ichA; Object.assign(p, { eigen: false, kab: null, lk: 0, ohne: 0, mh: null, vorn: 0, brennt: false, kopf: 0, schaden: 0 }); X.boost = 1; X.lad = 2; X.ladT = X.sim; X.gold = X.gold || 1; X.meldung = ['Auto repariert, Boost voll!', X.T];
+  for (let i = 0; i < 26; i++) { const w = i / 26 * TAU; X.funken.push({ p: [p.x + Math.cos(w) * 1.7, p.y + 0.3 + (i % 4) * 0.3, p.z + Math.sin(w) * 1.7], v: [p.vx * 0.9 + Math.cos(w) * 1.5, 2.5 + (i % 3), p.vz * 0.9 + Math.sin(w) * 1.5], t: 0 }); } }
+
+function sammeln(X) { const p = X.ich; tanken(X); if (p.tot) return; // zu zweit sucht man gemeinsam: Punkte bekommt, wer den Buchstaben holt
   X.buch.forEach((b) => { if (!b.da || Math.abs(b.y - p.y) > 2.3 || Math.hypot(b.x - p.x, b.z - p.z) > 3.1) return; b.da = false; b.weg = X.sim; X.bu |= 1 << b.i; const n = X.buch.filter((q) => !q.da).length; X.gold = n >= 5 ? 2 : 1; X.meldung = [WORT[b.i] + ' gefunden!  +' + (n >= 5 ? '1000 +2500' : '1000'), X.T]; if (n >= 5) X.sieg = X.sim + 1.2; });
   if (X.sieg && X.sim > X.sieg) { X.sieg = 0; self.postMessage({ sieg: true }); } }
 

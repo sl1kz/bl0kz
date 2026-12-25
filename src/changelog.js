@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 229,
+  "title": "0.1.229",
+  "date": "25.12.2026",
+  "items": [
+   "Drive around the bl0kz: Fünf Tankstellen, je eine in Downtown, Coral, auf der Nordinsel, im Hafen und in Beach. Unter dem Dach durchfahren repariert das Auto und füllt den Boost ganz auf (danach 20 Sekunden Pause). Auf der Karte sind sie pink mit einer Zapfsäule",
+   "Drive around the bl0kz: Auf Dächern von Häusern, Villen, Hallen und Containern kann man stehen, fahren und wieder herunterfahren. Vorher fiel man durch das Dach ins Haus",
+   "Drive around the bl0kz: Keine unsichtbaren Hindernisse mehr in der Luft. Laternen, Ampeln, Palmen, Werbetafeln und Brückengeländer hören jetzt dort auf, wo man sie sieht"
+  ]
+ },
+ {
   "build": 228,
   "title": "0.1.228",
   "date": "25.12.2026",
