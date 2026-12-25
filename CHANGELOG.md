@@ -4,7 +4,7 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.232 – 26.12.2026
-- Gamepad: Richtungspfeil an den Analog-Sticks (2D und 3D). Er dreht sich in die Richtung, in die du drückst, wird bei stärkerem Druck etwas größer und bleibt immer außerhalb des Leuchtkreises. Größe einstellbar, wahlweise unter oder über dem Finger
+- Gamepad: Richtungspfeil an den Analog-Sticks (2D und 3D). Er dreht sich in die Richtung, in die du drückst, wird bei stärkerem Druck etwas größer und sitzt am Rand des Leuchtkreises. Größe und Abstand einstellbar, wahlweise unter oder über dem Finger
 
 ## Version 0.1.231 – 26.12.2026
 - Gamepad: Farben, Logo und Regler reagieren viel schneller. Die Vorschau baut nicht mehr bei jeder kleinen Bewegung alles neu auf

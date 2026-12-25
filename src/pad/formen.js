@@ -137,10 +137,10 @@
     return '<text x="' + f2(x) + '" y="' + f2(-y + s * .7) + '" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="' + f2(s * 1.95) + '" fill="' + f + '">' + t + '</text>';
   }
   const KANTE = 9.6;
-  // ---- Richtungspfeil am Stick: zeigt nach außen, sitzt immer mit Abstand außerhalb des Leuchtkreises (R) und wächst mit dem Ausschlag
+  // ---- Richtungspfeil am Stick: zeigt nach außen, sitzt am Rand des Leuchtkreises (R) und wächst mit dem Ausschlag
   const PFEIL = 'M-.44 .03Q-.52 -.02 -.44 -.05Q0 -.13 .44 -.05Q.52 -.02 .44 .03L.07 .74Q0 .84 -.07 .74Z'; // Grundseite bei 0, Spitze nach +y
-  /** x, y = Stick (−1 … 1, y nach oben), g = Größe → { w: Winkel ab +y gegen den Uhrzeiger, s: Maßstab, d: Deckkraft, x, y: Lage zur Stickmitte } oder null */
-  function pfeil(x, y, R, g) { const l = Math.min(1, Math.hypot(x, y)); if (l < .1) return null; const k = Math.min(1, (l - .1) / .8), s = (.62 + .5 * k) * (g || 1), r = R + .3; return { w: Math.atan2(-x, y), s: s, d: Math.min(1, (l - .1) / .1), x: x / Math.hypot(x, y) * r, y: y / Math.hypot(x, y) * r }; }
+  /** x, y = Stick (−1 … 1, y nach oben), g = Größe, ab = Abstand der Grundseite zum Rand (minus = ragt in den Kreis) → { w: Winkel ab +y gegen den Uhrzeiger, s: Maßstab, d: Deckkraft, x, y: Lage zur Stickmitte } oder null */
+  function pfeil(x, y, R, g, ab) { const l = Math.min(1, Math.hypot(x, y)); if (l < .1) return null; const k = Math.min(1, (l - .1) / .8), s = (.34 + .28 * k) * (g || 1), r = Math.max(.2, R + (ab == null ? -.3 : ab)); return { w: Math.atan2(-x, y), s: s, d: Math.min(1, (l - .1) / .1), x: x / Math.hypot(x, y) * r, y: y / Math.hypot(x, y) * r }; }
   // ---- Eigenes Logo: Platz je Controller [x, y, Breite bei 100 %], dazu die Anpassung an die Gehäusefarbe
   const LOGO = { ps5: [0, -2.35, 1.7], ps4: [0, -2.4, 1.7], ps3: [0, -2.05, 1.05], ps2: [0, -1.9, 1.2], ps1d: [0, -1.9, 1.2], ps1: [0, -2.15, 1.35], xbox: [0, -4.9, 1.4], x360: [0, -5.1, 1.3], switch: [0, -5, 1.4], joycon: [0, -3.4, 3], gc: [0, -1.8, 1.4], n64: [0, -1.55, 1.4], snes: [0, -2.4, 1.2], nes: [0, -2.65, 1.5], wiiclassic: [0, -1.8, .95], md3: [0, -2.7, 2.2], md6: [0, -2, 1.15], saturn: [0, -2.15, 1.6], dreamcast: [0, -4.55, 1.2] };
   /** lo = { g: Größe in %, x, y: Verschiebung } → Mitte und Rahmen; hv = Höhe durch Breite des Bilds */
