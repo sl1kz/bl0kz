@@ -237,11 +237,11 @@ void main(){
   vec2 w=vec2(fb(vec2(q.x*.75-t*1.5,q.y*.9-t*1.2)),fb(vec2(q.x*.75-t*1.3+9.,q.y*.9-t*1.6+4.)))-.5;
   vec2 z=q+w*vec2(1.3,.8)*(.45+hoch*.8);vec2 w2=vec2(fb(z*2.1-vec2(t*3.1,t*2.2)),fb(z*2.1-vec2(t*2.8,t*2.6)+5.))-.5;z+=w2*vec2(.34,.28);
   float a=fb(vec2(z.x*1.25-t*2.4,z.y*1.1-t*2.3)),g=ad(vec2(z.x*1.05-t*2.7,z.y*1.7-t*1.9));
-  // Umriss: hinten dünn und zerrissen, nach vorn dicker, vorn eine buschige Flamme
-  float x=z.x,vo=f-x+(p.y-.5)*.25,lg=max(2.6,f),re=clamp(x/lg,0.,1.),dk=mix(.22,1.,smoothstep(-.1,.62,re)),kopf=exp(-pow(max(0.,vo-.7)/1.35,2.))*smoothstep(.1,1.8,f+.5);
-  float ym=mix(.46,.5,dk),o=(p.y-ym-.42*dk)/(.10+.46*dk+.55*kopf+.12*uB.w),u=(ym-.46*dk-p.y)/.30;
-  float riss=mix(.62,.0,smoothstep(-.05,.55,re));
-  float k=1.15-max(0.,o)*1.05-max(0.,u)*1.3-smoothstep(.45,-.65,vo)*1.35-smoothstep(.9,-.75,p.x)*.95-riss+(a-.5)*2.2;
+  // Umriss: überall gleich dick, nur das vordere Ende ist größer. Der Anfang franst kurz und weich aus
+  float x=z.x,vo=f-x+(p.y-.5)*.25,kopf=exp(-pow(max(0.,vo-.55)/.95,2.))*smoothstep(.1,1.4,f+.4);
+  float o=(p.y-.86)/(.34+.72*kopf+.08*uB.w),u=(.10-p.y)/.26;
+  float riss=.55*smoothstep(.95,-.1,x);
+  float k=1.15-max(0.,o)*1.05-max(0.,u)*1.3-smoothstep(.45,-.65,vo)*1.35-smoothstep(.5,-.6,p.x)*1.1-riss+(a-.5)*1.55;
   k*=an*smoothstep(-1.5,-.7,f-p.x+hoch*.8);float ma=smoothstep(.0,.62,k);
   float hz=ma*(.26+.80*g+.16*min(k,1.2)+.12*kopf+.05*uB.w)-.10*smoothstep(.8,2.2,p.y);
   vec3 c=mix(vec3(.42,.08,.015),vec3(.93,.34,.04),smoothstep(.12,.46,hz));c=mix(c,vec3(1.,.63,.13),smoothstep(.40,.68,hz));c=mix(c,vec3(1.,.90,.50),smoothstep(.66,1.0,hz));c=mix(c,vec3(1.,.98,.85),smoothstep(.98,1.3,hz));
@@ -253,7 +253,7 @@ void main(){
   for(int i=0;i<2;i++){float s=float(i);vec2 r=vec2(p.x*(4.2+s*1.7)-t*(6.+s*2.),p.y*(4.2+s*1.7)-t*(3.4+s*1.6)),ri=floor(r);float e=h2(ri+s*17.);if(e>.90){vec2 m=fract(r)-.5-.55*(vec2(h2(ri+1.3),h2(ri+2.7))-.5);float l=smoothstep(.13,.03,length(m))*smoothstep(-3.4,-.4,p.x-f)*smoothstep(1.5,.3,p.x-f)*smoothstep(2.2,1.2,abs(p.y-.7))*smoothstep(.5,1.6,f)*(.4+.6*h2(ri+5.));co+=vec3(1.,.72,.30)*l*(1.-al*.7);ao=max(ao,l*.6);}}
   // Glühen beim Laden: reines Licht, glatt und ohne Struktur, wird dazugemischt. Auf dem Feuer wird es weiß, außen bleibt ein blauer Hauch
   float gl=uB.z*uB.z*(3.-2.*uB.z)*(.86+.14*sin(t*13.+sin(t*5.)*1.7));vec2 e=vec2((p.x-.72)/(p.x<.72?1.0:1.55),(p.y-.47)/.86);float d=dot(e,e),ha=exp(-d*1.55)*smoothstep(3.4,1.,d),ke=exp(-d*5.2);
-  vec3 li=vec3(.16,.24,.95)*ha*.62+vec3(.62,.72,1.)*ke*(.38+.50*al);
+  vec3 li=vec3(.16,.24,.95)*ha*.62+vec3(.62,.72,1.)*ke*(.24+.34*al);
   co+=li*gl;ao=ao+(1.-ao)*gl*(ha*.20+ke*.30);
   gl_FragColor=vec4(min(co,vec3(1.)),clamp(ao,0.,1.));
 }`;
