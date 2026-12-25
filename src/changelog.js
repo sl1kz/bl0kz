@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 224,
+  "title": "0.1.224",
+  "date": "25.12.2026",
+  "items": [
+   "Gamepad: Beim N64-Controller hält die linke Hand den mittleren Griff jetzt locker von links unten. Der Daumen liegt entspannt auf dem Stick statt abgeknickt, und so liegt die Hand auch, wenn du nichts drückst."
+  ]
+ },
+ {
   "build": 223,
   "title": "0.1.223",
   "date": "25.12.2026",

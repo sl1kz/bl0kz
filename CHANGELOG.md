@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.224 – 25.12.2026
+- Gamepad: Beim N64-Controller hält die linke Hand den mittleren Griff jetzt locker von links unten. Der Daumen liegt entspannt auf dem Stick statt abgeknickt, und so liegt die Hand auch, wenn du nichts drückst.
+
 ## Version 0.1.223 – 25.12.2026
 - Gamepad: Der PS5-Controller ist jetzt ein echtes 3D-Modell (von AHarmlessPotato, Lizenz CC BY 4.0), die gezeichnete 3D-Fassung ist weg. Steuerkreuz und rechte Tasten glänzen wie beim Original.
 - Gamepad: Beim PS5-Controller lassen sich der weiße und der schwarze Teil getrennt einfärben.
