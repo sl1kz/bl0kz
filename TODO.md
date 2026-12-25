@@ -337,3 +337,9 @@ Defender meldete „Trojan:Win32/Bearfoos.A!ml“ für `bl0kz.exe` (samt Verknü
 
 **5. Eigene Bilder für Läden, Schilder und Hauswände**
 - Kevin hat am 25.12.2026 alle Bilder als ZIP bekommen (Laden 1–8, Schilder, Werbetafel, Häuser, Straßenschilder, Kennzeichen, Karton, Polizeiauto). Was er zurückschickt, als Bilddateien einbauen und in `texturen()` (stadt.js) laden, auch größer als bisher. Laden 1–4 = `laden0`, 5–8 = `laden1` (je 64 Punkte breit). Fehlt ein Nachtbild, aus dem Tagbild ableiten.
+
+**6. Später: Spiel wieder verstecken, Cheat-Code eingeben (Wunsch von Kevin, 25.12.2026)**
+- Zurzeit startet ein Klick aufs Logo das Spiel. Später wieder 7 Klicks (in `egg.js`, `code()`).
+- Fenster heißt nur „Cheat-Code eingeben“. Welcher Code und wie viele Tasten, steht dort nicht. Nur ein leeres Feld, in dem die Eingaben erscheinen.
+- Steuerkreuz-Eingaben als Pfeiltasten zeigen, genau wie bei der Tastatur.
+- Ist der Konami-Code richtig, leuchtet die ganze Eingabe auf und das Spiel beginnt.

@@ -357,7 +357,7 @@
         if (port && !gezeigt) { gezeigt = true; L.forEach((g) => comp.padShow(g, g.an !== false, 'Hart', 0)); }
         const e = seite || senden || L.some((g) => !/^netz/.test(g.eingabe || 'lokal')); if (!merk) { merk = true; if ((s.padSpieler || []).length) invoke('pad_spieler_merk', { namen: s.padSpieler }).catch(() => {}); }
         if (e !== ein) { ein = e; invoke('pad_input', { on: e }).catch((x) => { comp._padErr = 'Controller können nicht gelesen werden: ' + x; comp.forceUpdate(); }); }
-        const fa = senden ? L.map((g) => { const m = /^lokal(?:-(s?)(\d+))?$/.exec(g.eingabe || 'lokal'); return m && { s: m[1] ? +m[2] : null, n: m[2] && !m[1] ? +m[2] - 1 : null, f: g.farben || {} }; }).filter(Boolean) : []; // eigene Farben mitschicken
+        const fa = senden ? L.map((g) => { const m = /^lokal(?:-(s?)(\d+))?$/.exec(g.eingabe || 'lokal'); return m && { s: m[1] ? +m[2] : null, n: m[2] && !m[1] ? +m[2] - 1 : null, f: g.farben || {}, k: comp.padQueryNetz(g) }; }).filter(Boolean) : []; // eigenes Aussehen mitschicken: f = Farben (für ältere Versionen), k = alle Einstellungen
         const c = senden + '|' + seite + JSON.stringify(fa); if (c !== cfg) { cfg = c; invoke('pad_cfg', { senden: senden, live: seite, farben: fa }).catch(() => {}); }
         // Neu verbundenes OBS: Links abgleichen und Quellen einmal frisch laden (falls OBS vor bl0kz gestartet wurde)
         if (port && L.length) (s.obsConns || []).forEach((o) => { const w = comp.obsW && comp.obsW[o.id], ok = !!(w && w.ok); if (ok && obsWar[o.id] !== w) { obsWar[o.id] = w; setTimeout(() => comp.padObsAktuell(true, o.id), 1500); } });

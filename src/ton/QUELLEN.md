@@ -10,6 +10,10 @@
 ## Stimmen
 `oha1.ogg` bis `oha8.ogg`: eigene Aufnahmen von sl1kz, geschnitten und in der Lautstärke angeglichen.
 
+## Boost
+`boost.ogg`: **„Nitro Activation“ von strexet**, https://freesound.org/people/strexet/sounds/404333/
+- Lizenz: Creative Commons 0 (gemeinfrei)
+
 ## Geräusche
 Motor, Verkehr, Reifen, Bremsen, Aufprall, Hupen, Sirene: von sl1kz auf freesound.org ausgesucht und geschnitten.
 Die einzelnen Links werden hier nachgetragen.

@@ -3,6 +3,17 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.228 – 25.12.2026
+- Gamepad: Kommt der Controller von einem anderen PC, übernimmt ein Schalter jetzt alle Einstellungen von dort: Controller, 3D-Modell, Hände, Farben, Leuchten und Tasten-Zuordnung. Schalter aus: Es gelten wieder die eigenen. Auf beiden PCs muss Version 0.1.228 oder neuer laufen
+- Gamepad (3D): Die Hände stecken nicht mehr im Controller. Für Tasten in der Mitte wie Select und Start dreht sich die Hand über den Controller
+- Gamepad: Ist eine Hand gerade beschäftigt (Steuerkreuz, Stick, Tasten, Schultertasten), drückt die andere Hand Select, Start oder die Home-Taste
+- Farbwähler: bleibt immer ganz im Fenster
+- Drive around the bl0kz: Ein Klick auf das bl0kz-Logo startet das Spiel
+- Drive around the bl0kz: Der Boost lädt nur noch halb so schnell, beim Boosten selbst gar nicht, und zündet erst ab einem Viertel (Strich auf der Anzeige)
+- Drive around the bl0kz: Einen Streifenwagen durch Rammen zerstören füllt den Boost sofort ganz auf
+- Drive around the bl0kz: Neuer Boost-Sound. Beim Fahren im Netzwerk hörst du auch den Boost des anderen, wenn er an dir vorbeifährt
+- Drive around the bl0kz: Boost-Anzeige beim großen HUD etwas kleiner
+
 ## Version 0.1.227 – 25.12.2026
 - Drive around the bl0kz: Boost auf R1 (Tastatur: R). Er lädt sich beim Driften, knapp Vorbeifahren, Springen und auf der Gegenspur auf. Er schiebt kräftig an, die Spitze steigt um etwa 10 km/h, und aus dem Auspuff kommen blaue Flammen
 - Drive around the bl0kz: Boost-Anzeige unten in der Mitte: Feuer auf einer Reifenspur, mit flimmernden Flämmchen und einer roten Spitze. Beim Laden blendet links ein weicher blauer Schein ein

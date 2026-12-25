@@ -1,6 +1,22 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 228,
+  "title": "0.1.228",
+  "date": "25.12.2026",
+  "items": [
+   "Gamepad: Kommt der Controller von einem anderen PC, übernimmt ein Schalter jetzt alle Einstellungen von dort: Controller, 3D-Modell, Hände, Farben, Leuchten und Tasten-Zuordnung. Schalter aus: Es gelten wieder die eigenen. Auf beiden PCs muss Version 0.1.228 oder neuer laufen",
+   "Gamepad (3D): Die Hände stecken nicht mehr im Controller. Für Tasten in der Mitte wie Select und Start dreht sich die Hand über den Controller",
+   "Gamepad: Ist eine Hand gerade beschäftigt (Steuerkreuz, Stick, Tasten, Schultertasten), drückt die andere Hand Select, Start oder die Home-Taste",
+   "Farbwähler: bleibt immer ganz im Fenster",
+   "Drive around the bl0kz: Ein Klick auf das bl0kz-Logo startet das Spiel",
+   "Drive around the bl0kz: Der Boost lädt nur noch halb so schnell, beim Boosten selbst gar nicht, und zündet erst ab einem Viertel (Strich auf der Anzeige)",
+   "Drive around the bl0kz: Einen Streifenwagen durch Rammen zerstören füllt den Boost sofort ganz auf",
+   "Drive around the bl0kz: Neuer Boost-Sound. Beim Fahren im Netzwerk hörst du auch den Boost des anderen, wenn er an dir vorbeifährt",
+   "Drive around the bl0kz: Boost-Anzeige beim großen HUD etwas kleiner"
+  ]
+ },
+ {
   "build": 227,
   "title": "0.1.227",
   "date": "25.12.2026",

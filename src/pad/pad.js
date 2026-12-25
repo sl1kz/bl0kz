@@ -13,12 +13,14 @@
     (u.get('map') || '').split(',').forEach((e) => { const m = /^(\w+)~(.+)$/.exec(e); if (m) c.map[m[1]] = m[2]; }); c.obs = !!window.obsstudio; return c;
   }
   const pakete = {}; const holen = (id) => pakete[id] || (pakete[id] = fetch(/^std-/.test(id) ? 'modelle/' + id.slice(4) + '.json' : 'modell/' + encodeURIComponent(id) + '.json').then((r) => (r.ok ? r.json() : null)).catch(() => null));
-  let nr = 0, geladen = {}, eigen = {}, fText = '';
+  let nr = 0, geladen = {}, eigen = {}, fText = '', kText = '', linkQ = '';
+  /** Alle Einstellungen vom sendenden PC (k, im Format des Links). Nummer, Eingabe und der Schalter bleiben die eigenen; ohne gesendete Einstellungen gilt der Link */
+  const mitNetz = (c) => { if (!c.fnetz || !kText) return c; const n = lies(kText); return Object.assign(n, { id: c.id, eingabe: c.eingabe, fnetz: true, obs: c.obs }); };
   /** Farben vom sendenden PC übernehmen (Schalter „farben=netz“ im Link); ohne gesendete Farben gelten die eigenen */
-  function netzFarben() { if (!cfg.fnetz) return false; const t = roh && roh.f && typeof roh.f === 'object' ? JSON.stringify(roh.f) : ''; if (t === fText) return false; fText = t; const F = {}; if (t) for (const k in roh.f) if (/^#[0-9a-f]{6}$/i.test(roh.f[k])) F[k] = roh.f[k]; cfg.farben = t ? F : eigen; return true; }
+  function netzFarben() { if (!cfg.fnetz) return false; const k = roh && typeof roh.k === 'string' ? roh.k : ''; if (k && k !== kText) { kText = k; setTimeout(() => setze(linkQ), 0); return false; } if (kText) return false; const t = roh && roh.f && typeof roh.f === 'object' ? JSON.stringify(roh.f) : ''; if (t === fText) return false; fText = t; const F = {}; if (t) for (const k in roh.f) if (/^#[0-9a-f]{6}$/i.test(roh.f[k])) F[k] = roh.f[k]; cfg.farben = t ? F : eigen; return true; }
   function neuFaerben() { if (cfg.d3 && d3) d3.bauen(cfg, geladen.pk, geladen.hp); else if (!cfg.d3) zweid(); }
   async function setze(q) {
-    const alt = cfg; cfg = lies(q); eigen = cfg.farben; fText = ''; const n = ++nr; if (cfg.eingabe !== alt.eingabe) { roh = null; z = P.lies(null, {}); neueEingabe(); }
+    const alt = cfg; linkQ = q; cfg = lies(q); if (!cfg.fnetz || cfg.eingabe !== alt.eingabe) kText = ''; cfg = mitNetz(cfg); eigen = cfg.farben; fText = ''; const n = ++nr; if (cfg.eingabe !== alt.eingabe) { roh = null; z = P.lies(null, {}); neueEingabe(); }
     if (cfg.d3) {
       let pk = null, hp = null; if (cfg.modell) { const eig = P.modelle.filter((m) => m.id === cfg.modell); if (eig.length && !eig.some((m) => m.typ === cfg.typ)) cfg.typ = eig[0].typ; pk = await holen(cfg.modell); if (n === nr && pk && !eig.length && P.nach[pk.typ]) cfg.typ = pk.typ; } /* das Modell bestimmt, welcher Controller gezeigt wird */ if (cfg.haende) { if (pk && pk.hand) hp = pk.hand; else { const h = await holen('std-hand'); if (h && h.hand) hp = h.hand; } } if (n !== nr) return; geladen = { pk: pk, hp: hp }; netzFarben();
       try { if (!d3) { d3 = window.PAD3D.start(Z); } d3.el.style.display = 'block'; if (d2) { d2.remove(); d2 = null; } d3.bauen(cfg, pk, hp); hinweis(''); } catch (e) { console.error(e); d3 = null; cfg.d3 = false; zweid(); hinweis(''); }

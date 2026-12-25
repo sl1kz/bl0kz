@@ -45,9 +45,10 @@
     hex.addEventListener('change', () => { const r = hex2rgb(hex.value); if (r) { apply(true); paint(); } });
     const eye = el.querySelector('.cpEye'); if (eye) eye.addEventListener('click', async () => { try { const r = await new window.EyeDropper().open(); const q = hex2rgb(r.sRGBHex); if (q) { [h, s, v] = rgb2hsv(q[0], q[1], q[2]); paint(); apply(true); } } catch (e) { /* abgebrochen */ } });
     paint();
-    const r = inp.getBoundingClientRect(); const W = 232 + 24; const H = el.offsetHeight || 260;
-    let left = clamp(r.left + r.width / 2 - 116, 8, window.innerWidth - 240); let top = r.bottom + 8; if (top + H > window.innerHeight - 8) top = Math.max(8, r.top - H - 8);
-    el.style.left = left + 'px'; el.style.top = top + 'px';
+    // Immer ganz im Fenster: unter dem Feld, sonst darüber, sonst so weit verschoben, dass nichts übersteht (offsetWidth/-Height sind vom Zoom der Oberfläche unabhängig, deshalb durch den tatsächlichen Maßstab geteilt)
+    let r = inp.getBoundingClientRect(); if (!r.width && inp.parentElement) r = inp.parentElement.getBoundingClientRect(); el.style.left = el.style.top = '0px'; const b0 = el.getBoundingClientRect(), zoom = b0.width / (el.offsetWidth || b0.width) || 1, W = b0.width, H = b0.height, R = 10, FW = window.innerWidth, FH = window.innerHeight;
+    const left = clamp(r.left + r.width / 2 - W / 2, R, Math.max(R, FW - W - R)); const top = r.bottom + 8 + H <= FH - R ? r.bottom + 8 : r.top - 8 - H >= R ? r.top - 8 - H : clamp(r.top + r.height / 2 - H / 2, R, Math.max(R, FH - H - R));
+    el.style.left = (left - b0.left) / zoom + 'px'; el.style.top = (top - b0.top) / zoom + 'px';
     pop = { el: el, out: (e) => { if (!el.contains(e.target) && e.target !== inp) closePop(); }, key: (e) => { if (e.key === 'Escape') { e.stopPropagation(); closePop(); } } };
     document.addEventListener('pointerdown', pop.out, true); document.addEventListener('keydown', pop.key, true); window.addEventListener('resize', closePop);
   }

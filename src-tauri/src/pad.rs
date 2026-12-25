@@ -17,8 +17,10 @@ const WIN: &str = "padin";
 const FARBEN: [&str; 8] = ["gehaeuse", "innen", "tasten", "druck", "licht", "haut", "aermel", "nagel"];
 
 /// Farben der hier angelegten Gamepads, die mitgeschickt werden: ((true, Spieler) / (false, Controller-Nummer) oder „egal welcher“, Farben)
-fn colors() -> &'static std::sync::Mutex<Vec<(Option<(bool, u8)>, Value)>> {
-    static C: std::sync::OnceLock<std::sync::Mutex<Vec<(Option<(bool, u8)>, Value)>>> = std::sync::OnceLock::new();
+/// Für welchen Controller (Spieler oder Nummer), seine Farben, alle Einstellungen als Link-Text
+type Aussehen = (Option<(bool, u8)>, Value, Option<String>);
+fn colors() -> &'static std::sync::Mutex<Vec<Aussehen>> {
+    static C: std::sync::OnceLock<std::sync::Mutex<Vec<Aussehen>>> = std::sync::OnceLock::new();
     C.get_or_init(Default::default)
 }
 /// Nur bekannte Farben im Format #rrggbb durchlassen
@@ -33,6 +35,11 @@ fn clean_colors(v: &Value) -> Option<Value> {
         }
     }
     Some(Value::Object(out))
+}
+/// Einstellungen eines Gamepads im Link-Format (typ=ps5&haende=an …): nur harmlose Zeichen, nicht zu lang
+fn clean_cfg(v: &Value) -> Option<String> {
+    let s = v.as_str()?;
+    (s.len() <= 1800 && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"=&%~,:._-!*'()".contains(&b))).then(|| s.to_string())
 }
 fn spieler() -> std::sync::MutexGuard<'static, crate::padspieler::Spieler> {
     static S: std::sync::OnceLock<std::sync::Mutex<crate::padspieler::Spieler>> = std::sync::OnceLock::new();
@@ -63,9 +70,9 @@ pub fn pad_spieler_merk(namen: Vec<String>) {
         }
     }
 }
-fn colors_for(n: u8, sp: Option<u8>) -> Value {
-    let Ok(c) = colors().lock() else { return Value::Null };
-    c.iter().find(|x| x.0 == sp.map(|s| (true, s)) && sp.is_some()).or_else(|| c.iter().find(|x| x.0 == Some((false, n)))).or_else(|| c.iter().find(|x| x.0.is_none())).map(|x| x.1.clone()).unwrap_or(Value::Null)
+fn colors_for(n: u8, sp: Option<u8>) -> (Value, Option<String>) {
+    let Ok(c) = colors().lock() else { return (Value::Null, None) };
+    c.iter().find(|x| x.0 == sp.map(|s| (true, s)) && sp.is_some()).or_else(|| c.iter().find(|x| x.0 == Some((false, n)))).or_else(|| c.iter().find(|x| x.0.is_none())).map(|x| (x.1.clone(), x.2.clone())).unwrap_or((Value::Null, None))
 }
 
 fn models_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
@@ -197,7 +204,8 @@ pub fn pad_melde(app: tauri::AppHandle, n: u8, name: String, b: Vec<f32>, a: Vec
         let _ = app.emit("pad-in", json!({ "q": "lokal", "n": n, "s": sp, "name": name, "b": b, "a": a, "weg": weg }));
     }
     if SEND.load(Ordering::SeqCst) {
-        crate::link::send_pad(&json!({ "n": n, "s": sp, "name": name, "b": b, "a": a, "weg": weg, "f": colors_for(n, sp) }));
+        let (f, k) = colors_for(n, sp);
+        crate::link::send_pad(&json!({ "n": n, "s": sp, "name": name, "b": b, "a": a, "weg": weg, "f": f, "k": k }));
     }
 }
 
@@ -211,14 +219,15 @@ pub fn from_net(app: &tauri::AppHandle, peer: &str, pc: &str, v: &Value) {
     let (b, a, weg) = (nums("b", 64), nums("a", 32), v["weg"].as_bool().unwrap_or(false));
     let name: String = v["name"].as_str().unwrap_or("").chars().take(80).collect();
     let f = clean_colors(&v["f"]).unwrap_or(Value::Null);
+    let k = clean_cfg(&v["k"]);
     let sp = v["s"].as_u64().filter(|s| (1..=4).contains(s));
     if weg {
         padserver::gone(peer, Some(n as u8));
     } else {
-        padserver::input(peer, n as u8, json!({ "t": "e", "q": peer, "n": n, "s": sp, "name": name, "b": b, "a": a, "f": f }).to_string());
+        padserver::input(peer, n as u8, json!({ "t": "e", "q": peer, "n": n, "s": sp, "name": name, "b": b, "a": a, "f": f, "k": k }).to_string());
     }
     if LIVE.load(Ordering::SeqCst) {
-        let _ = app.emit("pad-in", json!({ "q": peer, "pc": pc, "n": n, "s": sp, "name": name, "b": b, "a": a, "weg": weg, "f": f }));
+        let _ = app.emit("pad-in", json!({ "q": peer, "pc": pc, "n": n, "s": sp, "name": name, "b": b, "a": a, "weg": weg, "f": f, "k": k }));
     }
 }
 /// Anderer PC nicht mehr da: Tasten loslassen
@@ -230,7 +239,7 @@ pub fn net_lost(peer: &str) {
 #[tauri::command]
 pub fn pad_cfg(senden: bool, live: bool, farben: Option<Vec<Value>>) {
     if let Ok(mut c) = colors().lock() {
-        *c = farben.unwrap_or_default().iter().filter_map(|x| Some((x["s"].as_u64().map(|s| (true, s as u8)).or(x["n"].as_u64().map(|n| (false, n as u8))), clean_colors(&x["f"])?))).take(32).collect();
+        *c = farben.unwrap_or_default().iter().filter_map(|x| Some((x["s"].as_u64().map(|s| (true, s as u8)).or(x["n"].as_u64().map(|n| (false, n as u8))), clean_colors(&x["f"])?, clean_cfg(&x["k"])))).take(32).collect();
     }
     SEND.store(senden, Ordering::SeqCst);
     LIVE.store(live, Ordering::SeqCst);
