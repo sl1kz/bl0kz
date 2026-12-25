@@ -17,7 +17,7 @@
     'bg0Color', 'bg1Color', 'bg2Color', 'surfBtn', 'thMut', 'thMut2', 'thDim', 'thLnk', 'thTint', 'thShape', 'noise', 'railOrder', 'uiScale', 'uiDens', 'uiRad', 'uiGlow', 'thHead', 'thBody', 'customThemes', 'thActive', 'thTxt', 'thOvl', 'bg0ColorHex', 'bg1ColorHex', 'bg2ColorHex', 'surfBtnHex',
     'sideW', 'vars', 'tg', 'val', 'seTok', 'pkeys', 'pvars', 'cmdCounts', 'cmdUCounts', 'cdStore',
     'stats', 'obsConns', 'favs0', 'knobVals', 'knobMuted', 'knobTgt', 'logFilter',
-    'extRemoved', 'secOpen', 'ccLive', 'ccTpl', 'ccKv', 'obsCfg', 'view', 'trigTab', 'setTab', 'libMini', 'dashShow', 'ttPins', 'updDone', 'extInst', 'extSet', 'extStore', 'extKnown', 'extKnownTrig', 'bvSize', 'extPh', 'lgHide', 'chatEver', 'remoteDecks', 'rdSel', 'plan', 'planDsg', 'planImg', 'planTpl', 'sammiObs', 'deckScroll', 'gamepads', 'padSend', 'padVorl'
+    'extRemoved', 'secOpen', 'ccLive', 'ccTpl', 'ccKv', 'obsCfg', 'view', 'trigTab', 'setTab', 'libMini', 'dashShow', 'ttPins', 'updDone', 'extInst', 'extSet', 'extStore', 'extKnown', 'extKnownTrig', 'bvSize', 'extPh', 'lgHide', 'chatEver', 'remoteDecks', 'rdSel', 'plan', 'planDsg', 'planImg', 'planTpl', 'sammiObs', 'deckScroll', 'gamepads', 'padSend', 'padVorl', 'padSpieler'
   ];
   const FILE_VERSION = 1;
   window.BL0KZ_KEEP = KEEP; // für Backups
@@ -337,12 +337,16 @@
     comp.padMods = [];
     const datei = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.multiple = true; i.onchange = async () => { for (const f of i.files) { try { const t = await f.text(); await invoke('pad_model_save', { data: t }); comp.notify('Modellpaket geladen'); } catch (e) { comp.notify(String((e && e.message) || e)); } } comp.padLade(); }; i.click(); };
     if (!invoke || !T.event) { // Entwurf/Test ohne App: Controller direkt im Browser lesen
-      comp.padLade = () => {}; const war = {};
-      setInterval(() => { if (comp.state.view !== 'pad') return; for (const g of navigator.getGamepads ? navigator.getGamepads() : []) { if (!g) continue; const m = { q: 'lokal', n: g.index, name: g.id, b: g.buttons.map((x) => x.value), a: Array.from(g.axes) }; const j = JSON.stringify(m), t = Date.now(); if (j !== (war[g.index] || {}).j || t - war[g.index].t > 250) { war[g.index] = { j: j, t: t }; comp.padIn(m); } } }, 16);
+      comp.padLade = () => {}; const war = {}; comp.padSp = []; comp.padZuweisen = (p, n) => { const L = comp.padSp.slice(); while (L.length < 4) L.push(null); const a = L.findIndex((x) => x && x.n === n); if (a < 0) return; const t = L[p - 1]; L[p - 1] = L[a]; L[a] = t; comp.padSp = L; comp.forceUpdate(); };
+      setInterval(() => { if (comp.state.view !== 'pad') return; for (const g of navigator.getGamepads ? navigator.getGamepads() : []) { if (!g) continue; let p = comp.padSp.findIndex((x) => x && x.n === g.index); if (p < 0) { p = [0, 1, 2, 3].find((i) => !comp.padSp[i]); if (p != null) comp.padSp[p] = { n: g.index, name: g.id }; } const m = { q: 'lokal', n: g.index, s: p == null ? null : p + 1, name: g.id, b: g.buttons.map((x) => x.value), a: Array.from(g.axes) }; const j = JSON.stringify(m), t = Date.now(); if (j !== (war[g.index] || {}).j || t - war[g.index].t > 250) { war[g.index] = { j: j, t: t }; comp.padIn(m); } } }, 16);
       return { sync() {} };
     }
     let port = 0, failAt = 0, ein = null, cfg = '', gezeigt = false; const obsWar = {};
     T.event.listen('pad-in', (ev) => { try { comp.padIn(ev.payload || {}); } catch (e) {} });
+    // Spieler 1–4: Rust vergibt die Plätze; die Namen werden gemerkt, damit nach einem Neustart jeder seinen Platz behält
+    T.event.listen('pad-spieler', (ev) => { const p = ev.payload || {}; comp.padSp = p.jetzt || []; const m = p.merk || []; if (JSON.stringify(m) !== JSON.stringify(comp.state.padSpieler || [])) comp.setState({ padSpieler: m }); else comp.forceUpdate(); });
+    comp.padZuweisen = (platz, n) => invoke('pad_spieler', { platz: platz, n: n }).catch(() => {});
+    let merk = false;
     comp.padShow = (g, an, art, ms) => invoke('pad_show', { id: g.id, an: !!an, art: art || 'Blende', ms: ms | 0 }).catch(() => {});
     comp.padLade = () => invoke('pad_models').then((L) => { const j = JSON.stringify(L); if (j !== JSON.stringify(comp.padMods)) { comp.padMods = L || []; comp.forceUpdate(); comp.padObsAktuell(true); } }).catch(() => {});
     comp.padModLade = datei; comp.padModWeg = (id) => invoke('pad_model_delete', { id: id }).then(comp.padLade).catch((e) => comp.notify(String(e)));
@@ -351,8 +355,9 @@
         const s = comp.state, L = (s.gamepads || []).filter(Boolean), seite = s.view === 'pad', senden = !!(s.padSend && (s.tg || {}).lnk); const brauch = L.length > 0 || seite;
         if (brauch && !port && Date.now() - failAt > 15000) { failAt = Date.now(); invoke('pad_start').then((p) => { port = p; comp._padErr = ''; comp.padLade(); comp.forceUpdate(); }).catch((e) => { comp._padErr = String(e); comp.forceUpdate(); }); }
         if (port && !gezeigt) { gezeigt = true; L.forEach((g) => comp.padShow(g, g.an !== false, 'Hart', 0)); }
-        const e = seite || senden || L.some((g) => !/^netz/.test(g.eingabe || 'lokal')); if (e !== ein) { ein = e; invoke('pad_input', { on: e }).catch((x) => { comp._padErr = 'Controller können nicht gelesen werden: ' + x; comp.forceUpdate(); }); }
-        const fa = senden ? L.map((g) => { const m = /^lokal(?:-(\d+))?$/.exec(g.eingabe || 'lokal'); return m && { n: m[1] ? +m[1] - 1 : null, f: g.farben || {} }; }).filter(Boolean) : []; // eigene Farben mitschicken
+        const e = seite || senden || L.some((g) => !/^netz/.test(g.eingabe || 'lokal')); if (!merk) { merk = true; if ((s.padSpieler || []).length) invoke('pad_spieler_merk', { namen: s.padSpieler }).catch(() => {}); }
+        if (e !== ein) { ein = e; invoke('pad_input', { on: e }).catch((x) => { comp._padErr = 'Controller können nicht gelesen werden: ' + x; comp.forceUpdate(); }); }
+        const fa = senden ? L.map((g) => { const m = /^lokal(?:-(s?)(\d+))?$/.exec(g.eingabe || 'lokal'); return m && { s: m[1] ? +m[2] : null, n: m[2] && !m[1] ? +m[2] - 1 : null, f: g.farben || {} }; }).filter(Boolean) : []; // eigene Farben mitschicken
         const c = senden + '|' + seite + JSON.stringify(fa); if (c !== cfg) { cfg = c; invoke('pad_cfg', { senden: senden, live: seite, farben: fa }).catch(() => {}); }
         // Neu verbundenes OBS: Links abgleichen und Quellen einmal frisch laden (falls OBS vor bl0kz gestartet wurde)
         if (port && L.length) (s.obsConns || []).forEach((o) => { const w = comp.obsW && comp.obsW[o.id], ok = !!(w && w.ok); if (ok && obsWar[o.id] !== w) { obsWar[o.id] = w; setTimeout(() => comp.padObsAktuell(true, o.id), 1500); } });

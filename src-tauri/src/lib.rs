@@ -20,6 +20,7 @@ pub mod cable;
 mod link;
 mod pad;
 mod padserver;
+mod padspieler;
 pub mod linkworker;
 mod snd;
 
@@ -3168,6 +3169,8 @@ pub fn run() {
             pad::pad_input,
             pad::pad_melde,
             pad::pad_cfg,
+            pad::pad_spieler,
+            pad::pad_spieler_merk,
             pad::pad_show,
             pad::pad_models,
             pad::pad_model_save,

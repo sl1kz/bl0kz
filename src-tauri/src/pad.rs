@@ -16,9 +16,9 @@ static WANT: AtomicBool = AtomicBool::new(false);
 const WIN: &str = "padin";
 const FARBEN: [&str; 8] = ["gehaeuse", "innen", "tasten", "druck", "licht", "haut", "aermel", "nagel"];
 
-/// Farben der hier angelegten Gamepads, die mitgeschickt werden: (Controller-Nummer oder „egal welcher“, Farben)
-fn colors() -> &'static std::sync::Mutex<Vec<(Option<u8>, Value)>> {
-    static C: std::sync::OnceLock<std::sync::Mutex<Vec<(Option<u8>, Value)>>> = std::sync::OnceLock::new();
+/// Farben der hier angelegten Gamepads, die mitgeschickt werden: ((true, Spieler) / (false, Controller-Nummer) oder „egal welcher“, Farben)
+fn colors() -> &'static std::sync::Mutex<Vec<(Option<(bool, u8)>, Value)>> {
+    static C: std::sync::OnceLock<std::sync::Mutex<Vec<(Option<(bool, u8)>, Value)>>> = std::sync::OnceLock::new();
     C.get_or_init(Default::default)
 }
 /// Nur bekannte Farben im Format #rrggbb durchlassen
@@ -34,9 +34,38 @@ fn clean_colors(v: &Value) -> Option<Value> {
     }
     Some(Value::Object(out))
 }
-fn colors_for(n: u8) -> Value {
+fn spieler() -> std::sync::MutexGuard<'static, crate::padspieler::Spieler> {
+    static S: std::sync::OnceLock<std::sync::Mutex<crate::padspieler::Spieler>> = std::sync::OnceLock::new();
+    S.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner())
+}
+fn spieler_melden(app: &tauri::AppHandle) {
+    let v = {
+        let s = spieler();
+        json!({ "jetzt": s.jetzt.iter().map(|x| x.as_ref().map(|y| json!({ "n": y.0, "name": y.1 }))).collect::<Vec<_>>(), "merk": s.merk })
+    };
+    let _ = app.emit("pad-spieler", v);
+}
+/// Controller n (dieses PCs) einem Spieler zuweisen (platz 1–4); ohne n nur den Stand melden
+#[tauri::command]
+pub fn pad_spieler(app: tauri::AppHandle, platz: Option<usize>, n: Option<u8>) {
+    if let (Some(p), Some(n)) = (platz, n) {
+        spieler().zuweisen(p, n);
+    }
+    spieler_melden(&app);
+}
+/// Beim Start: Welche Controller saßen zuletzt auf welchem Platz?
+#[tauri::command]
+pub fn pad_spieler_merk(namen: Vec<String>) {
+    let mut s = spieler();
+    for (i, n) in namen.into_iter().take(crate::padspieler::PLAETZE).enumerate() {
+        if s.jetzt[i].is_none() {
+            s.merk[i] = n.chars().take(80).collect();
+        }
+    }
+}
+fn colors_for(n: u8, sp: Option<u8>) -> Value {
     let Ok(c) = colors().lock() else { return Value::Null };
-    c.iter().find(|x| x.0 == Some(n)).or_else(|| c.iter().find(|x| x.0.is_none())).map(|x| x.1.clone()).unwrap_or(Value::Null)
+    c.iter().find(|x| x.0 == sp.map(|s| (true, s)) && sp.is_some()).or_else(|| c.iter().find(|x| x.0 == Some((false, n)))).or_else(|| c.iter().find(|x| x.0.is_none())).map(|x| x.1.clone()).unwrap_or(Value::Null)
 }
 
 fn models_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
@@ -90,6 +119,8 @@ pub async fn pad_input(app: tauri::AppHandle, on: bool) -> Result<(), String> {
             let _ = w.destroy();
         }
         padserver::gone("lokal", None);
+        spieler().alle_weg();
+        spieler_melden(&app);
         return Ok(());
     }
     if app.get_webview_window(WIN).is_some() {
@@ -148,16 +179,25 @@ pub fn pad_melde(app: tauri::AppHandle, n: u8, name: String, b: Vec<f32>, a: Vec
     let r = |v: &[f32]| -> Vec<f64> { v.iter().map(|x| ((*x as f64) * 1000.0).round() / 1000.0).collect() };
     let (b, a) = (r(&b), r(&a));
     let name: String = name.chars().take(80).collect();
+    // Spielerplatz bestimmen (Sperre vor dem Melden wieder freigeben)
+    let (neu, sp) = {
+        let mut s = spieler();
+        let neu = if weg { s.weg(n) } else { s.da(n, &name) };
+        (neu, s.von(n))
+    };
+    if neu {
+        spieler_melden(&app);
+    }
     if weg {
         padserver::gone("lokal", Some(n));
     } else {
-        padserver::input("lokal", n, json!({ "t": "e", "q": "lokal", "n": n, "name": name, "b": b, "a": a }).to_string());
+        padserver::input("lokal", n, json!({ "t": "e", "q": "lokal", "n": n, "s": sp, "name": name, "b": b, "a": a }).to_string());
     }
     if LIVE.load(Ordering::SeqCst) {
-        let _ = app.emit("pad-in", json!({ "q": "lokal", "n": n, "name": name, "b": b, "a": a, "weg": weg }));
+        let _ = app.emit("pad-in", json!({ "q": "lokal", "n": n, "s": sp, "name": name, "b": b, "a": a, "weg": weg }));
     }
     if SEND.load(Ordering::SeqCst) {
-        crate::link::send_pad(&json!({ "n": n, "name": name, "b": b, "a": a, "weg": weg, "f": colors_for(n) }));
+        crate::link::send_pad(&json!({ "n": n, "s": sp, "name": name, "b": b, "a": a, "weg": weg, "f": colors_for(n, sp) }));
     }
 }
 
@@ -171,13 +211,14 @@ pub fn from_net(app: &tauri::AppHandle, peer: &str, pc: &str, v: &Value) {
     let (b, a, weg) = (nums("b", 64), nums("a", 32), v["weg"].as_bool().unwrap_or(false));
     let name: String = v["name"].as_str().unwrap_or("").chars().take(80).collect();
     let f = clean_colors(&v["f"]).unwrap_or(Value::Null);
+    let sp = v["s"].as_u64().filter(|s| (1..=4).contains(s));
     if weg {
         padserver::gone(peer, Some(n as u8));
     } else {
-        padserver::input(peer, n as u8, json!({ "t": "e", "q": peer, "n": n, "name": name, "b": b, "a": a, "f": f }).to_string());
+        padserver::input(peer, n as u8, json!({ "t": "e", "q": peer, "n": n, "s": sp, "name": name, "b": b, "a": a, "f": f }).to_string());
     }
     if LIVE.load(Ordering::SeqCst) {
-        let _ = app.emit("pad-in", json!({ "q": peer, "pc": pc, "n": n, "name": name, "b": b, "a": a, "weg": weg, "f": f }));
+        let _ = app.emit("pad-in", json!({ "q": peer, "pc": pc, "n": n, "s": sp, "name": name, "b": b, "a": a, "weg": weg, "f": f }));
     }
 }
 /// Anderer PC nicht mehr da: Tasten loslassen
@@ -185,11 +226,11 @@ pub fn net_lost(peer: &str) {
     padserver::gone(peer, None);
 }
 
-/// senden = Controller dieses PCs ins Netzwerk schicken, live = Oberfläche will mitlesen, farben = [{ n, f }] zum Mitschicken
+/// senden = Controller dieses PCs ins Netzwerk schicken, live = Oberfläche will mitlesen, farben = [{ n oder s, f }] zum Mitschicken
 #[tauri::command]
 pub fn pad_cfg(senden: bool, live: bool, farben: Option<Vec<Value>>) {
     if let Ok(mut c) = colors().lock() {
-        *c = farben.unwrap_or_default().iter().filter_map(|x| Some((x["n"].as_u64().map(|n| n as u8), clean_colors(&x["f"])?))).take(32).collect();
+        *c = farben.unwrap_or_default().iter().filter_map(|x| Some((x["s"].as_u64().map(|s| (true, s as u8)).or(x["n"].as_u64().map(|n| (false, n as u8))), clean_colors(&x["f"])?))).take(32).collect();
     }
     SEND.store(senden, Ordering::SeqCst);
     LIVE.store(live, Ordering::SeqCst);

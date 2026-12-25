@@ -53,10 +53,10 @@
   }
 
   // ---- Eingabe: „lokal“ = der zuletzt benutzte Controller an diesem PC, „lokal-2“ = der zweite, „netz-<PC>-1“ = anderer PC
-  function passt(m) { const e = /^(lokal|netz-(.+?))(?:-(\d+))?$/.exec(cfg.eingabe); if (!e) return false; const q = e[2] || 'lokal'; if (m.q !== q) return false; return e[3] ? m.n === +e[3] - 1 : true; }
+  function passt(m) { const e = /^(lokal|netz-(.+?))(?:-(s?)(\d+))?$/.exec(cfg.eingabe); if (!e) return false; const q = e[2] || 'lokal'; if (m.q !== q) return false; return !e[4] ? true : e[3] ? m.s === +e[4] : m.n === +e[4] - 1; }
   const ruhig = (m) => !(m.b || []).some((x) => x > .3) && !(m.a || []).slice(0, 4).some((x) => Math.abs(x) > .4);
-  function neueEingabe() { zuletzt = ''; for (const k in quellen) if (passt(quellen[k])) { eingabe(quellen[k]); break; } }
-  function eingabe(m) { quellen[m.q + '/' + m.n] = m; if (!passt(m)) return; const k = m.q + '/' + m.n; if (zuletzt && zuletzt !== k) { if (ruhig(m)) return; } zuletzt = k; roh = m; if (netzFarben()) neuFaerben(); wecken(); }
+  function neueEingabe() { zuletzt = ''; for (const k in quellen) if (!quellen[k].weg && passt(quellen[k])) { eingabe(quellen[k]); break; } }
+  function eingabe(m) { const k = m.q + '/' + m.n; if (m.weg && m.s == null && quellen[k]) m.s = quellen[k].s; quellen[k] = m; if (!passt(m)) { if (zuletzt === k) { zuletzt = ''; roh = null; neueEingabe(); wecken(); } return; } if (zuletzt && zuletzt !== k && !(roh && roh.weg)) { if (ruhig(m)) return; } zuletzt = k; roh = m; if (netzFarben()) neuFaerben(); wecken(); }
   function verbinden() {
     if (!/^http/.test(location.protocol)) { direkt(); return; } let s; try { s = new WebSocket('ws://' + location.host + '/ws?id=' + encodeURIComponent(cfg.id || '')); } catch (e) { setTimeout(verbinden, 2000); return; }
     let da = false; s.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } da = true; if (m.t === 'e') eingabe(m); else if (m.t === 's' && m.id === cfg.id && !eingebettet) zeigen(m.an, m.art, m.ms); };
