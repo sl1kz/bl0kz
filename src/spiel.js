@@ -85,8 +85,8 @@
     return { klang, zu: () => { document.removeEventListener('visibilitychange', sicht); szene.auf = null; szene.sende({ ton: false }); klang.zu(); } }; };
 
   window.bl0kzSpiel = function (kasten, szene, fertig, zuZweit) {
-    const B = document.createElement('div'); B.id = 'b0spiel'; B.innerHTML = '<style>' + css + '</style><canvas></canvas><canvas class="feuer"></canvas><div class="ring"><i></i></div><div class="tk"></div><div class="hilfe"></div><div class="menu" role="group"></div>';
-    kasten.appendChild(B); const maske = szene.el.style.webkitMaskImage; szene.el.style.webkitMaskImage = 'none'; const cv = B.querySelector('canvas'), g = cv.getContext('2d'), fcv = B.querySelector('.feuer'), f2 = fcv.getContext('2d'), menu = B.querySelector('.menu'), T = {}, klang = ton(lautst()); let plan = null, hud = null, hudT = 0, karte = null, aus = false, offen = '', wahl = 0, altK = [], altB = null, letzte = '', raf = 0, bereitAb = 0, rekord = lies('bl0kz.spielZeit', 0), klang2 = null;
+    const B = document.createElement('div'); B.id = 'b0spiel'; B.innerHTML = '<style>' + css + '</style><canvas></canvas><canvas class="feuer"></canvas><canvas class="feuer flamme"></canvas><div class="ring"><i></i></div><div class="tk"></div><div class="hilfe"></div><div class="menu" role="group"></div>';
+    kasten.appendChild(B); const maske = szene.el.style.webkitMaskImage; szene.el.style.webkitMaskImage = 'none'; const cv = B.querySelector('canvas'), g = cv.getContext('2d'), fcv = B.querySelector('.feuer'), f2 = fcv.getContext('2d'), wcv = B.querySelector('.flamme'), menu = B.querySelector('.menu'), T = {}, klang = ton(lautst()); let plan = null, hud = null, hudT = 0, karte = null, aus = false, offen = '', wahl = 0, altK = [], altB = null, letzte = '', raf = 0, bereitAb = 0, rekord = lies('bl0kz.spielZeit', 0), klang2 = null;
     // Splitscreen: ZWEI = womit jeder der beiden fährt ({ tasten: true } oder { pad: Nummer }), null = allein. SPL = was jeder Spieler für sich hat
     let ZWEI = null, teil = lies('bl0kz.spielTeil', 0), LOB = null, NZ = null, NL = null; const NETZ = window.bl0kzNetz, leute = () => (NETZ ? NETZ.peers() : []); // NZ = laufende Fahrt mit einem anderen PC, NL = Warteraum dafür
     const spieler = () => ({ lk: 0, RS: { w: 0, t: 0 }, letzte: '', plus: { alt: null, n: 0, t: -1e9 }, ta: {}, uhr: 0, vMax: 0, hud: null, vor: {}, blink: 0 }), SPL = [spieler(), spieler()];
@@ -225,41 +225,53 @@ uniform vec4 uR; // Breite und Höhe in Balkenhöhen, linker Rand, unterer Rand
 uniform vec4 uB; // Länge der Spur, Füllung (0..1), Glühen beim Laden, Boost an
 uniform float uT; varying vec2 v;
 float h2(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
-float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
-float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n2(p);p=mat2(1.6,1.15,-1.15,1.6)*p+7.3;a*=.5;}return s/.9375;}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+const mat2 M=mat2(1.62,1.18,-1.18,1.62);
+float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n2(p);p=M*p+7.3;a*=.5;}return s/.9375;}
+// Adern: helle, feine Linien wie in echtem Feuer
+float ad(vec2 p){float s=0.,a=.55;for(int i=0;i<4;i++){float n=1.-abs(2.*n2(p)-1.);s+=a*n*n;p=M*p+3.1;a*=.52;}return s;}
 void main(){
-  vec2 p=vec2(v.x*uR.x-uR.z,v.y*uR.y-uR.w);float t=uT*(1.+.45*uB.w),f=uB.y*uB.x,an=smoothstep(0.,.25,f);
-  // Züngeln: Rauschen, das nach oben und nach vorn wandert, oben stärker verwirbelt
-  float hoch=max(0.,p.y-.75);vec2 q=vec2(p.x-hoch*.85,p.y);vec2 w=vec2(fb(vec2(q.x*.9-t*1.7,q.y*1.1-t*1.5)),fb(vec2(q.x*.9-t*1.5+9.,q.y*1.1-t*1.9+4.)))-.5;
-  vec2 z=q+w*vec2(.9,.55)*(.35+hoch*.9);float a=fb(vec2(z.x*1.55-t*2.6,z.y*.85-t*2.9)),b=fb(vec2(z.x*3.6-t*4.2,z.y*1.5-t*4.4)),n=a*.66+b*.34;
-  // Umriss: Anfang schmal und spitz wie ein Schweif, nach vorn dicker und höher, an der Spitze eine buschige Flamme
-  float x=z.x,vo=f-x+(p.y-.5)*.30,lg=max(2.8,f),dk=mix(.16,1.,smoothstep(-.2,1.,clamp(x/lg,0.,1.)*1.55)),kopf=exp(-pow(max(0.,vo-.7)/1.25,2.))*smoothstep(.1,1.8,f+.5),hm=.07+.50*dk*dk+.62*kopf+.14*uB.w;
-  float ym=mix(.40,.5,dk),ob0=ym+.5*dk*.92,un0=ym-.5*dk;
-  float li=smoothstep(-.35,.75,p.x+(n-.5)*1.5),vr=smoothstep(-.42,.62,vo+(n-.5)*1.7-hoch*.12);
-  float o=(p.y-ob0)/hm,ob=1.-smoothstep(.0,1.,o*.80+(.50-n)*2.1*smoothstep(-.5,.35,o)),un=smoothstep(-.16,.17,p.y-un0+(n-.5)*.30);
-  float k=li*vr*ob*un*an,st=fb(vec2(p.x*1.1-t*3.4+w.x,p.y*5.5+w.y*2.5));
-  float hz=k*(.30+.62*(n-.22)+.34*(st-.36)+.20*kopf*(1.-smoothstep(.5,1.5,p.y))+.13*dk+.12*uB.w)*(1.-.36*smoothstep(.6,1.9,p.y));
-  vec3 c=mix(vec3(.75,.06,.0),vec3(1.,.36,.03),smoothstep(.10,.36,hz));c=mix(c,vec3(1.,.70,.10),smoothstep(.32,.58,hz));c=mix(c,vec3(1.,.95,.62),smoothstep(.66,1.02,hz));float al=smoothstep(.04,.36,hz)*.95;
-  // Funken lösen sich von der Spitze
-  vec2 g=vec2(p.x*2.2-t*3.1,p.y*2.2-t*2.4),gi=floor(g);float r=h2(gi+3.);if(r>.93&&f>.5){vec2 m=fract(g)-.5-.3*(vec2(h2(gi+1.),h2(gi+2.))-.5);float s=smoothstep(.13,.02,length(m))*smoothstep(-2.6,-.2,p.x-f)*smoothstep(1.6,.2,p.x-f)*smoothstep(1.,1.3,p.y)*smoothstep(3.1,1.9,p.y);c=mix(c,vec3(1.,.62,.15),s);al=max(al,s*.9);}
-  // Blaues Glühen beim Laden: weißer Kern, blaue, zuckende Flamme drum herum, zu allen Seiten weich
-  float pu=uB.z*(.86+.14*sin(t*31.)*sin(t*17.));vec2 e=vec2((p.x-.75)/(1.55+.35*w.x),(p.y-.5+.10*w.y)/.78);float d=length(e)+(b-.5)*.55;float bl=pu*(1.-smoothstep(.25,1.25,d)),ke=pu*(1.-smoothstep(.05,.62,d));
-  vec3 bc=mix(vec3(.10,.16,1.),vec3(.45,.62,1.),smoothstep(.2,.7,bl));bc=mix(bc,vec3(1.),smoothstep(.12,.75,ke));float ba=clamp(bl*1.25,0.,1.);
-  vec3 co=mix(c*al,bc,ba);float ao=max(al,ba);gl_FragColor=vec4(mix(c*al,bc*ba+c*al*(1.-ba),1.),al+ba*(1.-al));
+  vec2 p=vec2(v.x*uR.x-uR.z,v.y*uR.y-uR.w);float t=uT*(1.+.4*uB.w),f=uB.y*uB.x,an=smoothstep(0.,.35,f);
+  float hoch=max(0.,p.y-.7);vec2 q=vec2(p.x-hoch*.75,p.y);
+  // Wirbel in zwei Stufen: grob und fein, wandern nach vorn und oben
+  vec2 w=vec2(fb(vec2(q.x*.75-t*1.5,q.y*.9-t*1.2)),fb(vec2(q.x*.75-t*1.3+9.,q.y*.9-t*1.6+4.)))-.5;
+  vec2 z=q+w*vec2(1.3,.8)*(.45+hoch*.8);vec2 w2=vec2(fb(z*2.1-vec2(t*3.1,t*2.2)),fb(z*2.1-vec2(t*2.8,t*2.6)+5.))-.5;z+=w2*vec2(.34,.28);
+  float a=fb(vec2(z.x*1.25-t*2.4,z.y*1.1-t*2.3)),g=ad(vec2(z.x*1.05-t*2.7,z.y*1.7-t*1.9));
+  // Umriss: hinten dünn und zerrissen, nach vorn dicker, vorn eine buschige Flamme
+  float x=z.x,vo=f-x+(p.y-.5)*.25,lg=max(2.6,f),re=clamp(x/lg,0.,1.),dk=mix(.22,1.,smoothstep(-.1,.62,re)),kopf=exp(-pow(max(0.,vo-.7)/1.35,2.))*smoothstep(.1,1.8,f+.5);
+  float ym=mix(.46,.5,dk),o=(p.y-ym-.42*dk)/(.10+.46*dk+.55*kopf+.12*uB.w),u=(ym-.46*dk-p.y)/.30;
+  float riss=mix(.62,.0,smoothstep(-.05,.55,re));
+  float k=1.15-max(0.,o)*1.05-max(0.,u)*1.3-smoothstep(.45,-.65,vo)*1.35-smoothstep(.9,-.75,p.x)*.95-riss+(a-.5)*2.2;
+  k*=an*smoothstep(-1.5,-.7,f-p.x+hoch*.8);float ma=smoothstep(.0,.62,k);
+  float hz=ma*(.26+.80*g+.16*min(k,1.2)+.12*kopf+.05*uB.w)-.10*smoothstep(.8,2.2,p.y);
+  vec3 c=mix(vec3(.42,.08,.015),vec3(.93,.34,.04),smoothstep(.12,.46,hz));c=mix(c,vec3(1.,.63,.13),smoothstep(.40,.68,hz));c=mix(c,vec3(1.,.90,.50),smoothstep(.66,1.0,hz));c=mix(c,vec3(1.,.98,.85),smoothstep(.98,1.3,hz));
+  float al=ma*smoothstep(.06,.50,hz);
+  // Wärmeschein um die Flamme, ganz schwach
+  float sc=an*exp(-pow(max(0.,abs(p.y-.62)-.45)/.55,2.))*smoothstep(-.9,.9,p.x)*smoothstep(-1.1,.5,f-p.x);
+  vec3 co=c*al*(.92+.05*uB.w)+vec3(1.,.38,.06)*sc*.10*(1.-al);float ao=al*mix(.72,.84,smoothstep(.9,1.25,p.y))+sc*.04;
+  // Funken an der Spitze
+  for(int i=0;i<2;i++){float s=float(i);vec2 r=vec2(p.x*(4.2+s*1.7)-t*(6.+s*2.),p.y*(4.2+s*1.7)-t*(3.4+s*1.6)),ri=floor(r);float e=h2(ri+s*17.);if(e>.90){vec2 m=fract(r)-.5-.55*(vec2(h2(ri+1.3),h2(ri+2.7))-.5);float l=smoothstep(.13,.03,length(m))*smoothstep(-3.4,-.4,p.x-f)*smoothstep(1.5,.3,p.x-f)*smoothstep(2.2,1.2,abs(p.y-.7))*smoothstep(.5,1.6,f)*(.4+.6*h2(ri+5.));co+=vec3(1.,.72,.30)*l*(1.-al*.7);ao=max(ao,l*.6);}}
+  // Glühen beim Laden: reines Licht, glatt und ohne Struktur, wird dazugemischt. Auf dem Feuer wird es weiß, außen bleibt ein blauer Hauch
+  float gl=uB.z*uB.z*(3.-2.*uB.z)*(.86+.14*sin(t*13.+sin(t*5.)*1.7));vec2 e=vec2((p.x-.72)/(p.x<.72?1.0:1.55),(p.y-.47)/.86);float d=dot(e,e),ha=exp(-d*1.55)*smoothstep(3.4,1.,d),ke=exp(-d*5.2);
+  vec3 li=vec3(.16,.24,.95)*ha*.62+vec3(.62,.72,1.)*ke*(.38+.50*al);
+  co+=li*gl;ao=ao+(1.-ao)*gl*(ha*.20+ke*.30);
+  gl_FragColor=vec4(min(co,vec3(1.)),clamp(ao,0.,1.));
 }`;
-    const feuer = (() => { const c = document.createElement('canvas'); c.width = 760; c.height = 200; try { const l = c.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false }); if (!l) return null; const p = l.createProgram(); [[l.VERTEX_SHADER, 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'], [l.FRAGMENT_SHADER, FEUER]].forEach((q) => { const x = l.createShader(q[0]); l.shaderSource(x, q[1]); l.compileShader(x); l.attachShader(p, x); }); l.linkProgram(p); if (!l.getProgramParameter(p, l.LINK_STATUS)) return null; l.useProgram(p); l.bindBuffer(l.ARRAY_BUFFER, l.createBuffer()); l.bufferData(l.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), l.STATIC_DRAW); l.enableVertexAttribArray(0); l.vertexAttribPointer(0, 2, l.FLOAT, false, 0, 0); const U = {}; ['uR', 'uB', 'uT'].forEach((n) => { U[n] = l.getUniformLocation(p, n); });
-        return { c, zu: () => { const e = l.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); }, mal: (lang, f, lad, an, t) => { if (l.isContextLost()) return false; l.viewport(0, 0, 760, 200); l.clearColor(0, 0, 0, 0); l.clear(l.COLOR_BUFFER_BIT); l.uniform4f(U.uR, lang + 3, (lang + 3) * 200 / 760, 1.4, 0.55); l.uniform4f(U.uB, lang, f, lad, an); l.uniform1f(U.uT, t); l.drawArrays(l.TRIANGLES, 0, 3); return true; } }; } catch (e) { return null; } })();
-    // fx, fy = Ecke der eigenen Bildhälfte
-    const boost = (h, W, H, q, Z, li, re, fx, fy) => { const n = performance.now(), F = Z.fl || (Z.fl = { t: n, v: h.bo, l: 0, an: 0, u: Math.random() * 40 }), dt = Math.min(0.1, (n - F.t) / 1000); F.t = n; if (!offen) F.u = (F.u + dt) % 600; F.v += (h.bo - F.v) * (1 - Math.exp(-dt * 9)); F.l += ((h.lad ? 1 : 0) - F.l) * (1 - Math.exp(-dt * (h.lad ? 16 : 6))); F.an += ((h.bon ? 1 : 0) - F.an) * (1 - Math.exp(-dt * 10));
-      const b = Math.min(240 * q, 2 * Math.min(W / 2 - li, re - W / 2) - 10 * q); if (b < 40) return; const hs = 19 * q * Math.max(0.72, Math.min(1, b / (190 * q))), x = fx + (W - b) / 2, y = fy + H - 11 * q - hs, m = fcv.width / Math.min(640, innerWidth); f2.setTransform(m, 0, 0, m, 0, 0); f2.globalAlpha = 1; f2.drawImage(spurBild(), x, y, b, hs); const lang = b / hs, v = F.v < 0.004 ? 0 : F.v;
-      if (feuer && feuer.mal(lang, v, F.l, F.an, F.u)) { const br = (lang + 3) * hs, ho = br * 200 / 760; f2.save(); f2.beginPath(); f2.rect(fx, fy, W, H); f2.clip(); f2.drawImage(feuer.c, x - 1.4 * hs, y + hs + 0.55 * hs - ho, br, ho); f2.restore(); } else { f2.fillStyle = '#ff9a1f'; f2.fillRect(x, y + hs * 0.2, b * v, hs * 0.6); if (F.l > 0.1) { f2.fillStyle = 'rgba(90,130,255,' + F.l + ')'; f2.fillRect(x, y, hs, hs); } }
-      f2.globalAlpha = 0.26; f2.drawImage(spurBild(), x, y, b, hs); f2.globalAlpha = 1; };
+    // Eigene Fläche direkt über dem Spielbild: Das Licht der Flammen wird dazugemischt statt darübergelegt
+    const feuer = (() => { try { const l = wcv.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false }); if (!l) return null; const p = l.createProgram(); [[l.VERTEX_SHADER, 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'], [l.FRAGMENT_SHADER, FEUER]].forEach((q) => { const x = l.createShader(q[0]); l.shaderSource(x, q[1]); l.compileShader(x); l.attachShader(p, x); }); l.linkProgram(p); if (!l.getProgramParameter(p, l.LINK_STATUS)) return null; l.useProgram(p); l.bindBuffer(l.ARRAY_BUFFER, l.createBuffer()); l.bufferData(l.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), l.STATIC_DRAW); l.enableVertexAttribArray(0); l.vertexAttribPointer(0, 2, l.FLOAT, false, 0, 0); const U = {}; ['uR', 'uB', 'uT'].forEach((n) => { U[n] = l.getUniformLocation(p, n); });
+        return { ok: () => !l.isContextLost(), leer: () => { l.disable(l.SCISSOR_TEST); l.clearColor(0, 0, 0, 0); l.clear(l.COLOR_BUFFER_BIT); }, zu: () => { const e = l.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); },
+          // x, y, b, h = Fläche in Bildpunkten (y von unten), R = [Breite, Höhe, links, unten] in Balkenhöhen, S = erlaubter Ausschnitt
+          mal: (x, y, b, h, R, B, t, S) => { l.enable(l.SCISSOR_TEST); l.scissor(...S.map(Math.round)); l.viewport(Math.round(x), Math.round(y), Math.round(b), Math.round(h)); l.uniform4f(U.uR, ...R); l.uniform4f(U.uB, ...B); l.uniform1f(U.uT, t); l.drawArrays(l.TRIANGLES, 0, 3); } }; } catch (e) { return null; } })();
+    // fx, fy = Ecke der eigenen Bildhälfte. Das Glühen blendet weich ein und aus (rund eine Drittelsekunde), Pausen beim Laden fallen dadurch nicht auf
+    const boost = (h, W, H, q, Z, li, re, fx, fy) => { const n = performance.now(), F = Z.fl || (Z.fl = { t: n, v: h.bo, l: 0, an: 0, u: Math.random() * 40 }), dt = Math.min(0.1, (n - F.t) / 1000); F.t = n; if (!offen) F.u = (F.u + dt) % 600; F.v += (h.bo - F.v) * (1 - Math.exp(-dt * 7)); F.l = Math.max(0, Math.min(1, F.l + (h.lad && !offen ? dt / 0.4 : -dt / 0.65))); F.an += ((h.bon ? 1 : 0) - F.an) * (1 - Math.exp(-dt * 7));
+      const b = Math.min(240 * q, 2 * Math.min(W / 2 - li, re - W / 2) - 10 * q); if (b < 40) return; const hs = 18 * q * Math.max(0.72, Math.min(1, b / (190 * q))), x = fx + (W - b) / 2, y = fy + H - 12 * q - hs, m = fcv.width / Math.min(640, innerWidth), HG = fcv.height; f2.setTransform(m, 0, 0, m, 0, 0); f2.drawImage(spurBild(), x, y, b, hs); const lang = b / hs, v = F.v < 0.004 ? 0 : F.v;
+      if (feuer && feuer.ok()) { if (v || F.l) feuer.mal((x - 1.6 * hs) * m, HG - (y + 1.6 * hs) * m, (lang + 3.4) * hs * m, 3.7 * hs * m, [lang + 3.4, 3.7, 1.6, 0.6], [lang, v, F.l, F.an], F.u, [fx * m, HG - (fy + H) * m, W * m, H * m]); } else { f2.fillStyle = '#ff9a1f'; f2.fillRect(x, y + hs * 0.2, b * v, hs * 0.6); } };
     // Blinker-Zeichen neben dem Tacho: zwei Pfeile (automatisch) oder das Warndreieck
     const blinkZeichen = (h, Z, x, y, q) => { if (!Z.blink) return; const an = !!h.blp, pf = (r, hell) => { g.fillStyle = hell ? '#4dff88' : 'rgba(77,255,136,.30)'; g.strokeStyle = '#08060f'; g.lineWidth = 2 * q; g.beginPath(); [[-1, 0], [3, -8], [3, -4], [11, -4], [11, 4], [3, 4], [3, 8]].forEach((p, i) => { const X = x + 13 * q + r * (2.5 * q + (12 - p[0] - 1) * q), Y = y + p[1] * q; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.closePath(); g.stroke(); g.fill(); };
       if (Z.blink === 1) { pf(-1, an && h.bl === -1); pf(1, an && h.bl === 1); return; } g.lineJoin = 'round'; [[11, '#08060f', 5.500], [11, an ? '#ff3b3b' : 'rgba(255,59,59,.35)', 2.600]].forEach((c) => { g.strokeStyle = c[1]; g.lineWidth = c[2] * q; g.beginPath(); g.moveTo(x + 13 * q, y - 10 * q); g.lineTo(x + 24 * q, y + 8 * q); g.lineTo(x + 2 * q, y + 8 * q); g.closePath(); g.stroke(); }); };
     // Zu zweit wird die Anzeige zweimal gemalt, jede in ihrer Bildhälfte
     function bild() { const fe = klein && ZWEI ? 4 : klein || ZWEI ? 3 : 2; if (fe !== FEIN) { FEIN = fe; PX = 1 / fe; }
-      const W = Math.min(640, innerWidth), H = Math.round(W * innerHeight / Math.max(1, innerWidth)); if (cv.width !== Math.round(W * FEIN) || cv.height !== Math.round(H * FEIN)) { cv.width = Math.round(W * FEIN); cv.height = Math.round(H * FEIN); } g.setTransform(FEIN, 0, 0, FEIN, 0, 0); g.clearRect(0, 0, W, H); { const b = Math.min(1920, Math.round(innerWidth * Math.min(2, devicePixelRatio || 1))), h2 = Math.round(b * innerHeight / Math.max(1, innerWidth)); if (fcv.width !== b || fcv.height !== h2) { fcv.width = b; fcv.height = h2; } else { f2.setTransform(1, 0, 0, 1, 0, 0); f2.clearRect(0, 0, b, h2); } } if (!plan) return;
+      const W = Math.min(640, innerWidth), H = Math.round(W * innerHeight / Math.max(1, innerWidth)); if (cv.width !== Math.round(W * FEIN) || cv.height !== Math.round(H * FEIN)) { cv.width = Math.round(W * FEIN); cv.height = Math.round(H * FEIN); } g.setTransform(FEIN, 0, 0, FEIN, 0, 0); g.clearRect(0, 0, W, H); { const b = Math.min(1920, Math.round(innerWidth * Math.min(2, devicePixelRatio || 1))), h2 = Math.round(b * innerHeight / Math.max(1, innerWidth)); if (fcv.width !== b || fcv.height !== h2) { fcv.width = wcv.width = b; fcv.height = wcv.height = h2; } else { f2.setTransform(1, 0, 0, 1, 0, 0); f2.clearRect(0, 0, b, h2); } if (feuer) feuer.leer(); } if (!plan) return;
       if (!ZWEI) { anzeige(SPL[0], W, H, H / 360, 1, 0, 0); return; } const w = teil ? W / 2 : W, h = teil ? H : H / 2, mass = Math.min(h / 360 * 1.25, w / 640 * 1.35); [0, 1].forEach((i) => { g.save(); g.translate(teil ? i * w : 0, teil ? 0 : i * h); g.beginPath(); g.rect(0, 0, w, h); g.clip(); anzeige(SPL[i], w, h, mass, mass, teil ? i * w : 0, teil ? 0 : i * h); if (SPL[i].hud && SPL[i].hud.tot && !offen) { const t1 = SPL[i].hud.nass ? 'Versunken!' : 'Auto kaputt!'; g.fillStyle = 'rgba(11,8,32,.45)'; g.fillRect(0, 0, w, h); gelb(t1, Math.round((w - gelb(t1, null, 0, 34 * mass, 0)) / 2), h * 0.52, 34 * mass, 0); } g.restore(); });
       g.fillStyle = '#08060f'; if (teil) g.fillRect(W / 2 - 1, 0, 2, H); else g.fillRect(0, H / 2 - 1, W, 2); }
     function anzeige(Z, W, H, mass, KM, ox, oy) {
