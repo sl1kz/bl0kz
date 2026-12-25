@@ -318,3 +318,13 @@ Defender meldete „Trojan:Win32/Bearfoos.A!ml“ für `bl0kz.exe` (samt Verknü
 
 ## Gamepad
 - 3D-Modelle der übrigen Controller einbauen, sobald Kevin sie schickt. Nur offizielle Downloads mit freier Lizenz (z. B. CC BY 4.0); mitgelieferte liegen in `src/pad/modelle` mit Namensnennung.
+
+## Fahrspiel „Drive around the bl0kz“ (Ideen von Kevin, 25.12.2026 – Bau erst nach Kevins Go)
+**1. Splitscreen für zwei Spieler**
+- Wird angeboten, sobald ein Controller angeschlossen ist. Beitreten: Spieler 1 drückt Leertaste oder Start auf dem Controller, danach Spieler 2 ebenso (je nachdem, was angeschlossen ist). Dann fahren beide zusammen.
+- Technik: `X.ich` ist in `stadtspiel.js`/`stadt.js` fest als einziges Spielerauto verdrahtet (Kamera `X.kam`, Schaden, Polizei, Punkte, Ton) → pro Spieler führen. Zeichnen: ein `gl.viewport` über das ganze Bild → zwei Hälften mit eigener Kamera und eigenen Spiegelungen. Leistung messen, bei zwei Bildern Details senken.
+- Vorschlag Claude (noch nicht besprochen): Polizei jagt den Spieler mit der höheren Fahndung; Trennung nebeneinander oder übereinander einstellbar.
+
+**2. Später, wenn die Karte größer ist: Auswahl „Freie Fahrt“ (wie jetzt) oder „Rennen“**
+- 3 Boost-Flaschen: Schub für eine bestimmte Zeit, Höchstgeschwindigkeit +10 km/h. Kamera kommt kurz nicht hinterher, mit Zoom.
+- 3 Leben: Auto kaputt = ein Leben weg, danach endgültig kaputt. Leben und Flaschen müssen sichtbar angezeigt werden.
