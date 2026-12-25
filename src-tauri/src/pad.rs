@@ -271,6 +271,12 @@ pub fn pad_cfg(senden: bool, live: bool, farben: Option<Vec<Value>>) {
     LIVE.store(live, Ordering::SeqCst);
 }
 
+/// Wie geht es den Anzeigen (OBS)?
+#[tauri::command]
+pub fn pad_stand() -> Vec<Value> {
+    padserver::stand()
+}
+
 #[tauri::command]
 pub fn pad_show(id: String, an: bool, art: String, ms: u32) {
     padserver::show(&id, an, &art, ms.min(60_000));

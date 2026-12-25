@@ -1,6 +1,20 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 231,
+  "title": "0.1.231",
+  "date": "26.12.2026",
+  "items": [
+   "Gamepad: Farben, Logo und Regler reagieren viel schneller. Die Vorschau baut nicht mehr bei jeder kleinen Bewegung alles neu auf",
+   "Gamepad in OBS: Zeichnet OBS ohne Grafikkarte, schaltet die 3D-Anzeige von selbst auf eine sparsame Darstellung. Auch kurze Tastendrücke sind dann zu sehen",
+   "Gamepad in OBS: Kommt die Dauerverbindung zu bl0kz nicht zustande, holt sich die Anzeige die Tasten auf einem zweiten Weg",
+   "Gamepad: Unter „Link für OBS“ steht, ob die Anzeige in OBS läuft, ob dort Tasten ankommen und was sonst zu tun ist",
+   "Gamepad (3D): Die Hand dreht sich nur noch für Select, Start und Home über den Controller, nicht mehr bei den Sticks",
+   "Drive around the bl0kz: Boost im Drift zieht nur noch halb so stark nach vorne",
+   "Drive around the bl0kz: Gasgeben beim Rutschen zieht das Auto leicht nach vorne, solange man nicht einlenkt"
+  ]
+ },
+ {
   "build": 230,
   "title": "0.1.230",
   "date": "26.12.2026",

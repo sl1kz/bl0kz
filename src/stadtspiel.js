@@ -122,7 +122,9 @@ function fahr(c, dt) {
   if (!stop && dreht < 0.2 && vl > 3 && !(c.stoss > 0)) { const q = Math.atan2(vq, vl), u = Math.max(0, Math.abs(q) - (c.ich ? 0.15 + 0.1 * c.sk * (1 - dw) + 0.21 * dw + 0.36 * rein : 0.2)) * Math.sign(q); c.om += (u * (c.ich ? 9 - 4.4 * dw + 6 * rein : 6.5) - (u ? c.om * (c.ich ? 2.2 - 0.8 * dw : 2) : 0)) * dt; }
   if (c.dr > 0 && !stop) { const q = Math.atan2(vq, Math.max(0.1, vl)), zw = 0.28 + 0.45 * Math.min(1, Math.abs(e.lenk)), bahn = quer / Math.max(6, vt); c.om += (-Math.sign(q) * (zw - Math.abs(q)) * 13 - (c.om - bahn) * 3.6) * c.dr * dt; }
   // Boost im Drift: zieht das Auto dorthin, wo die Schnauze hinzeigt. Das Seitwärtsrutschen wird in Vorwärtsfahrt umgesetzt, das Tempo bleibt dabei erhalten
-  if (schub && vl > 2 && Math.abs(vq) > 0.3) { const v0 = Math.hypot(vl, vq); vq *= Math.exp(-dt * 3.2); vl = Math.sqrt(v0 * v0 - vq * vq) + 7 * Math.min(1, Math.abs(vq) / 8) * dt * (1 - sm(46, 54, vl)); }
+  // Ohne Boost zieht Gas beim Rutschen halb so stark nach vorn, aber nur, solange man nicht in die Kurve lenkt (sonst wäre es ein Drift und der soll stehen bleiben)
+  const zug = schub ? 1 : c.ich && gas > 0 && !stop && !br && !dreht ? 0.5 * (1 - sm(0.12, 0.4, Math.abs(e.lenk))) : 0;
+  if (zug && vl > 2 && Math.abs(vq) > (schub ? 0.3 : 2)) { const v0 = Math.hypot(vl, vq); vq *= Math.exp(-dt * 1.6 * zug); vl = Math.sqrt(v0 * v0 - vq * vq) + 3.5 * zug * Math.min(1, Math.abs(vq) / 8) * dt * (1 - sm(46, 54, vl)); }
   // Quer rutschende Reifen radieren Tempo weg: je schräger das Auto steht, desto stärker bremst es
   if (vt > 2) { const q = Math.abs(vq) / vt, br2 = Math.min(vt * 0.5 / dt, 5 * sm(0.14, 0.75, q) * (dreht > 0.2 ? 0.5 : c.ich && gas ? 1 - 0.4 * rein - 0.35 * querG : 1)) * dt / vt; vl -= vl * br2; vq -= vq * br2; }
   // Im Schritttempo und rückwärts rollt das Auto einfach dorthin, wo die Räder zeigen

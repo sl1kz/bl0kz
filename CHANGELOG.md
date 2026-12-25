@@ -3,6 +3,15 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.231 – 26.12.2026
+- Gamepad: Farben, Logo und Regler reagieren viel schneller. Die Vorschau baut nicht mehr bei jeder kleinen Bewegung alles neu auf
+- Gamepad in OBS: Zeichnet OBS ohne Grafikkarte, schaltet die 3D-Anzeige von selbst auf eine sparsame Darstellung. Auch kurze Tastendrücke sind dann zu sehen
+- Gamepad in OBS: Kommt die Dauerverbindung zu bl0kz nicht zustande, holt sich die Anzeige die Tasten auf einem zweiten Weg
+- Gamepad: Unter „Link für OBS“ steht, ob die Anzeige in OBS läuft, ob dort Tasten ankommen und was sonst zu tun ist
+- Gamepad (3D): Die Hand dreht sich nur noch für Select, Start und Home über den Controller, nicht mehr bei den Sticks
+- Drive around the bl0kz: Boost im Drift zieht nur noch halb so stark nach vorne
+- Drive around the bl0kz: Gasgeben beim Rutschen zieht das Auto leicht nach vorne, solange man nicht einlenkt
+
 ## Version 0.1.230 – 26.12.2026
 - Gamepad: Eigenes Logo auf dem Controller (PNG, SVG, JPG), in 2D und 3D. Größe und Platz sind einstellbar. Hat es höchstens 3 Farben, passt es sich an, wenn es auf dem Gehäuse schlecht zu sehen wäre (abschaltbar)
 - Gamepad: Tastendrücke werden in OBS auch angezeigt, wenn OBS auf einem anderen PC läuft als der Controller. Dafür bl0kz auf beiden PCs öffnen, verbinden und „Controller dieses PCs ins Netzwerk senden“ einschalten; bl0kz weist darauf hin

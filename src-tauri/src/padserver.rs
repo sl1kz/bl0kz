@@ -20,6 +20,8 @@ struct Hub {
     inputs: HashMap<(String, u8), Arc<str>>,
     shown: HashMap<String, Arc<str>>,
     pc: String,
+    /// Was die Anzeigen über sich melden: Nummer → (Zeitpunkt, Angaben)
+    stand: HashMap<String, (std::time::Instant, serde_json::Value)>,
     port: u16,
 }
 fn hub() -> &'static Mutex<Hub> {
@@ -54,6 +56,30 @@ pub fn show(id: &str, an: bool, art: &str, ms: u32) {
     h.shown.insert(id.to_string(), v(0)); // wer später dazukommt, sieht den Zustand ohne Animation
     let m = v(ms);
     h.clients.retain(|c| c.send(m.clone()).is_ok());
+}
+/// Meldungen der Anzeigen aus den letzten Sekunden
+pub fn stand() -> Vec<serde_json::Value> {
+    let mut h = lock();
+    h.stand.retain(|_, v| v.0.elapsed() < Duration::from_secs(6));
+    h.stand.values().map(|v| v.1.clone()).collect()
+}
+fn stand_merken(query: &str) {
+    let mut o = serde_json::Map::new();
+    for (k, v) in query.split('&').take(12).filter_map(|x| x.split_once('=')) {
+        if k.len() <= 8 && v.len() <= 400 {
+            o.insert(k.to_string(), v.into());
+        }
+    }
+    let k = format!("{}|{}", o.get("id").and_then(|x| x.as_str()).unwrap_or(""), o.get("obs").and_then(|x| x.as_str()).unwrap_or(""));
+    let mut h = lock();
+    if h.stand.len() < 64 || h.stand.contains_key(&k) {
+        h.stand.insert(k, (std::time::Instant::now(), o.into()));
+    }
+}
+/// Alles, was eine neue Anzeige wissen muss
+fn jetzt(h: &Hub) -> Vec<Arc<str>> {
+    let hallo: Arc<str> = serde_json::json!({ "t": "h", "pc": h.pc }).to_string().into();
+    std::iter::once(&hallo).chain(h.shown.values()).chain(h.inputs.values()).cloned().collect()
 }
 /// Ein Logo ist da: Anzeigen, die darauf warten, laden es nach
 pub fn logo(id: &str) {
@@ -132,6 +158,14 @@ fn serve(mut s: TcpStream, files: Files) -> std::io::Result<()> {
     if method != "GET" && method != "HEAD" {
         return answer(&mut s, "405 Method Not Allowed", "text/plain", b"");
     }
+    if path == "/gamepad/stand" {
+        stand_merken(url.split_once('?').map(|x| x.1).unwrap_or(""));
+        return answer(&mut s, "200 OK", "text/plain", b"");
+    }
+    if path == "/gamepad/jetzt" {
+        let l = format!("[{}]", jetzt(&lock()).join(","));
+        return answer(&mut s, "200 OK", "application/json; charset=utf-8", l.as_bytes());
+    }
     match files(&path) {
         Some((b, t)) => answer(&mut s, "200 OK", t, if method == "HEAD" { b"" } else { &b }),
         None => answer(&mut s, "404 Not Found", "text/plain", b"nicht gefunden"),
@@ -143,8 +177,7 @@ fn live(s: TcpStream) -> std::io::Result<()> {
     let mut ws = WebSocket::from_raw_socket(s, Role::Server, None);
     let now: Vec<Arc<str>> = {
         let mut h = lock();
-        let hallo: Arc<str> = serde_json::json!({ "t": "h", "pc": h.pc }).to_string().into();
-        let v = std::iter::once(&hallo).chain(h.shown.values()).chain(h.inputs.values()).cloned().collect();
+        let v = jetzt(&h);
         h.clients.push(tx);
         v
     };

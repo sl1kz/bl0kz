@@ -353,6 +353,7 @@
     // Logos: eigene an den Server geben, fremde (mitgeschickte Einstellungen) einmal vom anderen PC holen
     const logoWar = {}, logoNr = {}; comp.padLogos = {}; const logoAn = (id, d) => { if (logoWar[id]) return; logoWar[id] = 1; invoke('pad_logo', { id: id, data: String(d).replace(/^data:image\/png;base64,/, '') }).catch(() => { delete logoWar[id]; }); };
     const logoHol = (peer, id) => { if (comp.padLogos[id] || Date.now() - (logoNr[id] || 0) < 10000) return; logoNr[id] = Date.now(); invoke('link_fetch', { peer: peer, path: '/api/plogo', body: JSON.stringify({ id: id }) }).then((t) => { const j = JSON.parse(t); if (!/^data:image\/png;base64,/.test(j.d || '')) return; comp.padLogos[id] = j.d; logoAn(id, j.d); comp.forceUpdate(); }).catch(() => {}); };
+    setInterval(() => { if (comp.state.view !== 'pad') return; invoke('pad_stand').then((L) => { const j = JSON.stringify(L); if (j !== comp._padStJ) { comp._padStJ = j; comp.padStand = L || []; comp.forceUpdate(); } }).catch(() => {}); }, 2000);
     comp.padModLade = datei; comp.padModWeg = (id) => invoke('pad_model_delete', { id: id }).then(comp.padLade).catch((e) => comp.notify(String(e)));
     return {
       sync() {
