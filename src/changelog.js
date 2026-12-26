@@ -6,7 +6,7 @@ window.BL0KZ_CHANGELOG = [
   "date": "26.12.2026",
   "items": [
    "Gamepad: Joy-Con links und Joy-Con rechts werden als einzelne Controller jetzt quer mit beiden Händen gehalten, so wie man zu zweit damit spielt. SL und SR sind die Schultertasten",
-   "Gamepad: Aufsatz mit Handschlaufe für die einzelnen Joy-Cons zuschaltbar, mit größeren Tasten für SL und SR. In 3D liegt das Band um das Handgelenk und schwingt beim Drücken mit, ohne Hände hängt es am Aufsatz. Die Farbe ist einstellbar",
+   "Gamepad: Aufsatz für die einzelnen Joy-Cons zuschaltbar, mit größeren Tasten für SL und SR. In 3D gehört ein Band dazu: Es läuft hinter der Hand zum Handgelenk und schwingt beim Drücken mit, ohne Hände hängt es am Aufsatz. Aufsatz und Band lassen sich einzeln ein- und ausschalten, die Farbe ist einstellbar",
    "Gamepad: Neuer Blickwinkel in 3D für VTuber: Man sieht den Controller, als stünde die Person vor einem. Neigung, Drehung, Schräglage und die Richtung der Unterarme sind einstellbar, passend zum eigenen Modell",
    "Gamepad: Mittel- und Ringfinger legen sich jetzt bei jedem Controller um die Rückseite, statt durch das Gehäuse zu gehen"
   ]
