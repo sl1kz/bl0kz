@@ -166,10 +166,10 @@
     x.putImageData(I, 0, 0); return { bild: c, farben: F.length, neu: true };
   }
   /** Farbe, auf der das Logo liegt */
-  const logoGrund = (typ, eigen, d2) => { const F = farben(typ, eigen); if (d2 && /^ps[45]$/.test(typ)) return mix(F.gehaeuse, hell(F.gehaeuse) > .5 ? '#ffffff' : '#000000', .35); /* Touchpad */ return (nach[typ] || {}).platte ? F.stick : F.gehaeuse; };
+  const logoGrund = (typ, eigen, d2) => { const F = farben(typ, eigen); if (d2 && typ === 'ps4') return '#1c1e25'; /* Touchpad */ return (nach[typ] || {}).platte ? F.stick : F.gehaeuse; };
   /** opt: { farben, schrift, haende, klein } → SVG. Bewegliche Teile tragen data-k, Leuchten data-l. */
   function svg(typ, opt) {
-    const t = nach[typ] || A[0]; opt = opt || {}; const F = farben(typ, opt.farben); const G = F.gehaeuse, dunkel = mix(G, '#000000', .35), licht = mix(G, '#ffffff', hell(G) > .7 ? .5 : .14); let hint = '', vorn = '', mitte = '';
+    const t = nach[typ] || A[0]; opt = opt || {}; if (opt.flach) return svgFlach(typ, opt, opt.flach); const F = farben(typ, opt.farben); const G = F.gehaeuse, dunkel = mix(G, '#000000', .35), licht = mix(G, '#ffffff', hell(G) > .7 ? .5 : .14); let hint = '', vorn = '', mitte = '';
     const Li = lichter(t.id, opt.farben, opt.licht, opt.spieler); const D = umriss(t.u, 8).map((p, i) => (i ? 'L' : 'M') + f2(p[0]) + ' ' + f2(-p[1])).join('') + 'Z';
     const txt = (f) => (hell(f) > .55 ? '#16171d' : '#ffffff');
     const glanz = (k, x, y, r, ry) => '<ellipse data-l="' + k + '" cx="' + f2(x) + '" cy="' + f2(-y) + '" rx="' + f2(r) + '" ry="' + f2(ry || r) + '" fill="url(#gl)" opacity="0"/>';
@@ -198,6 +198,28 @@
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '" width="100%" height="100%"><defs><filter id="lb" filterUnits="userSpaceOnUse" x="-9" y="-2" width="18" height="14"><feGaussianBlur stdDeviation=".22"/></filter><radialGradient id="gl"><stop offset="0" stop-color="' + F.druck + '"/><stop offset=".5" stop-color="' + F.druck + '" stop-opacity=".8"/><stop offset="1" stop-color="' + F.druck + '" stop-opacity="0"/></radialGradient></defs><g data-rig="1"><g data-h="hinten"></g>' + hint + '<path d="' + D + '" fill="' + dunkel + '" transform="translate(0 .22)"/><path d="' + D + '" fill="' + licht + '"/><path d="' + D + '" fill="' + G + '" transform="translate(0 .09)"/>' + ex + lh + mitte + vorn + (opt.logo ? '<image data-logo="1" href="' + opt.logo.d + '" x="' + f2(opt.logo.x - opt.logo.w / 2) + '" y="' + f2(-opt.logo.y - opt.logo.h / 2) + '" width="' + f2(opt.logo.w) + '" height="' + f2(opt.logo.h) + '" preserveAspectRatio="none"/>' : '') + lv + '<g data-h="vorn"></g></g></svg>';
   }
 
+  // ---- 2D-Fassung aus dem 3D-Modell (modelle/flach-<typ>.json, erzeugt mit tools/flach.py): genaue Umrisse von vorn, dazu eine weiche Schattierung je Teil
+  const FLACH = ['ps5', 'ps4', 'ps3', 'ps2', 'ps1d', 'ps1', 'joycon', 'joyconl', 'joyconr', 'gc', 'n64'];
+  /** Tastenplätze wie auf dem Modell (für Daumen, Kippen und Pfeile) */
+  function flachTyp(typ, M) { const t = nach[typ]; if (!M) return t; const Q = {}; M.teile.forEach((e) => { Q[e.k] = e; }); return Object.assign({}, t, { teile: t.teile.map((e) => { if (e.a === 'kreuz' && Q.left && Q.right && Q.left.m) return Object.assign({}, e, { x: (Q.left.m[0] + Q.right.m[0]) / 2, y: (Q.up.m[1] + Q.down.m[1]) / 2, s: (Q.right.m[0] - Q.left.m[0]) / .72 }); const q = Q[e.k]; return q && q.m ? Object.assign({}, e, { x: q.m[0], y: q.m[1] }) : e; }) }); }
+  function svgFlach(typ, opt, M) {
+    const t = flachTyp(typ, M), F = farben(typ, opt.farben), eig = opt.farben || {}, G = F.gehaeuse, eg = eig.tasten, Fi = eig.innen || M.innen || F.tasten, hG = hell(G); const teile = opt.schlaufe && M.schlaufe ? M.schlaufe : M.teile; let Li = M.licht ? lichter(typ, opt.farben, opt.licht, opt.spieler) : null; if (Li && !M.licht.leds) Li = Object.assign({}, Li, { e: [Object.assign({}, M.licht)] });
+    const licht = opt.licht === false ? Fi : eig.licht || M.lichtrand || '#2f7bff';
+    const farb = (e) => (e.k === 'body' || e.rolle === 'gehaeuse' ? G : e.rolle === 'seite' ? (F.seiten ? F.seiten[e.seite] : G) : e.rolle === 'band' ? F.band : e.rolle === 'rille' ? mix(G, '#000000', hG > .55 ? .42 : .62) : e.rolle === 'kante' ? mix(G, '#ffffff', hG > .55 ? .5 : .2) : e.rolle === 'innen' ? Fi : e.rolle === 'licht' ? licht : e.rolle === 'taste' ? eg || G : e.stick && !e.farbe && !eg ? F.stick : e.farbe && !eg ? e.farbe : eg || M.akzent || F.tasten);
+    const T = {}; t.teile.forEach((e) => { if (e.k) T[e.k] = e; }); const pfw = { up: 0, right: 90, down: 180, left: 270 }; let s = '', unten = '';
+    teile.forEach((e) => {
+      const f = farb(e), fest = e.fest || e.k === 'body', bild = e.s ? '<image href="' + e.s.d + '" x="' + e.s.x + '" y="' + e.s.y + '" width="' + e.s.w + '" height="' + e.s.h + '" preserveAspectRatio="none"/>' : '';
+      let q = e.rolle === 'licht' && opt.licht !== false ? '<path d="' + e.d + '" fill="' + f + '" stroke="' + f + '" stroke-width=".3" filter="url(#lb)" opacity=".9"/><path d="' + e.d + '" fill="' + mix(f, '#ffffff', .25) + '" fill-rule="evenodd"/>' : '<path ' + (fest ? '' : 'data-f="' + e.k + '" ') + 'd="' + e.d + '" fill="' + f + '" fill-rule="evenodd"'  + '/>' + bild;
+      if (!fest) { const v = T[e.k], x = e.m && e.m[0], y = e.m && e.m[1]; let z = '';
+        if (opt.schrift !== false && e.m) { const h = hell(f) > .55 ? '#16171d' : '#ffffff'; if (pfw[e.k] != null && !(v && v.t)) z = '<path d="M0 -.17l.15 .24h-.3z" fill="' + h + '" opacity=".45" transform="translate(' + x + ' ' + -y + ') rotate(' + pfw[e.k] + ')"/>'; else if (v && v.t) { const sym = /^[✕○□△]$/.test(v.t); z = zeichen(v.t, x, y, v.a === 'rund' ? (typ === 'joycon' || typ === 'joyconl' || typ === 'joyconr' ? .22 : typ === 'n64' ? v.r * .55 : typ === 'gc' ? v.r * .55 : .27) : .3, sym && !F.eigen && v.f && hell(v.f) > hell(f) - .1 ? v.f : h); } }
+        q = (e.boden ? '<circle cx="' + e.boden[0] + '" cy="' + -e.boden[1] + '" r="' + e.boden[2] + '" fill="' + F.mulde + '"/>' : '') + '<g data-k="' + e.k + '">' + q + z + '</g>'; }
+      if (e.hinten) unten += q; else s += q;
+    });
+    let lh = ''; if (Li) { const pk = M.licht.punkte; Li.e.forEach((q, i) => { const p = pk && pk.length === Li.e.length ? { x: pk[i][0], y: pk[i][1], w: .17, h: .17, r: M.licht.eckig ? .02 : .085 } : q, c = q.aus ? (hG < .5 && M.licht.aus) || '#0c0d12' : q.f || Li.f, r = (o) => '<rect x="' + f2(p.x - p.w / 2) + '" y="' + f2(-p.y - p.h / 2) + '" width="' + p.w + '" height="' + p.h + '" rx="' + p.r + '" fill="' + c + '" ' + o + '/>'; lh += (q.aus ? '' : '<g filter="url(#lb)">' + r('stroke="' + c + '" stroke-width=".2"') + '</g>') + r(q.aus ? 'opacity=".7"' : '') + (q.aus ? '' : r('').replace(c, mix(c, '#ffffff', .3))); }); }
+    const vb = opt.haende ? '-13 -2.6 26 16' : typ === 'n64' ? '-9.55 -1.6 19.1 14.1' : '-8.4 -1.6 16.8 12.4'; /* das N64 ist höher */
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '" width="100%" height="100%"><defs><filter id="lb" filterUnits="userSpaceOnUse" x="-9" y="-2" width="18" height="14"><feGaussianBlur stdDeviation=".16"/></filter></defs><g data-rig="1"><g data-h="hinten"></g>' + unten + s + lh + (opt.logo ? '<image data-logo="1" href="' + opt.logo.d + '" x="' + f2(opt.logo.x - opt.logo.w / 2) + '" y="' + f2(-opt.logo.y - opt.logo.h / 2) + '" width="' + f2(opt.logo.w) + '" height="' + f2(opt.logo.h) + '" preserveAspectRatio="none"/>' : '') + '<g data-h="vorn"></g></g></svg>';
+  }
+
   // ---- Daumen: wohin zeigen sie gerade?  mem merkt sich den letzten Ort je Seite
   function daumen(typ, z, mem) {
     const t = (typ && typ.teile ? typ : nach[typ]) || A[0]; const L = { l: [], r: [] }; const st = {};
@@ -223,6 +245,6 @@
     vx = (z.right - z.left) + .6 * (z.lx + z.rx) + (z.b1 - z.b2); vy = (z.up - z.down) + .7 * (z.ly + z.ry) + (z.b3 - z.b0);
     const B = a(vy), d = a(r - l + .45 * vx), y = Math.min(1.5, l + r), I = Math.max(z.l1, z.l2) + Math.max(z.r1, z.r2), D = Math.PI / 180; return [-6 * B * D, 5.5 * d * D, -2.4 * d * D, -.16 * y, -.11 * I];
   }
-  root.PADFORM = { liste: A.map((t) => ({ id: t.id, name: t.name, kurz: t.kurz })), nach: nach, STD: STD, NAMEN: NAMEN, tasten: tasten, wert: wert, hat: hat, lies: lies, umriss: umriss, farben: farben, mix: mix, hell: hell, modelle: MODELLE, nurModell: { ps5: 1, joyconl: 1, joyconr: 1 }, innen: { ps5: '#2b2d38' }, // nurModell: in 3D keine gezeichnete Fassung anbieten; innen: Modelle mit zweiter Gehäusefarbe
+  root.PADFORM = { flach: FLACH, flachTyp: flachTyp, liste: A.map((t) => ({ id: t.id, name: t.name, kurz: t.kurz })), nach: nach, STD: STD, NAMEN: NAMEN, tasten: tasten, wert: wert, hat: hat, lies: lies, umriss: umriss, farben: farben, mix: mix, hell: hell, modelle: MODELLE, nurModell: { ps5: 1, joyconl: 1, joyconr: 1 }, innen: { ps5: '#2b2d38' }, // nurModell: in 3D keine gezeichnete Fassung anbieten; innen: Modelle mit zweiter Gehäusefarbe
      PFEIL: PFEIL, pfeil: pfeil, logoPlatz: logoPlatz, logoBild: logoBild, logoGrund: logoGrund, svg: svg, licht: lichter, daumen: daumen, kippen: kippen, zeichen: zeichen, F0: F0 };
 })(typeof window !== 'undefined' ? window : globalThis);

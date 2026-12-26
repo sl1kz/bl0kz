@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 236,
+  "title": "0.1.236",
+  "date": "26.12.2026",
+  "items": [
+   "Gamepad: Die 2D-Ansicht zeigt jetzt die echte Form: PS1, PS1 mit Sticks, PS2, PS3, PS4, PS5, GameCube, N64, Joy-Cons im Griff und einzelne Joy-Cons sind genau von vorn vom 3D-Modell abgezeichnet, mit weicher Schattierung. Farben, Logo, Leuchten und Kontur funktionieren wie bisher"
+  ]
+ },
+ {
   "build": 235,
   "title": "0.1.235",
   "date": "26.12.2026",
