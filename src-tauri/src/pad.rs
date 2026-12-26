@@ -236,6 +236,15 @@ pub fn pad_melde(app: tauri::AppHandle, n: u8, name: String, b: Vec<f32>, a: Vec
     let r = |v: &[f32]| -> Vec<f64> { v.iter().map(|x| ((*x as f64) * 1000.0).round() / 1000.0).collect() };
     let (b, a) = (r(&b), r(&a));
     let name: String = name.chars().take(80).collect();
+    {
+        let mut l = letzte();
+        if weg {
+            l.remove(&n);
+        } else {
+            let bw = l.get(&n).and_then(|x| x.bw);
+            l.insert(n, Stand { name: name.clone(), b: b.clone(), a: a.clone(), bw });
+        }
+    }
     // Spielerplatz bestimmen (Sperre vor dem Melden wieder freigeben)
     let (neu, sp) = {
         let mut s = spieler();
@@ -248,7 +257,8 @@ pub fn pad_melde(app: tauri::AppHandle, n: u8, name: String, b: Vec<f32>, a: Vec
     if weg {
         padserver::gone("lokal", Some(n));
     } else {
-        padserver::input("lokal", n, json!({ "t": "e", "q": "lokal", "n": n, "s": sp, "name": name, "b": b, "a": a }).to_string());
+        verteilen(&app, n, sp);
+        return;
     }
     if LIVE.load(Ordering::SeqCst) {
         let _ = app.emit("pad-in", json!({ "q": "lokal", "n": n, "s": sp, "name": name, "b": b, "a": a, "weg": weg }));
@@ -257,6 +267,65 @@ pub fn pad_melde(app: tauri::AppHandle, n: u8, name: String, b: Vec<f32>, a: Vec
         let (f, k) = colors_for(n, sp);
         crate::link::send_pad(&json!({ "n": n, "s": sp, "name": name, "b": b, "a": a, "weg": weg, "f": f, "k": k }));
     }
+}
+
+/// Letzter Stand der Controller an diesem PC, bw = Haltung vom Bewegungssensor [neigen, rollen, schwenken] in Grad
+struct Stand {
+    name: String,
+    b: Vec<f64>,
+    a: Vec<f64>,
+    bw: Option<[f32; 3]>,
+}
+fn letzte() -> std::sync::MutexGuard<'static, std::collections::BTreeMap<u8, Stand>> {
+    static L: std::sync::Mutex<std::collections::BTreeMap<u8, Stand>> = std::sync::Mutex::new(std::collections::BTreeMap::new());
+    L.lock().unwrap_or_else(|e| e.into_inner())
+}
+/// Stand eines Controllers an die Anzeigen, die Oberfläche und (wenn gewünscht) ins Netzwerk schicken
+fn verteilen(app: &tauri::AppHandle, n: u8, sp: Option<u8>) {
+    let mut v = {
+        let l = letzte();
+        let Some(s) = l.get(&n) else { return };
+        let mut v = json!({ "t": "e", "q": "lokal", "n": n, "s": sp, "name": s.name, "b": s.b, "a": s.a });
+        if let Some(bw) = s.bw {
+            v["bw"] = json!(bw);
+        }
+        v
+    };
+    padserver::input("lokal", n, v.to_string());
+    v["weg"] = false.into();
+    if LIVE.load(Ordering::SeqCst) {
+        let _ = app.emit("pad-in", &v);
+    }
+    if SEND.load(Ordering::SeqCst) {
+        let (f, k) = colors_for(n, sp);
+        v["f"] = f;
+        v["k"] = json!(k);
+        crate::link::send_pad(&v);
+    }
+}
+/// Zu welchem Controller gehört der Sensor? Erst nach der Kennung im Namen, sonst, wenn es nur je einen gibt, dieser
+/// (Steam und DS4Windows geben einen PS-Controller als Xbox-Controller aus)
+fn gyro_ziel(namen: &[(u8, String)], pid: u16, nr: usize, alle: usize) -> Option<u8> {
+    let k = format!("{pid:04x}");
+    let p: Vec<u8> = namen.iter().filter(|(_, n)| { let n = n.to_lowercase(); n.contains("054c") && n.contains(&k) }).map(|x| x.0).collect();
+    p.get(nr).copied().or_else(|| (p.is_empty() && alle == 1 && namen.len() == 1).then(|| namen[0].0))
+}
+/// Bewegungssensor mitlesen, solange ihn ein Gamepad braucht
+#[tauri::command]
+pub fn pad_gyro(app: tauri::AppHandle, on: bool) {
+    crate::gyro::setzen(on, move |pid, nr, alle, bw| {
+        let n = {
+            let mut l = letzte();
+            let namen: Vec<(u8, String)> = l.iter().map(|(k, s)| (*k, s.name.clone())).collect();
+            let Some(n) = gyro_ziel(&namen, pid, nr, alle) else { return };
+            if let Some(s) = l.get_mut(&n) {
+                s.bw = bw;
+            }
+            n
+        };
+        let sp = spieler().von(n);
+        verteilen(&app, n, sp);
+    });
 }
 
 /// Von einem anderen bl0kz im Netzwerk (link.rs hat Absender und Code schon geprüft)
@@ -270,14 +339,15 @@ pub fn from_net(app: &tauri::AppHandle, peer: &str, pc: &str, v: &Value) {
     let name: String = v["name"].as_str().unwrap_or("").chars().take(80).collect();
     let f = clean_colors(&v["f"]).unwrap_or(Value::Null);
     let k = clean_cfg(&v["k"]);
+    let bw = Some(nums("bw", 3)).filter(|x| x.len() == 3);
     let sp = v["s"].as_u64().filter(|s| (1..=4).contains(s));
     if weg {
         padserver::gone(peer, Some(n as u8));
     } else {
-        padserver::input(peer, n as u8, json!({ "t": "e", "q": peer, "n": n, "s": sp, "name": name, "b": b, "a": a, "f": f, "k": k }).to_string());
+        padserver::input(peer, n as u8, json!({ "t": "e", "q": peer, "n": n, "s": sp, "name": name, "b": b, "a": a, "bw": bw, "f": f, "k": k }).to_string());
     }
     if LIVE.load(Ordering::SeqCst) {
-        let _ = app.emit("pad-in", json!({ "q": peer, "pc": pc, "n": n, "s": sp, "name": name, "b": b, "a": a, "weg": weg, "f": f, "k": k }));
+        let _ = app.emit("pad-in", json!({ "q": peer, "pc": pc, "n": n, "s": sp, "name": name, "b": b, "a": a, "bw": bw, "weg": weg, "f": f, "k": k }));
     }
 }
 /// Anderer PC nicht mehr da: Tasten loslassen
@@ -339,4 +409,20 @@ pub async fn pad_model_save(app: tauri::AppHandle, data: String) -> Result<Strin
 #[tauri::command]
 pub fn pad_model_delete(app: tauri::AppHandle, id: String) -> Result<(), String> {
     fs::remove_file(models_dir(&app)?.join(format!("{}.json", clean(&id)))).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::gyro_ziel;
+    #[test]
+    fn sensor_zum_richtigen_controller() {
+        let l = |x: &[(u8, &str)]| x.iter().map(|(n, s)| (*n, s.to_string())).collect::<Vec<_>>();
+        let ps = "DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)";
+        let xb = "Xbox 360 Controller (XInput STANDARD GAMEPAD)";
+        assert_eq!(gyro_ziel(&l(&[(0, xb), (1, ps), (3, ps)]), 0x0ce6, 0, 2), Some(1));
+        assert_eq!(gyro_ziel(&l(&[(0, xb), (1, ps), (3, ps)]), 0x0ce6, 1, 2), Some(3));
+        assert_eq!(gyro_ziel(&l(&[(0, xb)]), 0x0ce6, 0, 1), Some(0)); // Steam gibt ihn als Xbox-Controller aus
+        assert_eq!(gyro_ziel(&l(&[(0, xb), (1, xb)]), 0x0ce6, 0, 1), None);
+        assert_eq!(gyro_ziel(&l(&[]), 0x0ce6, 0, 1), None);
+    }
 }

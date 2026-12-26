@@ -34,6 +34,8 @@ base64 = "0.22"
 
 # Windows: Fenster, Tastatur, Maus, Prozesse (windows-sys) und Lautstärke (windows, COM)
 [target.'cfg(windows)'.dependencies]
+# Bewegungssensor der PS4-/PS5-Controller (reines Rust, ohne C-Teil)
+hidapi = { version = "2.6", default-features = false, features = ["windows-native"] }
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_System_Diagnostics_ToolHelp"] }
 windows = { version = "0.61", features = ["Win32_Foundation", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_UI_Shell_PropertiesSystem", "Win32_Devices_FunctionDiscovery"] }
 

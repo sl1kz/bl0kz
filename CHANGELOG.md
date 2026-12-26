@@ -4,7 +4,8 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.236 – 26.12.2026
-- Gamepad: Neu dabei: „Nintendo Wii – Fernbedienung + Nunchuk“ in 3D und 2D. Links liegt der Nunchuk in der Hand, rechts die Fernbedienung, und jede Hand bewegt sich einzeln mit ihrem Teil. Bis echte Sensordaten kommen, steuern die Sticks die Bewegung (rechter Stick = Zeiger); Stärke und Ausschalten über „Kippen“
+- Gamepad: Neu dabei: „Nintendo Wii – Fernbedienung + Nunchuk“ in 3D und 2D. Links liegt der Nunchuk in der Hand, rechts die Fernbedienung, und jede Hand bewegt sich einzeln mit ihrem Teil. Die Hand klappt für die unteren Tasten auf, die Finger bleiben liegen. Die Bewegung kommt aus den Sticks (rechter Stick = Zeiger) oder vom Sensor eines PS4-/PS5-Controllers
+- Gamepad: Neuer Schalter „Bewegungssteuerung (Gyro)“ mit Stärke: Bei PS4- und PS5-Controllern liest bl0kz den echten Bewegungssensor, Controller und Hände drehen sich mit (am besten per USB-Kabel). Ohne Sensor bewegen die Sticks den Controller leicht
 - Gamepad: Echte 3D-Modelle für „Xbox One S / One X“ und „Xbox 360“, neu dabei: „Xbox One S (weiß)“ und „Xbox Elite Series 2“ (alle auch in 2D)
 - Gamepad: Die 2D-Ansicht zeigt jetzt die echte Form: PS1, PS1 mit Sticks, PS2, PS3, PS4, PS5, alle Xbox-Controller, GameCube, N64, Joy-Cons im Griff und einzelne Joy-Cons sind genau von vorn vom 3D-Modell abgezeichnet, mit weicher Schattierung. Farben, Logo, Leuchten und Kontur funktionieren wie bisher
 

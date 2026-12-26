@@ -342,7 +342,7 @@
       setInterval(() => { if (comp.state.view !== 'pad') return; for (const g of navigator.getGamepads ? navigator.getGamepads() : []) { if (!g) continue; let p = comp.padSp.findIndex((x) => x && x.n === g.index); if (p < 0) { p = [0, 1, 2, 3].find((i) => !comp.padSp[i]); if (p != null) comp.padSp[p] = { n: g.index, name: g.id }; } const m = { q: 'lokal', n: g.index, s: p == null ? null : p + 1, name: g.id, b: g.buttons.map((x) => x.value), a: Array.from(g.axes) }; const j = JSON.stringify(m), t = Date.now(); if (j !== (war[g.index] || {}).j || t - war[g.index].t > 250) { war[g.index] = { j: j, t: t }; comp.padIn(m); } } }, 16);
       return { sync() {} };
     }
-    let port = 0, failAt = 0, ein = null, cfg = '', gezeigt = false; const obsWar = {};
+    let port = 0, failAt = 0, ein = null, gyAn = false, cfg = '', gezeigt = false; const obsWar = {};
     T.event.listen('pad-in', (ev) => { try { const p = ev.payload || {}; comp.padIn(p); const m = p.k && p.q !== 'lokal' && /(?:^|&)logo=([\w-]+)/.exec(p.k); if (m) logoHol(p.q, m[1]); } catch (e) {} });
     // Spieler 1–4: Rust vergibt die Plätze; die Namen werden gemerkt, damit nach einem Neustart jeder seinen Platz behält
     T.event.listen('pad-spieler', (ev) => { const p = ev.payload || {}; comp.padSp = p.jetzt || []; const m = p.merk || []; if (JSON.stringify(m) !== JSON.stringify(comp.state.padSpieler || [])) comp.setState({ padSpieler: m }); else comp.forceUpdate(); });
@@ -363,6 +363,7 @@
         if (port) L.forEach((g) => { if (g.logo && g.logo.d) logoAn(g.logo.id, g.logo.d); }); const mitlesen = seite || L.some((g) => g.fnetz && /^netz/.test(g.eingabe || ''));
         const e = seite || senden || L.some((g) => !/^netz/.test(g.eingabe || 'lokal')); if (!merk) { merk = true; if ((s.padSpieler || []).length) invoke('pad_spieler_merk', { namen: s.padSpieler }).catch(() => {}); }
         if (e !== ein) { ein = e; invoke('pad_input', { on: e }).catch((x) => { comp._padErr = 'Controller können nicht gelesen werden: ' + x; comp.forceUpdate(); }); }
+        const gy = e && L.some((g) => (g.gyro == null ? !!(((window.PADFORM || { nach: {} }).nach[g.typ] || {}).getrennt) : g.gyro) && !/^netz/.test(g.eingabe || 'lokal')); if (gy !== gyAn) { gyAn = gy; invoke('pad_gyro', { on: gy }).catch(() => {}); }
         const fa = senden ? L.map((g) => { const m = /^lokal(?:-(s?)(\d+))?$/.exec(g.eingabe || 'lokal'); return m && { s: m[1] ? +m[2] : null, n: m[2] && !m[1] ? +m[2] - 1 : null, f: g.farben || {}, k: comp.padQueryNetz(g) }; }).filter(Boolean) : []; // eigenes Aussehen mitschicken: f = Farben (für ältere Versionen), k = alle Einstellungen
         const c = senden + '|' + mitlesen + JSON.stringify(fa); if (c !== cfg) { cfg = c; invoke('pad_cfg', { senden: senden, live: mitlesen, farben: fa }).catch(() => {}); }
         // Neu verbundenes OBS: Links abgleichen und Quellen einmal frisch laden (falls OBS vor bl0kz gestartet wurde)
