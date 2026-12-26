@@ -52,12 +52,17 @@ pub struct Haltung {
     fehler: [f32; 3],
     /// Joy-Con: Der Nullpunkt kann weiter daneben liegen, also auch größere gleichbleibende Fehler erkennen
     locker: bool,
+    /// Kein Drehsensor: die Lage kommt allein aus der Schwerkraft, muss also schneller folgen
+    nur_g: bool,
     vor: Option<Werte>,
     still: f32,
 }
 impl Haltung {
     pub fn fuer(locker: bool) -> Haltung {
         Haltung { locker, ..Default::default() }
+    }
+    pub fn nur_lage() -> Haltung {
+        Haltung { nur_g: true, ..Default::default() }
     }
     pub fn weiter(&mut self, w: Werte, dt: f32) -> [f32; 3] {
         let dt = dt.clamp(0.0005, 0.1);
@@ -66,7 +71,7 @@ impl Haltung {
         let neig = (-az).atan2((ax * ax + ay * ay).sqrt()).to_degrees();
         let roll = (-ax).atan2(ay.abs().max(0.05)).to_degrees();
         if !self.da {
-            *self = Haltung { da: true, neig, roll, ruhe: neig, locker: self.locker, ..Default::default() };
+            *self = Haltung { da: true, neig, roll, ruhe: neig, locker: self.locker, nur_g: self.nur_g, ..Default::default() };
         }
         // Liegt der Controller still, zeigt der Sensor nur seinen eigenen Fehler an: merken und abziehen
         if w.dreh.iter().zip(self.fehler).all(|(d, f)| (d - f).abs() < 2.5) {
@@ -88,7 +93,7 @@ impl Haltung {
         }
         let d = [w.dreh[0] - self.fehler[0], w.dreh[1] - self.fehler[1], w.dreh[2] - self.fehler[2]];
         // Der Drehsensor ist schnell, die Schwerkraft hält ihn auf Dauer richtig (nur, wenn der Controller nicht gerade geschüttelt wird)
-        let k = if (0.8..1.2).contains(&staerke) { (dt * 1.5).min(1.0) } else { 0.0 };
+        let k = if (if self.nur_g { 0.7..1.3 } else { 0.8..1.2 }).contains(&staerke) { (dt * if self.nur_g { 12.0 } else { 1.5 }).min(1.0) } else { 0.0 };
         self.neig += d[0] * dt;
         self.neig += (neig - self.neig) * k;
         self.roll -= d[2] * dt;

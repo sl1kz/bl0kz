@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.239 – 26.12.2026
+- Gamepad: Echte Wii-Fernbedienung am PC auslesen. Mit dem neuen Schalter „Echte Wii-Fernbedienung auslesen“ kommen Tasten, Nunchuk und Bewegung direkt von ihr, mit Motion Plus auch Drehungen nach links und rechts. Benutzt gerade ein anderes Programm die Fernbedienung, liest bl0kz nur mit
+
 ## Version 0.1.238 – 26.12.2026
 - Gamepad: Bewegungssensor der Joy-Cons. Sind sie per Bluetooth mit dem PC verbunden, folgt die Anzeige ihrer Bewegung, links und rechts getrennt gelesen. Dafür gibt es den Schalter „Sensor der Joy-Cons einschalten“ unter „Bewegungssteuerung (Gyro)“
 - Gamepad: Zeigst du als Bild die Wii, bewegt der linke Joy-Con den Nunchuk und der rechte die Fernbedienung

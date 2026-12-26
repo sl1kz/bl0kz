@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 239,
+  "title": "0.1.239",
+  "date": "26.12.2026",
+  "items": [
+   "Gamepad: Echte Wii-Fernbedienung am PC auslesen. Mit dem neuen Schalter „Echte Wii-Fernbedienung auslesen“ kommen Tasten, Nunchuk und Bewegung direkt von ihr, mit Motion Plus auch Drehungen nach links und rechts. Benutzt gerade ein anderes Programm die Fernbedienung, liest bl0kz nur mit"
+  ]
+ },
+ {
   "build": 238,
   "title": "0.1.238",
   "date": "26.12.2026",

@@ -229,10 +229,18 @@ fn unsichtbar(w: &tauri::WebviewWindow) -> Result<(), String> {
 /// Vom Hilfsfenster: Stand eines Controllers an diesem PC
 #[tauri::command]
 pub fn pad_melde(app: tauri::AppHandle, n: u8, name: String, b: Vec<f32>, a: Vec<f32>, weg: Option<bool>) {
+    // Wii-Fernbedienungen liest wiimote.rs; was der Browser davon meldet, ist unbrauchbar
+    let wii = |n: &str| { let n = n.to_lowercase(); n.contains("057e") && (n.contains("product: 0306") || n.contains("product: 0330")) };
+    if n >= crate::wiimote::AB || wii(&name) {
+        return;
+    }
+    melde(&app, n, name, b, a, weg.unwrap_or(false), None);
+}
+/// haltung = [Bewegung, linker Teil, rechter Teil], wenn der Sensor gleich mitkommt (Wii-Fernbedienung)
+fn melde(app: &tauri::AppHandle, n: u8, name: String, b: Vec<f32>, a: Vec<f32>, weg: bool, haltung: Option<[Option<[f32; 3]>; 3]>) {
     if !WANT.load(Ordering::SeqCst) || n > 15 || b.len() > 64 || a.len() > 32 {
         return;
     }
-    let weg = weg.unwrap_or(false);
     let r = |v: &[f32]| -> Vec<f64> { v.iter().map(|x| ((*x as f64) * 1000.0).round() / 1000.0).collect() };
     let (b, a) = (r(&b), r(&a));
     let name: String = name.chars().take(80).collect();
@@ -241,7 +249,7 @@ pub fn pad_melde(app: tauri::AppHandle, n: u8, name: String, b: Vec<f32>, a: Vec
         if weg {
             l.remove(&n);
         } else {
-            let (bw, joy) = l.get(&n).map(|x| (x.bw, x.joy)).unwrap_or_default();
+            let (bw, joy) = haltung.map(|h| (h[0], [h[1], h[2]])).or_else(|| l.get(&n).map(|x| (x.bw, x.joy))).unwrap_or_default();
             l.insert(n, Stand { name: name.clone(), b: b.clone(), a: a.clone(), bw, joy });
         }
     }
@@ -252,12 +260,12 @@ pub fn pad_melde(app: tauri::AppHandle, n: u8, name: String, b: Vec<f32>, a: Vec
         (neu, s.von(n))
     };
     if neu {
-        spieler_melden(&app);
+        spieler_melden(app);
     }
     if weg {
         padserver::gone("lokal", Some(n));
     } else {
-        verteilen(&app, n, sp);
+        verteilen(app, n, sp);
         return;
     }
     if LIVE.load(Ordering::SeqCst) {
@@ -368,6 +376,19 @@ pub fn pad_gyro(app: tauri::AppHandle, on: bool, joycon: Option<bool>, quer: Opt
         };
         let sp = spieler().von(n);
         verteilen(&app, n, sp);
+    });
+}
+
+/// Echte Wii-Fernbedienungen auslesen (Tasten, Nunchuk und Bewegung)
+#[tauri::command]
+pub fn pad_wii(app: tauri::AppHandle, on: bool) {
+    crate::wiimote::setzen(on, move |nr, pid, s| {
+        let (n, name) = (crate::wiimote::AB + nr, format!("Wii-Fernbedienung (Vendor: 057e Product: {pid:04x})"));
+        match s {
+            // Mit Nunchuk bekommt jede Hand ihre eigene Bewegung, ohne gilt sie nur für die Fernbedienung
+            Some(s) => melde(&app, n, name, s.b.to_vec(), s.a.to_vec(), false, Some(if s.nunchuk.is_some() { [None, s.nunchuk, s.fern] } else { [s.fern, None, None] })),
+            None => melde(&app, n, name, vec![], vec![], true, None),
+        }
     });
 }
 

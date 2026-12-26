@@ -19,6 +19,7 @@ pub mod webview;
 pub mod cable;
 mod link;
 mod gyro;
+mod wiimote;
 mod pad;
 mod padserver;
 mod padspieler;
@@ -3170,6 +3171,7 @@ pub fn run() {
             pad::pad_input,
             pad::pad_melde,
             pad::pad_gyro,
+            pad::pad_wii,
             pad::pad_cfg,
             pad::pad_spieler,
             pad::pad_spieler_merk,
