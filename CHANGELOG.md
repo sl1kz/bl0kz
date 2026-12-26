@@ -6,6 +6,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 ## Version 0.1.242 – 26.12.2026
 - Gamepad: Das Bild steht jetzt fest. Beim Drücken von Tasten und Bewegen der Sticks springt der Controller nicht mehr hin und her.
 - Gamepad: Die Hände liegen fest am Controller. Bei Sticks, Steuerkreuz und Tasten bewegt sich nur noch der Daumen, die Zeigefinger bleiben auf L und R – bei allen Controllern.
+- Gamepad: Die Zeigefinger liegen jetzt richtig über den Schultertasten statt am Rand daneben.
 - Gamepad: Bei Select, Start und Home dreht sich die ganze Hand über den Controller. Die Finger legen sich dabei außen um den Griff und stecken nicht mehr im Gehäuse.
 - Gamepad: Beim Nintendo 64 drückt jetzt die rechte Hand Start, die linke bleibt am mittleren Griff.
 - Gamepad: Analogsticks leuchten nur noch selbst, die farbige Fläche darunter ist weg.
