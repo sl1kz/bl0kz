@@ -317,6 +317,8 @@ Defender meldete „Trojan:Win32/Bearfoos.A!ml“ für `bl0kz.exe` (samt Verknü
 - [ ] Society hat keine Klammern, %, &, @, #, € – dort springt Montserrat ein. Bei Bedarf im gleichen Stil nachzeichnen.
 
 ## Gamepad
+- [ ] **Echte Platinen für die durchsichtigen Gehäuse** (Wunsch von Kevin, 26.12.2026): Reihenfolge: erst die fehlenden Controller-Modelle, danach schickt Kevin Fotos der Platinen. Je Controller nachzeichnen (Umriss, Lage der großen Teile, Farbe, Motoren, Kabel; keine Logos, Fotos nicht selbst einbauen). Wichtig: Viele Stellen sind im Original leer, dort soll man nur das Plastik sehen. Einbau in `src/pad/innen.js` als eigene Vorlage je Typ, sonst gilt weiter das berechnete Innenleben. Dazu die Gummimatten unter Steuerkreuz und Tasten (Taste, darunter Gummi mit Kontakt, darunter Platine) deutlicher zeigen. Kevins Datei „SuperNintendo Controller complete with internals“ wurde aus der Webansicht gezogen (kein offizieller Download) und wird nicht benutzt.
+- [ ] Durchsichtiges Gehäuse und Farbverlauf gelten für neue Modelle automatisch (Form wird gemessen); beim Einbau neuer Modelle kurz mit `&glas=an&verlauf=an` ansehen.
 - 3D-Modelle der übrigen Controller einbauen, sobald Kevin sie schickt. Nur offizielle Downloads mit freier Lizenz (z. B. CC BY 4.0); mitgelieferte liegen in `src/pad/modelle` mit Namensnennung.
 
 ## Fahrspiel „Drive around the bl0kz“ (Ideen von Kevin, 25.12.2026 – Bau erst nach Kevins Go)

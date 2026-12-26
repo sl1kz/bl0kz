@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.241 – 26.12.2026
+- Gamepad: Durchsichtiges Gehäuse wie bei den bunten Controllern von früher, für alle Controller in 3D und 2D. Hinter dem getönten Plastik sieht man weich Platine, Chips, Kabel, Rippen und Motoren. Einstellbar wie echtes Plastik: Dichte (mehr Farbe, weniger Durchblick), wie milchig es ist und wie stark es leuchtet.
+- Gamepad: Farbverlauf nach unten mit eigener zweiter Farbe. Zusammen mit dem durchsichtigen Gehäuse ist der Controller oben durchscheinend und wird nach unten dicht.
+- Gamepad: Der Super-Nintendo-Controller ist jetzt ein echtes 3D-Modell (Modell von kwstasg, CC BY 4.0), auch in 2D.
+- Gamepad: Die PS1 hat jetzt die Vertiefungen um Steuerkreuz und Tasten und ein runderes Steuerkreuz.
+- Gamepad: L und R sitzen bei den PlayStation-Controllern mittig auf der Schulter.
+
 ## Version 0.1.240 – 26.12.2026
 - Gamepad: Die Einstellungen sind jetzt in Reiter aufgeteilt: Controller, Aussehen, Verhalten, Farben, Bilder, Tasten und Vorlagen. Regler zu einem Schalter klappen erst auf, wenn du sie über den kleinen Pfeil öffnest.
 - Gamepad: Der Link für OBS steht immer unten, egal welcher Reiter offen ist.

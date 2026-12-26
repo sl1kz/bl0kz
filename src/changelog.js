@@ -1,6 +1,18 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 241,
+  "title": "0.1.241",
+  "date": "26.12.2026",
+  "items": [
+   "Gamepad: Durchsichtiges Gehäuse wie bei den bunten Controllern von früher, für alle Controller in 3D und 2D. Hinter dem getönten Plastik sieht man weich Platine, Chips, Kabel, Rippen und Motoren. Einstellbar wie echtes Plastik: Dichte (mehr Farbe, weniger Durchblick), wie milchig es ist und wie stark es leuchtet.",
+   "Gamepad: Farbverlauf nach unten mit eigener zweiter Farbe. Zusammen mit dem durchsichtigen Gehäuse ist der Controller oben durchscheinend und wird nach unten dicht.",
+   "Gamepad: Der Super-Nintendo-Controller ist jetzt ein echtes 3D-Modell (Modell von kwstasg, CC BY 4.0), auch in 2D.",
+   "Gamepad: Die PS1 hat jetzt die Vertiefungen um Steuerkreuz und Tasten und ein runderes Steuerkreuz.",
+   "Gamepad: L und R sitzen bei den PlayStation-Controllern mittig auf der Schulter."
+  ]
+ },
+ {
   "build": 240,
   "title": "0.1.240",
   "date": "26.12.2026",
