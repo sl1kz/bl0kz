@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 237,
+  "title": "0.1.237",
+  "date": "26.12.2026",
+  "items": [
+   "Gamepad: Beim Wii-Nunchuk drückt der Zeigefinger jetzt wirklich die beiden Tasten vorn (C und Z), in 3D und 2D. In Ruhe liegt er knapp über C"
+  ]
+ },
+ {
   "build": 236,
   "title": "0.1.236",
   "date": "26.12.2026",

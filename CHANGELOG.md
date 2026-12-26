@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.237 – 26.12.2026
+- Gamepad: Beim Wii-Nunchuk drückt der Zeigefinger jetzt wirklich die beiden Tasten vorn (C und Z), in 3D und 2D. In Ruhe liegt er knapp über C
+
 ## Version 0.1.236 – 26.12.2026
 - Gamepad: Neu dabei: „Nintendo Wii – Fernbedienung + Nunchuk“ in 3D und 2D. Links liegt der Nunchuk in der Hand, rechts die Fernbedienung, und jede Hand bewegt sich einzeln mit ihrem Teil. Die Hand klappt für die unteren Tasten auf, die Finger bleiben liegen. Die Bewegung kommt aus den Sticks (rechter Stick = Zeiger) oder vom Sensor eines PS4-/PS5-Controllers
 - Gamepad: Neuer Schalter „Bewegungssteuerung (Gyro)“ mit Stärke: Bei PS4- und PS5-Controllern liest bl0kz den echten Bewegungssensor, Controller und Hände drehen sich mit (am besten per USB-Kabel). Ohne Sensor bewegen die Sticks den Controller leicht
