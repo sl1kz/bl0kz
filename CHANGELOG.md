@@ -5,6 +5,8 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.237 – 26.12.2026
 - Gamepad: Beim Wii-Nunchuk drückt der Zeigefinger jetzt wirklich die beiden Tasten vorn (C und Z), in 3D und 2D. In Ruhe liegt er knapp über C
+- Gamepad: Das eigene Logo wird jetzt direkt auf das Gehäuse gedruckt, in 3D und 2D. Es steht nirgends mehr ab, endet an der Gehäusekante und lässt Tasten, Sticks und Lichter frei
+- Gamepad: Auf der Wii-Fernbedienung sitzt das Logo jetzt weiter unten, damit der Daumen es nicht verdeckt. Mit „Links / rechts“ lässt es sich auch auf den Nunchuk schieben
 
 ## Version 0.1.236 – 26.12.2026
 - Gamepad: Neu dabei: „Nintendo Wii – Fernbedienung + Nunchuk“ in 3D und 2D. Links liegt der Nunchuk in der Hand, rechts die Fernbedienung, und jede Hand bewegt sich einzeln mit ihrem Teil. Die Hand klappt für die unteren Tasten auf, die Finger bleiben liegen. Die Bewegung kommt aus den Sticks (rechter Stick = Zeiger) oder vom Sensor eines PS4-/PS5-Controllers

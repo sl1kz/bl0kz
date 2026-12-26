@@ -5,7 +5,9 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.237",
   "date": "26.12.2026",
   "items": [
-   "Gamepad: Beim Wii-Nunchuk drückt der Zeigefinger jetzt wirklich die beiden Tasten vorn (C und Z), in 3D und 2D. In Ruhe liegt er knapp über C"
+   "Gamepad: Beim Wii-Nunchuk drückt der Zeigefinger jetzt wirklich die beiden Tasten vorn (C und Z), in 3D und 2D. In Ruhe liegt er knapp über C",
+   "Gamepad: Das eigene Logo wird jetzt direkt auf das Gehäuse gedruckt, in 3D und 2D. Es steht nirgends mehr ab, endet an der Gehäusekante und lässt Tasten, Sticks und Lichter frei",
+   "Gamepad: Auf der Wii-Fernbedienung sitzt das Logo jetzt weiter unten, damit der Daumen es nicht verdeckt. Mit „Links / rechts“ lässt es sich auch auf den Nunchuk schieben"
   ]
  },
  {
