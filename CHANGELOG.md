@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.242 – 26.12.2026
+- Gamepad: Das Bild steht jetzt fest. Beim Drücken von Tasten und Bewegen der Sticks springt der Controller nicht mehr hin und her.
+- Gamepad: Die Hände liegen fest am Controller. Bei Sticks, Steuerkreuz und Tasten bewegt sich nur noch der Daumen, die Zeigefinger bleiben auf L und R – bei allen Controllern.
+- Gamepad: Bei Select, Start und Home dreht sich die ganze Hand über den Controller. Die Finger legen sich dabei außen um den Griff und stecken nicht mehr im Gehäuse.
+- Gamepad: Beim Nintendo 64 drückt jetzt die rechte Hand Start, die linke bleibt am mittleren Griff.
+- Gamepad: Analogsticks leuchten nur noch selbst, die farbige Fläche darunter ist weg.
+
 ## Version 0.1.241 – 26.12.2026
 - Gamepad: Durchsichtiges Gehäuse wie bei den bunten Controllern von früher, für alle Controller in 3D und 2D. Hinter dem getönten Plastik sieht man weich Platine, Chips, Kabel, Rippen und Motoren. Einstellbar wie echtes Plastik: Dichte (mehr Farbe, weniger Durchblick), wie milchig es ist und wie stark es leuchtet.
 - Gamepad: Farbverlauf nach unten mit eigener zweiter Farbe. Zusammen mit dem durchsichtigen Gehäuse ist der Controller oben durchscheinend und wird nach unten dicht.
