@@ -241,8 +241,8 @@ pub fn pad_melde(app: tauri::AppHandle, n: u8, name: String, b: Vec<f32>, a: Vec
         if weg {
             l.remove(&n);
         } else {
-            let bw = l.get(&n).and_then(|x| x.bw);
-            l.insert(n, Stand { name: name.clone(), b: b.clone(), a: a.clone(), bw });
+            let (bw, joy) = l.get(&n).map(|x| (x.bw, x.joy)).unwrap_or_default();
+            l.insert(n, Stand { name: name.clone(), b: b.clone(), a: a.clone(), bw, joy });
         }
     }
     // Spielerplatz bestimmen (Sperre vor dem Melden wieder freigeben)
@@ -269,12 +269,23 @@ pub fn pad_melde(app: tauri::AppHandle, n: u8, name: String, b: Vec<f32>, a: Vec
     }
 }
 
-/// Letzter Stand der Controller an diesem PC, bw = Haltung vom Bewegungssensor [neigen, rollen, schwenken] in Grad
+/// Letzter Stand der Controller an diesem PC, bw = Haltung vom Bewegungssensor [neigen, rollen, schwenken] in Grad,
+/// joy = dasselbe für den linken und rechten Joy-Con eines Paars
 struct Stand {
     name: String,
     b: Vec<f64>,
     a: Vec<f64>,
     bw: Option<[f32; 3]>,
+    joy: [Option<[f32; 3]>; 2],
+}
+impl Stand {
+    /// drei Werte oder bei einem Joy-Con-Paar sechs (erst links, dann rechts)
+    fn haltung(&self) -> Option<Vec<f32>> {
+        if self.joy.iter().any(|x| x.is_some()) {
+            return Some(self.joy.iter().flat_map(|x| x.unwrap_or_default()).collect());
+        }
+        self.bw.map(|x| x.to_vec())
+    }
 }
 fn letzte() -> std::sync::MutexGuard<'static, std::collections::BTreeMap<u8, Stand>> {
     static L: std::sync::Mutex<std::collections::BTreeMap<u8, Stand>> = std::sync::Mutex::new(std::collections::BTreeMap::new());
@@ -286,7 +297,7 @@ fn verteilen(app: &tauri::AppHandle, n: u8, sp: Option<u8>) {
         let l = letzte();
         let Some(s) = l.get(&n) else { return };
         let mut v = json!({ "t": "e", "q": "lokal", "n": n, "s": sp, "name": s.name, "b": s.b, "a": s.a });
-        if let Some(bw) = s.bw {
+        if let Some(bw) = s.haltung() {
             v["bw"] = json!(bw);
         }
         v
@@ -310,18 +321,50 @@ fn gyro_ziel(namen: &[(u8, String)], pid: u16, nr: usize, alle: usize) -> Option
     let p: Vec<u8> = namen.iter().filter(|(_, n)| { let n = n.to_lowercase(); n.contains("054c") && n.contains(&k) }).map(|x| x.0).collect();
     p.get(nr).copied().or_else(|| (p.is_empty() && alle == 1 && namen.len() == 1).then(|| namen[0].0))
 }
-/// Bewegungssensor mitlesen, solange ihn ein Gamepad braucht
+/// Dasselbe für einen Joy-Con: Der Browser fasst links und rechts zu einem Controller zusammen („Joy-Con L+R“, Kennung 200e).
+/// Zurück kommt der Controller und ob der Joy-Con zu einem Paar gehört
+fn joy_ziel(namen: &[(u8, String)], pid: u16, nr: usize, alle: usize) -> Option<(u8, bool)> {
+    let mit = |k: &str| -> Vec<u8> { namen.iter().filter(|(_, n)| { let n = n.to_lowercase(); n.contains("057e") && n.contains(k) }).map(|x| x.0).collect() };
+    let (paare, einzeln) = (mit("200e"), mit(&format!("{pid:04x}")));
+    if let Some(n) = paare.get(nr) {
+        return Some((*n, true));
+    }
+    if let Some(n) = einzeln.get(nr - paare.len()) {
+        return Some((*n, false));
+    }
+    // Steam und BetterJoy geben ein Paar als Xbox-Controller aus
+    (paare.is_empty() && einzeln.is_empty() && alle == 1 && namen.len() == 1).then(|| (namen[0].0, true))
+}
+/// Wird ein einzelner Joy-Con quer gehalten angezeigt?
+static QUER: AtomicBool = AtomicBool::new(false);
+/// Bewegungssensor mitlesen, solange ihn ein Gamepad braucht. joycon = Sensor der Joy-Cons selbst einschalten
 #[tauri::command]
-pub fn pad_gyro(app: tauri::AppHandle, on: bool) {
-    crate::gyro::setzen(on, move |pid, nr, alle, bw| {
+pub fn pad_gyro(app: tauri::AppHandle, on: bool, joycon: Option<bool>, quer: Option<bool>) {
+    crate::gyro::joy_darf(on && joycon.unwrap_or(false));
+    QUER.store(quer.unwrap_or(false), Ordering::SeqCst);
+    crate::gyro::setzen(on, move |pid, nr, alle, m| {
         let n = {
             let mut l = letzte();
             let namen: Vec<(u8, String)> = l.iter().map(|(k, s)| (*k, s.name.clone())).collect();
-            let Some(n) = gyro_ziel(&namen, pid, nr, alle) else { return };
-            if let Some(s) = l.get_mut(&n) {
-                s.bw = bw;
+            if crate::gyro::joycon(pid) {
+                let Some((n, paar)) = joy_ziel(&namen, pid, nr, alle) else { return };
+                if let Some(s) = l.get_mut(&n) {
+                    if paar {
+                        s.bw = None;
+                        s.joy[(pid == crate::gyro::JOY_R) as usize] = m.map(|x| x.auf);
+                    } else {
+                        s.joy = [None; 2];
+                        s.bw = m.map(|x| if QUER.load(Ordering::SeqCst) { x.quer.unwrap_or(x.auf) } else { x.auf });
+                    }
+                }
+                n
+            } else {
+                let Some(n) = gyro_ziel(&namen, pid, nr, alle) else { return };
+                if let Some(s) = l.get_mut(&n) {
+                    s.bw = m.map(|x| x.auf);
+                }
+                n
             }
-            n
         };
         let sp = spieler().von(n);
         verteilen(&app, n, sp);
@@ -339,7 +382,7 @@ pub fn from_net(app: &tauri::AppHandle, peer: &str, pc: &str, v: &Value) {
     let name: String = v["name"].as_str().unwrap_or("").chars().take(80).collect();
     let f = clean_colors(&v["f"]).unwrap_or(Value::Null);
     let k = clean_cfg(&v["k"]);
-    let bw = Some(nums("bw", 3)).filter(|x| x.len() == 3);
+    let bw = Some(nums("bw", 6)).filter(|x| x.len() == 3 || x.len() == 6);
     let sp = v["s"].as_u64().filter(|s| (1..=4).contains(s));
     if weg {
         padserver::gone(peer, Some(n as u8));
@@ -413,7 +456,21 @@ pub fn pad_model_delete(app: tauri::AppHandle, id: String) -> Result<(), String>
 
 #[cfg(test)]
 mod tests {
-    use super::gyro_ziel;
+    use super::{gyro_ziel, joy_ziel};
+    #[test]
+    fn joycon_zum_richtigen_controller() {
+        let l = |x: &[(u8, &str)]| x.iter().map(|(n, s)| (*n, s.to_string())).collect::<Vec<_>>();
+        let paar = "Joy-Con L+R (STANDARD GAMEPAD Vendor: 057e Product: 200e)";
+        let (li, re) = ("Joy-Con (L) (STANDARD GAMEPAD Vendor: 057e Product: 2006)", "Joy-Con (R) (STANDARD GAMEPAD Vendor: 057e Product: 2007)");
+        let xb = "Xbox 360 Controller (XInput STANDARD GAMEPAD)";
+        assert_eq!(joy_ziel(&l(&[(0, xb), (2, paar)]), 0x2006, 0, 1), Some((2, true)));
+        assert_eq!(joy_ziel(&l(&[(0, xb), (2, paar)]), 0x2007, 0, 1), Some((2, true)));
+        assert_eq!(joy_ziel(&l(&[(1, li)]), 0x2006, 0, 1), Some((1, false)));
+        assert_eq!(joy_ziel(&l(&[(1, paar), (2, re)]), 0x2007, 1, 2), Some((2, false)));
+        assert_eq!(joy_ziel(&l(&[(0, xb)]), 0x2007, 0, 1), Some((0, true)));
+        assert_eq!(joy_ziel(&l(&[(0, xb), (1, xb)]), 0x2007, 0, 1), None);
+        assert_eq!(joy_ziel(&l(&[]), 0x2007, 0, 1), None);
+    }
     #[test]
     fn sensor_zum_richtigen_controller() {
         let l = |x: &[(u8, &str)]| x.iter().map(|(n, s)| (*n, s.to_string())).collect::<Vec<_>>();

@@ -3,6 +3,10 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.238 – 26.12.2026
+- Gamepad: Bewegungssensor der Joy-Cons. Sind sie per Bluetooth mit dem PC verbunden, folgt die Anzeige ihrer Bewegung, links und rechts getrennt gelesen. Dafür gibt es den Schalter „Sensor der Joy-Cons einschalten“ unter „Bewegungssteuerung (Gyro)“
+- Gamepad: Zeigst du als Bild die Wii, bewegt der linke Joy-Con den Nunchuk und der rechte die Fernbedienung
+
 ## Version 0.1.237 – 26.12.2026
 - Gamepad: Beim Wii-Nunchuk drückt der Zeigefinger jetzt wirklich die beiden Tasten vorn (C und Z), in 3D und 2D. In Ruhe liegt er knapp über C
 - Gamepad: Das eigene Logo wird jetzt direkt auf das Gehäuse gedruckt, in 3D und 2D. Es steht nirgends mehr ab, endet an der Gehäusekante und lässt Tasten, Sticks und Lichter frei

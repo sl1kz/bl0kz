@@ -1,6 +1,15 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 238,
+  "title": "0.1.238",
+  "date": "26.12.2026",
+  "items": [
+   "Gamepad: Bewegungssensor der Joy-Cons. Sind sie per Bluetooth mit dem PC verbunden, folgt die Anzeige ihrer Bewegung, links und rechts getrennt gelesen. Dafür gibt es den Schalter „Sensor der Joy-Cons einschalten“ unter „Bewegungssteuerung (Gyro)“",
+   "Gamepad: Zeigst du als Bild die Wii, bewegt der linke Joy-Con den Nunchuk und der rechte die Fernbedienung"
+  ]
+ },
+ {
   "build": 237,
   "title": "0.1.237",
   "date": "26.12.2026",

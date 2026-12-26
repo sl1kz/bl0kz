@@ -256,7 +256,7 @@
   }
   /** Bewegungssteuerung: [neigen, rollen, schwenken] im Bogenmaß (vorne hoch, rechts herunter, nach links = plus).
    *  Kommen echte Sensordaten (z.bw = drei Werte in Grad), gelten die. Sonst wird eine leichte Bewegung aus den Sticks abgeleitet */
-  function gyro(z) { const k = (n, m) => Math.max(-m, Math.min(m, n)), g = Math.PI / 180; if (z.bw) return [k(+z.bw[0] || 0, 40) * g, k(+z.bw[1] || 0, 50) * g, k(+z.bw[2] || 0, 35) * g]; const x = k((z.rx || 0) + .5 * (z.lx || 0), 1), y = k((z.ry || 0) + .5 * (z.ly || 0), 1); return [.13 * y, .16 * x, -.09 * x]; }
+  function gyro(z) { const k = (n, m) => Math.max(-m, Math.min(m, n)), g = Math.PI / 180; if (z.bw && z.bw.length > 3) { /* Joy-Con-Paar in einem Stück: Mitte aus beiden */ const b = z.bw; return gyro({ bw: [0, 1, 2].map((i) => ((+b[i] || 0) + (+b[i + 3] || 0)) / 2) }); } if (z.bw) return [k(+z.bw[0] || 0, 40) * g, k(+z.bw[1] || 0, 50) * g, k(+z.bw[2] || 0, 35) * g]; const x = k((z.rx || 0) + .5 * (z.lx || 0), 1), y = k((z.ry || 0) + .5 * (z.ly || 0), 1); return [.13 * y, .16 * x, -.09 * x]; }
   /** Dasselbe für zwei getrennte Teile (Wii), je Hand: Der Sensor gilt für die Fernbedienung. Ohne Sensor ist der rechte Stick der Zeiger. z.bw darf auch sechs Werte haben (links, rechts) */
   function bewegung(z) {
     const kx = (z.right || 0) - (z.left || 0), ky = (z.up || 0) - (z.down || 0), l = [.07 * z.ly + .02 * (z.l1 + z.l2), .1 * z.lx, -.04 * z.lx]; if (z.bw) return z.bw.length > 3 ? [gyro({ bw: z.bw.slice(0, 3) }), gyro({ bw: z.bw.slice(3) })] : [l, gyro(z)];

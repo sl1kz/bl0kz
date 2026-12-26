@@ -354,6 +354,7 @@
     const logoWar = {}, logoNr = {}; comp.padLogos = {}; const logoAn = (id, d) => { if (logoWar[id]) return; logoWar[id] = 1; invoke('pad_logo', { id: id, data: String(d).replace(/^data:image\/png;base64,/, '') }).catch(() => { delete logoWar[id]; }); };
     const logoHol = (peer, id) => { if (comp.padLogos[id] || Date.now() - (logoNr[id] || 0) < 10000) return; logoNr[id] = Date.now(); invoke('link_fetch', { peer: peer, path: '/api/plogo', body: JSON.stringify({ id: id }) }).then((t) => { const j = JSON.parse(t); if (!/^data:image\/png;base64,/.test(j.d || '')) return; comp.padLogos[id] = j.d; logoAn(id, j.d); comp.forceUpdate(); }).catch(() => {}); };
     setInterval(() => { if (comp.state.view !== 'pad') return; invoke('pad_stand').then((L) => { const j = JSON.stringify(L); if (j !== comp._padStJ) { comp._padStJ = j; comp.padStand = L || []; comp.forceUpdate(); } }).catch(() => {}); }, 2000);
+    const gyroIst = (g) => (g.gyro == null ? !!(((window.PADFORM || { nach: {} }).nach[g.typ] || {}).getrennt) : !!g.gyro);
     comp.padModLade = datei; comp.padModWeg = (id) => invoke('pad_model_delete', { id: id }).then(comp.padLade).catch((e) => comp.notify(String(e)));
     return {
       sync() {
@@ -363,7 +364,7 @@
         if (port) L.forEach((g) => { if (g.logo && g.logo.d) logoAn(g.logo.id, g.logo.d); }); const mitlesen = seite || L.some((g) => g.fnetz && /^netz/.test(g.eingabe || ''));
         const e = seite || senden || L.some((g) => !/^netz/.test(g.eingabe || 'lokal')); if (!merk) { merk = true; if ((s.padSpieler || []).length) invoke('pad_spieler_merk', { namen: s.padSpieler }).catch(() => {}); }
         if (e !== ein) { ein = e; invoke('pad_input', { on: e }).catch((x) => { comp._padErr = 'Controller können nicht gelesen werden: ' + x; comp.forceUpdate(); }); }
-        const gy = e && L.some((g) => (g.gyro == null ? !!(((window.PADFORM || { nach: {} }).nach[g.typ] || {}).getrennt) : g.gyro) && !/^netz/.test(g.eingabe || 'lokal')); if (gy !== gyAn) { gyAn = gy; invoke('pad_gyro', { on: gy }).catch(() => {}); }
+        const gy = e && L.some((g) => gyroIst(g) && !/^netz/.test(g.eingabe || 'lokal')); const gL = L.filter((g) => gyroIst(g) && !/^netz/.test(g.eingabe || 'lokal')), gJ = gy && gL.some((g) => g.joyAn), gQ = gL.some((g) => /^joycon[lr]$/.test(g.typ)), gK = [gy, gJ, gQ].join(); if (gK !== gyAn) { gyAn = gK; invoke('pad_gyro', { on: gy, joycon: gJ, quer: gQ }).catch(() => {}); }
         const fa = senden ? L.map((g) => { const m = /^lokal(?:-(s?)(\d+))?$/.exec(g.eingabe || 'lokal'); return m && { s: m[1] ? +m[2] : null, n: m[2] && !m[1] ? +m[2] - 1 : null, f: g.farben || {}, k: comp.padQueryNetz(g) }; }).filter(Boolean) : []; // eigenes Aussehen mitschicken: f = Farben (für ältere Versionen), k = alle Einstellungen
         const c = senden + '|' + mitlesen + JSON.stringify(fa); if (c !== cfg) { cfg = c; invoke('pad_cfg', { senden: senden, live: mitlesen, farben: fa }).catch(() => {}); }
         // Neu verbundenes OBS: Links abgleichen und Quellen einmal frisch laden (falls OBS vor bl0kz gestartet wurde)
