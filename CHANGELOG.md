@@ -4,7 +4,8 @@ Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.236 – 26.12.2026
-- Gamepad: Die 2D-Ansicht zeigt jetzt die echte Form: PS1, PS1 mit Sticks, PS2, PS3, PS4, PS5, GameCube, N64, Joy-Cons im Griff und einzelne Joy-Cons sind genau von vorn vom 3D-Modell abgezeichnet, mit weicher Schattierung. Farben, Logo, Leuchten und Kontur funktionieren wie bisher
+- Gamepad: Echte 3D-Modelle für „Xbox One S / One X“ und „Xbox 360“, neu dabei: „Xbox One S (weiß)“ und „Xbox Elite Series 2“ (alle auch in 2D)
+- Gamepad: Die 2D-Ansicht zeigt jetzt die echte Form: PS1, PS1 mit Sticks, PS2, PS3, PS4, PS5, alle Xbox-Controller, GameCube, N64, Joy-Cons im Griff und einzelne Joy-Cons sind genau von vorn vom 3D-Modell abgezeichnet, mit weicher Schattierung. Farben, Logo, Leuchten und Kontur funktionieren wie bisher
 
 ## Version 0.1.235 – 26.12.2026
 - Gamepad: Einzelne Joy-Cons: Die Hand auf der langen Seite dreht sich über den Joy-Con (links die rechte, rechts die linke Hand), ihre Finger greifen um das Ende herum. Sie steckt nicht mehr im Gehäuse

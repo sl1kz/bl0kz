@@ -5,7 +5,8 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.236",
   "date": "26.12.2026",
   "items": [
-   "Gamepad: Die 2D-Ansicht zeigt jetzt die echte Form: PS1, PS1 mit Sticks, PS2, PS3, PS4, PS5, GameCube, N64, Joy-Cons im Griff und einzelne Joy-Cons sind genau von vorn vom 3D-Modell abgezeichnet, mit weicher Schattierung. Farben, Logo, Leuchten und Kontur funktionieren wie bisher"
+   "Gamepad: Echte 3D-Modelle für „Xbox One S / One X“ und „Xbox 360“, neu dabei: „Xbox One S (weiß)“ und „Xbox Elite Series 2“ (alle auch in 2D)",
+   "Gamepad: Die 2D-Ansicht zeigt jetzt die echte Form: PS1, PS1 mit Sticks, PS2, PS3, PS4, PS5, alle Xbox-Controller, GameCube, N64, Joy-Cons im Griff und einzelne Joy-Cons sind genau von vorn vom 3D-Modell abgezeichnet, mit weicher Schattierung. Farben, Logo, Leuchten und Kontur funktionieren wie bisher"
   ]
  },
  {

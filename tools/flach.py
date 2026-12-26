@@ -91,12 +91,17 @@ def bauen(teile, mass):
             rd = np.clip(1 - (r - np.hypot(xx - (xs.min() + xs.max()) / 2, yy - (ys.min() + ys.max()) / 2)) / 7, 0, 1) * m; N = np.dstack([(xx - xs.mean()) / r * rd * .8, -(yy - ys.mean()) / r * rd * .8, np.ones_like(rd)]).astype(np.float32); N /= np.linalg.norm(N, axis=2, keepdims=True); Zu = np.where(m, Z[da].max(), Zu); Z = np.where(m, Z[da].max(), Z); da = da | m
         if k in ('leuchte', 'inn', 'innl', 'innr'):  # winzige Reste, die nur durchblitzen
             n, lab, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8)); m = np.isin(lab, [i for i in range(1, n) if st[i, 4] > 350])
+        if k in ('du', 'dd', 'dl', 'dr'):  # Steuerkreuz: Nachbararme mitzeichnen, sonst sieht man die Schnitte
+            U = np.zeros((H, W), bool); Zk = leer(); Nk = N.copy()
+            for q2 in ('du', 'dd', 'dl', 'dr'):
+                if q2 in K: o2 = K[q2][0] > Zk; Zk = np.where(o2, K[q2][0], Zk); Nk[o2] = K[q2][1][o2]; U |= K[q2][0] > LEER
+            m = m | ((cv2.dilate(m.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0) & U); Z, N = np.where(U, Zk, Z), Nk; da = da | U; Zu = np.maximum(F, Z)
         if fest(k): m = m | ((cv2.dilate(m.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & (F > LEER))  # reicht etwas unter die Nachbarteile, damit keine Fugen entstehen
         d = pfad(m)
         if not d: continue
         e = dict(k=RI.get(k, k), d=d); s = schatten(N, np.where(da, Z, -2), Zu, m)
         if s: e['s'] = s
-        for a in ('farbe', 'rolle', 'seite', 'fest', 'stick', 'm'):
+        for a in ('farbe', 'rolle', 'seite', 'fest', 'stick', 'm', 'zeichen'):
             if q.get(a) is not None: e[a] = q[a]
         if q.get('boden'): e['boden'] = [q['boden'][0], q['boden'][1], q['boden'][3]]
         e['_o'] = -9 + float(Z[da].max()) if hinter(k) else 0 if k == 'body' else 1 if fest(k) else 2 + float(Z[m].max()) if m.any() else 2
