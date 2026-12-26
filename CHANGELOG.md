@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.240 – 26.12.2026
+- Gamepad: Finger und Controller werden oben nicht mehr abgeschnitten. bl0kz misst jetzt bei jedem Controller nach, wie viel Platz er mit Händen und Kontur braucht, und passt das Bild daran an.
+- Gamepad: Ohne Hände sitzt jeder Controller genau in der Mitte, in 2D und in 3D.
+- Gamepad: Bei starken Bewegungen (Gyro, Kippen) wandert das Bild sanft mit, damit der Controller nicht aus dem Bild ragt.
+- Gamepad: Das kleine Bild der Wii-Karte zeigt jetzt Fernbedienung und Nunchuk statt eines falschen Gehäuses.
+
 ## Version 0.1.239 – 26.12.2026
 - Gamepad: Echte Wii-Fernbedienung am PC auslesen. Mit dem neuen Schalter „Echte Wii-Fernbedienung auslesen“ kommen Tasten, Nunchuk und Bewegung direkt von ihr, mit Motion Plus auch Drehungen nach links und rechts. Benutzt gerade ein anderes Programm die Fernbedienung, liest bl0kz nur mit
 

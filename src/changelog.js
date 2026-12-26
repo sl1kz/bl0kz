@@ -1,6 +1,17 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 240,
+  "title": "0.1.240",
+  "date": "26.12.2026",
+  "items": [
+   "Gamepad: Finger und Controller werden oben nicht mehr abgeschnitten. bl0kz misst jetzt bei jedem Controller nach, wie viel Platz er mit Händen und Kontur braucht, und passt das Bild daran an.",
+   "Gamepad: Ohne Hände sitzt jeder Controller genau in der Mitte, in 2D und in 3D.",
+   "Gamepad: Bei starken Bewegungen (Gyro, Kippen) wandert das Bild sanft mit, damit der Controller nicht aus dem Bild ragt.",
+   "Gamepad: Das kleine Bild der Wii-Karte zeigt jetzt Fernbedienung und Nunchuk statt eines falschen Gehäuses."
+  ]
+ },
+ {
   "build": 239,
   "title": "0.1.239",
   "date": "26.12.2026",

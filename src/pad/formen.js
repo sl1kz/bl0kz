@@ -177,9 +177,19 @@
   /** Farbe, auf der das Logo liegt */
   const logoGrund = (typ, eigen, d2) => { const F = farben(typ, eigen); if (d2 && typ === 'ps4') return '#1c1e25'; /* Touchpad */ return (nach[typ] || {}).platte ? F.stick : F.gehaeuse; };
   /** opt: { farben, schrift, haende, klein } → SVG. Bewegliche Teile tragen data-k, Leuchten data-l. */
+  /** Wii in der einfachen Zeichnung: Fernbedienung und Nunchuk als zwei Teile */
+  const WIIFORM = 'M2.9 2.35L4.4 2.35Q4.75 2.35 4.75 2.7L4.75 11.68Q4.75 12.03 4.4 12.03L2.9 12.03Q2.55 12.03 2.55 11.68L2.55 2.7Q2.55 2.35 2.9 2.35ZM-3.6 3.7C-2.75 3.7 -2.45 4.4 -2.5 5.4C-2.55 7 -2.9 8.2 -2.95 9.3C-3 10 -3.2 10.15 -3.6 10.15C-4 10.15 -4.2 10 -4.25 9.3C-4.3 8.2 -4.65 7 -4.7 5.4C-4.75 4.4 -4.45 3.7 -3.6 3.7Z';
+  /** Platz, den der Controller in der 2D-Ansicht braucht: [links, rechts, oben, unten] (y nach unten) */
+  function kasten(t, M) {
+    if (M && M.kasten) return M.kasten; const B = [1e9, -1e9, 1e9, -1e9], nimm = (x, y) => { if (x < B[0]) B[0] = x; if (x > B[1]) B[1] = x; if (y < B[2]) B[2] = y; if (y > B[3]) B[3] = y; };
+    if (M) { M.teile.forEach((e) => { const L = (e.d || '').match(/-?\d*\.?\d+/g) || []; for (let i = 0; i + 1 < L.length; i += 2) nimm(+L[i], +L[i + 1]); }); M.kasten = B; return B; }
+    if (t.id === 'wii') { nimm(-4.7, 2.35); nimm(4.75, 12.03); } else umriss(t.u, 4).forEach((p) => nimm(p[0], -p[1])); t.teile.forEach((e) => { const w = (e.w || 2 * (e.r || 0)) / 2, h = (e.h || 2 * (e.r || 0)) / 2; nimm(e.x - w, -e.y - h); nimm(e.x + w, -e.y + h); }); return B;
+  }
+  /** Bildausschnitt ohne Hände: Controller genau in der Mitte */
+  const ausschnitt = (B) => { const w = Math.max(16.8, (B[1] - B[0]) * 1.08), h = Math.max(12.4, (B[3] - B[2]) * 1.08); return f2((B[0] + B[1] - w) / 2) + ' ' + f2((B[2] + B[3] - h) / 2) + ' ' + f2(w) + ' ' + f2(h); };
   function svg(typ, opt) {
     const t = nach[typ] || A[0]; opt = opt || {}; if (opt.flach) return svgFlach(typ, opt, opt.flach); const F = farben(typ, opt.farben); const G = F.gehaeuse, dunkel = mix(G, '#000000', .35), licht = mix(G, '#ffffff', hell(G) > .7 ? .5 : .14); let hint = '', vorn = '', mitte = '', feld = ''; /* feld = Touchpad, Bildschirm: darauf darf das Logo */
-    const Li = lichter(t.id, opt.farben, opt.licht, opt.spieler); const D = umriss(t.u, 8).map((p, i) => (i ? 'L' : 'M') + f2(p[0]) + ' ' + f2(-p[1])).join('') + 'Z';
+    const Li = lichter(t.id, opt.farben, opt.licht, opt.spieler); const D = t.id === 'wii' ? WIIFORM : umriss(t.u, 8).map((p, i) => (i ? 'L' : 'M') + f2(p[0]) + ' ' + f2(-p[1])).join('') + 'Z';
     const txt = (f) => (hell(f) > .55 ? '#16171d' : '#ffffff');
     const glanz = (k, x, y, r, ry) => '<ellipse data-l="' + k + '" cx="' + f2(x) + '" cy="' + f2(-y) + '" rx="' + f2(r) + '" ry="' + f2(ry || r) + '" fill="url(#gl)" opacity="0"/>';
     t.teile.forEach((e) => {
@@ -203,7 +213,7 @@
     if (F.seiten) ex += '<clipPath id="kl"><path d="' + D + '"/></clipPath><g clip-path="url(#kl)"><rect x="-9" y="0" width="5.9" height="7.6" fill="' + F.seiten[0] + '"/><rect x="3.1" y="0" width="5.9" height="7.6" fill="' + F.seiten[1] + '"/></g>';
     let lh = '', lv = ''; if (Li) Li.e.forEach((q) => { const f = q.aus ? '#0c0d12' : q.f || Li.f; const r = (g, o) => '<rect x="' + f2(q.x - q.w / 2) + '" y="' + f2(-q.y - q.h / 2) + '" width="' + q.w + '" height="' + q.h + '" rx="' + q.r + '" ' + (q.rand ? 'fill="none" stroke="' + f + '" stroke-width="' + g + '"' : 'fill="' + f + '"') + ' ' + o + '/>'; if (!q.aus) lh += r(.55, 'filter="url(#lb)" opacity=".95"') + (q.oben || !q.rand ? '' : r(.2, '')); if (!q.rand) lv += (q.aus ? '' : r(0, 'filter="url(#lb)"')) + r(0, 'opacity="' + (q.aus ? .55 : 1) + '"'); });
     if (Li && Li.home) { const h = t.teile.find((e) => e.k === 'home'); vorn = vorn.replace('data-f="home" cx="' + h.x + '" cy="' + -h.y + '" r="' + h.r + '" fill="' + (!F.eigen && h.f ? h.f : F.tasten) + '"', 'data-f="home" cx="' + h.x + '" cy="' + -h.y + '" r="' + h.r + '" fill="' + mix(Li.f, '#ffffff', .35) + '"'); }
-    const vb = opt.haende ? '-13 -2.6 26 16' : '-8.4 -1.6 16.8 12.4';
+    const vb = opt.haende ? '-13 -2.6 26 16' : ausschnitt(kasten(t));
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '" width="100%" height="100%"><defs><filter id="lb" filterUnits="userSpaceOnUse" x="-9" y="-2" width="18" height="14"><feGaussianBlur stdDeviation=".22"/></filter><radialGradient id="gl"><stop offset="0" stop-color="' + F.druck + '"/><stop offset=".5" stop-color="' + F.druck + '" stop-opacity=".8"/><stop offset="1" stop-color="' + F.druck + '" stop-opacity="0"/></radialGradient></defs><g data-rig="1"><g data-h="hinten"></g>' + hint + '<path d="' + D + '" fill="' + dunkel + '" transform="translate(0 .22)"/><path d="' + D + '" fill="' + licht + '"/><path d="' + D + '" fill="' + G + '" transform="translate(0 .09)"/>' + ex + lh + feld + (opt.logo ? '<clipPath id="kg"><path d="' + D + '"/></clipPath><g clip-path="url(#kg)">' + logoSvg(opt.logo) + '</g>' : '') + mitte + vorn + lv + '<g data-h="vorn"></g></g></svg>';
   }
 
@@ -232,7 +242,7 @@
       if (e.hinten) unten += q; else s += q;
     });
     let lh = ''; if (Li) { const pk = M.licht.punkte; Li.e.forEach((q, i) => { const p = pk && pk.length === Li.e.length ? { x: pk[i][0], y: pk[i][1], w: .17, h: .17, r: M.licht.eckig ? .02 : .085 } : q, c = q.aus ? (hG < .5 ? M.licht.aus : M.licht.ausHell) || '#0c0d12' : q.f || Li.f, r = (o) => '<rect x="' + f2(p.x - p.w / 2) + '" y="' + f2(-p.y - p.h / 2) + '" width="' + p.w + '" height="' + p.h + '" rx="' + p.r + '" ' + (q.rand ? 'fill="none" stroke="' + c + '" stroke-width=".13"' : 'fill="' + c + '" ' + o) + '/>'; lh += (q.aus ? '' : '<g filter="url(#lb)">' + r('stroke="' + c + '" stroke-width=".2"') + '</g>') + r(q.aus ? 'opacity=".7"' : '') + (q.aus ? '' : r('').replace(c, mix(c, '#ffffff', .3))); }); }
-    const vb = opt.haende ? '-13 -2.6 26 16' : typ === 'wii' ? '-9.55 .2 19.1 14.1' : typ === 'n64' || typ === 'x360' ? '-9.55 -1.6 19.1 14.1' : '-8.4 -1.6 16.8 12.4'; /* N64 und Xbox 360 sind höher */
+    const vb = opt.haende ? '-13 -2.6 26 16' : ausschnitt(kasten(t, M));
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '" width="100%" height="100%"><defs><filter id="lb" filterUnits="userSpaceOnUse" x="-9" y="-2" width="18" height="14"><feGaussianBlur stdDeviation=".16"/></filter>' + (opt.logo ? '<g id="lgb">' + logoSvg(opt.logo) + '</g>' : '') + '</defs><g data-rig="1"><g data-h="hinten"></g>' + unten + s + (t.getrennt ? '<g data-teil="1">' + lh + '</g>' : lh) + '<g data-h="vorn"></g></g></svg>';
   }
 
@@ -270,5 +280,5 @@
     const B = a(vy), d = a(r - l + .45 * vx), y = Math.min(1.5, l + r), I = Math.max(z.l1, z.l2) + Math.max(z.r1, z.r2), D = Math.PI / 180; return [-6 * B * D, 5.5 * d * D, -2.4 * d * D, -.16 * y, -.11 * I];
   }
   root.PADFORM = { bewegung: bewegung, gyro: gyro, flach: FLACH, flachTyp: flachTyp, liste: A.map((t) => ({ id: t.id, name: t.name, kurz: t.kurz })), nach: nach, STD: STD, NAMEN: NAMEN, tasten: tasten, wert: wert, hat: hat, lies: lies, umriss: umriss, farben: farben, mix: mix, hell: hell, modelle: MODELLE, nurModell: { ps5: 1, wii: 1, xboxs: 1, elite: 1, joyconl: 1, joyconr: 1 }, innen: { ps5: '#2b2d38', xbox: '#1d1e24', xboxs: '#1d1e24', x360: '#8d9698' }, // nurModell: in 3D keine gezeichnete Fassung anbieten; innen: Modelle mit zweiter Gehäusefarbe
-     PFEIL: PFEIL, pfeil: pfeil, gehaeuseTeil: gehaeuseTeil, tastFarbe: tastFarbe, TASTFARBEN: TASTFARBEN, logoPlatz: logoPlatz, logoBild: logoBild, logoGrund: logoGrund, svg: svg, licht: lichter, daumen: daumen, kippen: kippen, zeichen: zeichen, F0: F0 };
+     PFEIL: PFEIL, pfeil: pfeil, gehaeuseTeil: gehaeuseTeil, kasten: kasten, tastFarbe: tastFarbe, TASTFARBEN: TASTFARBEN, logoPlatz: logoPlatz, logoBild: logoBild, logoGrund: logoGrund, svg: svg, licht: lichter, daumen: daumen, kippen: kippen, zeichen: zeichen, F0: F0 };
 })(typeof window !== 'undefined' ? window : globalThis);
