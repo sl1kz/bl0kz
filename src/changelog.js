@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 233,
+  "title": "0.1.233",
+  "date": "26.12.2026",
+  "items": [
+   "Gamepad: Kontur um Controller, Hände und Ärmel (2D und 3D), damit sich alles besser vom Spiel abhebt. Farbe und Dicke einstellbar, eckig oder rund. Dazu eine zweite Kontur außen herum, auf Wunsch seitlich versetzt"
+  ]
+ },
+ {
   "build": 232,
   "title": "0.1.232",
   "date": "26.12.2026",
