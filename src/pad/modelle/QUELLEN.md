@@ -12,6 +12,7 @@ Alle Modelle stehen unter [CC BY 4.0](http://creativecommons.org/licenses/by/4.0
 - `xboxs.json`: „White XBOX Controller“ von CREATRBOI – https://sketchfab.com/3d-models/white-xbox-controller-c46f717692b6497a9d6edee010a7bb67
 - `elite.json`: „Xbox Elite Controller“ von Rusfort – https://sketchfab.com/3d-models/xbox-elite-controller-32aad0ff25f7446b8afe649ea3cc9e43
 - `x360.json` (CC BY-SA 4.0): „XBox 360 controller“ von Carlos Nava – https://sketchfab.com/3d-models/xbox-360-controller-31f699500e58427ebf042ff75abd4bec
+- `wii.json`: „Nintendo Wii“ von MacDrawz – https://sketchfab.com/3d-models/nintendo-wii-7214f7b100874ef3aad664feb0d5c4e4 (nur Fernbedienung und Nunchuk; C- und Z-Taste sowie die Lichter sind von bl0kz)
 - `joycon.json`, `joyconl.json`, `joyconr.json`: „Left Joy-Con“ von face3d – https://sketchfab.com/3d-models/left-joy-con-3e0a5d1b47c84f6480d600bbaf8074ab (der rechte Joy-Con ist daraus gebaut; der Griff in der Mitte ist eine eigene Form von bl0kz)
 
 `hand.json` (Hände) wurde für bl0kz in Claude erstellt und gehört nicht zu dieser Lizenz.

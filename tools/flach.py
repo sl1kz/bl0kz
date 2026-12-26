@@ -8,7 +8,7 @@ from PIL import Image
 from skimage import measure
 
 HIER = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'pad', 'modelle')
-PPE, X0, Y0, BR, HO = 100, -8.4, 1.6, 16.8, 13.8  # Bildpunkte je Einheit; Ausschnitt wie in der Zeichnung
+PPE, X0, Y0, BR, HO = 100, -8.4, 1.6, 16.8, 14.6  # Bildpunkte je Einheit; Ausschnitt wie in der Zeichnung
 W, H = int(BR * PPE), int(HO * PPE)
 LEER = -99.0
 C = r"""
@@ -101,7 +101,7 @@ def bauen(teile, mass):
         if not d: continue
         e = dict(k=RI.get(k, k), d=d); s = schatten(N, np.where(da, Z, -2), Zu, m)
         if s: e['s'] = s
-        for a in ('farbe', 'rolle', 'seite', 'fest', 'stick', 'm', 'zeichen'):
+        for a in ('farbe', 'rolle', 'seite', 'fest', 'stick', 'm', 'zeichen', 'hand'):
             if q.get(a) is not None: e[a] = q[a]
         if q.get('boden'): e['boden'] = [q['boden'][0], q['boden'][1], q['boden'][3]]
         e['_o'] = -9 + float(Z[da].max()) if hinter(k) else 0 if k == 'body' else 1 if fest(k) else 2 + float(Z[m].max()) if m.any() else 2

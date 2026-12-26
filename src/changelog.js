@@ -5,6 +5,7 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.236",
   "date": "26.12.2026",
   "items": [
+   "Gamepad: Neu dabei: „Nintendo Wii – Fernbedienung + Nunchuk“ in 3D und 2D. Links liegt der Nunchuk in der Hand, rechts die Fernbedienung, und jede Hand bewegt sich einzeln mit ihrem Teil. Bis echte Sensordaten kommen, steuern die Sticks die Bewegung (rechter Stick = Zeiger); Stärke und Ausschalten über „Kippen“",
    "Gamepad: Echte 3D-Modelle für „Xbox One S / One X“ und „Xbox 360“, neu dabei: „Xbox One S (weiß)“ und „Xbox Elite Series 2“ (alle auch in 2D)",
    "Gamepad: Die 2D-Ansicht zeigt jetzt die echte Form: PS1, PS1 mit Sticks, PS2, PS3, PS4, PS5, alle Xbox-Controller, GameCube, N64, Joy-Cons im Griff und einzelne Joy-Cons sind genau von vorn vom 3D-Modell abgezeichnet, mit weicher Schattierung. Farben, Logo, Leuchten und Kontur funktionieren wie bisher"
   ]

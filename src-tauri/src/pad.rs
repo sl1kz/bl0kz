@@ -150,6 +150,8 @@ pub fn pad_start(app: tauri::AppHandle) -> Result<u16, String> {
             "modelle/flach-elite.json" => ("pad/modelle/flach-elite.json", "application/json; charset=utf-8"),
             "modelle/x360.json" => ("pad/modelle/x360.json", "application/json; charset=utf-8"),
             "modelle/flach-x360.json" => ("pad/modelle/flach-x360.json", "application/json; charset=utf-8"),
+            "modelle/wii.json" => ("pad/modelle/wii.json", "application/json; charset=utf-8"),
+            "modelle/flach-wii.json" => ("pad/modelle/flach-wii.json", "application/json; charset=utf-8"),
             "modelle/ps1.json" => ("pad/modelle/ps1.json", "application/json; charset=utf-8"),
             "modelle/ps3.json" => ("pad/modelle/ps3.json", "application/json; charset=utf-8"),
             "modelle/n64.json" => ("pad/modelle/n64.json", "application/json; charset=utf-8"),
