@@ -5,7 +5,9 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.233",
   "date": "26.12.2026",
   "items": [
-   "Gamepad: Kontur um Controller, Hände und Ärmel (2D und 3D), damit sich alles besser vom Spiel abhebt. Farbe und Dicke einstellbar, eckig oder rund. Dazu eine zweite Kontur außen herum, auf Wunsch seitlich versetzt"
+   "Gamepad: Kontur um Controller, Hände und Ärmel (2D und 3D), damit sich alles besser vom Spiel abhebt. Farbe und Dicke einstellbar, eckig oder rund. Dazu eine zweite Kontur außen herum, auf Wunsch seitlich versetzt",
+   "Gamepad: Der linke und der rechte Joy-Con der Switch 1 sind jetzt auch eigene Controller, jeweils mit einer Hand (2D und 3D)",
+   "Gamepad: Bei den Joy-Cons der Switch 1 trifft der linke Daumen die Richtungstasten jetzt genau"
   ]
  },
  {

@@ -5,6 +5,8 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.233 – 26.12.2026
 - Gamepad: Kontur um Controller, Hände und Ärmel (2D und 3D), damit sich alles besser vom Spiel abhebt. Farbe und Dicke einstellbar, eckig oder rund. Dazu eine zweite Kontur außen herum, auf Wunsch seitlich versetzt
+- Gamepad: Der linke und der rechte Joy-Con der Switch 1 sind jetzt auch eigene Controller, jeweils mit einer Hand (2D und 3D)
+- Gamepad: Bei den Joy-Cons der Switch 1 trifft der linke Daumen die Richtungstasten jetzt genau
 
 ## Version 0.1.232 – 26.12.2026
 - Gamepad: Richtungspfeil an den Analog-Sticks (2D und 3D). Er dreht sich in die Richtung, in die du drückst, wird bei stärkerem Druck etwas größer und sitzt am Rand des Leuchtkreises. Größe und Abstand einstellbar, wahlweise unter oder über dem Finger
