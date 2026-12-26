@@ -135,6 +135,8 @@ pub fn pad_start(app: tauri::AppHandle) -> Result<u16, String> {
             "modelle/ps3.json" => ("pad/modelle/ps3.json", "application/json; charset=utf-8"),
             "modelle/n64.json" => ("pad/modelle/n64.json", "application/json; charset=utf-8"),
             "modelle/joycon.json" => ("pad/modelle/joycon.json", "application/json; charset=utf-8"),
+            "modelle/joyconl.json" => ("pad/modelle/joyconl.json", "application/json; charset=utf-8"),
+            "modelle/joyconr.json" => ("pad/modelle/joyconr.json", "application/json; charset=utf-8"),
             "modelle/gc.json" => ("pad/modelle/gc.json", "application/json; charset=utf-8"),
             "modelle/ps5.json" => ("pad/modelle/ps5.json", "application/json; charset=utf-8"),
             "modelle/ps4.json" => ("pad/modelle/ps4.json", "application/json; charset=utf-8"),

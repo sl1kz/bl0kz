@@ -3,6 +3,9 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.234 – 26.12.2026
+- Gamepad: Joy-Con links und Joy-Con rechts werden als einzelne Controller jetzt quer mit beiden Händen gehalten, so wie man zu zweit damit spielt. SL und SR sind die Schultertasten
+
 ## Version 0.1.233 – 26.12.2026
 - Gamepad: Kontur um Controller, Hände und Ärmel (2D und 3D), damit sich alles besser vom Spiel abhebt. Farbe und Dicke einstellbar, eckig oder rund. Dazu eine zweite Kontur außen herum, auf Wunsch seitlich versetzt
 - Gamepad: Der linke und der rechte Joy-Con der Switch 1 sind jetzt auch eigene Controller, jeweils mit einer Hand (2D und 3D)

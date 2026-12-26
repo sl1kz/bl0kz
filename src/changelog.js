@@ -1,6 +1,14 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 234,
+  "title": "0.1.234",
+  "date": "26.12.2026",
+  "items": [
+   "Gamepad: Joy-Con links und Joy-Con rechts werden als einzelne Controller jetzt quer mit beiden Händen gehalten, so wie man zu zweit damit spielt. SL und SR sind die Schultertasten"
+  ]
+ },
+ {
   "build": 233,
   "title": "0.1.233",
   "date": "26.12.2026",

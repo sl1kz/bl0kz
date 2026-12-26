@@ -8,6 +8,6 @@ Alle Modelle stehen unter [CC BY 4.0](http://creativecommons.org/licenses/by/4.0
 - `ps3.json` (auch für PS2 und PS1 mit Sticks): „SixAxis“ von JVaughan – https://sketchfab.com/3d-models/sixaxis-u3WYrMucGzUOhnNukx2EfyQqevA
 - `n64.json`: „Nintendo 64 Controller“ von synthetic worlds – https://sketchfab.com/3d-models/nintendo-64-controller-0cec163531b5428a8b77114314364712
 - `gc.json`: „Nintendo GameCube Controller“ von Josevan Danusastra – https://sketchfab.com/3d-models/nintendo-gamecube-controller-01d506e601b64668b82195e914af54f1
-- `joycon.json`: „Left Joy-Con“ von face3d – https://sketchfab.com/3d-models/left-joy-con-3e0a5d1b47c84f6480d600bbaf8074ab (der rechte Joy-Con ist daraus gebaut; der Griff in der Mitte ist eine eigene Form von bl0kz)
+- `joycon.json`, `joyconl.json`, `joyconr.json`: „Left Joy-Con“ von face3d – https://sketchfab.com/3d-models/left-joy-con-3e0a5d1b47c84f6480d600bbaf8074ab (der rechte Joy-Con ist daraus gebaut; der Griff in der Mitte ist eine eigene Form von bl0kz)
 
 `hand.json` (Hände) wurde für bl0kz in Claude erstellt und gehört nicht zu dieser Lizenz.
