@@ -7,7 +7,9 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 - Gamepad: Richtungspfeil an den Analog-Sticks (2D und 3D). Er dreht sich in die Richtung, in die du drückst, wird bei stärkerem Druck etwas größer und sitzt am Rand des Leuchtkreises. Größe und Abstand einstellbar, wahlweise unter oder über dem Finger
 - Gamepad: Neues, viel saubereres 3D-Modell für PS3, PS2 und PS1 mit Sticks („SixAxis“ von JVaughan). Alle Tasten, Sticks und Schultertasten bewegen sich und leuchten einzeln. Das Modell ist auch deutlich leichter zu zeichnen
 - Gamepad: Bei PS2 und PS1 mit Sticks ist der Analog-Knopf in der Mitte jetzt eckig wie Select
-- Gamepad: Die Spieler-Lichter am PS3-Controller sitzen links oben wie beim Original. Bei PS3 und Switch leuchtet das Licht des Spielers, der unter „Eingabe“ gewählt ist (Spieler 1 bis 4)
+- Gamepad: Die Spieler-Lichter am PS3-Controller sitzen links oben wie beim Original. Bei PS3, Switch und Joy-Cons leuchtet das Licht des Spielers, der unter „Eingabe“ gewählt ist (Spieler 1 bis 4)
+- Gamepad: Echtes 3D-Modell für die Joy-Cons der Switch 1 im Griff („Left Joy-Con“ von face3d, der rechte ist daraus gebaut). Alle Tasten, Sticks, L/ZL und R/ZR bewegen sich und leuchten, die Spieler-Lichter sitzen im Griff
+- Gamepad: Bei den Joy-Cons der Switch 1 lassen sich linker Joy-Con, rechter Joy-Con und Griff einzeln einfärben (2D und 3D)
 
 ## Version 0.1.231 – 26.12.2026
 - Gamepad: Farben, Logo und Regler reagieren viel schneller. Die Vorschau baut nicht mehr bei jeder kleinen Bewegung alles neu auf
