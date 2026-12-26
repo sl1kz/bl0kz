@@ -5,6 +5,7 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
 ## Version 0.1.235 – 26.12.2026
 - Gamepad: Einzelne Joy-Cons: Die Hand auf der langen Seite dreht sich über den Joy-Con (links die rechte, rechts die linke Hand), ihre Finger greifen um das Ende herum. Sie steckt nicht mehr im Gehäuse
+- Gamepad: Einzelne Joy-Cons: Die Zeigefinger liegen jetzt auf SL und SR und drücken sie, mit und ohne Aufsatz
 - Gamepad: Einzelne Joy-Cons sind etwas kleiner, passend zu den Händen
 - Gamepad: Das Band kommt am schmalen Ende des Aufsatzes heraus wie beim Original und geht nicht mehr durch die Finger. Liegt es still, kostet es keine Leistung mehr
 
