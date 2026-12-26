@@ -10,7 +10,8 @@ window.BL0KZ_CHANGELOG = [
    "Gamepad: Auf der Wii-Fernbedienung sitzt das Logo jetzt weiter unten, damit der Daumen es nicht verdeckt. Mit „Links / rechts“ lässt es sich auch auf den Nunchuk schieben",
    "Gamepad: Neu beim Logo: „Skin“. Dein Bild zieht sich dann über das ganze Gehäuse, vorn, an den Seiten und hinten. Tasten, Sticks und Lichter bleiben frei",
    "Gamepad: Logo und Skin lassen sich drehen, und das Logo darf viel größer werden. Neu geladene Bilder sind bis zu 1024 Punkte groß und damit schärfer",
-   "Gamepad: Tasten-Farben umschaltbar zwischen „Original“ und „Eigene“. Bei „Eigene“ gibt es eine Farbe für alle Tasten und einzelne Farben für die vier Haupttasten, Steuerkreuz, Sticks und Schultertasten"
+   "Gamepad: Tasten-Farben umschaltbar zwischen „Original“ und „Eigene“. Bei „Eigene“ gibt es eine Farbe für alle Tasten und einzelne Farben für die vier Haupttasten, Steuerkreuz, Sticks und Schultertasten",
+   "Gamepad: Xbox 360 neu gebaut (3D und 2D): scharfes Steuerkreuz mit Kragen, saubere Stick-Kegel, Leuchtring und Knöpfe in der Mitte, graues Unterteil und Farben wie beim Original. Auf der Mitteltaste ist bewusst kein Logo"
   ]
  },
  {

@@ -32,6 +32,9 @@ def karte(q, mass):
     b = p.copy(); b[:, 0] = (p[:, 0] - X0) * PPE - .5; b[:, 1] = (Y0 - p[:, 1]) * PPE - .5
     b, n = np.ascontiguousarray(b, np.float32), np.ascontiguousarray(n, np.float32); Z = np.full((H, W), LEER, np.float32); N = np.zeros((H, W, 3), np.float32); N[..., 2] = 1
     LIB.malen(zg(b), zg(n), zg(ix), len(ix) // 3, zg(Z), zg(N), W, H)
+    # einzelne Bildpunkte, die an einer Naht durch das Modell hindurchfallen, aus der Umgebung füllen
+    ho = cv2.dilate(Z, np.ones((3, 3))); tief = ((Z > LEER + 1) & (Z < ho - .5)).astype(np.float32); m = (tief > 0) & (cv2.boxFilter(tief, -1, (7, 7), normalize=False) <= 9)
+    if m.any(): g = ((Z > LEER + 1) & (tief == 0)).astype(np.float32); w = np.maximum(cv2.blur(g, (5, 5)), 1e-6); N[m] = (cv2.blur(N * g[..., None], (5, 5)) / w[..., None])[m]; Z[m] = ho[m]
     N[N[..., 2] < 0] *= -1; N /= np.maximum(np.linalg.norm(N, axis=2, keepdims=True), 1e-6); return Z, N
 
 
@@ -89,7 +92,7 @@ def bauen(teile, mass):
         if k in ('b0', 'b1', 'b2', 'b3') and len(q['i']) < 1200 and m.any():  # grob gebaute runde Tasten: echter Kreis
             ys, xs = np.nonzero(m); r = np.sqrt(m.sum() / np.pi) * 1.01; yy, xx = np.mgrid[:H, :W]; m = np.hypot(xx - (xs.min() + xs.max()) / 2, yy - (ys.min() + ys.max()) / 2) <= r
             rd = np.clip(1 - (r - np.hypot(xx - (xs.min() + xs.max()) / 2, yy - (ys.min() + ys.max()) / 2)) / 7, 0, 1) * m; N = np.dstack([(xx - xs.mean()) / r * rd * .8, -(yy - ys.mean()) / r * rd * .8, np.ones_like(rd)]).astype(np.float32); N /= np.linalg.norm(N, axis=2, keepdims=True); Zu = np.where(m, Z[da].max(), Zu); Z = np.where(m, Z[da].max(), Z); da = da | m
-        if k in ('leuchte', 'inn', 'innl', 'innr'):  # winzige Reste, die nur durchblitzen
+        if k in ('leuchte', 'inn', 'innl', 'innr', 'unten'):  # winzige Reste, die nur durchblitzen
             n, lab, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8)); m = np.isin(lab, [i for i in range(1, n) if st[i, 4] > 350])
         if k in ('du', 'dd', 'dl', 'dr'):  # Steuerkreuz: Nachbararme mitzeichnen, sonst sieht man die Schnitte
             U = np.zeros((H, W), bool); Zk = leer(); Nk = N.copy()
@@ -99,7 +102,7 @@ def bauen(teile, mass):
         if fest(k): m = m | ((cv2.dilate(m.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & (F > LEER))  # reicht etwas unter die Nachbarteile, damit keine Fugen entstehen
         d = pfad(m)
         if not d: continue
-        e = dict(k=RI.get(k, k), d=d); s = schatten(N, np.where(da, Z, -2), Zu, m)
+        e = dict(k=RI.get(k, k), d=d); s = schatten(N, np.where(da, np.maximum(Z, F) if k in ('body', 'unten') else Z, -2), Zu, m)
         if s: e['s'] = s
         for a in ('farbe', 'rolle', 'seite', 'fest', 'stick', 'm', 'zeichen', 'hand'):
             if q.get(a) is not None: e[a] = q[a]
