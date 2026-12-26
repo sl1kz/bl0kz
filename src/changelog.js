@@ -15,7 +15,10 @@ window.BL0KZ_CHANGELOG = [
    "Gamepad: Alle Controller stehen jetzt gerade vor der Kamera, mit und ohne Hände. Vorher war sie leicht nach rechts versetzt.",
    "Gamepad: Auf dem Gehäuse stehen jetzt die Texte der Originale, z. B. SELECT, START, ANALOG, SHARE, OPTIONS und BACK. Bei der Xbox 360 sind sie wie beim Original eingekerbt, mit den Zahlen 1 bis 4 um den Ring. Xbox One, Series 2 und PS5 haben ihre Symbole. Abschaltbar unter Aussehen.",
    "Gamepad: Texte und Zeichen auf den Tasten kannst du unter Farben selbst einfärben.",
-   "Gamepad: Beim Bewegen eines Sticks wird nur noch die Kappe gefärbt, auf der der Finger liegt. Der untere Teil bleibt an seinem Platz, es entsteht kein Loch mehr."
+   "Gamepad: Beim Bewegen eines Sticks wird nur noch die Kappe gefärbt, auf der der Finger liegt. Der untere Teil bleibt an seinem Platz, es entsteht kein Loch mehr.",
+   "Gamepad: Die Zeichen auf den Tasten liegen jetzt richtig auf und rutschen beim Blick von oben nicht mehr nach unten (vor allem bei Xbox One S und X).",
+   "Gamepad: PlayStation-Tasten nach Fotos der Originale angepasst: △○✕□ sind größer und feiner, die Tasten von PS4, PS3, PS2 und PS1 sauber rund und in der richtigen Größe. Die graue PS1 hat dunkle Tasten.",
+   "Gamepad: Texte nach Fotos ausgerichtet, dazu L und R bei PS1, PS2 und PS3, die kleinen Pfeile um das Steuerkreuz der PS4 und eingelassene Zeichen beim GameCube."
   ]
  },
  {
