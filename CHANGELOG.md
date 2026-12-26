@@ -3,6 +3,11 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.235 – 26.12.2026
+- Gamepad: Einzelne Joy-Cons: Die Hand auf der langen Seite dreht sich über den Joy-Con (links die rechte, rechts die linke Hand), ihre Finger greifen um das Ende herum. Sie steckt nicht mehr im Gehäuse
+- Gamepad: Einzelne Joy-Cons sind etwas kleiner, passend zu den Händen
+- Gamepad: Das Band kommt am schmalen Ende des Aufsatzes heraus wie beim Original und geht nicht mehr durch die Finger. Liegt es still, kostet es keine Leistung mehr
+
 ## Version 0.1.234 – 26.12.2026
 - Gamepad: Joy-Con links und Joy-Con rechts werden als einzelne Controller jetzt quer mit beiden Händen gehalten, so wie man zu zweit damit spielt. SL und SR sind die Schultertasten
 - Gamepad: Aufsatz für die einzelnen Joy-Cons zuschaltbar, mit größeren Tasten für SL und SR. In 3D gehört ein Band dazu: Es läuft hinter der Hand zum Handgelenk und schwingt beim Drücken mit, ohne Hände hängt es am Aufsatz. Aufsatz und Band lassen sich einzeln ein- und ausschalten, die Farbe ist einstellbar

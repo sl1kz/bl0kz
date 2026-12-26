@@ -1,6 +1,16 @@
 /* Automatisch erzeugt aus CHANGELOG.md mit tools/changelog.js – nicht von Hand ändern. */
 window.BL0KZ_CHANGELOG = [
  {
+  "build": 235,
+  "title": "0.1.235",
+  "date": "26.12.2026",
+  "items": [
+   "Gamepad: Einzelne Joy-Cons: Die Hand auf der langen Seite dreht sich über den Joy-Con (links die rechte, rechts die linke Hand), ihre Finger greifen um das Ende herum. Sie steckt nicht mehr im Gehäuse",
+   "Gamepad: Einzelne Joy-Cons sind etwas kleiner, passend zu den Händen",
+   "Gamepad: Das Band kommt am schmalen Ende des Aufsatzes heraus wie beim Original und geht nicht mehr durch die Finger. Liegt es still, kostet es keine Leistung mehr"
+  ]
+ },
+ {
   "build": 234,
   "title": "0.1.234",
   "date": "26.12.2026",
