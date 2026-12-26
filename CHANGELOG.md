@@ -6,7 +6,8 @@ Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 ## Version 0.1.234 – 26.12.2026
 - Gamepad: Joy-Con links und Joy-Con rechts werden als einzelne Controller jetzt quer mit beiden Händen gehalten, so wie man zu zweit damit spielt. SL und SR sind die Schultertasten
 - Gamepad: Aufsatz mit Handschlaufe für die einzelnen Joy-Cons zuschaltbar, mit größeren Tasten für SL und SR. In 3D liegt das Band um das Handgelenk und schwingt beim Drücken mit, ohne Hände hängt es am Aufsatz. Die Farbe ist einstellbar
-- Gamepad: Zwei neue Blickwinkel in 3D für VTuber: „Von hinten“ und „Von hinten, hochgehalten“. Man sieht Rückseite, Finger und Schultertasten, als stünde die Person vor einem
+- Gamepad: Neuer Blickwinkel in 3D für VTuber: Man sieht den Controller, als stünde die Person vor einem. Neigung, Drehung, Schräglage und die Richtung der Unterarme sind einstellbar, passend zum eigenen Modell
+- Gamepad: Mittel- und Ringfinger legen sich jetzt bei jedem Controller um die Rückseite, statt durch das Gehäuse zu gehen
 
 ## Version 0.1.233 – 26.12.2026
 - Gamepad: Kontur um Controller, Hände und Ärmel (2D und 3D), damit sich alles besser vom Spiel abhebt. Farbe und Dicke einstellbar, eckig oder rund. Dazu eine zweite Kontur außen herum, auf Wunsch seitlich versetzt
