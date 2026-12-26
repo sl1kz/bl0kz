@@ -5,10 +5,17 @@ window.BL0KZ_CHANGELOG = [
   "title": "0.1.240",
   "date": "26.12.2026",
   "items": [
+   "Gamepad: Die Einstellungen sind jetzt in Reiter aufgeteilt: Controller, Aussehen, Verhalten, Farben, Bilder, Tasten und Vorlagen. Regler zu einem Schalter klappen erst auf, wenn du sie über den kleinen Pfeil öffnest.",
+   "Gamepad: Der Link für OBS steht immer unten, egal welcher Reiter offen ist.",
+   "Gamepad: Neuer Schalter „Tasten passen sich dem Gehäuse an“ unter Farben. Ausgeschaltet behalten die Tasten ihre Originalfarbe, auch wenn du das Gehäuse umfärbst.",
    "Gamepad: Finger und Controller werden oben nicht mehr abgeschnitten. bl0kz misst jetzt bei jedem Controller nach, wie viel Platz er mit Händen und Kontur braucht, und passt das Bild daran an.",
    "Gamepad: Ohne Hände sitzt jeder Controller genau in der Mitte, in 2D und in 3D.",
    "Gamepad: Bei starken Bewegungen (Gyro, Kippen) wandert das Bild sanft mit, damit der Controller nicht aus dem Bild ragt.",
-   "Gamepad: Das kleine Bild der Wii-Karte zeigt jetzt Fernbedienung und Nunchuk statt eines falschen Gehäuses."
+   "Gamepad: Das kleine Bild der Wii-Karte zeigt jetzt Fernbedienung und Nunchuk statt eines falschen Gehäuses.",
+   "Gamepad: Alle Controller stehen jetzt gerade vor der Kamera, mit und ohne Hände. Vorher war sie leicht nach rechts versetzt.",
+   "Gamepad: Auf dem Gehäuse stehen jetzt die Texte der Originale, z. B. SELECT, START, ANALOG, SHARE, OPTIONS und BACK. Bei der Xbox 360 sind sie wie beim Original eingekerbt, mit den Zahlen 1 bis 4 um den Ring. Xbox One, Series 2 und PS5 haben ihre Symbole. Abschaltbar unter Aussehen.",
+   "Gamepad: Texte und Zeichen auf den Tasten kannst du unter Farben selbst einfärben.",
+   "Gamepad: Beim Bewegen eines Sticks wird nur noch die Kappe gefärbt, auf der der Finger liegt. Der untere Teil bleibt an seinem Platz, es entsteht kein Loch mehr."
   ]
  },
  {

@@ -72,7 +72,27 @@ def schatten(N, Zeig, Zall, m, stark=1.0):
 RI = dict(du='up', dd='down', dl='left', dr='right')
 
 
+def stick_teilen(teile, mass):
+    """Kappe des Sticks von Hals und Kuppel trennen (wie stickTeilen in pad3d.js): nur die Kappe bewegt sich und leuchtet"""
+    neu = {}
+    for k, q in teile.items():
+        if k not in ('ls', 'rs') or not q or not q.get('p'): neu[k] = q; continue
+        p = np.frombuffer(base64.b64decode(q['p']), np.int16).astype(np.float32).reshape(-1, 3) / mass; ty = np.uint32 if q.get('i32') else np.uint16; ix = np.frombuffer(base64.b64decode(q['i']), ty).reshape(-1, 3)
+        n = 40; u, o = p[:, 2].min(), p[:, 2].max(); h = (o - u) / n; b = np.minimum(n - 1, ((p[:, 2] - u) / h).astype(int)); r = np.hypot(p[:, 0], p[:, 1]); R = np.array([r[b == i].max() if (b == i).any() else 0 for i in range(n)])
+        hut = n // 2 + int(np.argmax(R[n // 2:])); gut = [i for i in range(hut) if R[i] > 0]; hals = min(gut, key=lambda i: R[i]) if gut else -1
+        if hals < 0 or R[hals] >= R[hut] * .8 or not (R[:hals] > R[hals] * 1.15).any(): neu[k] = q; continue
+        c = hals
+        for i in range(hals + 1, hut):
+            if R[i]:
+                if R[i] > R[hals] * 1.15: break
+                c = i
+        oben = p[ix][:, :, 2].mean(1) > u + (c + 1) * h; en = lambda s: base64.b64encode(ix[s].astype(ty).tobytes()).decode()
+        neu[k + 'unten'] = {**{a: v for a, v in q.items() if a != 'm'}, 'i': en(~oben), 'fest': 1}; neu[k] = {**{a: v for a, v in q.items() if a != 'boden'}, 'i': en(oben)}
+    return neu
+
+
 def bauen(teile, mass):
+    teile = stick_teilen(teile, mass)
     K = {k: karte(q, mass) for k, q in teile.items() if q and q.get('p')}
     hinter = lambda k: k in ('l1', 'r1', 'l2', 'r2'); fest = lambda k: k == 'body' or teile[k].get('fest')
     leer = lambda: np.full((H, W), LEER, np.float32)
