@@ -136,6 +136,8 @@ Zeigt deinen Controller live in OBS, in 3D oder 2D. Lege auf der Seite **Gamepad
 | Gamepad: Change Controller | Zeigt einen anderen Controller, eine Vorlage oder das Aussehen eines anderen Gamepads. Tasten und Eingabe bleiben gleich |
 | Gamepad: Switch in Browser Source | Zeigt in einer Browserquelle ein ganz anderes Gamepad, mit dessen Tasten und Eingabe. Es kommt immer so, wie es in bl0kz eingestellt ist: Was du mit „Change Controller“ geändert hast, verfällt |
 
+![Animierter Wechsel zwischen drei Controllern](bilder/gamepad-wechsel.gif)
+
 Beim Wechseln lädt die Browserquelle nicht neu. Diese Animationen gibt es: Überblenden, Drehen, Scan, Wischen, Partikel, Auflösen, Lichtblitz, Glitch, Zoom und Hart (ohne Animation).
 
 Mit dem Trigger **Gamepad** startet eine Taste am Controller einen Button.

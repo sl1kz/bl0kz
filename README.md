@@ -23,7 +23,7 @@ Du baust Buttons und legst fest, was sie tun: Szene wechseln, Sound abspielen, i
 <p align="center"><img src="docs/bilder/home.png" alt="Startseite von bl0kz" width="85%"></p>
 
 ### Buttons, Decks und Automationen
-- Über 300 Blöcke zum Zusammenstecken, mit Bedingungen, Schleifen, Variablen und Wartezeiten
+- Über 400 Blöcke zum Zusammenstecken, mit Bedingungen, Schleifen, Variablen und Wartezeiten
 - Über 60 Trigger aus OBS, Twitch, Windows, MIDI, Webhooks, Wave Link und Stream Deck
 - Chat-Commands mit Rollen, Cooldowns und eigenen Antworten
 - Drehregler und Buttons in eigenen Farben und mit eigenen Bildern
@@ -43,6 +43,22 @@ Du baust Buttons und legst fest, was sie tun: Szene wechseln, Sound abspielen, i
 - Das ganze OBS mit Szenen, Dateien, Schriften und Plugins exportieren und woanders wieder importieren
 
 <p align="center"><img src="docs/bilder/obs-studio.jpg" alt="Übersicht der Seite OBS Studio" width="85%"></p>
+
+### Gamepad
+Zeig deinen Controller live im Stream, in 3D oder 2D. Tasten, Sticks und auf Wunsch die Hände bewegen sich mit.
+- Controller von PlayStation, Xbox und Nintendo, von NES und PS1 bis PS5 und Switch
+- Eigene Farben, durchsichtiges Gehäuse mit sichtbarer Technik, Glow, Kontur, eigene Bilder und Skins
+- Bis zu vier Spieler, auch mit Controllern an einem zweiten PC
+- Bewegungssteuerung und gespeicherte Positionen, die ein Button anfährt
+- Controller-Tasten können Buttons auslösen
+
+<p align="center"><img src="docs/bilder/gamepad-controller.jpg" alt="Sechs Controller in 3D: mit Händen, mit Glow und mit durchsichtigem Gehäuse" width="85%"></p>
+
+Wechsle mitten im Stream mit einer Animation zu einem anderen Controller, ohne dass die Quelle in OBS neu lädt:
+
+<p align="center"><img src="docs/bilder/gamepad-wechsel.gif" alt="Animierter Wechsel zwischen drei Controllern" width="60%"></p>
+
+<p align="center"><img src="docs/bilder/gamepad-seite.jpg" alt="Die Seite Gamepad in bl0kz" width="85%"></p>
 
 ### Twitch
 - Chat, Kanalpunkte, Umfragen, Vorhersagen, Shoutouts, Werbung, Moderation und mehr
