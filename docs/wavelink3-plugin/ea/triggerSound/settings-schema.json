@@ -1,0 +1,33 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "object",
+	"properties": {
+		"actionSubtype": {
+			"type": "string",
+			"enum": [
+				"Play",
+				"Shuffle"
+			],
+			"description": "\"Play\" triggers the sound soundId. \"Shuffle\" triggers a random sound out of the category categoryId."
+		},
+		"categoryId": {
+			"type": "string",
+			"x-method": "getSoundCategoryList",
+			"description": "Id of the sound category: \"all\" for every sound, \"uncategorized\" for the sounds without a category, or the id of a category. Always call getSoundCategoryList first to look up available categories — never guess or reuse an id from earlier in the conversation. With \"Play\" it only narrows down the sounds getSoundList offers; with \"Shuffle\" the random sound is picked from it."
+		},
+		"soundId": {
+			"type": "string",
+			"x-method": "getSoundList",
+			"description": "Id of the sound to trigger, required when actionSubtype is \"Play\". Always call getSoundList with that categoryId first to look up available sounds — never guess or reuse an id from earlier in the conversation; not used when actionSubtype is \"Shuffle\"."
+		},
+		"showTitle": {
+			"type": "boolean",
+			"description": "Shows the name of the sound (\"Play\") or of the category (\"Shuffle\") on the key. Without it, the artwork is centred on the key. Defaults to true when omitted."
+		}
+	},
+	"required": [
+		"actionSubtype",
+		"categoryId"
+	],
+	"additionalProperties": false
+}

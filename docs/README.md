@@ -1,0 +1,165 @@
+# bl0kz – Anleitung
+
+Hier steht, wie bl0kz funktioniert, in einfachen Worten. Zum Nachschlagen gibt es zwei Listen, die immer zum aktuellen Stand der App passen:
+
+- **[Alle Blöcke](bloecke.md)** – was ein Button tun kann
+- **[Alle Trigger](trigger.md)** – was einen Button automatisch startet
+
+Neuigkeiten je Version stehen im [Changelog](../CHANGELOG.md).
+
+## Inhalt
+
+1. [Erste Schritte](#1-erste-schritte)
+2. [Decks und Buttons](#2-decks-und-buttons)
+3. [Der Block-Editor](#3-der-block-editor)
+4. [Variablen](#4-variablen)
+5. [Chat-Commands](#5-chat-commands)
+6. [Gamepad](#6-gamepad)
+7. [Handy, OBS-Dock und zweiter PC](#7-handy-obs-dock-und-zweiter-pc)
+8. [Umstieg von SAMMI](#8-umstieg-von-sammi)
+9. [Sicherungen und Updates](#9-sicherungen-und-updates)
+10. [Wenn etwas nicht klappt](#10-wenn-etwas-nicht-klappt)
+
+## 1. Erste Schritte
+
+1. **OBS verbinden:** In OBS unter *Werkzeuge › WebSocket-Servereinstellungen* den Server einschalten. In bl0kz unter **Einstellungen › OBS verbinden** Adresse, Port und Passwort eintragen. Mehrere OBS gleichzeitig sind möglich. Szenen und Quellen lädt bl0kz von selbst, egal welches Programm du zuerst startest.
+2. **Twitch verbinden:** Unter **Einstellungen › Profile und Accounts** dein Profil öffnen und anmelden. Für Chat-Nachrichten kannst du zusätzlich einen eigenen Bot-Account verbinden.
+3. **Ersten Button bauen:** Im Deck auf ein leeres Feld klicken, dann den Button doppelklicken und Blöcke hinzufügen.
+
+## 2. Decks und Buttons
+
+Ein **Deck** ist eine Seite mit Buttons. Ein **Button** führt eine Liste von Blöcken aus.
+
+| Was du willst | So geht es |
+|---|---|
+| Ablauf bearbeiten | Doppelklick auf den Button |
+| Menü öffnen | Rechtsklick auf den Button oder auf ⋮ |
+| Verschieben oder tauschen | Button mit der Maus ziehen |
+| Größe ändern | Button lange drücken, dann an den Rändern ziehen |
+| An- oder ausschalten | Punkt oben links am Button |
+
+Über der Deckliste sitzen vier Symbole:
+
+- **Auge:** blendet deaktivierte Decks aus. Die Suche findet sie trotzdem.
+- **Häkchen:** mehrere Decks und Gruppen markieren und zusammen löschen.
+- **Striche:** kleine oder große Liste.
+- **Plus:** neues Deck, neue Gruppe, Import.
+
+**Werte im Button-Namen:** Im Namen eines Buttons kannst du Variablen benutzen. `Tode: {tode}` zeigt zum Beispiel „Tode: 12“ und ändert sich sofort mit. Das geht auch im Popout, im Remote-Deck und auf dem Stream Deck. Hat die Variable noch keinen Wert, steht dort ein Strich.
+
+## 3. Der Block-Editor
+
+Blöcke laufen von oben nach unten. Links ist die Bibliothek mit Suche und Favoriten.
+
+- **Delay** ist die Wartezeit vor einem Block in Millisekunden (1000 = 1 Sekunde).
+- **If Statement**, **Switch**, Schleifen und Gruppen enthalten andere Blöcke. Du ziehst sie einfach hinein.
+- In Bedingungen bedeuten `true` und `1` dasselbe, `false` und `0` auch.
+- **Testen** startet den Button sofort, **Variablen** zeigt daneben alle Werte.
+
+Unter **Optionen** stellst du unter anderem ein:
+
+| Option | Wirkung |
+|---|---|
+| Button-ID | Name, über den andere Buttons und Commands diesen Button ansprechen |
+| Gruppen-ID | Fasst Buttons zusammen, zum Beispiel zum gemeinsamen Stoppen |
+| Warteschlange | Der Button läuft nie gleichzeitig mit sich selbst, sondern nacheinander |
+| Button overlap erlauben | Mehrere Durchläufe dürfen gleichzeitig laufen |
+| Permanente Variablen | Werte bleiben auch nach einem Neustart |
+| Wie in SAMMI | Der Button merkt sich seine Variablen zwischen den Läufen |
+
+## 4. Variablen
+
+Eine Variable merkt sich einen Wert. Benutzt wird sie in geschweiften Klammern.
+
+| Schreibweise | Bedeutung |
+|---|---|
+| `{name}` | Variable in diesem Button |
+| `{ButtonID.name}` | Variable eines anderen Buttons |
+| `{global.name}` | Globale Variable, überall gleich |
+| `{uhrzeit}`, `{datum}`, `{time}` | Aktuelle Zeit |
+| `{global.obs…}` | Werte aus OBS, Liste unter **Globale Variablen › OBS** |
+
+Die Schreibweise aus SAMMI (`/$name$/`) funktioniert ebenfalls.
+
+**Ansehen und ändern:** Oben rechts auf **Globale Variablen** klicken. Unter **Eigene Variablen** stehen die Werte aller Buttons.
+
+- **Stift:** Wert von Hand ändern. Enter speichert, Esc bricht ab.
+- **Null:** setzt Zahlen auf 0, Schalter auf `false` und leert Texte.
+
+**Standardvariablen:** Rechtsklick auf einen Button › **Standardvariablen bearbeiten**. Dort legst du fest, welche Variablen es von Anfang an gibt:
+
+```json
+{
+  "tode": 0,
+  "aktiv": false,
+  "name": "Kevin"
+}
+```
+
+- **JSON überprüfen** sagt dir, ob alles richtig geschrieben ist, und nennt sonst die Zeile mit dem Fehler.
+- **Standardvariablen neu initialisieren** speichert und setzt alle diese Werte auf ihren Anfang zurück.
+
+### Beispiel: Todeszähler
+
+1. Neuer Button, Name: `Tode: {tode}`
+2. Rechtsklick › **Standardvariablen bearbeiten** › `{ "tode": 0 }` › **Speichern**
+3. In den **Optionen** „Wie in SAMMI“ und „Permanente Variablen“ einschalten
+4. Block **Local Variable** hinzufügen: Name `tode`, Operator `+=`, Wert `1`
+
+Jeder Druck zählt eins hoch. Mit der Button-ID `tode1` schreibt ein Command den Stand in den Chat: `Schon {tode1.tode} Tode heute.`
+
+## 5. Chat-Commands
+
+Commands antworten im Chat, zum Beispiel auf `!discord`. Du stellst ein, wer sie benutzen darf, wie lang die Pause dazwischen ist und wo der Text in der Nachricht stehen muss.
+
+In der Antwort funktionieren alle Variablen aus Kapitel 4, dazu:
+
+| Variable | Bedeutung |
+|---|---|
+| `{user}` | Wer den Command geschrieben hat |
+| `{target}` | Der erwähnte Name, sonst der Schreiber |
+| `{args}` | Alles, was hinter dem Command steht |
+| `{count}`, `{usercount}` | Wie oft der Command benutzt wurde, insgesamt und von dieser Person |
+| `{channel}`, `{stream.title}`, `{stream.game}`, `{stream.uptime}`, `{stream.viewers}` | Infos zum Stream |
+| `{user.followage}`, `{target.game}` | Follow-Dauer, zuletzt gespieltes Spiel |
+
+Gibt es eine Variable gar nicht, bleibt sie so im Text stehen, und im Event Log steht ein Hinweis.
+
+## 6. Gamepad
+
+Zeigt deinen Controller live in OBS, in 3D oder 2D. Lege auf der Seite **Gamepad** ein Gamepad an und füge den Link in OBS als Browserquelle ein.
+
+| Block | Was er macht |
+|---|---|
+| Gamepad: Show/Hide | Ein- oder ausblenden |
+| Gamepad: Move to Position | Dreht den Controller an eine gespeicherte Position. Mit **Drehrichtung** bestimmst du, ob er links, rechts, hoch oder runter herum dreht |
+| Gamepad: Change Controller | Zeigt einen anderen Controller, eine Vorlage oder das Aussehen eines anderen Gamepads. Tasten und Eingabe bleiben gleich |
+| Gamepad: Switch in Browser Source | Zeigt in einer Browserquelle ein ganz anderes Gamepad, mit dessen Tasten und Eingabe. Es kommt immer so, wie es in bl0kz eingestellt ist: Was du mit „Change Controller“ geändert hast, verfällt |
+
+Beim Wechseln lädt die Browserquelle nicht neu. Diese Animationen gibt es: Überblenden, Drehen, Scan, Wischen, Partikel, Auflösen, Lichtblitz, Glitch, Zoom und Hart (ohne Animation).
+
+Mit dem Trigger **Gamepad** startet eine Taste am Controller einen Button.
+
+## 7. Handy, OBS-Dock und zweiter PC
+
+- **Popout:** Das Symbol oben rechts im Deck öffnet es als eigenes Fenster.
+- **Handy, Tablet oder OBS-Dock:** Den Link unter **Einstellungen › Decks & Docks** im Browser öffnen oder in OBS als benutzerdefiniertes Dock eintragen. Das Gerät muss im selben Heimnetz sein.
+- **Zweiter PC:** Läuft dort auch bl0kz, verbindest du beide unter **Einstellungen › Netzwerk**. Danach kannst du Decks des anderen PCs benutzen, Ton übertragen (**Sound Link**) und das Gamepad weitergeben.
+
+## 8. Umstieg von SAMMI
+
+Über **Plus › Deck oder Paket importieren › SAMMI Import** holst du deine Decks. bl0kz übersetzt die Befehle in passende Blöcke. Was es noch nicht gibt, kommt als ausgeschalteter Platzhalter in den Button und steht im Event Log. Es verschwindet also nichts unbemerkt.
+
+Einzelne Buttons gehen auch: Auf ein leeres Feld klicken und den kopierten SAMMI-Button als JSON einfügen.
+
+## 9. Sicherungen und Updates
+
+- **Einstellungen › Backups:** Sicherungen anlegen und zurückholen.
+- **Einstellungen › Updates:** Hier wählst du zwischen geprüften Releases und Testbuilds.
+- Deine Daten liegen im Ordner `Daten` neben bl0kz. **Schick diesen Ordner niemandem**, darin stehen deine Anmeldungen.
+
+## 10. Wenn etwas nicht klappt
+
+1. **Event Log** (oben rechts) öffnen. Dort steht, was bl0kz gemacht hat und was schiefging.
+2. **Aktive Trigger** zeigt, welche Buttons gerade laufen.
+3. Fehler melden: [Issue auf GitHub](https://github.com/sl1kz/bl0kz/issues) mit Versionsnummer und Screenshot vom Event Log.
