@@ -26,6 +26,8 @@ Neuigkeiten je Version stehen im [Changelog](../CHANGELOG.md).
 2. **Twitch verbinden:** Unter **Einstellungen › Profile und Accounts** dein Profil öffnen und anmelden. Für Chat-Nachrichten kannst du zusätzlich einen eigenen Bot-Account verbinden.
 3. **Ersten Button bauen:** Im Deck auf ein leeres Feld klicken, dann den Button doppelklicken und Blöcke hinzufügen.
 
+**Sprache:** bl0kz gibt es auf Deutsch und Englisch. Umstellen unter **Einstellungen › Allgemeines › Sprache**, das wirkt sofort. Namen der Blöcke sind immer englisch. Deine eigenen Namen und Texte, der Chat und das, was bl0kz in Chat oder Discord schreibt, werden nicht übersetzt.
+
 ## 2. Decks und Buttons
 
 Ein **Deck** ist eine Seite mit Buttons. Ein **Button** führt eine Liste von Blöcken aus.

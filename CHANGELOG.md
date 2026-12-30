@@ -3,6 +3,12 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.261 – 30.12.2026
+- Sprache: bl0kz gibt es jetzt auch auf Englisch. Umstellen unter Einstellungen › Allgemeines › Sprache, das wirkt sofort und ohne Neustart
+- Sprache: Übersetzt sind die ganze Oberfläche, alle Blöcke und Trigger, der Player, der Streamplan Designer, Popout und Docks sowie die Extensions Discord, ElevenLabs, Gemini, Spotify, StreamElements und YouTube Music. Namen der Blöcke, deine eigenen Namen und Texte und der Chat bleiben, wie sie sind
+- Sprache: Bei einer neuen Installation auf einem Windows, das nicht auf Deutsch steht, startet bl0kz auf Englisch
+- Extensions: Können eigene Übersetzungen mitbringen (Teil `lang`, siehe Anleitung für Extensions)
+
 ## Version 0.1.260 – 30.12.2026
 - Discord: Neue Extension (Datei `discord-1.0.0.bl0k`, unter Extensions › Importieren einspielen). Sie arbeitet mit Webhooks, ein Bot ist nicht nötig
 - Discord: Live-Nachricht, die von selbst kommt, wenn du live gehst. Kategorie, Zuschauerzahl, Live-Zeit, Streambild, Cover und mehr einzeln auswählbar. Sie aktualisiert sich während des Streams und zeigt danach Dauer, Zuschauer, Kategorien und Aufzeichnung
