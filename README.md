@@ -99,7 +99,7 @@ Wechsle mitten im Stream mit einer Animation zu einem anderen Controller, ohne d
 - **Elgato Wave Link** steuern: Lautstärken, Stummschalten, Effekte und Ausgabe
 
 ### Extensions und Stream Deck
-- Extensions für **Spotify, YouTube Music, ElevenLabs, Gemini** und **StreamElements**. Du findest sie als `.bl0k`-Dateien bei jeder Version.
+- Extensions für **Discord, Spotify, YouTube Music, ElevenLabs, Gemini** und **StreamElements**. Du findest sie als `.bl0k`-Dateien bei jeder Version.
 - Plugin für das **Elgato Stream Deck** mit Buttons, Variablen und Drehreglern
 
 ### Umstieg von SAMMI

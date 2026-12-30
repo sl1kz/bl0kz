@@ -159,6 +159,22 @@ Mit dem Trigger **Gamepad** startet eine Taste am Controller einen Button.
 - **Sound Link:** Beim Empfangen hat jeder Block ein eigenes **Ausgabegerät**.
 - Mit **Testton** prüfst du die Auswahl. Das **Event Log** zeigt, auf welchem Gerät der Ton wirklich läuft.
 
+### Discord
+
+Die Extension **Discord** schreibt über Webhooks in deine Kanäle. Einen Bot brauchst du nicht.
+
+1. Die Datei `discord-….bl0k` von der Versionsseite laden und unter **Extensions › Importieren** einspielen.
+2. In Discord: Zahnrad am Kanal › **Integrationen › Webhooks › Neuer Webhook › Webhook-URL kopieren**.
+3. In bl0kz unter **Extensions › Discord** Name und Adresse eintragen und auf **Hinzufügen** klicken. Du kannst mehrere Kanäle eintragen.
+
+Die Webhook-Adresse ist wie ein Passwort. Sie bleibt auf deinem PC und kommt nie in Exporte.
+
+**Live-Nachricht:** Einschalten, auswählen was drinstehen soll, unten mit **Probe senden** testen. Die Nachricht kommt, sobald du live gehst, und hält sich aktuell. Nach dem Stream zeigt sie, dass du live warst. Löschst du sie in Discord, kommt sie bis zum nächsten Stream nicht wieder.
+
+**Blöcke:** Texte, Karten mit Vorschau, Umfragen, Dateien, OBS-Screenshots und Clips senden. Mit **Edit Message** und **Delete Message** änderst oder löschst du eine gesendete Nachricht. Ohne Nachrichten-ID ist immer die letzte Nachricht dieses Webhooks gemeint. Angepingt wird nur, was du bei **Anpingen** wählst, nie ein „@everyone“ aus dem Chat.
+
+**Text formatieren:** `**fett**`, `*kursiv*`, `# Überschrift`, `[Text](https://…)` und mehr. Im Block zeigt das Häkchen **Hilfe zum Formatieren** alle Beispiele, dieselbe Liste steht unten in den Einstellungen der Extension. Die ganze Anleitung gibt es [bei Discord](https://support.discord.com/hc/de/articles/210298617-Markdown-Text-101-Chat-Formatierung-Fett-Kursiv-Unterstrichen).
+
 ## 8. Umstieg von SAMMI
 
 Über **Plus › Deck oder Paket importieren › SAMMI Import** holst du deine Decks. bl0kz übersetzt die Befehle in passende Blöcke. Was es noch nicht gibt, kommt als ausgeschalteter Platzhalter in den Button und steht im Event Log. Es verschwindet also nichts unbemerkt.
