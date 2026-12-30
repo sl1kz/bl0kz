@@ -164,17 +164,34 @@ Mit dem Trigger **Gamepad** startet eine Taste am Controller einen Button.
 
 ### Discord
 
-Die Extension **Discord** schreibt über Webhooks in deine Kanäle. Einen Bot brauchst du nicht.
+Discord ist fest eingebaut und schreibt über Webhooks in deine Kanäle. Einen Bot brauchst du nicht. Hattest du vorher die Extension installiert, bleiben deine Webhooks und Einstellungen erhalten.
 
-1. Die Datei `discord-….bl0k` von der Versionsseite laden und unter **Extensions › Importieren** einspielen.
-2. In Discord: Zahnrad am Kanal › **Integrationen › Webhooks › Neuer Webhook › Webhook-URL kopieren**.
-3. In bl0kz unter **Extensions › Discord** Name und Adresse eintragen und auf **Hinzufügen** klicken. Du kannst mehrere Kanäle eintragen.
+1. In Discord: Zahnrad am Kanal › **Integrationen › Webhooks › Neuer Webhook › Webhook-URL kopieren**.
+2. In bl0kz unter **Einstellungen › Discord** Name und Adresse eintragen und auf **Hinzufügen** klicken. Ein Webhook schreibt immer in genau einen Kanal: Leg für jeden Kanal einen eigenen an, zum Beispiel für Live-Nachricht, Clips und Streamplan.
 
 Die Webhook-Adresse ist wie ein Passwort. Sie bleibt auf deinem PC und kommt nie in Exporte.
 
 **Live-Nachricht:** Einschalten, auswählen was drinstehen soll, unten mit **Probe senden** testen. Die Nachricht kommt, sobald du live gehst, und hält sich aktuell. Nach dem Stream zeigt sie, dass du live warst. Löschst du sie in Discord, kommt sie bis zum nächsten Stream nicht wieder.
 
 **Blöcke:** Texte, Karten mit Vorschau, Umfragen, Dateien, OBS-Screenshots und Clips senden. Mit **Edit Message** und **Delete Message** änderst oder löschst du eine gesendete Nachricht. Ohne Nachrichten-ID ist immer die letzte Nachricht dieses Webhooks gemeint. Angepingt wird nur, was du bei **Anpingen** wählst, nie ein „@everyone“ aus dem Chat.
+
+**Streamplan posten:** Im Streamplan unten auf **Auf Discord posten** klicken, oder im Streamplan Designer auf den gleichen Knopf.
+
+- Such den Webhook für den Streamplan aus. Mit **Neu** trägst du dort gleich einen ein. bl0kz merkt sich diese Auswahl getrennt von Live-Nachricht und Clips.
+- **Was wird gepostet:** Bild und Termine, nur das Bild oder nur die Termine. Die Uhrzeiten der Termine zeigt Discord jedem in seiner Ortszeit.
+- **Hintergrund:** Video, Bild oder ohne. „Ohne“ ist durchsichtig und zugeschnitten: Es bleiben nur Überschrift, Banner, eigene Bilder und Texte.
+- **Maße:** 9:16, 4:5, 1:1 oder deine eigenen Maße. Wählbar ist, was du im Designer schon eingerichtet hast, jedes Maß behält seine eigene Anordnung.
+- Das Aussehen kommt aus dem Designer, dort ausgeblendete Tage fehlen auch in den Terminen.
+- Das Video wird in Echtzeit aufgenommen. Es wird so weit verkleinert, dass Discord es annimmt, deshalb sind kurze Videos schärfer.
+- Hat sich der Plan geändert, ändert **Beitrag aktualisieren** den Beitrag dieser Woche, statt einen neuen zu schicken.
+
+**Automatisch posten:** Im selben Fenster ganz unten einschalten. Du stellst Wochentag, Uhrzeit und die Woche ein (diese oder die nächste). Es gelten die Einstellungen darüber und dein gespeichertes Design.
+
+- bl0kz muss dafür laufen. Lief es nicht, holt es den Post bis zu 24 Stunden später nach, wenn das Häkchen gesetzt ist.
+- Vorher holt bl0kz den Plan frisch von Twitch. Ist die Woche leer oder hast du Urlaub eingetragen, wird nichts gepostet.
+- Gibt es für die Woche schon einen Beitrag, wird er aktualisiert.
+- Klappt es nicht, versucht bl0kz es alle 5 Minuten noch einmal, höchstens viermal. Ergebnisse stehen im Event Log unter Discord.
+- Ist bl0kz beim Posten minimiert, lässt sich kein Video aufnehmen. Dann kommt das Bild. Solange der Designer offen ist, wartet bl0kz.
 
 **Text formatieren:** `**fett**`, `*kursiv*`, `# Überschrift`, `[Text](https://…)` und mehr. Im Block zeigt das Häkchen **Hilfe zum Formatieren** alle Beispiele, dieselbe Liste steht unten in den Einstellungen der Extension. Die ganze Anleitung gibt es [bei Discord](https://support.discord.com/hc/de/articles/210298617-Markdown-Text-101-Chat-Formatierung-Fett-Kursiv-Unterstrichen).
 

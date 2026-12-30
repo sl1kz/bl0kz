@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.263 – 30.12.2026
+- Streamplan: Lässt sich jetzt auf Discord posten, mit eigenem Webhook, Vorschau und wahlweise mit Bild, Terminen oder beidem. Die Uhrzeiten der Termine sieht jeder in seiner Ortszeit
+- Streamplan: Der Hintergrund kann beim Posten ein Video, ein Bild oder durchsichtig sein. Durchsichtig wird das Bild zugeschnitten, es bleiben nur Überschrift, Banner, eigene Bilder und Texte
+- Streamplan: Die Maße für Discord sind frei wählbar: alles, was du im Designer eingerichtet hast, auch eigene Maße
+- Streamplan: Ein Beitrag auf Discord lässt sich nachträglich aktualisieren, ohne neu zu posten
+- Streamplan: Kann jede Woche von selbst auf Discord gepostet werden. Wochentag, Uhrzeit und Woche sind einstellbar, Verpasstes wird auf Wunsch nachgeholt
+- Discord: Ist jetzt fest eingebaut, die Extension muss nicht mehr heruntergeladen werden. Vorhandene Webhooks und Einstellungen bleiben erhalten. Zu finden unter Einstellungen › Discord
+
 ## Version 0.1.262 – 30.12.2026
 - Errungenschaften: Neue Seite unter Home mit 56 Errungenschaften rund um Twitch und bl0kz, die meisten mit Stufen von Bronze bis Diamant. Eigene Reiter für offene und abgeschlossene, nach Kategorien und Fortschritt sortiert, je Kategorie auch anders sortierbar
 - Errungenschaften: Neue erscheinen kurz rechts unten auf dem Bildschirm (höchstens drei auf einmal, ab zehn eine gemeinsame Meldung). Ausschalten unter Einstellungen › Aussehen
