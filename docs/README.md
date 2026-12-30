@@ -148,6 +148,17 @@ Mit dem Trigger **Gamepad** startet eine Taste am Controller einen Button.
 - **Handy, Tablet oder OBS-Dock:** Den Link unter **Einstellungen › Decks & Docks** im Browser öffnen oder in OBS als benutzerdefiniertes Dock eintragen. Das Gerät muss im selben Heimnetz sein.
 - **Zweiter PC:** Läuft dort auch bl0kz, verbindest du beide unter **Einstellungen › Netzwerk**. Danach kannst du Decks des anderen PCs benutzen, Ton übertragen (**Sound Link**) und das Gamepad weitergeben.
 
+### Ton auf eigene Kanäle legen (z. B. Wave Link)
+
+- **Sounds aus Buttons:** unter **Einstellungen › Audio › Ausgabegerät** den Kanal wählen. Im Block **Play Sound** geht auch ein anderes Gerät nur für diesen Sound.
+- **Extensions, z. B. ElevenLabs:** in den Einstellungen der Extension unter **Ton**. Im Block wählst du bei **Ausgabe**:
+  - **Extension-Einstellung:** das Gerät aus den Einstellungen der Extension.
+  - **Audiogerät:** ein bestimmtes Gerät nur für diesen Block.
+  - **OBS-Medienquelle:** spielt über eine Medienquelle, die du auswählst.
+  - **OBS-Browserquelle:** spielt über die Quelle „bl0kz Ton“. Die legst du in den Einstellungen der Extension mit **In OBS anlegen** an. Der Ton ist dann im Stream. Selbst hörst du ihn nur mit Audiomonitoring in OBS.
+- **Sound Link:** Beim Empfangen hat jeder Block ein eigenes **Ausgabegerät**.
+- Mit **Testton** prüfst du die Auswahl. Das **Event Log** zeigt, auf welchem Gerät der Ton wirklich läuft.
+
 ## 8. Umstieg von SAMMI
 
 Über **Plus › Deck oder Paket importieren › SAMMI Import** holst du deine Decks. bl0kz übersetzt die Befehle in passende Blöcke. Was es noch nicht gibt, kommt als ausgeschalteter Platzhalter in den Button und steht im Event Log. Es verschwindet also nichts unbemerkt.

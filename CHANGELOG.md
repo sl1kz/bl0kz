@@ -3,6 +3,16 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.259 – 30.12.2026
+- Audio: ElevenLabs und andere Extensions spielen jetzt auf dem eingestellten Kanal. Bisher landeten sie immer im Systemstandard
+- Extensions: Jede Extension mit Ton hat in ihren Einstellungen ein eigenes Ausgabegerät, z. B. einen Kanal von Wave Link
+- ElevenLabs 2.4.0: Im Block wählst du bei Ausgabe „Extension-Einstellung“, „Audiogerät“, „OBS-Medienquelle“ oder „OBS-Browserquelle“. Die neue Datei unter Extensions › Importieren einspielen, vorhandene Blöcke bleiben erhalten
+- Extensions: Die Browserquelle für Ton legt bl0kz jetzt per Klick in OBS an. Fehlt sie, kommt sofort eine klare Meldung
+- Audio: bl0kz schließt die Tonausgabe, wenn nichts mehr spielt. Verschiebst du bl0kz in Wave Link oder im Windows-Mixer auf einen anderen Kanal, soll der nächste Ton dort laufen
+- Audio: Das Event Log zeigt, auf welchem Gerät der Ton läuft, und meldet, wenn das eingestellte Gerät fehlt. Auch der Testton spielt jetzt aus bl0kz selbst
+- Updates: bl0kz fragt GitHub jetzt immer frisch. Nach dem Umzug konnte es noch beim alten Projekt suchen und keine neue Version finden
+- Sound Link: Beim Empfangen lässt sich das Ausgabegerät wählen. Fehlt es, läuft der Ton auf dem Systemstandard weiter und wechselt zurück, sobald es wieder da ist
+
 ## Version 0.1.258 – 29.12.2026
 - Technik: Erster Build im neuen öffentlichen Projekt. In der App ändert sich dadurch nichts
 
