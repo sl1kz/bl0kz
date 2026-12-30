@@ -3,6 +3,13 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.262 – 30.12.2026
+- Errungenschaften: Neue Seite unter Home mit 56 Errungenschaften rund um Twitch und bl0kz, die meisten mit Stufen von Bronze bis Diamant. Eigene Reiter für offene und abgeschlossene, nach Kategorien und Fortschritt sortiert, je Kategorie auch anders sortierbar
+- Errungenschaften: Neue erscheinen kurz rechts unten auf dem Bildschirm (höchstens drei auf einmal, ab zehn eine gemeinsame Meldung). Ausschalten unter Einstellungen › Aussehen
+- Errungenschaften: Was bl0kz schon aus deiner Statistik weiß, zählt rückwirkend
+- Decks: Der Eintrag im Menü eines leeren Platzes heißt jetzt kurz „aus .JSON einfügen...“
+- Menüs: Aufklappende Menüs und Auswahllisten werden nirgends mehr abgeschnitten. Ist unten oder an der Seite kein Platz, klappen sie auf die andere Seite oder rücken ins Bild
+
 ## Version 0.1.261 – 30.12.2026
 - Sprache: bl0kz gibt es jetzt auch auf Englisch. Umstellen unter Einstellungen › Allgemeines › Sprache, das wirkt sofort und ohne Neustart
 - Sprache: Übersetzt sind die ganze Oberfläche, alle Blöcke und Trigger, der Player, der Streamplan Designer, Popout und Docks sowie die Extensions Discord, ElevenLabs, Gemini, Spotify, StreamElements und YouTube Music. Namen der Blöcke, deine eigenen Namen und Texte und der Chat bleiben, wie sie sind

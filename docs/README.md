@@ -18,7 +18,8 @@ Neuigkeiten je Version stehen im [Changelog](../CHANGELOG.md).
 7. [Handy, OBS-Dock und zweiter PC](#7-handy-obs-dock-und-zweiter-pc)
 8. [Umstieg von SAMMI](#8-umstieg-von-sammi)
 9. [Sicherungen und Updates](#9-sicherungen-und-updates)
-10. [Wenn etwas nicht klappt](#10-wenn-etwas-nicht-klappt)
+10. [Errungenschaften](#10-errungenschaften)
+11. [Wenn etwas nicht klappt](#11-wenn-etwas-nicht-klappt)
 
 ## 1. Erste Schritte
 
@@ -189,7 +190,19 @@ Einzelne Buttons gehen auch: Auf ein leeres Feld klicken und den kopierten SAMMI
 - **Einstellungen › Updates:** Hier wählst du zwischen geprüften Releases und Testbuilds.
 - Deine Daten liegen im Ordner `Daten` neben bl0kz. **Schick diesen Ordner niemandem**, darin stehen deine Anmeldungen.
 
-## 10. Wenn etwas nicht klappt
+## 10. Errungenschaften
+
+Auf der Startseite gibt es oben zwei Reiter: „Home“ und „Errungenschaften“. bl0kz sammelt von selbst, was du beim Streamen und in der App schon geschafft hast.
+
+- Viele Errungenschaften haben Stufen: Bronze, Silber, Gold, Platin, Diamant. Die Punkte auf der Karte zeigen sie, fahr mit der Maus darüber für die genauen Ziele.
+- „Offen“ zeigt, was noch fehlt, „Abgeschlossen“, was du ganz geschafft hast. Jede Kategorie ist nach Fortschritt sortiert. Mit dem Filter-Symbol rechts sortierst du sie anders (zuletzt geschafft, höchste Stufe, Name).
+- Geheime Errungenschaften stehen als „???“ da, bis du sie hast.
+- Was bl0kz schon aus der Statistik weiß (Streams, Auslösungen, Raids …), zählt rückwirkend. Chat-Nachrichten, Gamepad-Zeit, Clips, Exporte und Backups zählen ab Version 0.1.262.
+- Was du geschafft hast, bleibt, auch wenn du später einen Button oder ein Deck löschst. Jedes Profil sammelt für sich.
+- Neue Errungenschaften erscheinen rechts unten auf dem Bildschirm, höchstens drei auf einmal, dann die nächsten. Ab zehn gleichzeitig kommt nur eine gemeinsame Meldung. Ein Klick darauf öffnet die Seite. Ausschalten und testen: Einstellungen › Aussehen.
+- Subs, Bits, Hype Trains und Kanalpunkte siehst du nur als Twitch-Affiliate oder -Partner. „Influencer“ kommt mit dem Hochladen von Clips.
+
+## 11. Wenn etwas nicht klappt
 
 1. **Event Log** (oben rechts) öffnen. Dort steht, was bl0kz gemacht hat und was schiefging.
 2. **Aktive Trigger** zeigt, welche Buttons gerade laufen.
