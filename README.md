@@ -54,6 +54,10 @@ Zeig deinen Controller live im Stream, in 3D oder 2D. Tasten, Sticks und auf Wun
 
 <p align="center"><img src="docs/bilder/gamepad-controller.jpg" alt="Sechs Controller in 3D: mit Händen, mit Glow und mit durchsichtigem Gehäuse" width="85%"></p>
 
+Das Gehäuse kann durchsichtig sein, und gedrückte Tasten leuchten in deiner Farbe:
+
+<p align="center"><img src="docs/bilder/gamepad-durchsichtig.gif" alt="Durchsichtige Controller in Bewegung, gedrückte Tasten leuchten weiß" width="75%"></p>
+
 Wechsle mitten im Stream mit einer Animation zu einem anderen Controller, ohne dass die Quelle in OBS neu lädt:
 
 <p align="center"><img src="docs/bilder/gamepad-wechsel.gif" alt="Animierter Wechsel zwischen drei Controllern" width="60%"></p>
