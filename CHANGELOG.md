@@ -3,6 +3,34 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.264 – 01.01.2027
+- Blöcke: „Run Command“ funktioniert jetzt. Du wählst Gruppe und Command aus einer Liste, darunter steht, was der Command antwortet. Die Antwort lässt sich gleich dort ändern und im Command speichern. Unbekannte Variablen werden angezeigt
+- Blöcke: „Get Stream Info“ liefert jetzt wirklich Titel, Kategorie, Uptime, Zuschauer und Follower-Anzahl
+- Commands: Die Command-ID ist weg, sie wird nicht mehr gebraucht. Button-IDs und Commands kommen sich dadurch nicht mehr in die Quere
+- Discord: Name und Profilbild des Absenders kommen jetzt überall vom Webhook in Discord. Das Feld „Eigener Absender-Name“ bei der Live-Nachricht ist deshalb weg. Die Vorschau zeigt den echten Namen, beim Streamplan auch das Bild
+- Discord: Die Webhooks stehen jetzt als Karten in den Einstellungen, mit Bild und Namen aus Discord, Status und wofür sie benutzt werden. Der Punkt links schaltet einen Webhook aus, ohne ihn zu löschen. Der Name kommt aus Discord. Änderst du ihn in bl0kz, ändert er sich auch in Discord und umgekehrt, Blöcke übernehmen den neuen Namen
+- Discord: Alles zur Live-Nachricht liegt jetzt in einem Kasten direkt unter dem Schalter, in sechs Bereichen zum Aufklappen. Zugeklappt zeigen sie, was gerade eingestellt ist. Die Vorschau hat zwei Reiter: „Live“ und „War live“. Bei den Clips ist es genauso
+- Sound Link: Jeder Block läuft jetzt als eigene App mit dem Namen „Sound Link - Blockname“. Dahinter steckt ein kleines, eigenes Programm, das nur Ton überträgt. In Wave Link musst du die Blöcke einmal neu zuordnen
+- Sound Link: bl0kz.exe wird für die Blöcke nicht mehr vervielfältigt. Schlägt der Virenschutz bei einem Block an, ist bl0kz selbst nicht mehr mit betroffen, und am Block steht, was los ist. Die alten Dateien räumt bl0kz beim Start weg
+- Sound Link: Für das Umbenennen des Kabel-Mikrofons wird kein verstecktes PowerShell mehr benutzt, sondern die normale Windows-Nachfrage
+- Aktive Trigger: Das Fenster ist breiter, alle Reiter sind immer zu sehen, auch in den Docks. Seitliches Ziehen ist nicht mehr nötig
+- Warteschlange: Alle Wartenden lassen sich mit einem Klick löschen, einzeln je Warteschlange oder überall. Der Button, der gerade dran ist, läuft noch zu Ende
+- Einstellungen: Der Bereich „App“ (Allgemeines, Aussehen, Backups, Updates) steht jetzt ganz oben. Der OBS-Ordner ist nur noch unter „OBS verbinden“, diese Seite sieht jetzt aus wie die anderen
+- Audio: Die Lautstärke für Sounds ist jetzt ein Regler. Sie wirkt nun auch wirklich auf „Play Sound“ und „Play Random Sound“, wenn im Block keine Lautstärke steht. Bisher galten dann immer 80 %
+- Kanalpunkte: Die Belohnungen stehen jetzt unter Einstellungen › Twitch, sobald dein Twitch-Konto verbunden ist. Sie laden von selbst, und du siehst, wie viele der 50 Plätze belegt sind
+- Kanalpunkte: Bild auswählen und bl0kz macht daraus die drei Größen für Twitch und öffnet den Ordner und die passende Twitch-Seite. Hochladen selbst erlaubt Twitch nur dort
+- Extensions: „OBS“ und „Medien“ sind aus der Liste verschwunden, weil es dort nichts einzustellen gab. OBS stellst du unter Einstellungen › OBS verbinden ein, Sounds unter Einstellungen › Audio. Der „Standard-Ordner für Sounds“ hatte nie eine Wirkung und ist weg. Alle Blöcke und Trigger bleiben und funktionieren wie bisher
+- Button-Editor: Die linke Leiste bleibt sichtbar. Du kannst mitten im Bearbeiten zu Commands oder einem anderen Bereich wechseln, ein Klick auf „Decks“ bringt dich genau an dieselbe Stelle zurück. Ein gelber Punkt erinnert daran
+- Button-Editor: Jeder Schritt wird sofort zwischengespeichert. Stürzt bl0kz ab oder fällt der Strom aus, fragt es beim nächsten Start, ob die Änderungen wiederhergestellt werden sollen, und listet neue, geänderte und gelöschte Blöcke auf
+- Daten: Speichern übersteht jetzt auch einen Stromausfall mitten im Schreiben
+- Einstellungen: Neuer Schalter „Im Infobereich starten“ unter Allgemeines. bl0kz startet dann ohne Fenster und ohne Platz in der Taskleiste, ein Klick auf das Symbol neben der Uhr öffnet es
+- Start: bl0kz läuft jetzt nur noch einmal. Startest du es ein zweites Mal, kommt das laufende Fenster nach vorn
+- Fenster: bl0kz öffnet sich wieder genau dort und so groß, wie du es verlassen hast, auch nach einem Update, auf dem zweiten Bildschirm und wenn es maximiert war. Fehlt der Bildschirm, erscheint es mittig auf dem Hauptbildschirm
+- Importe: Der Hinweis nach einem Import hat jetzt „Abschließen“ und kommt nach einem Neustart wieder, bis du ihn abschließt
+- Importe: Neue Seite unter Einstellungen › Importe mit allen Importen von Decks, Buttons und OBS. Jeder lässt sich auch später noch rückgängig machen: Decks, Buttons, Commands, Szenen, Quellen, Dateien, Schriften und Plugins, aber nur, was wirklich dazugekommen ist
+- Importe: Vor dem Rückgängigmachen prüft bl0kz, was sich seitdem geändert hat, zum Beispiel eigene Quellen in einer importierten Szene. Du entscheidest bei jedem Punkt, ob er bleibt. Was du an anderer Stelle noch benutzt, bleibt immer
+- Updates: Eine neue Version wird erst angeboten, wenn sie komplett hochgeladen ist. Vorher konnte sich beim Aktualisieren stattdessen GitHub öffnen
+
 ## Version 0.1.263 – 30.12.2026
 - Streamplan: Lässt sich jetzt auf Discord posten, mit eigenem Webhook, Vorschau und wahlweise mit Bild, Terminen oder beidem. Die Uhrzeiten der Termine sieht jeder in seiner Ortszeit
 - Streamplan: Der Hintergrund kann beim Posten ein Video, ein Bild oder durchsichtig sein. Durchsichtig wird das Bild zugeschnitten, es bleiben nur Überschrift, Banner, eigene Bilder und Texte

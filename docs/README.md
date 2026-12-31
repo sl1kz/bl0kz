@@ -58,6 +58,8 @@ Blöcke laufen von oben nach unten. Links ist die Bibliothek mit Suche und Favor
 - **If Statement**, **Switch**, Schleifen und Gruppen enthalten andere Blöcke. Du ziehst sie einfach hinein.
 - In Bedingungen bedeuten `true` und `1` dasselbe, `false` und `0` auch.
 - **Testen** startet den Button sofort, **Variablen** zeigt daneben alle Werte.
+- **Zwischendurch woanders nachsehen:** Die Leiste links bleibt sichtbar. Geh ruhig zu Commands oder in die Einstellungen, ein Klick auf **Decks** bringt dich genau an dieselbe Stelle im Button zurück. Ein gelber Punkt am Symbol zeigt, dass noch ein Button offen ist. Ins Deck kommst du mit **Zurück**.
+- **Absturz oder Stromausfall:** bl0kz speichert jeden Schritt zwischen. War ein Button noch nicht gespeichert, fragt bl0kz beim nächsten Start, ob du die Änderungen wiederherstellen willst. Bis dahin gilt der zuletzt gespeicherte Stand.
 
 Unter **Optionen** stellst du unter anderem ein:
 
@@ -115,6 +117,8 @@ Jeder Druck zählt eins hoch. Mit der Button-ID `tode1` schreibt ein Command den
 
 Commands antworten im Chat, zum Beispiel auf `!discord`. Du stellst ein, wer sie benutzen darf, wie lang die Pause dazwischen ist und wo der Text in der Nachricht stehen muss.
 
+**Command aus einem Button starten:** Nimm den Block „Run Command“ und wähle Gruppe und Command. Die Antwort geht in eine Variable, in den Chat oder beides. Darunter siehst du, was im Command steht. Änderst du dort den Text und klickst auf „Im Command speichern“, gilt das überall, auch wenn jemand den Command im Chat schreibt. Variablen, die bl0kz gerade nicht kennt, werden darunter angezeigt (zum Beispiel bei einem Tippfehler). Der Block führt den Command auch aus, wenn er im Chat ausgeschaltet ist, und zählt nicht für `{count}`.
+
 In der Antwort funktionieren alle Variablen aus Kapitel 4, dazu:
 
 | Variable | Bedeutung |
@@ -153,13 +157,14 @@ Mit dem Trigger **Gamepad** startet eine Taste am Controller einen Button.
 
 ### Ton auf eigene Kanäle legen (z. B. Wave Link)
 
-- **Sounds aus Buttons:** unter **Einstellungen › Audio › Ausgabegerät** den Kanal wählen. Im Block **Play Sound** geht auch ein anderes Gerät nur für diesen Sound.
+- **Sounds aus Buttons:** unter **Einstellungen › Audio › Ausgabegerät** den Kanal wählen. Im Block **Play Sound** geht auch ein anderes Gerät nur für diesen Sound. Die **Lautstärke** stellst du dort mit dem Regler ein. Sie gilt, wenn das Feld im Block leer ist.
 - **Extensions, z. B. ElevenLabs:** in den Einstellungen der Extension unter **Ton**. Im Block wählst du bei **Ausgabe**:
   - **Extension-Einstellung:** das Gerät aus den Einstellungen der Extension.
   - **Audiogerät:** ein bestimmtes Gerät nur für diesen Block.
   - **OBS-Medienquelle:** spielt über eine Medienquelle, die du auswählst.
   - **OBS-Browserquelle:** spielt über die Quelle „bl0kz Ton“. Die legst du in den Einstellungen der Extension mit **In OBS anlegen** an. Der Ton ist dann im Stream. Selbst hörst du ihn nur mit Audiomonitoring in OBS.
-- **Sound Link:** Beim Empfangen hat jeder Block ein eigenes **Ausgabegerät**.
+- **Sound Link:** Beim Empfangen hat jeder Block ein eigenes **Ausgabegerät**. Er erscheint außerdem als eigene App „Sound Link - Blockname“ in der Lautstärkemischung von Windows und in Wave Link, sobald er läuft.
+- **Virenschutz:** Meldet Windows Defender einen Block, steht das am Block. bl0kz selbst läuft weiter. Fehlt das Hilfsprogramm ganz, installiere bl0kz einmal neu.
 - Mit **Testton** prüfst du die Auswahl. Das **Event Log** zeigt, auf welchem Gerät der Ton wirklich läuft.
 
 ### Discord
@@ -167,11 +172,15 @@ Mit dem Trigger **Gamepad** startet eine Taste am Controller einen Button.
 Discord ist fest eingebaut und schreibt über Webhooks in deine Kanäle. Einen Bot brauchst du nicht. Hattest du vorher die Extension installiert, bleiben deine Webhooks und Einstellungen erhalten.
 
 1. In Discord: Zahnrad am Kanal › **Integrationen › Webhooks › Neuer Webhook › Webhook-URL kopieren**.
-2. In bl0kz unter **Einstellungen › Discord** Name und Adresse eintragen und auf **Hinzufügen** klicken. Ein Webhook schreibt immer in genau einen Kanal: Leg für jeden Kanal einen eigenen an, zum Beispiel für Live-Nachricht, Clips und Streamplan.
+2. In bl0kz unter **Einstellungen › Discord** auf **Webhook eintragen** klicken, Adresse eintippen und **Hinzufügen** wählen. Den Namen kannst du leer lassen, dann gilt der aus Discord. Ein Webhook schreibt immer in genau einen Kanal: Leg für jeden Kanal einen eigenen an, zum Beispiel für Live-Nachricht, Clips und Streamplan.
+
+**Aus- und einschalten:** Der Punkt links an der Karte schaltet einen Webhook aus. Dann wird darüber nichts Neues gesendet: Blöcke werden übersprungen und der Button läuft weiter, Live-Nachricht, Clips und Streamplan pausieren. Eine schon laufende Live-Nachricht wird am Ende des Streams noch abgeschlossen. Ein Klick auf die Karte öffnet Umbenennen und Entfernen.
+
+**Name und Profilbild:** Der Name ist in bl0kz und Discord derselbe. Änderst du ihn in bl0kz, heißt der Webhook auch in Discord so. Änderst du ihn in Discord (Zahnrad am Kanal › Integrationen › Webhooks), übernimmt bl0kz ihn beim Start, alle 30 Minuten und wenn du die Discord-Einstellungen öffnest. Deine Blöcke ziehen von selbst mit. Haben zwei Webhooks denselben Namen, bekommt einer in bl0kz eine Nummer. Heißt ein Webhook in Discord noch „Captain Hook“ oder „Spidey Bot“ (diese Namen vergibt Discord selbst) und hatte in bl0kz schon einen eigenen Namen, bleibt dein Name in bl0kz stehen, bis du ihn dort speicherst. Das Bild stellst du in Discord ein. Du kannst einen Webhook für alles nehmen oder für jede Sache einen eigenen anlegen.
 
 Die Webhook-Adresse ist wie ein Passwort. Sie bleibt auf deinem PC und kommt nie in Exporte.
 
-**Live-Nachricht:** Einschalten, auswählen was drinstehen soll, unten mit **Probe senden** testen. Die Nachricht kommt, sobald du live gehst, und hält sich aktuell. Nach dem Stream zeigt sie, dass du live warst. Löschst du sie in Discord, kommt sie bis zum nächsten Stream nicht wieder.
+**Live-Nachricht:** Einschalten, dann klappen darunter alle Bereiche dazu auf: Kanal und Ping, Text und Farbe, Inhalt der Karte, Aktualisieren, Nach dem Stream, Vorschau und Probe. Ein Klick öffnet einen Bereich. In der Vorschau zeigen zwei Reiter die Nachricht während des Streams (**Live**) und danach (**War live**). Mit **Probe senden** testest du sie in Discord. Die Nachricht kommt, sobald du live gehst, und hält sich aktuell. Nach dem Stream zeigt sie, dass du live warst. Löschst du sie in Discord, kommt sie bis zum nächsten Stream nicht wieder.
 
 **Blöcke:** Texte, Karten mit Vorschau, Umfragen, Dateien, OBS-Screenshots und Clips senden. Mit **Edit Message** und **Delete Message** änderst oder löschst du eine gesendete Nachricht. Ohne Nachrichten-ID ist immer die letzte Nachricht dieses Webhooks gemeint. Angepingt wird nur, was du bei **Anpingen** wählst, nie ein „@everyone“ aus dem Chat.
 
@@ -204,6 +213,15 @@ Einzelne Buttons gehen auch: Auf ein leeres Feld klicken und den kopierten SAMMI
 ## 9. Sicherungen und Updates
 
 - **Einstellungen › Backups:** Sicherungen anlegen und zurückholen.
+- **Fenster:** bl0kz merkt sich Ort, Größe und ob es maximiert war. Ist der Bildschirm nicht mehr da, erscheint es mittig auf dem Hauptbildschirm.
+- **Einstellungen › Allgemeines › Im Infobereich starten:** bl0kz startet unsichtbar im Hintergrund. Es liegt dann nur als Symbol neben der Uhr (unter Windows manchmal hinter dem kleinen Pfeil). Ein Klick darauf oder ein zweiter Doppelklick auf bl0kz öffnet das Fenster. Nach einem Update zeigt es sich einmal von selbst.
+- **Einstellungen › Twitch:** Deine Kanalpunkte-Belohnungen, sichtbar sobald Twitch verbunden ist. Anlegen, bearbeiten und löschen geht hier, bei Belohnungen von der Twitch-Seite nur ansehen und kopieren. **Bild auswählen** macht aus einem Bild die drei Größen für Twitch, legt sie in `Exporte/Belohnungsbilder` und öffnet die Twitch-Seite. Dort lädst du sie hoch, denn Twitch lässt Programme das nicht selbst machen.
+- **Einstellungen › Importe:** Hier stehen alle Importe von Decks, Buttons und OBS ab Version 0.1.264. „Rückgängig machen“ entfernt genau das, was der Import mitgebracht hat, auch wenn du ihn längst abgeschlossen hast.
+  - Vorher prüft bl0kz, ob du etwas daran geändert hast. Alles Veränderte wird aufgelistet, mit dem Haken entscheidest du, ob es wegkommt. Bleibt eine Szene, bleiben auch die importierten Quellen darin.
+  - Dateien, Schriften und Plugins, die du woanders noch benutzt, bleiben.
+  - Für Szenen und Quellen muss OBS verbunden sein, für Plugins muss es geschlossen sein. Was gerade nicht geht, holst du später mit „Rest entfernen“ nach.
+  - Hat ein Import das OBS-Programm selbst mitgebracht, bleibt das Programm, wie es ist.
+  - Der Hinweis unten nach einem Import kommt so lange wieder, bis du auf „Abschließen“ klickst.
 - **Einstellungen › Updates:** Hier wählst du zwischen geprüften Releases und Testbuilds.
 - Deine Daten liegen im Ordner `Daten` neben bl0kz. **Schick diesen Ordner niemandem**, darin stehen deine Anmeldungen.
 
@@ -222,5 +240,5 @@ Auf der Startseite gibt es oben zwei Reiter: „Home“ und „Errungenschaften�
 ## 11. Wenn etwas nicht klappt
 
 1. **Event Log** (oben rechts) öffnen. Dort steht, was bl0kz gemacht hat und was schiefging.
-2. **Aktive Trigger** zeigt, welche Buttons gerade laufen.
+2. **Aktive Trigger** zeigt, welche Buttons gerade laufen. Unter **Warteschlangen** löschst du dort alles, was noch wartet. Was gerade läuft, läuft zu Ende, damit keine Szene oder Quelle falsch stehen bleibt.
 3. Fehler melden: [Issue auf GitHub](https://github.com/sl1kz/bl0kz/issues) mit Versionsnummer und Screenshot vom Event Log.

@@ -194,8 +194,8 @@
 
 | Block | Was er macht | Felder |
 |---|---|---|
-| **Play Random Sound** | Zufälligen Sound aus einem Ordner abspielen (ohne OBS) | Ordner (voller Pfad) · Unterordner mit einbeziehen (Nein, Ja) · Lautstärke % · Ausgabegerät · Dateinamen speichern als (Variable, optional) · Sound-ID speichern als (Variable, optional) |
-| **Play Sound** | Sound direkt abspielen (ohne OBS) | Datei · Lautstärke % · Ausgabegerät · Sound-ID speichern als (Variable, optional) |
+| **Play Random Sound** | Zufälligen Sound aus einem Ordner abspielen (ohne OBS) | Ordner (voller Pfad) · Unterordner mit einbeziehen (Nein, Ja) · Lautstärke % (leer = Einstellung) · Ausgabegerät · Dateinamen speichern als (Variable, optional) · Sound-ID speichern als (Variable, optional) |
+| **Play Sound** | Sound direkt abspielen (ohne OBS) | Datei · Lautstärke % (leer = Einstellung) · Ausgabegerät · Sound-ID speichern als (Variable, optional) |
 | **Stop Sound Effect** | Sound per ID stoppen („all“ = alle) | Sound-ID |
 | **Sound Effect Change Volume** | Lautstärke eines laufenden Sounds ändern | Sound-ID · Lautstärke % · Dauer (ms) |
 | **Sound Effect Change Speed** | Abspielgeschwindigkeit eines Sounds ändern | Sound-ID · Geschwindigkeit (1 = normal) |
@@ -325,7 +325,7 @@
 
 | Block | Was er macht | Felder |
 |---|---|---|
-| **Run Command** | Command ausführen | Command-ID · Ausgabe (In Variable, In den Chat, Beides) · Variable |
+| **Run Command** | Command ausführen | Command-Gruppe · Command · Ausgabe (In Variable, In den Chat, Beides) · Variable (leer = antwort) · Vorschau |
 | **Get Stream Info** | Stream-Info abrufen | Info (Titel, Kategorie / Game, Uptime, Zuschauer, Follower-Anzahl) · Plattform · Variable |
 
 ## Daten
