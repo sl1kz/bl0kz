@@ -3,6 +3,21 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.267 – 02.01.2027
+- Steam: Neuer Reiter „Achievement Goals“. Öffne ein Spiel und klick bei einem Erfolg auf die Zielscheibe, auch bei versteckten. Die Ziele erscheinen im Stream als Liste: Das aktive steht oben, ist hervorgehoben und zeigt Beschreibung und Zwischenstand. Schaffst du eins, wird es abgehakt und das nächste rückt nach
+- Steam: Zwischen den Zielen schaltest du per Taste, Controller, Klick oder mit dem neuen Block „Steam: Switch Goal“ um. Dabei blenden sich die Ziele von selbst ein
+- Steam: Erfolge und Ziele lassen sich per Command im Chat, Taste, Controller oder mit dem neuen Block „Steam: Show Overlay“ einblenden. Beide dürfen dieselbe Browserquelle benutzen
+- Steam: Die Gestaltung öffnet sich jetzt in einem eigenen Fenster, wie beim Gamepad
+- Steam: Du kannst jetzt mehrere OBS Overlays anlegen, kopieren und einzeln ein- und ausschalten, wie beim Gamepad. Jedes gilt für alle Spiele oder nur für bestimmte. Benutzen mehrere dieselbe Browserquelle, zeigt bl0kz automatisch das passende zum laufenden Spiel
+- Steam: Viel mehr Möglichkeiten beim Gestalten: 15 Formen für den Hintergrund, Farbverläufe, Kontur, Glow, Schatten, über 80 Schriftarten, Textkontur, einstellbare Größen und Breite. Beim Spielbild im Hintergrund stellst du Unschärfe und Farbe darüber ein
+- Steam: Das Cover darf über die Form hinausragen. Du schiebst es in der Vorschau mit der Maus, änderst die Größe, drehst es oder gibst ihm einen Rahmen
+- Steam: Es gibt 12 fertige Vorlagen, und du kannst eigene speichern. Die Zahl der vorherigen Erfolge geht von 0 bis 12
+- Aussehen: Die Felder mit dem Plus sehen jetzt überall gleich aus, beim Gamepad und bei Sound Link genauso wie im Deck
+- Steam: Bei neueren Spielen fehlte in der Liste oft das Cover. bl0kz fragt jetzt bei Steam nach der richtigen Adresse und merkt sie sich
+- Steam: Die Spieleliste ist nach Anfangsbuchstaben gegliedert (0–9, A, B, C …). Mit der Buchstabenleiste oben springst du direkt hin. Es stehen höchstens 5 Spiele in einer Reihe
+- Steam: Versteckte Erfolge sind unscharf. Fahr mit der Maus darüber und klick auf „Aufdecken“, um sie zu lesen
+- Steam: Nach „Alle Spiele“ steht die Liste wieder dort, wo du warst
+
 ## Version 0.1.266 – 02.01.2027
 - Variablen: Objekte und Listen sind jetzt als „Objekt“ oder „Liste“ gekennzeichnet, mit der Anzahl der Einträge, und lassen sich aufklappen, auch ineinander. Ein Klick auf einen Eintrag kopiert gleich die fertige Variable, zum Beispiel {kanal.title}
 - Variablen: Namen, die mit einer Ziffer anfangen oder Umlaute haben, funktionieren jetzt auch mitten im Text, zum Beispiel „Titel: {219832.title}“. Vorher blieb die Variable einfach so stehen

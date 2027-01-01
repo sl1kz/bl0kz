@@ -2,7 +2,7 @@
 
 [Zurück zur Anleitung](README.md)
 
-404 Blöcke, sortiert wie in der Block-Bibliothek. Dazu kommen die Blöcke deiner Extensions.
+406 Blöcke, sortiert wie in der Block-Bibliothek. Dazu kommen die Blöcke deiner Extensions.
 
 - [OBS](#obs)
 - [Ablauf](#ablauf)
@@ -632,3 +632,5 @@
 |---|---|---|
 | **Steam: Get Game Info** | Infos und alle Erfolge eines Spiels in eine Variable laden, z. B. {spiel.gameid}, {spiel.name} oder {spiel.last.name} | Aktuelles oder zuletzt gespieltes Spiel · Spiel · Speichern als (Variable) |
 | **Steam: Get All Achievements** | Alle Erfolge, die du je bekommen hast, nach Spielen sortiert in eine Variable laden, z. B. {erfolge.unlocked} oder {erfolge.games[0].name} | Speichern als (Variable) |
+| **Steam: Show Overlay** | Ein Steam-Overlay für einige Sekunden einblenden, für Erfolge oder Ziele | Overlay · Sekunden (leer = wie eingestellt) |
+| **Steam: Switch Goal** | Zum nächsten oder vorigen Ziel des laufenden Spiels wechseln und die Ziele einblenden | Wohin (Nächstes Ziel, Voriges Ziel) |
