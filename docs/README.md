@@ -79,12 +79,14 @@ Eine Variable merkt sich einen Wert. Benutzt wird sie in geschweiften Klammern.
 | Schreibweise | Bedeutung |
 |---|---|
 | `{name}` | Variable in diesem Button |
-| `{ButtonID.name}` | Variable eines anderen Buttons |
+| `{ButtonID.name}` | Variable eines anderen Buttons, mit dem Wert vom letzten Start. Auch Werte vom Trigger, z. B. `{BitsButton.user}` |
 | `{global.name}` | Globale Variable, überall gleich |
 | `{uhrzeit}`, `{datum}`, `{time}` | Aktuelle Zeit |
 | `{global.obs…}` | Werte aus OBS, Liste unter **Globale Variablen › OBS** |
 
 Die Schreibweise aus SAMMI (`/$name$/`) funktioniert ebenfalls.
+
+**Objekte und Listen:** Manche Variablen enthalten viele Werte auf einmal, zum Beispiel „Get Channel Info“ mit dem Ergebnis „Objekt (wie SAMMI)“. In den Variablen-Fenstern steht dort „Objekt“ oder „Liste“ mit der Anzahl. Klick darauf klappt sie auf. Klickst du auf einen Eintrag, ist die passende Variable kopiert, zum Beispiel `{kanal.title}` oder `{liste[0].name}`.
 
 **Ansehen und ändern:** Oben rechts auf **Globale Variablen** klicken. Unter **Eigene Variablen** stehen die Werte aller Buttons.
 
@@ -221,9 +223,16 @@ Einzelne Buttons gehen auch: Auf ein leeres Feld klicken und den kopierten SAMMI
 - **Einstellungen › Allgemeines › Im Infobereich starten:** bl0kz startet unsichtbar im Hintergrund. Es liegt dann nur als Symbol neben der Uhr (unter Windows manchmal hinter dem kleinen Pfeil). Ein Klick darauf oder ein zweiter Doppelklick auf bl0kz öffnet das Fenster. Nach einem Update zeigt es sich einmal von selbst.
 - **Einstellungen › Allgemeines › Labor-Modus:** Zum Ausprobieren. Alles funktioniert normal, aber Buttons, Commands, Kanalpunkte-Belohnungen und Sounds zählen nicht in die Statistik und nicht für Errungenschaften, auch wenn sie aus dem Chat kommen. Follower, Subs, Raids und Bits zählen weiter, weil sie echt sind. Am schnellsten schaltest du ihn oben in der Leiste mit „Labor-Modus“ an und aus; ist er an, brodelt dort ein Reagenzglas. Der Schalter ist auch im Fenster „Test-Trigger“. Testläufe („Testen“, „Test-Trigger“) zählen nie, auch ohne diesen Schalter.
 - **Einstellungen › Steam:** Erfolge aus Steam lösen Buttons und Commands aus. Gib dazu einem Button den Trigger **Steam › Erfolg freigeschaltet**. Es gibt zwei Wege:
-  - **Steam-Ordner überwachen:** Spielst du auf dem PC, auf dem bl0kz läuft, musst du nichts einstellen.
-  - **Per Steam-ID:** Spielst du auf einem anderen PC, holst du dir bei Steam einen kostenlosen Schlüssel und fügst ihn und den Link zu deinem Profil ein. In Steam müssen dafür die „Spieldetails“ auf Öffentlich stehen, und du darfst nicht als „Offline“ oder „Unsichtbar“ angemeldet sein. Erfolge kommen hier ein paar Sekunden später an.
+  - **Steam-Ordner überwachen:** Spielst du auf dem PC, auf dem bl0kz läuft, musst du nichts einstellen. Erfolge kommen sofort an.
+  - **Per Steam-ID:** Spielst du auf einem anderen PC, holst du dir bei Steam einen kostenlosen Schlüssel und fügst ihn und den Link zu deinem Profil ein. In Steam müssen dafür die „Spieldetails“ auf Öffentlich stehen, und du darfst nicht als „Offline“ oder „Unsichtbar“ angemeldet sein. Steam gibt neue Erfolge hier oft erst viel später heraus, das kann bl0kz nicht beschleunigen.
   - In den Blöcken kannst du `achievement` (Name), `description`, `game`, `rarity` (wie viel Prozent der Spieler ihn haben), `icon` (Adresse vom Bild), `unlocked` und `total` benutzen.
+- **Steam (Pokal in der linken Leiste):** Unter **Spiele** siehst du deine Spiele mit allen Erfolgen. Die Liste kannst du durchsuchen, filtern (zum Beispiel **Fast fertig**) und sortieren. Unter **OBS Overlay** gestaltest du eine Einblendung für deinen Stream. Leg dafür in OBS eine Browserquelle an und wähle sie in bl0kz unter **Browserquelle in OBS** aus, den Rest trägt bl0kz ein. Die Größe bestimmst du in OBS, die Anzeige passt sich an. Mit **Vorspielen** siehst du die Animation. Ausblenden kannst du die Seite unter **Einstellungen › Steam**.
+- **Eigene Steam-Anzeigen bauen:** Der Block **Steam: Get Game Info** speichert ein Spiel in einer Variable, zum Beispiel in `spiel`. Dann gibt es:
+  - Spiel: `{spiel.gameid}`, `{spiel.name}`, `{spiel.cover}` (Hochformat), `{spiel.header}` (Querformat), `{spiel.hours}`, `{spiel.lastplayed}`, `{spiel.running}`
+  - Fortschritt: `{spiel.unlocked}`, `{spiel.total}`, `{spiel.open}`, `{spiel.percent}`
+  - Letzter Erfolg: `{spiel.last.name}`, `{spiel.last.description}`, `{spiel.last.icon}`, `{spiel.last.date}`, `{spiel.last.rarity}`
+  - Alle Erfolge: `{spiel.achievements[0].name}` ist der neueste, `[1]` der davor und so weiter. Die offenen kommen danach. `done` sagt, ob du ihn hast. Zählt ein Erfolg mit, stehen in `progress` und `max` zum Beispiel 37 und 100 (nur über den Steam-Ordner).
+  - Der Block **Steam: Get All Achievements** speichert alles auf einmal: `{erfolge.count}` Spiele, `{erfolge.unlocked}` Erfolge, `{erfolge.latest[0].name}` ist der allerneueste, `{erfolge.games[0].name}` das zuletzt gespielte Spiel mit seinen `achievements`.
 - **Einstellungen › Twitch:** Deine Kanalpunkte-Belohnungen, sichtbar sobald Twitch verbunden ist. Anlegen, bearbeiten und löschen geht hier, bei Belohnungen von der Twitch-Seite nur ansehen und kopieren. **Bild auswählen** macht aus einem Bild die drei Größen für Twitch, legt sie in `Exporte/Belohnungsbilder` und öffnet die Twitch-Seite. Dort lädst du sie hoch, denn Twitch lässt Programme das nicht selbst machen.
 - **Einstellungen › Importe:** Hier stehen alle Importe von Decks, Buttons und OBS ab Version 0.1.264. „Rückgängig machen“ entfernt genau das, was der Import mitgebracht hat, auch wenn du ihn längst abgeschlossen hast.
   - Vorher prüft bl0kz, ob du etwas daran geändert hast. Alles Veränderte wird aufgelistet, mit dem Haken entscheidest du, ob es wegkommt. Bleibt eine Szene, bleiben auch die importierten Quellen darin.

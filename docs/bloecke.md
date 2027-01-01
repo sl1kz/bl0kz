@@ -2,7 +2,7 @@
 
 [Zurück zur Anleitung](README.md)
 
-402 Blöcke, sortiert wie in der Block-Bibliothek. Dazu kommen die Blöcke deiner Extensions.
+404 Blöcke, sortiert wie in der Block-Bibliothek. Dazu kommen die Blöcke deiner Extensions.
 
 - [OBS](#obs)
 - [Ablauf](#ablauf)
@@ -14,6 +14,7 @@
 - [System](#system)
 - [Wave Link](#wave-link)
 - [Gamepad](#gamepad)
+- [Steam](#steam)
 
 <!-- Automatisch erzeugt von tools/doku.js – nicht von Hand ändern. -->
 
@@ -624,3 +625,10 @@
 | **Gamepad: Move to Position** | Dreht den Controller in OBS animiert an eine gespeicherte Position (nur 3D). Positionen speicherst du beim Gamepad im Reiter Controller | Gamepad · Position · Dauer (ms) · Bewegung (Weich, Gleichmäßig, Weich starten, Weich enden, Überschwingen, Hart) · Drehrichtung (Kürzester Weg, Links, Rechts, Hoch, Runter) · Extra-Umdrehungen (z. B. 1 oder -1) |
 | **Gamepad: Change Controller** | Zeigt in OBS einen anderen Controller oder eine Vorlage, mit Animation und ohne dass die Browserquelle neu lädt. Tasten und Eingabe bleiben beim Gamepad | Gamepad · Neues Aussehen · Animation (Überblenden, Drehen, Scan, Wischen, Partikel, Auflösen, Lichtblitz, Glitch, Zoom, Hart) · Richtung (Rechts, Links, Hoch, Runter) · Dauer (ms) · Farben (bei einem Controller) (Original, Vom Gamepad übernehmen) |
 | **Gamepad: Switch in Browser Source** | In einer Browserquelle ein anderes Gamepad zeigen, so wie es in bl0kz eingestellt ist – mit Animation und ohne dass die Quelle neu lädt | OBS · Browserquelle · Gamepad · Animation (Überblenden, Drehen, Scan, Wischen, Partikel, Auflösen, Lichtblitz, Glitch, Zoom, Hart) · Richtung (Rechts, Links, Hoch, Runter) · Dauer (ms) |
+
+## Steam
+
+| Block | Was er macht | Felder |
+|---|---|---|
+| **Steam: Get Game Info** | Infos und alle Erfolge eines Spiels in eine Variable laden, z. B. {spiel.gameid}, {spiel.name} oder {spiel.last.name} | Aktuelles oder zuletzt gespieltes Spiel · Spiel · Speichern als (Variable) |
+| **Steam: Get All Achievements** | Alle Erfolge, die du je bekommen hast, nach Spielen sortiert in eine Variable laden, z. B. {erfolge.unlocked} oder {erfolge.games[0].name} | Speichern als (Variable) |

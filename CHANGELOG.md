@@ -3,6 +3,19 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.266 – 02.01.2027
+- Variablen: Objekte und Listen sind jetzt als „Objekt“ oder „Liste“ gekennzeichnet, mit der Anzahl der Einträge, und lassen sich aufklappen, auch ineinander. Ein Klick auf einen Eintrag kopiert gleich die fertige Variable, zum Beispiel {kanal.title}
+- Variablen: Namen, die mit einer Ziffer anfangen oder Umlaute haben, funktionieren jetzt auch mitten im Text, zum Beispiel „Titel: {219832.title}“. Vorher blieb die Variable einfach so stehen
+- Variablen: {ButtonID.name} liest jetzt auch in den Blöcken anderer Buttons alle Werte vom letzten Start, auch die vom Trigger, zum Beispiel {BitsButton.user}. Bisher ging das nur in Commands und Button-Namen
+- Steam: In den Einstellungen steht jetzt klar, was los ist: „Steam gefunden – läuft aktuell“, „Steam gefunden – nicht gestartet“ oder „Steam nicht gefunden – bitte Ordner angeben“, mit einem grünen, grauen oder roten Punkt davor
+- Steam: Neue Seite in der linken Leiste mit dem Pokal. Dort siehst du deine Spiele mit Cover und Fortschritt. Die Liste lässt sich durchsuchen, filtern (zum Beispiel „Fast fertig“) und sortieren, auch bei sehr vielen Spielen. Ein Klick zeigt alle Erfolge, auch die offenen, mit Bild, Datum und Seltenheit. Wer Steam nicht braucht, schaltet die Seite in den Einstellungen aus
+- Steam: Neues OBS Overlay für deine Erfolge. Es zeigt das aktuelle oder letzte Spiel mit Cover, Anzahl der Erfolge, Fortschrittsbalken, dem neuesten Erfolg und den vier davor. Form, Farben, Schrift, Hintergrund und Animationen stellst du selbst ein. Es ist immer zu sehen, nur während ein Spiel läuft oder nur kurz bei einem neuen Erfolg. Die Browserquelle legst du selbst in OBS an und wählst sie in bl0kz aus
+- Steam: Neuer Block „Steam: Get Game Info“. Er speichert alle Infos und Erfolge eines Spiels in einer Variable, entweder vom aktuellen oder von einem ausgewählten Spiel. Danach geht zum Beispiel {spiel.gameid}
+- Steam: Neuer Block „Steam: Get All Achievements“. Er speichert alle Erfolge, die du je bekommen hast, nach Spielen sortiert
+- Steam: Über die Steam-ID fragt bl0kz jetzt alle 3 statt alle 8 Sekunden nach. In den Einstellungen steht außerdem oben, dass Steam neue Erfolge auf diesem Weg oft erst viel später herausgibt und der Ordner sofort geht
+- Steam: Leerzeichen vor und hinter dem Namen eines Erfolgs werden entfernt
+- Leiste links: Das Haus-Symbol füllt sich wieder, wenn Home ausgewählt ist
+
 ## Version 0.1.265 – 01.01.2027
 - Home: Decks, Commands und Soundboard zeigen jetzt deine fünf meistgenutzten, im gleichen Aussehen wie links in der Leiste und mit Anzahl der Auslösungen. Dazu kommen deine fünf meistgenutzten Buttons. Das Beliebteste in jeder Liste bekommt ein Herz als „Community-Favorit“. Ein Klick öffnet die Statistik, ein Klick auf das Bild das Deck selbst
 - Statistik: Sounds aus dem Wave-Link-Soundboard werden ab jetzt mitgezählt, wenn ein Block sie abspielt
