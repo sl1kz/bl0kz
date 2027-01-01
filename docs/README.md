@@ -117,6 +117,10 @@ Jeder Druck zählt eins hoch. Mit der Button-ID `tode1` schreibt ein Command den
 
 Commands antworten im Chat, zum Beispiel auf `!discord`. Du stellst ein, wer sie benutzen darf, wie lang die Pause dazwischen ist und wo der Text in der Nachricht stehen muss.
 
+**Einstellungen öffnen:** Klick auf den Command. Noch ein Klick oben darauf schließt sie wieder. Den Namen änderst du direkt vorne in der Zeile.
+
+**Anders auslösen als mit dem Chat-Wort:** Unter „Trigger“ stehen dieselben Trigger wie bei den Buttons, auch die aus Extensions, zum Beispiel Follow, Raid, Timer oder ein Tastenkürzel. Sobald ein Trigger drin ist, startet der Command nur noch damit.
+
 **Command aus einem Button starten:** Nimm den Block „Run Command“ und wähle Gruppe und Command. Die Antwort geht in eine Variable, in den Chat oder beides. Darunter siehst du, was im Command steht. Änderst du dort den Text und klickst auf „Im Command speichern“, gilt das überall, auch wenn jemand den Command im Chat schreibt. Variablen, die bl0kz gerade nicht kennt, werden darunter angezeigt (zum Beispiel bei einem Tippfehler). Der Block führt den Command auch aus, wenn er im Chat ausgeschaltet ist, und zählt nicht für `{count}`.
 
 In der Antwort funktionieren alle Variablen aus Kapitel 4, dazu:
@@ -215,6 +219,11 @@ Einzelne Buttons gehen auch: Auf ein leeres Feld klicken und den kopierten SAMMI
 - **Einstellungen › Backups:** Sicherungen anlegen und zurückholen.
 - **Fenster:** bl0kz merkt sich Ort, Größe und ob es maximiert war. Ist der Bildschirm nicht mehr da, erscheint es mittig auf dem Hauptbildschirm.
 - **Einstellungen › Allgemeines › Im Infobereich starten:** bl0kz startet unsichtbar im Hintergrund. Es liegt dann nur als Symbol neben der Uhr (unter Windows manchmal hinter dem kleinen Pfeil). Ein Klick darauf oder ein zweiter Doppelklick auf bl0kz öffnet das Fenster. Nach einem Update zeigt es sich einmal von selbst.
+- **Einstellungen › Allgemeines › Labor-Modus:** Zum Ausprobieren. Alles funktioniert normal, aber Buttons, Commands, Kanalpunkte-Belohnungen und Sounds zählen nicht in die Statistik und nicht für Errungenschaften, auch wenn sie aus dem Chat kommen. Follower, Subs, Raids und Bits zählen weiter, weil sie echt sind. Am schnellsten schaltest du ihn oben in der Leiste mit „Labor-Modus“ an und aus; ist er an, brodelt dort ein Reagenzglas. Der Schalter ist auch im Fenster „Test-Trigger“. Testläufe („Testen“, „Test-Trigger“) zählen nie, auch ohne diesen Schalter.
+- **Einstellungen › Steam:** Erfolge aus Steam lösen Buttons und Commands aus. Gib dazu einem Button den Trigger **Steam › Erfolg freigeschaltet**. Es gibt zwei Wege:
+  - **Steam-Ordner überwachen:** Spielst du auf dem PC, auf dem bl0kz läuft, musst du nichts einstellen.
+  - **Per Steam-ID:** Spielst du auf einem anderen PC, holst du dir bei Steam einen kostenlosen Schlüssel und fügst ihn und den Link zu deinem Profil ein. In Steam müssen dafür die „Spieldetails“ auf Öffentlich stehen, und du darfst nicht als „Offline“ oder „Unsichtbar“ angemeldet sein. Erfolge kommen hier ein paar Sekunden später an.
+  - In den Blöcken kannst du `achievement` (Name), `description`, `game`, `rarity` (wie viel Prozent der Spieler ihn haben), `icon` (Adresse vom Bild), `unlocked` und `total` benutzen.
 - **Einstellungen › Twitch:** Deine Kanalpunkte-Belohnungen, sichtbar sobald Twitch verbunden ist. Anlegen, bearbeiten und löschen geht hier, bei Belohnungen von der Twitch-Seite nur ansehen und kopieren. **Bild auswählen** macht aus einem Bild die drei Größen für Twitch, legt sie in `Exporte/Belohnungsbilder` und öffnet die Twitch-Seite. Dort lädst du sie hoch, denn Twitch lässt Programme das nicht selbst machen.
 - **Einstellungen › Importe:** Hier stehen alle Importe von Decks, Buttons und OBS ab Version 0.1.264. „Rückgängig machen“ entfernt genau das, was der Import mitgebracht hat, auch wenn du ihn längst abgeschlossen hast.
   - Vorher prüft bl0kz, ob du etwas daran geändert hast. Alles Veränderte wird aufgelistet, mit dem Haken entscheidest du, ob es wegkommt. Bleibt eine Szene, bleiben auch die importierten Quellen darin.
@@ -227,7 +236,9 @@ Einzelne Buttons gehen auch: Auf ein leeres Feld klicken und den kopierten SAMMI
 
 ## 10. Errungenschaften
 
-Auf der Startseite gibt es oben zwei Reiter: „Home“ und „Errungenschaften“. bl0kz sammelt von selbst, was du beim Streamen und in der App schon geschafft hast.
+Auf der Startseite gibt es oben zwei Reiter: „Home“ und „Errungenschaften“. Unten auf „Home“ stehen deine fünf meistgenutzten Decks, Buttons, Command-Gruppen und Sounds, das Beliebteste jeweils mit Herz (seit Beginn der Zählung, ohne Testläufe). Ein Klick auf die Zeile öffnet die Statistik, ein Klick auf das Bild das Deck oder die Commands.
+
+ bl0kz sammelt von selbst, was du beim Streamen und in der App schon geschafft hast.
 
 - Viele Errungenschaften haben Stufen: Bronze, Silber, Gold, Platin, Diamant. Die Punkte auf der Karte zeigen sie, fahr mit der Maus darüber für die genauen Ziele.
 - „Offen“ zeigt, was noch fehlt, „Abgeschlossen“, was du ganz geschafft hast. Jede Kategorie ist nach Fortschritt sortiert. Mit dem Filter-Symbol rechts sortierst du sie anders (zuletzt geschafft, höchste Stufe, Name).
@@ -239,6 +250,6 @@ Auf der Startseite gibt es oben zwei Reiter: „Home“ und „Errungenschaften�
 
 ## 11. Wenn etwas nicht klappt
 
-1. **Event Log** (oben rechts) öffnen. Dort steht, was bl0kz gemacht hat und was schiefging.
+1. **Event Log** (oben rechts) öffnen. Dort steht, was bl0kz gemacht hat und was schiefging. Reicht das nicht, schalte dort **Debug-Meldungen** ein: Dann siehst du auch technische Einzelheiten, zum Beispiel jede Abfrage bei Twitch. Ausgeschaltet stehen sie nur in der Log-Datei.
 2. **Aktive Trigger** zeigt, welche Buttons gerade laufen. Unter **Warteschlangen** löschst du dort alles, was noch wartet. Was gerade läuft, läuft zu Ende, damit keine Szene oder Quelle falsch stehen bleibt.
 3. Fehler melden: [Issue auf GitHub](https://github.com/sl1kz/bl0kz/issues) mit Versionsnummer und Screenshot vom Event Log.

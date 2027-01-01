@@ -2,12 +2,13 @@
 
 [Zurück zur Anleitung](README.md)
 
-69 Trigger. Ein Trigger startet einen Button automatisch. Die Variablen in der letzten Spalte kannst du danach in jedem Block dieses Buttons benutzen.
+72 Trigger. Ein Trigger startet einen Button automatisch. Die Variablen in der letzten Spalte kannst du danach in jedem Block dieses Buttons benutzen.
 
 - [Allgemein](#allgemein)
 - [OBS](#obs)
 - [Twitch](#twitch)
 - [System & Eingaben](#system--eingaben)
+- [Steam](#steam)
 - [Wave Link](#wave-link)
 - [Elgato Stream Deck](#elgato-stream-deck)
 
@@ -92,6 +93,14 @@
 | **Programm gestartet / beendet** | Programm (z. B. GTA5.exe) · Wann (Gestartet, Beendet, Alle) | `{process}` `{kind}` |
 | **Datei / Ordner geändert** | Datei oder Ordner · Wann (Geändert, Neu, Gelöscht, Alle) | `{file}` `{path}` `{kind}` |
 | **Zwischenablage geändert** |  | `{text}` |
+
+## Steam
+
+| Trigger | Einstellungen | Variablen im Button |
+|---|---|---|
+| **Erfolg freigeschaltet** | Spiel (Name oder Nummer, leer = alle) · Erfolg (genauer Name, leer = alle) · Nur seltene: höchstens % der Spieler (leer = alle) | `{achievement}` `{description}` `{game}` `{rarity}` `{icon}` `{unlocked}` `{total}` `{appid}` |
+| **Alle Erfolge geschafft** | Spiel (Name oder Nummer, leer = alle) | `{game}` `{total}` `{appid}` |
+| **Spiel gestartet / beendet** | Wann (Gestartet, Beendet, Alle) · Spiel (Name oder Nummer, leer = alle) | `{game}` `{kind}` `{minutes}` `{appid}` |
 
 ## Wave Link
 

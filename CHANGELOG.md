@@ -3,6 +3,25 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.265 – 01.01.2027
+- Home: Decks, Commands und Soundboard zeigen jetzt deine fünf meistgenutzten, im gleichen Aussehen wie links in der Leiste und mit Anzahl der Auslösungen. Dazu kommen deine fünf meistgenutzten Buttons. Das Beliebteste in jeder Liste bekommt ein Herz als „Community-Favorit“. Ein Klick öffnet die Statistik, ein Klick auf das Bild das Deck selbst
+- Statistik: Sounds aus dem Wave-Link-Soundboard werden ab jetzt mitgezählt, wenn ein Block sie abspielt
+- Leiste oben: „Event Log“ steht jetzt rechts von „Globale Variablen“ bei OBS und Twitch, mit einem Trennstrich davor und im gleichen Aussehen
+- Event Log: Debug-Meldungen sind jetzt normalerweise aus und zählen oben nicht mehr mit. Mit dem Schalter „Debug-Meldungen“ im Event Log holst du sie dazu, auch die letzten von vorher. In der Log-Datei stehen sie immer
+- Commands: Sie sehen jetzt aus wie die Blöcke im Button-Editor, mit kräftigen Farben statt Transparenz. Name, Antwort, Plattform, Delay, Auge und Punkt stehen in einer Zeile, dadurch passen mehr Commands auf den Bildschirm. Kategorien ebenso
+- Steam: Neue Trigger für Buttons und Commands: „Erfolg freigeschaltet“ (auf Wunsch nur bei einem Spiel, einem bestimmten Erfolg oder nur bei seltenen), „Alle Erfolge geschafft“ und „Spiel gestartet / beendet“. Name, Beschreibung, Bild, Spiel und Seltenheit gibt es als Variablen
+- Steam: Unter Einstellungen › Steam wählst du, woher die Erfolge kommen: bl0kz überwacht den Steam-Ordner (ohne Anmeldung) oder fragt mit deiner Steam-ID bei Steam nach, wenn du auf einem anderen PC spielst. Mit „Test-Erfolg“ probierst du deine Buttons aus
+- Commands: Ein Klick auf einen Command öffnet seine Einstellungen, ein weiterer Klick oben darauf schließt sie. Gehst du mit der Maus darüber, siehst du das Feld für den Namen. Lange Namen bekommen mehr Platz
+- Commands: Die Trigger „Timer“, „Tastenkürzel“, „Programm“, „Datei“, „Zwischenablage“, „MIDI“ und eigene Twitch-Ereignisse starten jetzt auch Commands. Auswählen konnte man sie schon, sie taten aber nichts
+- Aussehen: Passt deine gewählte Knopffarbe nicht zur Schriftfarbe, macht bl0kz die Knöpfe so viel heller oder dunkler, dass die Schrift immer lesbar bleibt. In den hellen Themes heben sich Event Log, OBS und Twitch besser ab
+- Leiste links: Alle Symbole sind größer, auch Extensions und Einstellungen. Home hat ein neues Haus-Symbol
+- Statistik: Testläufe zählen nirgends mehr mit, auch nicht über „Test-Trigger“, das Rechtsklick-Menü oder wenn ein Test weitere Buttons und Commands auslöst
+- Statistik: Neuer Schalter „Labor-Modus“ unter Einstellungen › Allgemeines und im Fenster „Test-Trigger“. Solange er an ist, zählen auch echte Auslösungen aus Chat, Kanalpunkten und Decks nicht mit. Am schnellsten geht es oben in der Leiste: Ein Klick auf „Labor-Modus“ schaltet ihn an und aus. Ist er an, brodelt dort ein Reagenzglas
+- Statistik: Commands, die jemand im Chat schreibt, wurden bisher nicht gezählt. Das ist behoben und gilt ab dieser Version, nicht rückwirkend
+- Statistik: Kanalpunkte-Belohnungen und Auslöser mit „test“ im Namen gelten nicht mehr versehentlich als Testlauf
+- Home: Titel und Zahlen vom letzten Stream nutzen jetzt die ganze Breite des Feldes
+- Home: Der Pokal bei den Errungenschaften ist größer. Gehst du mit der Maus darüber, dreht er sich, wächst über den Rand hinaus und lässt Konfetti fliegen
+
 ## Version 0.1.264 – 01.01.2027
 - Blöcke: „Run Command“ funktioniert jetzt. Du wählst Gruppe und Command aus einer Liste, darunter steht, was der Command antwortet. Die Antwort lässt sich gleich dort ändern und im Command speichern. Unbekannte Variablen werden angezeigt
 - Blöcke: „Get Stream Info“ liefert jetzt wirklich Titel, Kategorie, Uptime, Zuschauer und Follower-Anzahl
