@@ -3,6 +3,17 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.269 – 02.01.2027
+- Steam: In der Gestaltung der Overlays kopierst du unten jetzt direkt den Link für OBS. Duplizieren ist als Symbol nach oben neben das Schließen gewandert
+- Steam: Neu in der Gestaltung ist die Ausrichtung mit neun Plätzen, zum Beispiel unten in der Mitte oder oben rechts, mit Größe und Abstand zum Rand. Teilen sich Erfolge und Ziele eine Browserquelle, sind sie an verschiedenen Plätzen gleichzeitig zu sehen
+- Steam: In der Gestaltung ist immer nur ein Bereich aufgeklappt, die anderen klappen von selbst zu
+- Steam: Kontur, Glow und Schatten der Overlays haben jetzt eigene Bereiche mit Deckkraft, Farbe und Versatz in alle Richtungen. Die Kontur kann gestrichelt oder gepunktet sein und nach innen oder außen rücken, der Schatten geht auch hart und größer als die Form
+- Steam: Auch Cover, Textschatten und das aktive Ziel haben mehr Einstellungen, Erfolgsbilder bekommen auf Wunsch einen Rahmen und der Inhalt lässt sich verschieben
+- Twitch: Befehle mit / wie `/announce`, `/shoutout`, `/timeout` oder `/raid` funktionieren jetzt direkt in „Send Chat Message“, in Antworten auf Nachrichten und in Commands. Twitch nimmt sie nicht als normale Nachricht an, deshalb führt bl0kz sie jetzt selbst aus
+- Steam: Die Seite heißt jetzt „Steam Achievements“, die Beschreibung steht bei jedem Reiter direkt unter der Überschrift
+- Steam: Neues Symbol in der linken Leiste, eine Zielscheibe mit Pfeil. Machst du einen Erfolg zum Ziel, fliegt der Pfeil in die Zielscheibe
+- Obere Leiste: Behoben: Im Menü der OBS-Verbindungen lag „Aktualisieren“ über der Adresse. Name und Adresse stehen jetzt untereinander
+
 ## Version 0.1.268 – 02.01.2027
 - Steam: Bei Spielen, die nur über die Steam-ID kommen, fehlten in der Liste die Erfolge. bl0kz holt sie jetzt im Hintergrund nach und merkt sich die Zahlen. Spiele ohne Erfolge sind als „Keine Erfolge“ gekennzeichnet
 - Steam: Cover und Erfolgsbilder lassen sich auf dem PC speichern, zu finden unter Einstellungen › Steam. Jedes Spiel bekommt einen Ordner mit seiner Steam-Nummer. Dort lädst du auf Wunsch alle Cover auf einmal, siehst die Größe und kannst alles wieder löschen
