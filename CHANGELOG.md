@@ -3,6 +3,18 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.272 – 02.01.2027
+- Home: Neue große Karten für Steam, Gamepad, OBS, Content Creator, Soundboard und Sound Link. Beim Drüberfahren bewegen sie sich, ein Klick öffnet den Bereich. Was du nicht benutzt, erscheint nicht
+- Home: Die OBS-Karte zeigt, wie gut dein letzter Stream lief, und wechselt bei Problemen Farbe und Symbol. Während du live bist, zeigt sie die Werte von jetzt
+- Home: Das zuletzt gespielte Steam-Spiel startest du direkt von dort
+- Home: Deine Steam-Ziele haben eine eigene Karte, mit dem aktiven Ziel und seinem Fortschritt
+- Home: Benutzt du deinen echten Controller, bewegen sich die Tasten und Sticks auch in der Gamepad-Karte, und jede gedrückte Taste fliegt einmal heraus. Die Symbole passen zum Controller, bei mehreren zeigt die Karte den, den du gerade benutzt
+- Home: Sind die Animationen in den Einstellungen aus, stehen auch alle Karten still
+- Home: Dokumentation, Discord und Ko-fi stehen jetzt ganz oben rechts
+- Home: Die Listen heißen jetzt „Beliebteste Decks“, „Beliebteste Buttons“, „Beliebteste Commands“ und „Beliebteste Sounds“
+- Steam: In der Spieleliste steht nur noch die Anzahl der Erfolge, ohne Balken
+- Steam: Die Buchstabenleiste neben den Spielen ist weg, und der Scrollbalken sitzt jetzt ganz am Rand statt direkt an den Erfolgen
+
 ## Version 0.1.271 – 02.01.2027
 - Linke Leiste: Unten steht jetzt nur noch die Nummer mit „Aktuell“ oder „Update“, damit alles hineinpasst
 - Steam: Deine Spiele stehen jetzt links in einer Leiste wie bei den Decks, mit Suche, Filter, Sortierung, großer und kompakter Ansicht. Rechts siehst du sofort das Spiel, ein Punkt zeigt das laufende
