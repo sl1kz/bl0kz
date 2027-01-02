@@ -240,6 +240,10 @@ Einzelne Buttons gehen auch: Auf ein leeres Feld klicken und den kopierten SAMMI
 
   Willst du Steam auf einem PC nicht weitergeben, schalte dort „Steam an andere PCs weitergeben“ aus.
 - **Mehrere Steam-Spiele offen:** Das Overlay zeigt das Spiel, dessen Fenster gerade vorn ist. Wechselst du zu OBS oder zum Browser, bleibt es beim letzten Spiel. Bekommst du in einem anderen offenen Spiel einen Erfolg, stellt sich das Overlay darauf um.
+- **Alle als Ziel:** Öffne ein Spiel. Neben „Noch offen“ setzt der Haken „Alle als Ziel“ alle offenen Erfolge auf einmal als Ziel. Nimmst du ihn weg, sind sie wieder raus.
+- **Sounds der Steam-Overlays:** Öffne unter **Steam › OBS Overlays** ein Overlay und klappe „Sounds“ auf. Beim Tracker gibt es einen für „Neuer Erfolg“ und einen für 100 %, bei den Goals einen für „Ziel geschafft“ und einen für alle Ziele. Du kannst einen mitgelieferten oder eine eigene Datei (mp3, wav, ogg, flac) wählen. Passt mehreres zugleich, läuft nur der wichtigste: 100 %, dann Ziel, dann Erfolg. Der Ton kommt aus der Browserquelle in OBS, auf Wunsch auch direkt aus bl0kz.
+  - **Nichts zu hören?** Klick auf „Sound in OBS testen“ und dann auf „Nein“. bl0kz kann OBS für dich einstellen. Von Hand: Doppelklick auf die Browserquelle und „Audio über OBS steuern“ anhaken, dann erscheint sie im Mixer. Damit du sie selbst hörst, in den erweiterten Audioeigenschaften bei Audiomonitoring „Monitoring aktiviert“ wählen.
+  - **Alles vorspielen** zeigt in OBS alle eingeschalteten Overlays zusammen, wie bei einem Erfolg, der auch ein Ziel ist.
 - **Steam-Spiel öffnen:** Links stehen alle Spiele, auch die ohne Erfolge, in einer Leiste wie bei den Decks: suchen, filtern, sortieren und mit dem Knopf mit den vier Strichen zwischen großer und kompakter Liste wechseln. Ein Klick zeigt das Spiel rechts. Oben siehst du Banner, Spielzeit und deinen Fortschritt. **Spielen** startet das Spiel über Steam, ist es nicht installiert, steht dort **Installieren**. Kommen deine Erfolge von einem anderen PC im bl0kz-Netzwerk, startet es dort. **Freigeschaltet** und **Noch offen** klappst du mit einem Klick auf den Namen zu, rechts daneben sortierst du.
 - **Leuchten bei seltenen Erfolgen:** Erfolge, die weniger als 10 % der Spieler haben, leuchten in der Liste. Mit dem farbigen Punkt neben **Freigeschaltet** änderst du die Farbe oder schaltest es aus. In der Gestaltung eines Overlays bestimmst du unter **Leuchten bei seltenen Erfolgen**, wann es leuchtet, ab welcher Seltenheit, in welchen Farben, wie groß und wie schnell.
 - **Steam-Overlay ausrichten:** Unter **Ausrichtung** wählst du einen von neun Plätzen und stellst Größe und Abstand zum Rand ein. Die Browserquelle in OBS sollte dafür so groß sein wie dein Bild, zum Beispiel 1920 × 1080. Haben Tracker und Goals verschiedene Plätze, siehst du beide gleichzeitig. Am selben Platz wechseln sie sich ab. Mit **Quelle ausfüllen** ist das Overlay wieder so groß wie die ganze Quelle.
@@ -263,7 +267,7 @@ Einzelne Buttons gehen auch: Auf ein leeres Feld klicken und den kopierten SAMMI
 
 ## 10. Errungenschaften
 
-Auf der Startseite gibt es oben zwei Reiter: „Home“ und „Errungenschaften“. Die großen Karten zeigen dein letztes Steam-Spiel, dein Gamepad, den Zustand von OBS, den Content Creator, das Soundboard und Sound Link. Sie erscheinen nur, wenn du den Bereich benutzt, und ein Klick öffnet ihn. Die OBS-Karte liest das neueste Log mit Stream oder Aufnahme: Grün mit Rakete heißt sauber, Orange oder Rot mit Schnecke heißt, es gab Probleme (der Grund steht dabei). Streamst du gerade, zeigt sie die aktuellen Werte. Die Karte „Zuletzt auf Steam gespielt“ zeigt deinen neuesten Erfolg mit Beschreibung, bis zu 9 weitere, Spielzeit, Speicherplatz und deinen Fortschritt. Daneben steht „Steam Achievement Ziele“ mit deinem aktiven Ziel und den nächsten, jeweils mit Beschreibung und Fortschritt. Mit den Punkten unten in beiden Karten wechselst du das Spiel, auch mit den Pfeiltasten: in der Steam-Karte zwischen den letzten 20 gespielten, bei den Zielen zwischen allen Spielen mit Zielen. Kleine Punkte am Rand bedeuten, dass noch mehr kommen. Drückst du etwas am Controller, macht der Controller in der Gamepad-Karte mit, und die Taste fliegt einmal heraus. Hast du mehrere eingerichtet, zeigt die Karte den zuletzt benutzten. Schaltest du unter Einstellungen die Animationen aus, bewegt sich auf Home nichts mehr. Unten auf „Home“ stehen deine fünf meistgenutzten Decks, Buttons, Command-Gruppen und Sounds, das Beliebteste jeweils mit Herz (seit Beginn der Zählung, ohne Testläufe). Ein Klick auf die Zeile öffnet die Statistik, ein Klick auf das Bild das Deck oder die Commands.
+Auf der Startseite gibt es oben zwei Reiter: „Home“ und „Errungenschaften“. Die großen Karten zeigen dein letztes Steam-Spiel, dein Gamepad, den Zustand von OBS, den Content Creator, das Soundboard und Sound Link. Sie erscheinen nur, wenn du den Bereich benutzt, und ein Klick öffnet ihn. Die OBS-Karte liest das neueste Log mit Stream oder Aufnahme: Grün mit Rakete heißt sauber, Orange oder Rot mit Schnecke heißt, es gab Probleme (der Grund steht dabei). Streamst du gerade, zeigt sie die aktuellen Werte. Die Karte „Zuletzt auf Steam gespielt“ zeigt deinen neuesten Erfolg mit Beschreibung, bis zu 9 weitere, Spielzeit, Speicherplatz und deinen Fortschritt. Daneben steht „Steam Achievement Ziele“ mit deinem aktiven Ziel und so vielen weiteren, wie in das Feld passen, jeweils mit Beschreibung und Fortschritt. Je größer das Fenster, desto mehr siehst du. Mit den Punkten unten in beiden Karten wechselst du das Spiel, auch mit den Pfeiltasten: in der Steam-Karte zwischen den letzten 20 gespielten, bei den Zielen zwischen allen Spielen mit Zielen. Kleine Punkte am Rand bedeuten, dass noch mehr kommen. Drückst du etwas am Controller, macht der Controller in der Gamepad-Karte mit, und die Taste fliegt einmal heraus. Hast du mehrere eingerichtet, zeigt die Karte den zuletzt benutzten. Schaltest du unter Einstellungen die Animationen aus, bewegt sich auf Home nichts mehr. Unten auf „Home“ stehen deine fünf meistgenutzten Decks, Buttons, Command-Gruppen und Sounds, das Beliebteste jeweils mit Herz (seit Beginn der Zählung, ohne Testläufe). Ein Klick auf die Zeile öffnet die Statistik, ein Klick auf das Bild das Deck oder die Commands.
 
  bl0kz sammelt von selbst, was du beim Streamen und in der App schon geschafft hast.
 
@@ -276,6 +280,30 @@ Auf der Startseite gibt es oben zwei Reiter: „Home“ und „Errungenschaften�
 - Subs, Bits, Hype Trains und Kanalpunkte siehst du nur als Twitch-Affiliate oder -Partner. „Influencer“ kommt mit dem Hochladen von Clips.
 
 ## 11. Wenn etwas nicht klappt
+
+**Ruckelt dein Stream oder stimmt etwas mit OBS nicht?** Öffne **OBS Studio › Logs**. bl0kz wertet dort das neueste OBS-Log aus:
+- Der Ring zeigt, wie gut OBS lief. Darunter stehen Internet, Encoder und Grafikkarte einzeln.
+- Unter „Das solltest du dir ansehen“ steht zu jedem Problem Schritt für Schritt, was du tun kannst. Der erste Schritt hilft meistens am besten.
+- Tipps sind Vorschläge, kein Muss. Vieles davon kostet keine Punkte.
+- Passt eine Meldung bei dir nicht, klick auf „Ausblenden“. Dann zählt sie nicht mehr mit.
+
+Auf der **Übersicht** siehst du deine OBS-Version, den OBS-Ordner, was in deinem OBS steckt und die Daten deines PCs. Unter **Plugins** stehen zuerst die, für die es ein Update gibt, danach die mit Problemen, dann die, bei denen bl0kz nicht nach Updates schauen kann, und ganz unten die aktuellen. **Alle updaten** installiert alle Updates nacheinander, OBS muss dafür geschlossen sein.
+
+Kennt bl0kz ein Plugin nicht, gibt es zwei Wege:
+- bl0kz sucht es selbst auf GitHub, auch unter einem etwas anderen Namen. Findet es etwas, steht beim Plugin „Auf GitHub gefunden. Ist es das?“. Schau mit **Ansehen** nach und klick auf **Ja, das ist es** oder **Nein**. Ohne dein Ja wird nichts benutzt.
+- Mit **GitHub-Link eintragen** gibst du die Seite selbst an, zum Beispiel `https://github.com/name/plugin`. bl0kz merkt sie sich, mit **Ändern** und **Entfernen** passt du sie später an.
+
+Nimm nur Seiten, denen du vertraust: Ein Plugin ist ein Programm und läuft in OBS mit. Heißt das Plugin in der geladenen Datei anders als deins, hält bl0kz an und fragt, ob es das alte ersetzen soll. Steht bei einem Plugin „Version unbekannt“, kann bl0kz erst vergleichen, wenn du es einmal über bl0kz installiert hast.
+
+Unter **Live-Werte** siehst du, wie es OBS gerade geht. Klick auf eine Kachel, zum Beispiel FPS, dann öffnet sich der große Verlauf:
+
+- Rechts daneben steht, was passiert ist: Buttons, Szenen, Quellen und Filter. Mit den Knöpfen darüber blendest du Arten aus.
+- Ein Punkt mit Ring ist ein Button, der etwas in OBS geändert hat. Eine Zahl bedeutet, dass dort mehrere Ereignisse dicht beieinander liegen.
+- Klick auf den Punkt, die Zahl oder einen Eintrag rechts: Der Verlauf zoomt hinein und klappt alles auf. **Zurück zum Überblick** führt wieder zurück.
+- Ziehen blättert zurück, das Mausrad zoomt. Der Pfeil ↗ springt zum Button oder Block.
+- Bei langen Zeiträumen zeigt die Linie den Durchschnitt. Rote Striche sind kurze Aussetzer. Ein schraffierter Bereich heißt: Da hat bl0kz nichts gemessen, zum Beispiel weil es zu war.
+
+**Klappt etwas in bl0kz nicht:**
 
 1. **Event Log** (oben rechts) öffnen. Dort steht, was bl0kz gemacht hat und was schiefging. Reicht das nicht, schalte dort **Debug-Meldungen** ein: Dann siehst du auch technische Einzelheiten, zum Beispiel jede Abfrage bei Twitch. Ausgeschaltet stehen sie nur in der Log-Datei.
 2. **Aktive Trigger** zeigt, welche Buttons gerade laufen. Unter **Warteschlangen** löschst du dort alles, was noch wartet. Was gerade läuft, läuft zu Ende, damit keine Szene oder Quelle falsch stehen bleibt.

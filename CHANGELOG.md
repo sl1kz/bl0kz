@@ -3,6 +3,33 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.275 – 02.01.2027
+- OBS Studio: Die Übersicht ist neu gestaltet, mit großen bunten Karten für Version, Ordner, Szenen, Quellen, Filter, Audioquellen und Docks. Leinwand und Monitore sind als kleine Zeichnung zu sehen
+- OBS Studio: Die Auswertung der Logs ist luftiger. Oben stehen Internet, Encoder und Grafikkarte auf einen Blick, darunter was du dir ansehen solltest, Tipps und was gut läuft
+- OBS Studio: Die Plugin-Seite ist neu gestaltet: oben die Zahlen auf einen Blick, darunter jedes Plugin als eigenes kleines Feld, sortiert nach Kategorien. Zuerst kommen die mit Update, dann Probleme, dann die ohne Update-Prüfung und ganz unten die aktuellen
+- OBS Studio: Kennt bl0kz ein Plugin nicht, kannst du seinen GitHub-Link eintragen. bl0kz merkt ihn sich und holt Updates ab dann von dort
+- OBS Studio: Unbekannte Plugins sucht bl0kz selbst auf GitHub, auch wenn sie dort etwas anders heißen, und fragt „Ist es das?“. Erst nach deinem Ja wird die Quelle benutzt
+- OBS Studio: Wurde ein Plugin umbenannt, ersetzt bl0kz auf Wunsch das alte. Die alte Datei kommt in die Sicherung
+- OBS Studio › Live-Werte: Neues Aussehen wie bei den anderen Seiten, mit großen Kacheln und Symbolen
+- OBS Studio › Live-Werte: Die Ereignisse stehen jetzt rechts neben dem Graphen und bleiben im Blick. Liest du weiter unten, schiebt Neues dich nicht weg
+- OBS Studio › Live-Werte: Weit herausgezoomt bleibt der Graph übersichtlich: Ein Button steht als ein Punkt da, dicht beieinander liegende Ereignisse als eine Zahl. Ein Klick klappt sie auf und zeigt alles, was der Button in OBS gemacht hat. „Zurück zum Überblick“ bringt dich wieder zurück
+- OBS Studio › Live-Werte: Der Graph passt sich den Farben deines Themes an, auch bei hellen Themes
+- OBS Studio › Live-Werte: Das Datum der gespeicherten Sessions wird wieder richtig angezeigt
+- Home: Auf der Karte „Letzter Stream“ sind alle Knöpfe auch bei hellen Themes gut lesbar
+- OBS Studio › Live-Werte: Bei Streams über etwa 6 Stunden verschwand die Linie, wenn ein Wert lange gleich blieb, zum Beispiel konstante FPS. Jetzt ist sie immer durchgehend zu sehen, Aussetzer stehen als rote Striche darin
+- OBS Studio: Bei Twitch meldet die Auswertung die Bitrate erst über 8000 kbit/s
+- OBS Studio: Alle Ratschläge zu den Logs sind überarbeitet: einfache Worte, Schritt für Schritt und mit den Namen, die im deutschen OBS wirklich stehen
+- OBS Studio: Die Bewertung ist fairer. Dinge, die normal oder Geschmackssache sind, kosten keine Punkte mehr, zum Beispiel eine zweite kleine Grafik im Prozessor
+- OBS Studio: Ein Verbindungsabbruch zählt jetzt nur einmal, auch wenn OBS mehrere Versuche braucht
+- Steam: Mit „Alle als Ziel“ setzt du bei einem Spiel alle offenen Erfolge auf einmal als Ziel oder nimmst sie wieder heraus
+- Steam: Die Overlays spielen jetzt Sounds ab, für einen Erfolg, ein geschafftes Ziel, alle Ziele und 100 %. Mitgeliefert sind sechs eigene, du kannst auch eigene Dateien nehmen
+- Steam: Die Sounds kommen direkt aus der Browserquelle in OBS. Mit „Sound in OBS testen“ prüfst du das und lässt bl0kz OBS auf Wunsch gleich richtig einstellen
+- Steam: Ist ein Erfolg zugleich ein Ziel oder der letzte, läuft nur ein Sound, der wichtigste
+- Steam: „Alles vorspielen“ zeigt Tracker und Ziele in OBS so, wie sie bei einem echten Erfolg zusammen aussehen
+- Home: Die Steam-Ziele haben jetzt das Banner des Spiels als Hintergrund
+- Home: Es werden so viele Ziele gezeigt, wie in das Feld passen, auf breiten Bildschirmen in zwei Spalten
+- Home: Die Texte in den großen Karten sitzen jetzt einheitlich in der Mitte der Höhe
+
 ## Version 0.1.274 – 02.01.2027
 - Home: Die Karte „Zuletzt auf Steam gespielt“ ist viel größer. Sie zeigt den neuesten Erfolg mit Beschreibung, Datum und Seltenheit, dazu bis zu 9 weitere, und wann du zuletzt gespielt hast, Spielzeit und Speicherplatz
 - Home: Die Steam-Ziele stehen jetzt daneben und zeigen bis zu 4 Ziele mit Beschreibung und Fortschritt
