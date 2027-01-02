@@ -3,6 +3,15 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.274 – 02.01.2027
+- Home: Die Karte „Zuletzt auf Steam gespielt“ ist viel größer. Sie zeigt den neuesten Erfolg mit Beschreibung, Datum und Seltenheit, dazu bis zu 9 weitere, und wann du zuletzt gespielt hast, Spielzeit und Speicherplatz
+- Home: Die Steam-Ziele stehen jetzt daneben und zeigen bis zu 4 Ziele mit Beschreibung und Fortschritt
+- Home: Mit den Punkten unten in beiden Karten wechselst du das Spiel, in der Steam-Karte zwischen den letzten 20
+- Steam: In den Einstellungen steht jetzt Schritt für Schritt, wie du Erfolge vom Gaming-PC auf dem Streaming-PC anzeigst, ohne dass dort Steam installiert ist. Lampen zeigen, was schon eingerichtet ist
+- Steam: Zum Steam-Ordner kannst du jetzt auch deinen Schlüssel eintragen. Erfolge kommen dann weiter sofort aus dem Ordner, und dazu lädt bl0kz alle Spiele aus deinem Konto. Das geht auch, wenn du auf einem anderen PC im bl0kz-Netzwerk spielst
+- Steam: In der Spieleliste stehen jetzt auch Spiele ohne Erfolge, mit eigenem Filter „Ohne Erfolge“
+- Home: Der Controller reagiert gleich nach dem Öffnen auf deine Tasten, nicht erst nach ein paar Sekunden
+
 ## Version 0.1.273 – 02.01.2027
 - Steam: Die Spieleliste ist ruhiger: dünnere Schrift, und einen Hintergrund gibt es nur noch beim gewählten Spiel und unter der Maus
 - Steam: Ziehst du am Scrollbalken, bleibt er jetzt genau unter der Maus, auch bei sehr vielen Spielen
