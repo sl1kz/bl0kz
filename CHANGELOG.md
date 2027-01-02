@@ -3,6 +3,20 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.270 – 02.01.2027
+- Steam: Behoben: Waren zwei Spiele offen, zeigte das Overlay manchmal das falsche Spiel zum neuen Erfolg. Jetzt zählt das Spiel, dessen Fenster vorn ist, und bei einem Erfolg stellt sich das Overlay erst auf das richtige Spiel um
+- Steam: Spielst du auf einem anderen PC, starte dort auch bl0kz und wähl ihn unter Einstellungen › Steam als „Netzwerk – Name“ aus. Erfolge, Spiele und das laufende Spiel kommen dann sofort hierher, ohne Freigabe und ohne Steam-ID
+- Steam: Behoben: War von zwei offenen Spielen eins beendet, hielt bl0kz auch das andere für beendet
+- Steam: Neue Aufteilung mit drei Reitern: „Spiele“, „Goals“ mit deinen Zielen je Spiel und dem Umschalten (das laufende Spiel steht vorn, Spiele und Ziele sortierst du mit der Maus), und „OBS Overlays“ mit dem Achievement Tracker (vorher Achievement Overlay) und den Achievement Goals
+- Steam: Bei „Beim Spielen“ steht jetzt dabei, welches Spiel bl0kz gerade erkennt
+- Steam: Ein Link für alles. Oben bei „OBS Overlays“ wählst du die Browserquelle aus oder kopierst den Link, er bleibt immer gleich. Der Punkt auf der Kachel entscheidet, was zu sehen ist
+- Steam: Ein Overlay für ein bestimmtes Spiel ersetzt das für „Alle Spiele“, solange du es spielst. Das gilt für Tracker und Goals
+- Linke Leiste: Neben den Symbolen stehen jetzt die Namen. Ganz unten klappst du die Leiste ein oder aus, in schmalen Fenstern klappt sie von selbst zu
+- Einstellungen: Unter „Konto & Verbindungen“ stehen Profile und Accounts, OBS verbinden und Eingänge jetzt ganz oben
+- Aussehen: Die Größe der Symbole in der linken Leiste ist jetzt einstellbar (Einstellungen › Aussehen › Größe und Form)
+- Steam: Neues Symbol in der linken Leiste, eine Medaille mit Stern. Sie füllt sich, wenn die Seite offen ist
+- Steam: Die Einstellungen in der Gestaltung sind neu geordnet: oben „Allgemein“, das bleibt bei jeder Vorlage gleich, darunter „Aussehen“. Bei den Goals heißt es jetzt „Überschrift“ statt „Spielname“, und die Größe der Ziele ist einzeln einstellbar
+
 ## Version 0.1.269 – 02.01.2027
 - Steam: In der Gestaltung der Overlays kopierst du unten jetzt direkt den Link für OBS. Duplizieren ist als Symbol nach oben neben das Schließen gewandert
 - Steam: Neu in der Gestaltung ist die Ausrichtung mit neun Plätzen, zum Beispiel unten in der Mitte oder oben rechts, mit Größe und Abstand zum Rand. Teilen sich Erfolge und Ziele eine Browserquelle, sind sie an verschiedenen Plätzen gleichzeitig zu sehen
