@@ -3,6 +3,16 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.268 – 02.01.2027
+- Steam: Bei Spielen, die nur über die Steam-ID kommen, fehlten in der Liste die Erfolge. bl0kz holt sie jetzt im Hintergrund nach und merkt sich die Zahlen. Spiele ohne Erfolge sind als „Keine Erfolge“ gekennzeichnet
+- Steam: Cover und Erfolgsbilder lassen sich auf dem PC speichern, zu finden unter Einstellungen › Steam. Jedes Spiel bekommt einen Ordner mit seiner Steam-Nummer. Dort lädst du auf Wunsch alle Cover auf einmal, siehst die Größe und kannst alles wieder löschen
+- Steam: Den Namen eines Overlays änderst du jetzt direkt oben in der Gestaltung, einfach anklicken
+- Aussehen: Hinter allen Fenstern zum Bearbeiten wird bl0kz deutlich dunkler und unscharf
+- Steam: Behoben: In der Gestaltung der Erfolge-Overlays standen die Einstellungen für Ziele, dafür fehlten zum Beispiel „Vorherige Erfolge“ und „Letzter Erfolg“
+- Steam: Behoben: Im Hinweis über der Spieleliste war die Zielscheibe viel zu weit vom Text entfernt
+- Steam: Der Reiter „OBS Overlay“ heißt jetzt „Achievement Overlay“
+- Steam: Fünf neue Formen mit unruhigem Rand: Unruhig, Gerissenes Papier, Pinselstrich, Splitter und Klecks. Wie unruhig sie sind, stellst du selbst ein. Dazu kommen die Vorlagen „Zerrissen“ und „Farbklecks“
+
 ## Version 0.1.267 – 02.01.2027
 - Steam: Neuer Reiter „Achievement Goals“. Öffne ein Spiel und klick bei einem Erfolg auf die Zielscheibe, auch bei versteckten. Die Ziele erscheinen im Stream als Liste: Das aktive steht oben, ist hervorgehoben und zeigt Beschreibung und Zwischenstand. Schaffst du eins, wird es abgehakt und das nächste rückt nach
 - Steam: Zwischen den Zielen schaltest du per Taste, Controller, Klick oder mit dem neuen Block „Steam: Switch Goal“ um. Dabei blenden sich die Ziele von selbst ein
