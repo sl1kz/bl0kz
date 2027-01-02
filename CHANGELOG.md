@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.273 – 02.01.2027
+- Steam: Die Spieleliste ist ruhiger: dünnere Schrift, und einen Hintergrund gibt es nur noch beim gewählten Spiel und unter der Maus
+- Steam: Ziehst du am Scrollbalken, bleibt er jetzt genau unter der Maus, auch bei sehr vielen Spielen
+- Steam: „Spiele“, „Goals“ und „OBS Overlays“ stehen jetzt direkt neben der Überschrift
+- Home: Der Controller auf der Gamepad-Karte ist größer
+- Home: Ein Klick auf das Logo startet das versteckte Spiel nicht mehr. Wie man es jetzt findet, verraten wir nicht
+- Home: Die Karte heißt jetzt „bl0kz Errungenschaften“, damit man sie nicht mit denen von Steam verwechselt
+
 ## Version 0.1.272 – 02.01.2027
 - Home: Neue große Karten für Steam, Gamepad, OBS, Content Creator, Soundboard und Sound Link. Beim Drüberfahren bewegen sie sich, ein Klick öffnet den Bereich. Was du nicht benutzt, erscheint nicht
 - Home: Die OBS-Karte zeigt, wie gut dein letzter Stream lief, und wechselt bei Problemen Farbe und Symbol. Während du live bist, zeigt sie die Werte von jetzt
