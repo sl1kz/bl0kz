@@ -3,6 +3,14 @@
 Jede Version heißt „Build N“ – so wie auf GitHub unter Releases.
 Format: eine Zeile pro Änderung, „Bereich: was sich geändert hat“.
 
+## Version 0.1.271 – 02.01.2027
+- Linke Leiste: Unten steht jetzt nur noch die Nummer mit „Aktuell“ oder „Update“, damit alles hineinpasst
+- Steam: Deine Spiele stehen jetzt links in einer Leiste wie bei den Decks, mit Suche, Filter, Sortierung, großer und kompakter Ansicht. Rechts siehst du sofort das Spiel, ein Punkt zeigt das laufende
+- Steam: Ein geöffnetes Spiel hat jetzt oben ein großes Banner mit Schriftzug, darunter Spielen, zuletzt gespielt, Spielzeit, Erfolge und Speicherplatz. Mit „Spielen“ startest du es direkt, auch auf einem anderen PC im bl0kz-Netzwerk
+- Steam: „Freigeschaltet“ und „Noch offen“ lassen sich auf- und zuklappen und einzeln sortieren
+- Steam: Um seltene Erfolge (unter 10 % der Spieler) dreht sich jetzt ein goldenes Leuchten aus feinen Strahlen. Die Farbe änderst du mit dem Punkt neben „Freigeschaltet“. Für die Overlays stellst du es in der Gestaltung unter „Leuchten bei seltenen Erfolgen“ ein
+- Einstellungen: „Konto & Verbindungen“ ist neu sortiert: Netzwerk, OBS verbinden, Profil & Twitch Account (vorher Profile und Accounts), Eingänge. Twitch, Steam und Discord stehen in der neuen Kategorie „Integration“
+
 ## Version 0.1.270 – 02.01.2027
 - Steam: Behoben: Waren zwei Spiele offen, zeigte das Overlay manchmal das falsche Spiel zum neuen Erfolg. Jetzt zählt das Spiel, dessen Fenster vorn ist, und bei einem Erfolg stellt sich das Overlay erst auf das richtige Spiel um
 - Steam: Spielst du auf einem anderen PC, starte dort auch bl0kz und wähl ihn unter Einstellungen › Steam als „Netzwerk – Name“ aus. Erfolge, Spiele und das laufende Spiel kommen dann sofort hierher, ohne Freigabe und ohne Steam-ID
